@@ -52,6 +52,12 @@ PHOTOS = {
     "tablee-pano":  ("01-tablee",            (0, 0, 1, 1),            1760, {"ia": True}),
     "amis":         ("02-bouchee",           (0, 0, 1, 1),            1448, {"ia": True}),
     "famille":      ("04-famille",           (0, 0, 1, 1),            1161, {"ia": True}),
+    "cocktail":     ("14-cocktail",          (0, 0, 1, 1),            1220, {}),
+    "crevettes":    ("21-buffet-crevettes",  (0, 0, 1, 1),            1040, {}),
+    "plat-wok":     ("21-buffet-crevettes",  (.24, .22, .91, .80),     700, {}),
+    "fontaine-fruits": ("22-fontaine-fruits", (0, 0, 1, 1),           1080, {}),
+    "cocktails":    ("23-cocktails",         (0, 0, 1, 1),             900, {}),
+    "plat-cocktail": ("24-cocktail-fraise",  (.17, .245, .95, .807),   640, {}),
     # Revenez. — le Cœur
     "coeur":        ("14-cocktail",          (.08, 0, .92, .78),      1024, {}),
 }

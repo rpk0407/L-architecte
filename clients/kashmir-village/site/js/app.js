@@ -146,7 +146,7 @@
   document.addEventListener("click", (ev) => {
     const a = ev.target.closest('a[href^="#"]'); if (!a) return;
     const but = document.getElementById(a.hash.slice(1)); if (!but || !but.closest(".chapitre")) return;
-    ev.preventDefault(); allerA(but, but.classList.contains("chapitre") || but.id === "lieu-mur" ? 0 : 84);
+    ev.preventDefault(); allerA(but, but.classList.contains("chapitre") || but.id === "lieu-mur" || but.matches("[data-defile]") ? 0 : 84);
   });
 
   /* ───────── L'ouverture : cinq volets. Ils se relaient seuls ; dès qu'on y touche, c'est la main qui décide. ───────── */
@@ -171,7 +171,7 @@
         const r = v.getBoundingClientRect();
         return montrerVolet(volet + (ev.clientX - r.left < r.width * 0.3 ? -1 : 1), true);
       }
-      if (i === volet) return allerA($(v.dataset.vers), 84); // le volet ouvert mène à sa suite, plus bas dans la page
+      if (i === volet) { const but = $(v.dataset.vers); return allerA(but, but.matches("[data-defile]") ? 0 : 84); } // le volet ouvert mène à sa suite, plus bas dans la page
       montrerVolet(i, true);
     });
     v.addEventListener("keydown", (ev) => {
@@ -182,26 +182,27 @@
   // on ne relaie pas ce que personne ne regarde
   document.addEventListener("visibilitychange", () => { if (document.hidden) clearTimeout(relais); else if (auto) montrerVolet(volet); });
 
-  /* ───────── Les usages : un défilé. On descend, la photo suivante monte et recouvre la précédente. ───────── */
-  const defile = $("[data-defile]"), vues = $$(".defile__vue", defile), traits = $$(".defile__fil i", defile);
+  /* ───────── Les défilés (la salle, le buffet, les usages) : on descend, la photo suivante monte et recouvre la précédente. ───────── */
+  const defiles = $$("[data-defile]").map((d) => ({ d, vues: $$(".defile__vue", d), traits: $$(".defile__fil i", d), ici: -1 }));
   const doux = (t) => t * t * (3 - 2 * t), borne = (v) => Math.max(0, Math.min(1, v));
-  let vueIci = -1;
-  if (!calme) defile.classList.add("est-anime");
+  if (!calme) defiles.forEach(({ d, vues }) => { d.classList.add("est-anime"); d.style.setProperty("--n", vues.length); });
   function peindreDefile() {
     if (calme) return;
-    const r = defile.getBoundingClientRect();
-    if (r.bottom < -200 || r.top > innerHeight + 200) return;
-    const idx = borne(-r.top / Math.max(1, r.height - innerHeight)) * (vues.length - 1);
-    vues.forEach((v, k) => {
-      // chaque photo monte pendant la première moitié de son pas, puis tient l'écran
-      v.style.setProperty("--r", k === 0 ? "1" : doux(borne((idx - (k - 1)) / 0.55)).toFixed(3));
-      v.style.setProperty("--s", doux(borne((idx - k) / 0.55)).toFixed(3));
-    });
-    const ici = Math.min(vues.length - 1, Math.floor(idx + 0.62));
-    if (ici !== vueIci) {
-      vueIci = ici;
-      vues.forEach((v, k) => v.classList.toggle("est-la", k === ici));
-      traits.forEach((t, k) => { t.classList.toggle("est-la", k <= ici); t.classList.toggle("est-ici", k === ici); });
+    for (const o of defiles) {
+      const r = o.d.getBoundingClientRect();
+      if (r.bottom < -200 || r.top > innerHeight + 200) continue;
+      const idx = borne(-r.top / Math.max(1, r.height - innerHeight)) * (o.vues.length - 1);
+      o.vues.forEach((v, k) => {
+        // chaque photo monte pendant la première moitié de son pas, puis tient l'écran
+        v.style.setProperty("--r", k === 0 ? "1" : doux(borne((idx - (k - 1)) / 0.55)).toFixed(3));
+        v.style.setProperty("--s", doux(borne((idx - k) / 0.55)).toFixed(3));
+      });
+      const ici = Math.min(o.vues.length - 1, Math.floor(idx + 0.62));
+      if (ici !== o.ici) {
+        o.ici = ici;
+        o.vues.forEach((v, k) => v.classList.toggle("est-la", k === ici));
+        o.traits.forEach((t, k) => { t.classList.toggle("est-la", k <= ici); t.classList.toggle("est-ici", k === ici); });
+      }
     }
   }
 
@@ -460,8 +461,8 @@
 
   /* ───────── Les verbes obéissent ───────── */
   const ORDRES = {
-    entrez: () => allerA($("#lieu-treille"), 84),
-    servez: () => allerA($("#lieu-feu"), 84),
+    entrez: () => allerA($("#lieu-treille"), 0),
+    servez: () => allerA($("#lieu-feu"), 0),
     resservez: () => { nouveauTour(); const m = $("[data-montant]").getBoundingClientRect(); if (m.top < 60 || m.bottom > innerHeight) allerA($("#lieu-pile"), 90); },
     restez: () => allerA($("#lieu-fontaine"), 84),
   };

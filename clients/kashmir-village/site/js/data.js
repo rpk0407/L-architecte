@@ -46,10 +46,12 @@ window.KV = {
       plats: ["Pain nature", "Pain au fromage"], photo: "img/plat-pain.webp" },
     { id: "froid", enseigne: "Le frais", phrase: "Makis, salades, entrées fraîches : de quoi commencer léger.",
       plats: ["Makis", "Californias", "Houmous", "Taboulé au persil"], photo: "img/plat-makis.webp" },
-    { id: "comptoir", enseigne: "Le comptoir chaud", phrase: "Tout le long du buffet, regarni pendant tout le service.",
-      plats: ["Samoussas", "Nems", "Beignets de légumes"], photo: "img/plat-etals.webp" },
+    { id: "wok", enseigne: "Le wok", phrase: "Crevettes, nouilles et légumes sautés, côte à côte sur le buffet.",
+      plats: ["Crevettes sautées", "Nouilles sautées", "Légumes sautés", "Nems"], photo: "img/plat-wok.webp" },
     { id: "douceurs", enseigne: "Les desserts", phrase: "Une fontaine de chocolat, de la glace à l’italienne, des gâteaux.",
       plats: ["Fontaine de chocolat", "Glace à l’italienne", "Petits gâteaux"], photo: "img/plat-dessert.webp" },
+    { id: "bar", enseigne: "Le bar", phrase: "Des cocktails de fruits frais, préparés au bar. Les boissons sont en supplément.",
+      plats: ["Cocktail de fruits frais"], photo: "img/plat-cocktail.webp" },
   ],
 
   // Google, d'après un agrégateur consulté le 28/11/2026 : 2 825 avis, dont 1 387 à cinq étoiles (moyenne 3,8).

@@ -55,9 +55,9 @@
         <p class="plan__titre">Le plan du Village</p>
         <ol>
           <li><a class="plan__verbe" href="#entrez">Entrez.</a>
-            <ol><li><a href="#lieu-treille">L’entrée, l’allée, la salle</a></li></ol></li>
+            <ol><li><a href="#lieu-treille">La salle</a></li></ol></li>
           <li><a class="plan__verbe" href="#servez-vous">Servez-vous.</a>
-            <ol><li><a href="#lieu-feu">Le grill</a></li><li><a href="#lieu-etals">La table tournante</a></li></ol></li>
+            <ol><li><a href="#lieu-feu">Le buffet</a></li><li><a href="#lieu-etals">La table tournante</a></li></ol></li>
           <li><a class="plan__verbe" href="#resservez-vous">Resservez-vous.</a>
             <ol><li><a href="#lieu-pile">La Pile</a></li></ol></li>
           <li><a class="plan__verbe" href="#restez">Restez.</a>
@@ -123,8 +123,13 @@
         <span class="plaque">La salle</span>
         <span class="volet__mot">On mange sous les feuilles.</span>
       </button>
+      <button class="volet" type="button" data-volet data-vers="#lieu-treille" style="--pos:50% 55%">
+        <img src="img/cocktails.webp" width="1220" height="1489" alt="Deux cocktails de fruits devant le nom Kashmir Village peint en doré">
+        <span class="plaque">Le bar</span>
+        <span class="volet__mot">Des cocktails de fruits frais.</span>
+      </button>
     </div>
-    <div class="affiche__fil" data-fil aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="affiche__fil" data-fil aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <div class="affiche__bas">
       <h1 class="verbe" id="v-entrez" data-verbe><button type="button" data-ordre="entrez" aria-label="Entrez." title="Entrer"><span>Entrez<i class="point" style="--img:url(../img/signee.webp);--pos:46% 60%"></i></span></button></h1>
       <div class="affiche__prix">
@@ -144,12 +149,22 @@
     </div>
   </div>
 
-  <div class="scene lieux wrap" id="lieu-treille" data-lieu="La salle">
-    <h2 class="titre">Passez l’entrée. La salle est au bout de l’allée.</h2>
-    <div class="trio" data-trio>
-      <figure class="panneau panneau--mur" data-derive><img src="img/mur.webp" width="1049" height="1224" loading="lazy" alt="L’entrée : le nom Kashmir Village peint en doré sur un mur de terre cuite, des bambous, l’allée qui part vers la salle"><figcaption class="plaque">L’entrée</figcaption></figure>
-      <figure class="panneau panneau--allee" data-derive><img src="img/allee.webp" width="854" height="1429" loading="lazy" alt="L’allée du buffet : des plantes, un plancher clair, une colonne blanche et le premier plat chaud"><figcaption class="plaque">L’allée du buffet</figcaption></figure>
-      <figure class="panneau panneau--treille" data-derive><img src="img/treille.webp" width="1219" height="1609" loading="lazy" alt="La salle : un plafond de lattes d’où pendent du lierre et des feuilles orangées, des tables de marbre bout à bout, des fauteuils de velours vert"><figcaption class="plaque">La salle</figcaption></figure>
+  <div class="defile" data-defile id="lieu-treille" data-lieu="La salle">
+    <div class="defile__scene">
+      <figure class="defile__vue" style="--pos:50% 58%">
+        <span class="defile__cadre"><img src="img/treille.webp" width="1219" height="1609" loading="lazy" alt="La salle : un plafond de lattes d’où pendent du lierre et des feuilles orangées, des tables de marbre, des fauteuils de velours vert"></span>
+        <figcaption><span class="defile__n">La salle</span><span class="defile__mot">On mange sous les feuilles.</span><span class="defile__sous">Un plafond de treillis, du lierre, des tables de marbre et des fauteuils de velours.</span></figcaption>
+      </figure>
+      <figure class="defile__vue" style="--pos:50% 50%">
+        <span class="defile__cadre"><img src="img/cocktail.webp" width="1220" height="1220" loading="lazy" alt="Un mur de mousse découpé en cœur, le nom Kashmir Village au centre, un cocktail de fruits devant"></span>
+        <figcaption><span class="defile__n">Le Cœur</span><span class="defile__mot">Le nom, au cœur de la salle.</span><span class="defile__sous">Un mur de mousse découpé en cœur. C’est là qu’on se prend en photo.</span></figcaption>
+      </figure>
+      <figure class="defile__vue" style="--pos:50% 50%">
+        <span class="defile__cadre"><img src="img/allee.webp" width="854" height="1429" loading="lazy" alt="L’allée du buffet : des plantes, une colonne blanche et le premier plat chaud"></span>
+        <figcaption><span class="defile__n">L’allée</span><span class="defile__mot">Le buffet est au bout de l’allée.</span><span class="defile__sous">Vous y retournez autant de fois que vous voulez.</span></figcaption>
+      </figure>
+      <p class="defile__marque"><span class="logo" aria-hidden="true"></span><span>La salle</span></p>
+      <div class="defile__fil" aria-hidden="true"><i></i><i></i><i></i></div>
     </div>
   </div>
 </section>
@@ -159,18 +174,34 @@
   <h2 class="verbe" id="v-servez" data-verbe><button type="button" data-ordre="servez" aria-label="Servez-vous." title="Aller au Feu"><span>Servez-</span><span>vous<i class="point" style="--img:url(../img/signee.webp);--pos:46% 60%"></i></span></button></h2>
   <p class="chapitre__chapo wrap">Ici, on ne commande pas. On se lève.</p>
 
-  <div class="scene feu nuit" id="lieu-feu" data-lieu="Le grill">
-    <figure class="feu__photo" data-derive>
-      <img src="img/feu.webp" width="1219" height="1015" loading="lazy" alt="Au grill : une main pose sur le passe une assiette de brochettes et de kebabs tout juste saisis, la braise derrière">
-      <figcaption class="plaque">Au grill</figcaption>
-    </figure>
-    <div class="feu__texte">
-      <h3 class="titre">Au grill, c’est fait devant vous.</h3>
-      <p class="feu__phrase">Vous demandez, le grillardin saisit sur la braise et pose l’assiette devant vous, encore brûlante. Rien n’attend sous une lampe.</p>
-      <div class="four">
-        <img src="img/pain.webp" width="730" height="620" loading="lazy" alt="Un pain rond tout juste sorti du four, gonflé et taché de brun">
-        <p>Et le pain sort du four à la demande, gonflé, trop chaud pour être tenu. Un par convive.</p>
-      </div>
+  <div class="defile" data-defile id="lieu-feu" data-lieu="Le buffet">
+    <div class="defile__scene">
+      <figure class="defile__vue" style="--pos:40% 50%">
+        <span class="defile__cadre"><img src="img/feu.webp" width="1219" height="1015" loading="lazy" alt="Au grill : une main pose une assiette de brochettes et de kebabs tout juste saisis"></span>
+        <figcaption><span class="defile__n">Le grill</span><span class="defile__mot">Saisi devant vous.</span><span class="defile__sous">Brochettes et kebabs, à la braise, à la demande.</span></figcaption>
+      </figure>
+      <figure class="defile__vue" style="--pos:50% 45%">
+        <span class="defile__cadre"><img src="img/louche.webp" width="1220" height="1076" loading="lazy" alt="Les plats de poulet en sauce dans leurs bacs ; une main se sert à la louche"></span>
+        <figcaption><span class="defile__n">Les plats en sauce</span><span class="defile__mot">Servez-vous à la louche.</span><span class="defile__sous">Poulet aux poivrons, curry, boulettes : gardés bien chauds, regarnis tout le service.</span></figcaption>
+      </figure>
+      <figure class="defile__vue" style="--pos:50% 28%">
+        <span class="defile__cadre"><img src="img/table-midi.webp" width="1043" height="1392" loading="lazy" alt="Un pain rond sorti du four, à côté d’une assiette de brochettes"></span>
+        <figcaption><span class="defile__n">Le four</span><span class="defile__mot">Le pain sort gonflé du four.</span><span class="defile__sous">Un par convive, à la demande, servi brûlant.</span></figcaption>
+      </figure>
+      <figure class="defile__vue" style="--pos:45% 50%">
+        <span class="defile__cadre"><img src="img/crevettes.webp" width="1039" height="1212" loading="lazy" alt="Le buffet : une main se sert de crevettes sautées, des nouilles et des légumes à côté"></span>
+        <figcaption><span class="defile__n">Le wok</span><span class="defile__mot">Crevettes, nouilles sautées.</span><span class="defile__sous">Les cuisines du monde, côte à côte. Vous prenez ce qui vous plaît.</span></figcaption>
+      </figure>
+      <figure class="defile__vue" style="--pos:60% 45%">
+        <span class="defile__cadre"><img src="img/fontaine-fruits.webp" width="1080" height="1588" loading="lazy" alt="La fontaine de chocolat, entourée de fruits frais"></span>
+        <figcaption><span class="defile__n">Les desserts</span><span class="defile__mot">Le chocolat coule.</span><span class="defile__sous">Une fontaine de chocolat, des fruits frais, de la glace à l’italienne.</span></figcaption>
+      </figure>
+      <figure class="defile__vue" style="--pos:50% 50%">
+        <span class="defile__cadre"><img src="img/cocktails.webp" width="1220" height="1489" loading="lazy" alt="Deux cocktails de fruits devant le nom Kashmir Village peint en doré"></span>
+        <figcaption><span class="defile__n">Le bar</span><span class="defile__mot">Des cocktails de fruits frais.</span><span class="defile__sous">Préparés au bar. Les boissons sont en supplément.</span></figcaption>
+      </figure>
+      <p class="defile__marque"><span class="logo" aria-hidden="true"></span><span>Le buffet</span></p>
+      <div class="defile__fil" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
     </div>
   </div>
 
@@ -261,32 +292,24 @@
   </div>
   <div class="defile" data-defile>
     <div class="defile__scene">
-      <figure class="defile__vue" style="--pos:40% 40%">
-        <span class="defile__cadre"><img src="img/mur.webp" width="1049" height="1224" loading="lazy" alt="Le nom Kashmir Village peint en doré sur le mur de l’entrée"></span>
-        <figcaption><span class="defile__n">1<i>/6</i></span><span class="defile__mot">On entre par le Mur.</span><span class="defile__sous">C’est aussi là qu’on se retrouve.</span></figcaption>
-      </figure>
-      <figure class="defile__vue" style="--pos:50% 50%">
-        <span class="defile__cadre"><img src="img/louche.webp" width="1220" height="1076" loading="lazy" alt="Une main se sert à la louche dans les plats chauds du buffet"></span>
-        <figcaption><span class="defile__n">2<i>/6</i></span><span class="defile__mot">On se lève, on se sert.</span><span class="defile__sous">Personne ne prend la commande.</span></figcaption>
+      <figure class="defile__vue" style="--pos:40% 50%">
+        <span class="defile__cadre"><img src="img/pince.webp" width="1036" height="807" loading="lazy" alt="Une main se sert au comptoir des makis"></span>
+        <figcaption><span class="defile__n">1<i>/4</i></span><span class="defile__mot">On se lève, on se sert.</span><span class="defile__sous">Personne ne prend la commande.</span></figcaption>
       </figure>
       <figure class="defile__vue" style="--pos:50% 62%">
         <span class="defile__cadre"><img src="img/pile.webp" width="1220" height="1490" loading="lazy" alt="Un pain posé sur une haute pile d’assiettes propres"></span>
-        <figcaption><span class="defile__n">3<i>/6</i></span><span class="defile__mot">Une assiette propre à chaque tour.</span><span class="defile__sous">Autant de tours que vous voulez.</span></figcaption>
+        <figcaption><span class="defile__n">2<i>/4</i></span><span class="defile__mot">Une assiette propre à chaque tour.</span><span class="defile__sous">Autant de tours que vous voulez.</span></figcaption>
       </figure>
-      <figure class="defile__vue" style="--pos:50% 50%">
-        <span class="defile__cadre"><img src="img/makis.webp" width="1046" height="1118" loading="lazy" alt="Une petite assiette de makis en plein soleil"></span>
-        <figcaption><span class="defile__n">4<i>/6</i></span><span class="defile__mot">Peu, et souvent.</span><span class="defile__sous">Ce qui est pris est mangé.</span></figcaption>
-      </figure>
-      <figure class="defile__vue" style="--pos:50% 30%">
-        <span class="defile__cadre"><img src="img/table-midi.webp" width="1043" height="1392" loading="lazy" alt="Un pain rond sorti du four, à côté d’une assiette de brochettes"></span>
-        <figcaption><span class="defile__n">5<i>/6</i></span><span class="defile__mot">Le pain se demande au four.</span><span class="defile__sous">Un par convive, servi brûlant.</span></figcaption>
+      <figure class="defile__vue" style="--pos:50% 55%">
+        <span class="defile__cadre"><img src="img/signee.webp" width="1043" height="1305" loading="lazy" alt="Une assiette de poulet en sauce, le nom de la maison sur le bord"></span>
+        <figcaption><span class="defile__n">3<i>/4</i></span><span class="defile__mot">Peu, et souvent.</span><span class="defile__sous">Ce qui est pris est mangé.</span></figcaption>
       </figure>
       <figure class="defile__vue" style="--pos:45% 40%">
         <span class="defile__cadre"><img src="img/fontaine.webp" width="1190" height="1587" loading="lazy" alt="La fontaine de chocolat, une crêpe qu’on approche"></span>
-        <figcaption><span class="defile__n">6<i>/6</i></span><span class="defile__mot">On finit à la fontaine.</span><span class="defile__sous">Tout le monde finit à la fontaine de chocolat.</span></figcaption>
+        <figcaption><span class="defile__n">4<i>/4</i></span><span class="defile__mot">On finit à la fontaine.</span><span class="defile__sous">Tout le monde finit à la fontaine de chocolat.</span></figcaption>
       </figure>
       <p class="defile__marque"><span class="logo" aria-hidden="true"></span><span>Les usages du Village</span></p>
-      <div class="defile__fil" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="defile__fil" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     </div>
   </div>
 </section>
