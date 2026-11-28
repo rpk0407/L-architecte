@@ -49,7 +49,7 @@
     $$("[data-prix-adulte]").forEach((el) => (el.textContent = euros(p)));
     $$("[data-prix-enfant]").forEach((el) => (el.textContent = euros(KV.tarifs.enfant)));
     dernierEtat = e.texte; rafraichirIle?.();
-    $("[data-barre-texte]").textContent = `${e.texte} · ${euros(prix(jour, e.service))}`;
+    $("[data-barre-texte]").textContent = `${euros(prix(jour, e.service))} ${e.demain ? "demain midi" : e.service === "midi" ? "ce midi" : "ce soir"}`;
     $("[data-prix-quand]").textContent = `${e.demain ? "Demain" : "Aujourd’hui"},`;
     $("[data-montant]").innerHTML = grandPrix(p);
     $$("[data-cellule]").forEach((td) => {
@@ -60,7 +60,12 @@
       td.classList.toggle("est-ici", ici);
     });
   }
-  $$("[data-service-btn]").forEach((b) => b.addEventListener("click", () => { service = b.dataset.serviceBtn; peindre(); }));
+  $$("[data-service-btn]").forEach((b) => b.addEventListener("click", () => {
+    if (service === b.dataset.serviceBtn) return;
+    service = b.dataset.serviceBtn; peindre();
+    // le prix change en glissant, pas d'un coup
+    $$("[data-montant], [data-prix-adulte]").forEach((el) => { el.classList.remove("roule"); void el.offsetWidth; el.classList.add("roule"); });
+  }));
   peindre();
   setInterval(peindre, 60_000);
 
@@ -84,18 +89,46 @@
   if ("IntersectionObserver" in window) {
     const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("est-pose", "est-vu"); io.unobserve(e.target); } }), { threshold: 0.25 });
     [...verbes, ...$$(".lieu")].forEach((el) => io.observe(el));
-    // Le parcours : quel verbe est à l'écran
-    const liens = $$(".verbes-nav a, .ile__verbes a");
-    const spy = new IntersectionObserver((es) => es.forEach((e) => {
-      if (e.isIntersecting) { liens.forEach((a) => a.setAttribute("aria-current", String(a.hash === `#${e.target.id}`))); chapitre = e.target.id; rafraichirIle?.(); }
-    }), { rootMargin: "-45% 0px -50% 0px" });
-    $$(".chapitre").forEach((s) => spy.observe(s));
   } else [...verbes, ...$$(".lieu")].forEach((el) => el.classList.add("est-pose", "est-vu"));
 
+  /* ───────── Les chapitres glissent les uns sur les autres, comme des feuilles ─────────
+     Chacun défile normalement, se cale quand son bas touche le bas de l'écran,
+     et le suivant vient le recouvrir. */
   let chapitre = "entrez";
-  const barre = $("[data-barre]");
-  const surDefilement = () => barre.classList.toggle("est-la", scrollY > innerHeight * 0.6);
-  addEventListener("scroll", surDefilement, { passive: true }); surDefilement();
+  const barre = $("[data-barre]"), chapitres = $$(".chapitre"), liens = $$(".verbes-nav a, .ile__verbes a");
+  let hauts = [];
+  function empiler() {
+    let y = $("main").offsetTop; hauts = [];
+    chapitres.forEach((c) => { hauts.push(y); y += c.offsetHeight; c.style.top = `${Math.min(0, innerHeight - c.offsetHeight)}px`; });
+    surDefilement();
+  }
+  const hautNaturel = (el) => hauts[chapitres.indexOf(el)] ?? 0;
+  function surDefilement() {
+    barre.classList.toggle("est-la", scrollY > innerHeight * 0.6);
+    let courant = chapitres[0];
+    chapitres.forEach((c, i) => {
+      if (hauts[i] <= scrollY + innerHeight * 0.5) courant = c;
+      const suivant = chapitres[i + 1] || $(".pied");
+      const couvert = 1 - suivant.getBoundingClientRect().top / innerHeight; // part de l'écran déjà recouverte
+      c.style.setProperty("--couvert", Math.max(0, Math.min(1, couvert)).toFixed(3));
+    });
+    if (courant.id !== chapitre) {
+      chapitre = courant.id;
+      liens.forEach((a) => a.setAttribute("aria-current", String(a.hash === `#${chapitre}`)));
+      rafraichirIle?.();
+    }
+  }
+  addEventListener("scroll", surDefilement, { passive: true });
+  addEventListener("resize", empiler);
+  if ("ResizeObserver" in window) { const ro = new ResizeObserver(empiler); chapitres.forEach((c) => ro.observe(c)); }
+  empiler();
+  liens.forEach((a) => a.setAttribute("aria-current", String(a.hash === "#entrez")));
+  // Un chapitre calé sous un autre n'est plus à sa place d'origine : on y retourne par sa position réelle
+  document.addEventListener("click", (ev) => {
+    const a = ev.target.closest('a[href^="#"]'); if (!a) return;
+    const but = document.getElementById(a.hash.slice(1)); if (!but || !chapitres.includes(but)) return;
+    ev.preventDefault(); scrollTo({ top: hautNaturel(but), behavior: calme ? "auto" : "smooth" });
+  });
 
   /* ───────── La table tournante ───────── */
   const plateau = $("[data-plateau]"), zone = $("[data-assiettes]"), onglets = $("[data-comptoirs]"), panneau = $("[data-comptoir]");
@@ -299,7 +332,7 @@
   const versLe = (sel, marge = 96) => { const el = $(sel); scrollTo({ top: el.getBoundingClientRect().top + scrollY - marge, behavior: calme ? "auto" : "smooth" }); };
   const visible = (el) => { const r = el.getBoundingClientRect(); return r.top > 60 && r.bottom < innerHeight; };
   const ORDRES = {
-    entrez: () => versLe("#servez-vous", 70),
+    entrez: () => scrollTo({ top: hautNaturel($("#servez-vous")), behavior: calme ? "auto" : "smooth" }),
     servez: () => { aller(devant + 1); if (!visible(assiettes[devant])) versLe(".plateau", 80); },
     resservez: () => { encore(); if (!visible($("[data-montant]"))) versLe(".preuve", 110); },
     restez: () => versLe(".lieu", 80),
