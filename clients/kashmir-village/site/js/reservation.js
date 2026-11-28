@@ -37,14 +37,22 @@
     let k = cle(jourUTC(n)), service = preset.service || A.service();
     if (!serviceLibre(service, k)) service = service === "midi" ? "soir" : "midi";
     if (!serviceLibre(service, k)) { k = cle(jourUTC(n, 1)); service = preset.service || "midi"; }
+    if (preset.type) { // venu d'une case de la grille : le prochain jour de ce type où ce service est encore possible
+      service = preset.service || service;
+      for (let i = 0; i < 14; i++) {
+        const d = jourUTC(n, i);
+        if (A.typeJour(d.getUTCDay()) === preset.type && serviceLibre(service, cle(d))) { k = cle(d); break; }
+      }
+    }
     r = { etape: 0, adultes: preset.adultes ?? 2, enfants: preset.enfants ?? 0, petits: 0, date: k, service, heure: null,
           nom: "", tel: "", email: "", mot: "", envies: new Set(preset.anniversaire ? ["Anniversaire"] : []) };
     dlg.showModal(); peindre();
   }
-  $$("[data-reserver]").forEach((b) => b.addEventListener("click", () => {
+  document.addEventListener("click", (ev) => {
+    const b = ev.target.closest("[data-reserver]"); if (!b) return;
     let preset = {}; try { preset = JSON.parse(b.dataset.preset || "{}"); } catch {}
     ouvrir(preset);
-  }));
+  });
   $("[data-resa-fermer]").addEventListener("click", () => dlg.close());
   dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
 
@@ -244,6 +252,7 @@
     if (r.etape === 2 && !verifier()) return;
     if (r.etape === 3) return dlg.close();
     r.etape++; peindre();
+    if (r.etape === 3) document.dispatchEvent(new CustomEvent("kv:table", { detail: `${fmt(dateDe(r.date), { weekday: "short", day: "numeric", month: "short" })}, ${A.heure(r.heure)}` }));
   });
   retour.addEventListener("click", () => { r.etape--; peindre(); });
   $("[data-resa-form]").addEventListener("submit", (e) => { e.preventDefault(); suite.click(); });

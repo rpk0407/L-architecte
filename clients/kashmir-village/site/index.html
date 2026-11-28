@@ -12,6 +12,7 @@
 <meta property="og:locale" content="fr_FR">
 <link rel="preload" href="fonts/bodoni-moda-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/anek-latin-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230B2A20'/%3E%3Ccircle cx='32' cy='32' r='21' fill='%23F4F0E8'/%3E%3Ccircle cx='32' cy='32' r='13' fill='none' stroke='%23BF9A5B' stroke-width='1.5'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/style.css">
 <script>document.documentElement.classList.add('js');</script>
 <script type="application/ld+json">
@@ -27,20 +28,55 @@
 
 <a class="skip" href="#servez-vous">Aller au contenu</a>
 
-<header class="top" data-top>
-  <a class="marque" href="#entrez" aria-label="Kashmir Village, retour en haut">
-    <span class="marque__l"><i>K</i><i>A</i><i>S</i><i>H</i><i>M</i><i>I</i><i>R</i></span>
-    <span class="marque__l"><i>V</i><i>I</i><i>L</i><i>L</i><i>A</i><i>G</i><i>E</i></span>
-  </a>
-  <nav class="verbes-nav" aria-label="Le parcours">
-    <a href="#entrez">Entrez</a>
-    <a href="#servez-vous">Servez-vous</a>
-    <a href="#resservez-vous">Resservez-vous</a>
-    <a href="#restez">Restez</a>
-    <a href="#revenez">Revenez</a>
-  </nav>
-  <p class="etat"><i class="pt"></i><span data-etat-texte>Ouvert tous les jours</span></p>
-  <button class="btn btn--clair" type="button" data-reserver>Réserver</button>
+<!-- L'île : elle flotte en haut de l'écran, dit où on en est, et s'ouvre quand on la touche -->
+<header class="ile" data-ile>
+  <div class="ile__barre">
+    <a class="marque" href="#entrez" aria-label="Kashmir Village, retour en haut">
+      <span class="marque__l"><i>K</i><i>A</i><i>S</i><i>H</i><i>M</i><i>I</i><i>R</i></span>
+      <span class="marque__l"><i>V</i><i>I</i><i>L</i><i>L</i><i>A</i><i>G</i><i>E</i></span>
+    </a>
+    <nav class="verbes-nav" aria-label="Le parcours">
+      <a href="#entrez">Entrez</a>
+      <a href="#servez-vous">Servez-vous</a>
+      <a href="#resservez-vous">Resservez-vous</a>
+      <a href="#restez">Restez</a>
+      <a href="#revenez">Revenez</a>
+    </nav>
+    <button class="ile__etat" type="button" data-ile-bouton aria-expanded="false" aria-controls="ile-volet">
+      <i class="pt"></i><span class="ile__texte" data-ile-texte>Ouvert tous les jours</span><i class="ile__signe" aria-hidden="true"></i>
+    </button>
+    <button class="btn btn--clair ile__reserver" type="button" data-reserver>Réserver</button>
+  </div>
+  <div class="ile__volet" id="ile-volet" data-ile-volet inert>
+    <div class="ile__dedans">
+      <nav class="ile__verbes" aria-label="Le parcours">
+        <a href="#entrez">Entrez.</a>
+        <a href="#servez-vous">Servez-vous.</a>
+        <a href="#resservez-vous">Resservez-vous.</a>
+        <a href="#restez">Restez.</a>
+        <a href="#revenez">Revenez.</a>
+      </nav>
+      <div class="ile__jour">
+        <dl class="fiche">
+          <div><dt data-jour>Aujourd’hui</dt><dd data-etat-texte>Ouvert tous les jours</dd></div>
+          <div>
+            <dt>
+              <span class="choix" role="group" aria-label="Choisir le service">
+                <button type="button" data-service-btn="midi" aria-pressed="false">Midi</button><button type="button" data-service-btn="soir" aria-pressed="true">Soir</button>
+              </span>
+            </dt>
+            <dd><b data-prix-adulte>—</b> par adulte</dd>
+          </div>
+          <div><dt>Enfants</dt><dd><b data-prix-enfant>—</b>, offert avant 3 ans</dd></div>
+        </dl>
+        <div class="ile__actions">
+          <button class="btn btn--clair btn--grand" type="button" data-reserver>Réserver une table</button>
+          <a class="btn btn--filet btn--grand" href="tel:+33491913417">Appeler</a>
+          <a class="btn btn--filet btn--grand" href="https://maps.app.goo.gl/EXqF7v6ve6XKN3Y3A" target="_blank" rel="noopener">Itinéraire</a>
+        </div>
+      </div>
+    </div>
+  </div>
 </header>
 
 <main>
@@ -69,13 +105,13 @@
   <figure class="entrez__photo">
     <img src="img/salle.jpg" width="965" height="1288" alt="La salle : une longue table de marbre dressée, des banquettes de velours vert, un plafond de fleurs" fetchpriority="high">
   </figure>
-  <h1 class="verbe" id="v-entrez" data-verbe><span>Entrez.</span></h1>
+  <h1 class="verbe" id="v-entrez" data-verbe><button type="button" data-ordre="entrez" title="Entrez"><span>Entrez.</span></button></h1>
 </section>
 
 <!-- 2. Servez-vous. -->
 <section class="chapitre servez" id="servez-vous" aria-labelledby="v-servez">
-  <h2 class="verbe" id="v-servez" data-verbe><span>Servez-</span><span>vous.</span></h2>
-  <p class="chapitre__chapo wrap">Personne ne décide à votre place. Faites tourner la table, prenez ce qui vous plaît.</p>
+  <h2 class="verbe" id="v-servez" data-verbe><button type="button" data-ordre="servez" title="Faire tourner la table"><span>Servez-</span><span>vous.</span></button></h2>
+  <p class="chapitre__chapo wrap">Personne ne décide à votre place. Faites tourner la table, prenez ce qui vous plaît. Les grands mots obéissent : touchez-les.</p>
 
   <div class="comptoirs wrap" role="tablist" aria-label="Les comptoirs" data-comptoirs></div>
 
@@ -105,7 +141,7 @@
 
 <!-- 3. Resservez-vous. -->
 <section class="chapitre resservez" id="resservez-vous" aria-labelledby="v-resservez">
-  <h2 class="verbe" id="v-resservez" data-verbe><span>Resservez-</span><span>vous.</span></h2>
+  <h2 class="verbe" id="v-resservez" data-verbe><button type="button" data-ordre="resservez" title="Encore une assiette"><span>Resservez-</span><span>vous.</span></button></h2>
 
   <div class="preuve wrap">
     <div class="preuve__pile">
@@ -144,7 +180,7 @@
 
 <!-- 4. Restez. -->
 <section class="chapitre restez" id="restez" aria-labelledby="v-restez">
-  <h2 class="verbe" id="v-restez" data-verbe><span>Restez.</span></h2>
+  <h2 class="verbe" id="v-restez" data-verbe><button type="button" data-ordre="restez" title="Voir la salle"><span>Restez.</span></button></h2>
   <p class="chapitre__chapo wrap">Derrière la façade de bois, une grande salle climatisée. Des banquettes de velours, des tables de marbre cerclées de laiton, et une longue table pour vingt.</p>
 
   <div class="lieu">
@@ -170,10 +206,10 @@
 
 <!-- 5. Revenez. -->
 <section class="chapitre revenez" id="revenez" aria-labelledby="v-revenez">
-  <h2 class="verbe" id="v-revenez" data-verbe><span>Revenez.</span></h2>
+  <h2 class="verbe" id="v-revenez" data-verbe><button type="button" data-reserver title="Réserver une table"><span>Revenez.</span></button></h2>
   <div class="revenez__grille wrap">
     <div>
-      <p class="adresse">252 route des Trois Lucs<br>à la Valentine<br>13011 Marseille</p>
+      <button class="adresse" type="button" data-copier="252 route des Trois Lucs à la Valentine, 13011 Marseille" title="Copier l’adresse">252 route des Trois Lucs<br>à la Valentine<br>13011 Marseille</button>
       <p class="revenez__texte">Dans la zone commerciale de la Valentine. Sortie La Valentine depuis l’A50.</p>
       <div class="revenez__actions">
         <button class="btn btn--sombre btn--grand" type="button" data-reserver>Réserver une table</button>
@@ -184,8 +220,8 @@
     <div>
       <dl class="horaires">
         <dt>Tous les jours</dt>
-        <dd><span>Midi</span><span>11h45 – 15h</span></dd>
-        <dd><span>Soir</span><span>18h30 – 23h</span></dd>
+        <dd data-h="midi"><span>Midi</span><span>11h45 – 15h</span></dd>
+        <dd data-h="soir"><span>Soir</span><span>18h30 – 23h</span></dd>
       </dl>
       <div class="faq">
         <details><summary>Faut-il réserver ?</summary><p>Le week-end, la salle se remplit vite : réservez. En ligne jusqu’à vingt personnes, par téléphone au-delà.</p></details>

@@ -34,23 +34,29 @@
   }
 
   /* ───────── Midi ou soir : tout ce qui dépend du jour et du service ───────── */
-  let service = etat().service;
+  let service = etat().service, dernierEtat = "", rafraichirIle = null;
   function peindre() {
     const n = maintenant(), e = etat();
     const jour = e.demain ? (n.jour + 1) % 7 : n.jour, p = prix(jour, service);
     document.documentElement.dataset.ouvert = e.ouvert ? "oui" : "non";
+    document.documentElement.dataset.service = service;
+    $$("[data-h]").forEach((dd) => dd.classList.toggle("en-cours", e.ouvert && dd.dataset.h === e.service));
     $$("[data-service-btn]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.serviceBtn === service)));
-    $("[data-jour]").textContent = (e.demain ? "demain, " : "") + new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", weekday: "long", day: "numeric", month: "long" })
+    const leJour = (e.demain ? "demain, " : "") + new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", weekday: "long", day: "numeric", month: "long" })
       .format(new Date(Date.now() + (e.demain ? 864e5 : 0)));
+    $$("[data-jour]").forEach((el) => (el.textContent = leJour));
     $$("[data-etat-texte]").forEach((el) => (el.textContent = e.texte));
     $$("[data-prix-adulte]").forEach((el) => (el.textContent = euros(p)));
     $$("[data-prix-enfant]").forEach((el) => (el.textContent = euros(KV.tarifs.enfant)));
+    dernierEtat = e.texte; rafraichirIle?.();
     $("[data-barre-texte]").textContent = `${e.texte} · ${euros(prix(jour, e.service))}`;
     $("[data-prix-quand]").textContent = `${e.demain ? "Demain" : "Aujourd’hui"},`;
     $("[data-montant]").innerHTML = grandPrix(p);
     $$("[data-cellule]").forEach((td) => {
       const [t, s] = td.dataset.cellule.split("-"), ici = t === typeJour(jour) && s === service;
-      td.innerHTML = grandPrix(KV.tarifs[t][s]) + (ici ? `<span class="ici">${e.demain ? "Demain" : "Aujourd’hui"}</span>` : "");
+      const quand = `${t === "semaine" ? "en semaine" : "le week-end"}, ${s === "midi" ? "le midi" : "le soir"}`;
+      td.innerHTML = `<button type="button" data-reserver data-preset='{"service":"${s}","type":"${t}"}' aria-label="${euros(KV.tarifs[t][s])} ${quand} : réserver">${grandPrix(KV.tarifs[t][s])}`
+        + (ici ? `<span class="ici">${e.demain ? "Demain" : "Aujourd’hui"}</span>` : "") + `<span class="aller">Réserver ${quand}</span></button>`;
       td.classList.toggle("est-ici", ici);
     });
   }
@@ -65,7 +71,7 @@
       v.style.setProperty("--corps", "100px");
       const cs = getComputedStyle(v), dispo = v.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
       const large = Math.max(...$$("span", v).map((s) => s.getBoundingClientRect().width));
-      const enLigne = getComputedStyle(v.firstElementChild).display !== "block";
+      const enLigne = getComputedStyle($("span", v)).display !== "block";
       const total = enLigne ? $$("span", v).reduce((a, s) => a + s.getBoundingClientRect().width, 0) : large;
       v.style.setProperty("--corps", `${Math.floor((dispo / total) * 100 * 0.985)}px`);
     }
@@ -79,13 +85,14 @@
     const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("est-pose", "est-vu"); io.unobserve(e.target); } }), { threshold: 0.25 });
     [...verbes, ...$$(".lieu")].forEach((el) => io.observe(el));
     // Le parcours : quel verbe est à l'écran
-    const liens = $$(".verbes-nav a");
+    const liens = $$(".verbes-nav a, .ile__verbes a");
     const spy = new IntersectionObserver((es) => es.forEach((e) => {
-      if (e.isIntersecting) liens.forEach((a) => a.setAttribute("aria-current", String(a.hash === `#${e.target.id}`)));
+      if (e.isIntersecting) { liens.forEach((a) => a.setAttribute("aria-current", String(a.hash === `#${e.target.id}`))); chapitre = e.target.id; rafraichirIle?.(); }
     }), { rootMargin: "-45% 0px -50% 0px" });
     $$(".chapitre").forEach((s) => spy.observe(s));
   } else [...verbes, ...$$(".lieu")].forEach((el) => el.classList.add("est-pose", "est-vu"));
 
+  let chapitre = "entrez";
   const barre = $("[data-barre]");
   const surDefilement = () => barre.classList.toggle("est-la", scrollY > innerHeight * 0.6);
   addEventListener("scroll", surDefilement, { passive: true }); surDefilement();
@@ -205,7 +212,13 @@
       b.type = "button"; b.className = "plat"; b.setAttribute("aria-pressed", String(pris)); b.disabled = plein && !pris;
       b.innerHTML = `<span class="plat__case" aria-hidden="true">${pris ? "–" : "+"}</span><span class="plat__nom"></span><span class="plat__etat">dans l’assiette</span>`;
       b.children[1].textContent = nom;
-      b.addEventListener("click", () => { pris ? choisis.splice(choisis.indexOf(nom), 1) : choisis.push(nom); peindreAssiette(); peindrePlats(); });
+      b.addEventListener("click", () => {
+        pris ? choisis.splice(choisis.indexOf(nom), 1) : choisis.push(nom);
+        peindreAssiette(); peindrePlats(); navigator.vibrate?.(8);
+        rejouer(assiettes[devant], "touche");
+        annoncer(choisis.length >= KV.assiettePleine ? "Assiette pleine" : `Votre assiette · ${choisis.length}`);
+        $("[data-plats]").querySelectorAll(".plat")[s.plats.indexOf(nom)]?.focus({ preventScroll: true });
+      });
       li.append(b); return li;
     }));
   }
@@ -223,6 +236,7 @@
   $("[data-suivante]").addEventListener("click", () => {
     finies++; choisis = []; passages = Math.max(passages, finies + 1);
     peindreAssiette(); peindrePlats(); peindrePile(true);
+    annoncer(`${finies} ${finies > 1 ? "assiettes finies" : "assiette finie"} · même prix`);
   });
 
   /* ───────── La pile : les assiettes montent, le prix ne bouge pas ───────── */
@@ -238,13 +252,76 @@
     $("[data-rang]").textContent = `${ordinal(passages)} assiette`;
     $("[data-preuve-mot]").textContent = MOTS[Math.min(passages, MOTS.length) - 1];
   }
-  $("[data-encore]").addEventListener("click", () => { passages++; peindrePile(true); });
+  function encore() {
+    passages++; peindrePile(true); navigator.vibrate?.(10);
+    rejouer($("[data-montant]"), "refuse"); // le prix fait non de la tête
+    annoncer(`${passages} assiettes · même prix`);
+  }
+  $("[data-encore]").addEventListener("click", encore);
+  pile.addEventListener("click", encore);
 
   placer(); montrer(0); peindreAssiette(); peindrePile(false);
   // La première fois qu'elle arrive à l'écran, la table fait un quart de tour et s'arrête
   if ("IntersectionObserver" in window && !calme) {
-    new IntersectionObserver(([e], o) => { if (e.isIntersecting) { angle = PAS * 1.6; cible = 0; lancer(); o.disconnect(); } }, { threshold: 0.35 }).observe(plateau);
+    new IntersectionObserver(([e], o) => { if (e.isIntersecting) { angle = cible + PAS * 1.6; lancer(); o.disconnect(); } }, { threshold: 0.35 }).observe(plateau);
   }
+
+  /* ───────── L'île : elle dit où on en est, et ce qu'on vient de faire ───────── */
+  const ile = $("[data-ile]"), ileBouton = $("[data-ile-bouton]"), ileTexte = $("[data-ile-texte]"), volet = $("[data-ile-volet]");
+  const fond = Object.assign(document.createElement("div"), { className: "fond-ile" }); document.body.append(fond);
+  const VERBES = { "entrez": "Entrez", "servez-vous": "Servez-vous", "resservez-vous": "Resservez-vous", "restez": "Restez", "revenez": "Revenez" };
+  let annonce = null, table = null, minuterie;
+  function ecrireIle(texte) {
+    if (ileTexte.textContent === texte) return;
+    ileTexte.textContent = texte; rejouer(ileTexte, "change");
+  }
+  rafraichirIle = () => {
+    if (annonce) return ecrireIle(annonce);
+    if (table) return ecrireIle(`Table notée · ${table}`);
+    ecrireIle(chapitre === "entrez" || innerWidth > 1100 ? dernierEtat : `${VERBES[chapitre]} · ${dernierEtat.replace("Ouvert jusqu’à", "jusqu’à")}`);
+  };
+  function annoncer(texte, duree = 2800) {
+    annonce = texte; rafraichirIle();
+    clearTimeout(minuterie); minuterie = setTimeout(() => { annonce = null; rafraichirIle(); }, duree);
+  }
+  function ouvrirIle(oui) {
+    ile.classList.toggle("est-ouverte", oui); fond.classList.toggle("est-la", oui);
+    ileBouton.setAttribute("aria-expanded", String(oui)); volet.inert = !oui;
+  }
+  ileBouton.addEventListener("click", () => ouvrirIle(!ile.classList.contains("est-ouverte")));
+  fond.addEventListener("click", () => ouvrirIle(false));
+  volet.addEventListener("click", (ev) => { if (ev.target.closest("a, [data-reserver]")) ouvrirIle(false); });
+  addEventListener("keydown", (ev) => { if (ev.key === "Escape") ouvrirIle(false); });
+  document.addEventListener("kv:table", (ev) => { table = ev.detail; rafraichirIle(); });
+  rafraichirIle();
+
+  /* ───────── Les verbes obéissent ───────── */
+  const versLe = (sel, marge = 96) => { const el = $(sel); scrollTo({ top: el.getBoundingClientRect().top + scrollY - marge, behavior: calme ? "auto" : "smooth" }); };
+  const visible = (el) => { const r = el.getBoundingClientRect(); return r.top > 60 && r.bottom < innerHeight; };
+  const ORDRES = {
+    entrez: () => versLe("#servez-vous", 70),
+    servez: () => { aller(devant + 1); if (!visible(assiettes[devant])) versLe(".plateau", 80); },
+    resservez: () => { encore(); if (!visible($("[data-montant]"))) versLe(".preuve", 110); },
+    restez: () => versLe(".lieu", 80),
+  };
+  $$("[data-ordre]").forEach((b) => b.addEventListener("click", () => ORDRES[b.dataset.ordre]()));
+
+  /* ───────── Deux doigts sur le pavé tactile font tourner la table ───────── */
+  let cumul = 0, repos;
+  plateau.addEventListener("wheel", (ev) => {
+    if (Math.abs(ev.deltaX) <= Math.abs(ev.deltaY)) return; // le défilement vertical reste celui de la page
+    ev.preventDefault();
+    cumul += ev.deltaX;
+    const taille = assiettes[0].offsetWidth || 300;
+    tire = true; angle -= (ev.deltaX / (taille * 0.9)) * PAS; lancer();
+    clearTimeout(repos); repos = setTimeout(() => { tire = false; cible = Math.round(angle / PAS) * PAS; cumul = 0; lancer(); }, 110);
+  }, { passive: false });
+  panneau.addEventListener("keydown", (ev) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[ev.key]; if (d) { ev.preventDefault(); aller(devant + d); } });
+
+  /* ───────── L'adresse se copie d'un geste ───────── */
+  $$("[data-copier]").forEach((b) => b.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(b.dataset.copier); annoncer("Adresse copiée"); } catch { annoncer("252 route des Trois Lucs"); }
+  }));
 
   /* ───────── Ce que la réservation a besoin de savoir ───────── */
   window.KVapp = { maintenant, enMinutes, heure, euros, prix, typeJour, service: () => service, calme };
