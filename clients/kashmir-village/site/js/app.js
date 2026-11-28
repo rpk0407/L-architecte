@@ -121,7 +121,7 @@
   const allerA = (cible, marge = 0) => scrollTo({ top: Math.max(0, hautNaturel(cible) - marge), behavior: calme ? "auto" : "smooth" });
   let enAttente = false;
   function surDefilement() {
-    if (!enAttente) { enAttente = true; requestAnimationFrame(() => { enAttente = false; deriver(); }); }
+    if (!enAttente) { enAttente = true; requestAnimationFrame(() => { enAttente = false; deriver(); peindreDefile(); }); }
     barre.classList.toggle("est-la", etroit() || scrollY > innerHeight * 0.6);
     if (auto && scrollY > innerHeight) { auto = false; clearTimeout(relais); affiche.classList.remove("joue"); } // plus personne ne regarde l'ouverture
     let courant = chapitres[0];
@@ -181,6 +181,29 @@
   });
   // on ne relaie pas ce que personne ne regarde
   document.addEventListener("visibilitychange", () => { if (document.hidden) clearTimeout(relais); else if (auto) montrerVolet(volet); });
+
+  /* ───────── Les usages : un défilé. On descend, la photo suivante monte et recouvre la précédente. ───────── */
+  const defile = $("[data-defile]"), vues = $$(".defile__vue", defile), traits = $$(".defile__fil i", defile);
+  const doux = (t) => t * t * (3 - 2 * t), borne = (v) => Math.max(0, Math.min(1, v));
+  let vueIci = -1;
+  if (!calme) defile.classList.add("est-anime");
+  function peindreDefile() {
+    if (calme) return;
+    const r = defile.getBoundingClientRect();
+    if (r.bottom < -200 || r.top > innerHeight + 200) return;
+    const idx = borne(-r.top / Math.max(1, r.height - innerHeight)) * (vues.length - 1);
+    vues.forEach((v, k) => {
+      // chaque photo monte pendant la première moitié de son pas, puis tient l'écran
+      v.style.setProperty("--r", k === 0 ? "1" : doux(borne((idx - (k - 1)) / 0.55)).toFixed(3));
+      v.style.setProperty("--s", doux(borne((idx - k) / 0.55)).toFixed(3));
+    });
+    const ici = Math.min(vues.length - 1, Math.floor(idx + 0.62));
+    if (ici !== vueIci) {
+      vueIci = ici;
+      vues.forEach((v, k) => v.classList.toggle("est-la", k === ici));
+      traits.forEach((t, k) => { t.classList.toggle("est-la", k <= ici); t.classList.toggle("est-ici", k === ici); });
+    }
+  }
 
   /* ───────── Les photos dérivent un peu dans leur cadre, à mesure qu'elles traversent l'écran ───────── */
   const derives = $$("[data-derive]");
@@ -459,11 +482,19 @@
   let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { ajuster(); placer(); empiler(); }, 120); });
   addEventListener("scroll", surDefilement, { passive: true });
   if ("ResizeObserver" in window) { const ro = new ResizeObserver(empiler); chapitres.forEach((c) => ro.observe(c)); }
-  empiler();
+  empiler(); peindreDefile();
   liensVerbes.forEach((a) => a.setAttribute("aria-current", String(a.hash === "#entrez")));
   rafraichirIle();
   // Ce qui arrive : une fois, quand on y est
   const aVoir = [...verbes, ...$$("[data-trio], .recit")];
+  // Titres, cartes et photos montent en place en arrivant, avec un léger décalage entre voisins
+  if ("IntersectionObserver" in window && !calme) {
+    const ioM = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("est-monte"); ioM.unobserve(e.target); } }), { threshold: 0.15, rootMargin: "0px 0px -6% 0px" });
+    $$("main .titre, .chapitre__chapo, .avis__carte, .notes > div, .feu__photo, .feu__phrase, .four, .fontaine__vue, .tablee__photo, .comptoirs, .grille, .pile__vue, .pile__prix, .occasions, .coeur").forEach((x) => {
+      const rang = [...x.parentElement.children].indexOf(x);
+      x.style.setProperty("--d", `${Math.min(rang, 4) * 0.08}s`); x.classList.add("a-monter"); ioM.observe(x);
+    });
+  }
   // la première fois qu'elle arrive à l'écran, la table fait un tiers de tour et s'arrête
   if ("IntersectionObserver" in window && !calme) new IntersectionObserver(([e], o) => { if (e.isIntersecting) { angle = cible + PAS * 1.6; lancer(); o.disconnect(); } }, { threshold: 0.35 }).observe(plateau);
   if ("IntersectionObserver" in window) {

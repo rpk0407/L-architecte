@@ -323,14 +323,46 @@ i{font-style:normal}
 .notes ul{margin-top:12px}
 .notes li{padding:11px 0;border-bottom:1px solid var(--filet)}
 .notes li:last-child{border-bottom:0}
-/* Les usages : six photos de la maison, une phrase lisible sous chacune */
-.usages{margin-top:clamp(50px,9vh,110px);padding-top:clamp(30px,5vh,56px);border-top:1.5px solid var(--texte)}
-.usages ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1.4vw,20px);margin-top:clamp(24px,4vh,44px)}
-.usages li{position:relative;border-radius:var(--r);overflow:hidden;background:var(--encre);color:var(--marbre)}
-.usages img{width:100%;aspect-ratio:4/3;object-fit:cover;transition:transform 1.2s var(--souple)}
-.usages li:hover img{transform:scale(1.05)}
-.usages p{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:start;padding:clamp(16px,1.6vw,24px);font-family:var(--sans);font-weight:600;font-size:clamp(18px,1.5vw,23px);line-height:1.25}
-.usages b{display:grid;place-items:center;width:1.9em;height:1.9em;border-radius:50%;background:var(--laiton);color:var(--encre);font-weight:800;font-size:.86em;line-height:1;font-feature-settings:"lnum"}
+/* Les usages : un défilé. Une photo plein écran, un numéro, une phrase. On descend, la suivante monte et la recouvre. */
+.defile{margin-top:clamp(50px,9vh,110px);background:var(--encre);color:var(--marbre)}
+.resservez{padding-bottom:0}
+.defile__scene{position:relative;display:grid;gap:10px;padding:10px}
+.defile__vue{position:relative;margin:0;min-height:74svh;border-radius:var(--r-l);overflow:hidden;background:var(--encre)}
+.defile__cadre{position:absolute;inset:0;overflow:hidden}
+.defile__cadre img{width:100%;height:100%;object-fit:cover;object-position:var(--pos,50% 50%)}
+.defile__cadre::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,10,8,.55) 0,rgba(7,10,8,0) 30%,rgba(7,10,8,0) 42%,rgba(7,10,8,.9) 100%)}
+.defile__vue figcaption{position:absolute;left:clamp(20px,5vw,60px);right:clamp(20px,5vw,60px);bottom:clamp(30px,7vh,70px);z-index:1}
+.defile__n{display:inline-block;margin-bottom:14px;padding:7px 14px 6px;border-radius:999px;background:var(--laiton);color:var(--encre);font-weight:800;font-size:17px;line-height:1;font-feature-settings:"lnum"}
+.defile__n i{opacity:.6;margin-left:2px}
+.defile__mot{display:block;font-family:var(--serif);font-weight:900;font-size:clamp(40px,6vw,96px);line-height:.94;letter-spacing:-.03em;text-wrap:balance}
+.defile__sous{display:block;margin-top:14px;font-weight:600;font-size:clamp(18px,1.6vw,24px);line-height:1.25}
+.defile__marque{display:none}
+.defile__fil{display:none}
+/* la version animée, quand le navigateur l'accepte */
+.defile.est-anime{height:calc(100svh + 5 * 80svh)}
+.defile.est-anime .defile__scene{position:sticky;top:0;display:block;height:100svh;padding:0;overflow:hidden}
+.defile.est-anime .defile__vue{position:absolute;inset:0;min-height:0;border-radius:0;clip-path:inset(calc((1 - var(--r,0)) * 100%) 0 0 0)}
+.defile.est-anime .defile__cadre img{transform:translateY(calc(var(--s,0) * -9%)) scale(calc(1.22 - var(--r,0) * .22));will-change:transform}
+.defile.est-anime figcaption>*{opacity:0;transform:translateY(34px);transition:opacity .25s,transform .25s}
+.defile.est-anime .est-la figcaption>*{opacity:1;transform:none;transition:opacity .6s .12s,transform .9s var(--pose) .12s}
+.defile.est-anime .est-la figcaption>*:nth-child(2){transition-delay:.2s}
+.defile.est-anime .est-la figcaption>*:nth-child(3){transition-delay:.3s}
+.defile.est-anime .defile__marque{position:absolute;left:clamp(20px,5vw,60px);top:calc(88px + env(safe-area-inset-top,0px));z-index:3;display:flex;align-items:center;gap:14px;font-weight:700;font-size:15px;letter-spacing:.06em;text-transform:uppercase}
+.defile__marque .logo{width:58px}
+.defile.est-anime .defile__fil{position:absolute;right:clamp(12px,2.4vw,34px);top:50%;z-index:3;display:flex;flex-direction:column;gap:7px;transform:translateY(-50%)}
+.defile__fil i{width:4px;height:30px;border-radius:2px;background:rgba(244,240,232,.32);transition:background .4s,height .5s var(--pose)}
+.defile__fil i.est-la{background:var(--laiton)}
+.defile__fil i.est-ici{height:52px}
+@media (min-width:721px){
+  /* sur grand écran : la photo tient la gauche dans un cadre arrondi, la phrase se pose à droite */
+  .defile.est-anime .defile__cadre{inset:10px auto 10px 10px;width:57%;border-radius:var(--r-xl)}
+  .defile.est-anime .defile__cadre::after{background:linear-gradient(180deg,rgba(7,10,8,.5) 0,rgba(7,10,8,0) 26%)}
+  .defile.est-anime .defile__vue figcaption{left:calc(57% + clamp(40px,5vw,90px));right:clamp(50px,6vw,100px);bottom:auto;top:50%;transform:translateY(-50%)}
+}
+
+/* Ce qui arrive à l'écran monte en place, une fois */
+.a-monter{opacity:0;transform:translateY(34px)}
+.a-monter.est-monte{opacity:1;transform:none;transition:opacity .7s var(--d,0s),transform 1s var(--souple) var(--d,0s)}
 
 /* ───────── 4. Restez. — la Fontaine, puis la Grande Table ───────── */
 .fontaine{display:grid;grid-template-columns:minmax(0,430px) minmax(0,1fr);gap:clamp(26px,6vw,110px);align-items:center;padding:clamp(18px,2.4vw,34px)}
@@ -563,7 +595,6 @@ i{font-style:normal}
   .ile__reserver{display:none}
   .ile__barre{padding:0 8px 0 20px}
   .sortie,.notes{grid-template-columns:minmax(0,1fr)}
-  .usages ol{grid-template-columns:repeat(2,minmax(0,1fr))}
   .feu{grid-template-columns:minmax(0,1fr)}
   .etals__bas{grid-template-columns:minmax(0,1fr)}
   .avis__liste{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -616,11 +647,7 @@ i{font-style:normal}
   .lieux{padding-top:44px;padding-bottom:50px}
   .etals{padding-top:50px}
   .gtable{padding-top:20px}
-  .usages{margin-top:44px}
-  .usages ol{grid-template-columns:minmax(0,1fr);gap:10px}
-  .usages li{display:grid;grid-template-columns:38% minmax(0,1fr);align-items:stretch}
-  .usages img{height:100%;aspect-ratio:1/1}
-  .usages p{align-self:center;padding:14px;font-size:17px;gap:10px}
+
   .grille{margin-top:40px}
   .trio{display:grid;grid-template-columns:62fr 38fr;height:auto;gap:8px;margin-inline:calc(8px - var(--g))}
   .panneau{height:auto}
@@ -683,6 +710,10 @@ i{font-style:normal}
   .chapitre::after{display:none}
   /* la fin de chaque chapitre reste au-dessus de la barre flottante */
   .servez,.resservez,.restez,.revenez{padding-top:54px;padding-bottom:64px}
+  .resservez{padding-bottom:0}
+  .defile__vue figcaption{bottom:104px}
+  .defile__mot{font-size:11.5vw}
+  .defile.est-anime .defile__marque{top:78px}
   .entrez{padding-bottom:0}
   .revenez{padding-bottom:40px}
 }
