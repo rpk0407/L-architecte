@@ -56,7 +56,7 @@ PHOTOS = {
     "crevettes":    ("21-buffet-crevettes",  (0, 0, 1, 1),            1040, {}),
     "plat-wok":     ("21-buffet-crevettes",  (.24, .22, .91, .80),     700, {}),
     "fontaine-fruits": ("22-fontaine-fruits", (0, 0, 1, 1),           1080, {}),
-    "cocktails":    ("23-cocktails",         (0, 0, 1, 1),             900, {}),
+    "cocktails":    ("23-cocktails",         (0, 0, 1, 1),            1220, {}),
     "plat-cocktail": ("24-cocktail-fraise",  (.17, .245, .95, .807),   640, {}),
     # Revenez. — le Cœur
     "coeur":        ("14-cocktail",          (.08, 0, .92, .78),      1024, {}),

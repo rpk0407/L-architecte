@@ -153,9 +153,22 @@
   const affiche = $("[data-affiche]"), volets = $$("[data-volet]"), fils = $$("[data-fil] i"), DUREE_VOLET = 6000;
   let volet = 0, relais = null, auto = !calme;
   const etroit = () => innerWidth <= 720;
+  // une colonne de pastilles rondes, une par image, pour passer de l'une à l'autre
+  const rail = el("div", "affiche__rail"); affiche.append(rail);
+  const pastilles = volets.map((v, i) => {
+    const b = el("button", "", `<img src="${$("img", v).getAttribute("src")}" alt="">`);
+    b.type = "button"; b.setAttribute("aria-label", $(".plaque", v).textContent);
+    b.addEventListener("click", () => montrerVolet(i, true)); rail.append(b); return b;
+  });
+  let sortie;
   function montrerVolet(i, parLaMain) {
-    volet = (i + volets.length) % volets.length;
+    const avant = volet; volet = (i + volets.length) % volets.length;
+    if (avant !== volet) { // l'image qu'on quitte reste dessous, le temps que la nouvelle la recouvre
+      volets.forEach((v) => v.classList.remove("sort")); volets[avant].classList.add("sort");
+      clearTimeout(sortie); sortie = setTimeout(() => volets[avant].classList.remove("sort"), 1300);
+    }
     volets.forEach((v, k) => { v.classList.toggle("est-vu", k === volet); v.setAttribute("aria-pressed", String(k === volet)); });
+    pastilles.forEach((b, k) => b.classList.toggle("est-la", k === volet));
     fils.forEach((f, k) => { f.classList.toggle("fait", k < volet); f.classList.remove("en-cours"); });
     void affiche.offsetWidth; fils[volet].classList.add("en-cours");
     if (parLaMain && !etroit()) auto = false; // sur grand écran, celui qui choisit garde la main
@@ -327,6 +340,8 @@
     assiettes.forEach((b, k) => b.classList.toggle("est-devant", k === i));
     panneau.setAttribute("aria-labelledby", `onglet-${st.id}`);
     $("[data-c-titre]").textContent = st.enseigne; $("[data-c-phrase]").textContent = st.phrase;
+    $("[data-c-rang]").textContent = `${String(i + 1).padStart(2, "0")} / ${String(N).padStart(2, "0")}`;
+    $("[data-c-compris]").textContent = st.id === "bar" ? "Les boissons sont en supplément." : "Compris dans le prix du buffet, à volonté.";
     peindrePlats(); rejouer(panneau, "change");
     const t = onglets.children[i];
     if (onglets.scrollWidth > onglets.clientWidth) onglets.scrollTo({ left: t.offsetLeft - onglets.offsetLeft - 20, behavior: calme ? "auto" : "smooth" });

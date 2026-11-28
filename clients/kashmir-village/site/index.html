@@ -123,7 +123,7 @@
         <span class="plaque">La salle</span>
         <span class="volet__mot">On mange sous les feuilles.</span>
       </button>
-      <button class="volet" type="button" data-volet data-vers="#lieu-treille" style="--pos:50% 55%">
+      <button class="volet" type="button" data-volet data-vers="#lieu-feu" style="--pos:50% 30%">
         <img src="img/cocktails.webp" width="1220" height="1489" alt="Deux cocktails de fruits devant le nom Kashmir Village peint en doré">
         <span class="plaque">Le bar</span>
         <span class="volet__mot">Des cocktails de fruits frais.</span>
@@ -217,9 +217,10 @@
     </div>
   </div>
 
-  <div class="scene etals" id="lieu-etals" data-lieu="Les plats">
+  <div class="scene etals nuit" id="lieu-etals" data-lieu="Les plats">
     <div class="etals__tete wrap">
-      <h3 class="titre">Faites tourner la table. Prenez ce qui vous plaît.</h3>
+      <p class="surtitre">Faites tourner la table</p>
+      <h3 class="titre">La carte du buffet.</h3>
     </div>
     <div class="comptoirs wrap" role="tablist" aria-label="Les comptoirs" data-comptoirs></div>
     <div class="plateau" data-plateau>
@@ -230,9 +231,11 @@
     </div>
     <div class="etals__bas wrap">
       <div class="comptoir" role="tabpanel" id="comptoir" tabindex="0" data-comptoir>
+        <p class="comptoir__rang" data-c-rang></p>
         <h4 class="comptoir__titre" data-c-titre></h4>
         <p class="comptoir__phrase" data-c-phrase></p>
         <ul class="plats" data-plats></ul>
+        <p class="comptoir__compris" data-c-compris></p>
       </div>
       <div class="signee" aria-live="polite">
         <div class="signee__assiette" data-assiette>
@@ -452,6 +455,7 @@
 <!-- La réservation -->
 <dialog class="resa" data-resa aria-labelledby="resa-titre">
   <form class="resa__cadre" method="dialog" novalidate data-resa-form>
+    <div class="resa__photo"><img src="img/table-soir.webp" width="1043" height="1391" alt="La grande table dressée sous la lampe de rotin, contre le mur orangé"></div>
     <header class="resa__tete">
       <p class="resa__etape" data-resa-etape>Étape 1 sur 3</p>
       <h2 id="resa-titre" data-resa-titre>Combien serez-vous&nbsp;?</h2>
