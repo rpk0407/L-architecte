@@ -573,7 +573,7 @@ i{font-style:normal}
 
   /* Entrez : les volets se feuillettent comme des stories, plein écran. Le mot et le prix viennent dessous. */
   .affiche{display:block;position:relative;height:auto;min-height:0;padding:0 0 30px}
-  .affiche__volets{position:relative;display:block;height:calc(100svh - 96px);min-height:440px;margin:8px 8px 0;border-radius:30px;overflow:hidden;background:var(--encre)}
+  .affiche__volets{position:relative;display:block;height:calc(100svh - 204px);min-height:440px;margin:8px 8px 0;border-radius:30px;overflow:hidden;background:var(--encre)}
   .volet{position:absolute;inset:0;border-radius:0;opacity:0;visibility:hidden;transition:opacity .45s,visibility 0s .45s}
   .volet.est-vu{opacity:1;visibility:visible;transition:opacity .45s}
   .volet img{filter:none;object-position:var(--pos-m,var(--pos,50% 50%))}
@@ -595,7 +595,11 @@ i{font-style:normal}
   .banniere{aspect-ratio:4/5;border-radius:30px;margin-inline:calc(8px - var(--g));margin-bottom:34px}
   .banniere img{object-position:47% 50%}
   .banniere__mot{font-size:9.6vw}
-  .lieux{padding-top:50px;padding-bottom:60px}
+  .lieux{padding-top:44px;padding-bottom:50px}
+  .etals{padding-top:50px}
+  .gtable{padding-top:20px}
+  .usages{margin-top:44px}
+  .grille{margin-top:40px}
   .trio{display:grid;grid-template-columns:62fr 38fr;height:auto;gap:8px;margin-inline:calc(8px - var(--g))}
   .panneau{height:auto}
   .panneau--treille{grid-column:1/3;order:-1;border-radius:30px;aspect-ratio:1219/1400}
@@ -651,9 +655,12 @@ i{font-style:normal}
   .barre__tel{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:#1B211D;flex:none}
   .barre__tel svg{fill:var(--marbre)}
   .resa{width:calc(100vw - 16px);margin:8px;height:calc(100dvh - 16px);border-radius:28px}
-  /* un chapitre calé ne remonte plus : sa fin doit rester au-dessus de la barre flottante */
-  .servez,.resservez,.restez,.revenez{padding-bottom:124px}
-  .entrez{padding-bottom:40px}
+  .js .chapitre{position:relative;top:auto!important}
+  .chapitre::after{display:none}
+  /* la fin de chaque chapitre reste au-dessus de la barre flottante */
+  .servez,.resservez,.restez,.revenez{padding-top:54px;padding-bottom:64px}
+  .entrez{padding-bottom:0}
+  .revenez{padding-bottom:40px}
 }
 
 @media (prefers-reduced-motion:reduce){

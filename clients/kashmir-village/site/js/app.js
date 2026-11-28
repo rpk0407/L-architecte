@@ -109,7 +109,8 @@
   let hauts = [];
   function empiler() {
     let y = $("main").offsetTop; hauts = [];
-    chapitres.forEach((c) => { hauts.push(y); y += c.offsetHeight; c.style.top = `${Math.min(0, innerHeight - c.offsetHeight)}px`; });
+    const cale = innerWidth > 720; // sur téléphone, pas de chapitres calés : voir la feuille de style
+    chapitres.forEach((c) => { hauts.push(y); y += c.offsetHeight; c.style.top = cale ? `${Math.min(0, innerHeight - c.offsetHeight)}px` : ""; });
     surDefilement();
   }
   // Un chapitre calé sous un autre n'est plus à sa place d'origine : on calcule où il se trouve vraiment dans la page
