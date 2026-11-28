@@ -192,12 +192,12 @@
   }
 
   /* ───────── L'assiette : ce qu'on prend s'écrit sur son bord, à la suite du nom de la maison ───────── */
-  let choisis = [], tours = 1;
+  let choisis = [], tours = 1, vientDePrendre = false;
   const assiette = $("[data-assiette]"), bord = $("[data-bord]"), ARC = 1340;
   const pleine = () => choisis.length >= KV.assiettePleine;
   function prendre(nom) {
     const i = choisis.indexOf(nom);
-    if (i >= 0) choisis.splice(i, 1); else if (!pleine()) choisis.push(nom); else return false;
+    if (i >= 0) choisis.splice(i, 1); else if (!pleine()) { choisis.push(nom); vientDePrendre = true; } else return false;
     peindreAssiette(); navigator.vibrate?.(8); rejouer(assiette, "touche");
     annoncer(pleine() ? "Assiette pleine" : choisis.length ? `Votre assiette · ${choisis.length}` : "Assiette vide");
     return true;
@@ -212,58 +212,115 @@
       : n ? `${n} ${n > 1 ? "choses" : "chose"} dans l’assiette. Il reste de la place.`
       : tours > 1 ? "Une assiette propre. Elle est vide." : "Votre assiette est vide.";
     $("[data-autre-tour]").hidden = !pleine();
-    // tout ce qui peut se prendre reflète l'état de l'assiette
-    $$("[data-prendre]").forEach((b) => {
-      const pris = choisis.includes(b.dataset.prendre);
-      b.setAttribute("aria-pressed", String(pris)); b.disabled = pleine() && !pris;
-      const c = $(".plat__case, .demande__case", b); if (c) c.textContent = pris ? "–" : "+";
-    });
-    const pain = $("[data-pain]"), aLePain = choisis.includes(KV.pain);
-    pain.textContent = aLePain ? "Un pain, c’est demandé" : "Demander un pain"; pain.setAttribute("aria-pressed", String(aLePain));
-    pain.disabled = pleine() && !aLePain;
+    const parts = $("[data-parts]");
+    parts.replaceChildren(...choisis.map((nom, k) => {
+      const i = el("i", "part"); i.style.setProperty("--img", `url(${JSON.stringify(new URL(photoDe[nom], document.baseURI).href)})`); i.style.setProperty("--a", `${k * 60}deg`);
+      if (k < n - 1 || !vientDePrendre) i.style.animation = "none"; // seule la part qu'on vient de prendre se pose
+      return i;
+    }));
+    assiette.classList.toggle("a-des-parts", n > 0); vientDePrendre = false;
+    peindrePlats();
   }
-  $("[data-pain]").addEventListener("click", () => prendre(KV.pain));
   $("[data-autre-tour]").addEventListener("click", () => { nouveauTour(); allerA($("#lieu-pile"), 90); });
 
-  /* ───────── Le Feu : on demande, et la photo de ce qu'on a demandé vient devant ───────── */
-  const feuPhotos = $("[data-feu-photos]"), demandes = $("[data-demandes]");
-  function montrerFeu(id) { $$(".panneau", feuPhotos).forEach((p) => p.classList.toggle("est-vu", p.dataset.feu === id)); }
-  KV.feu.forEach((f, i) => {
-    const p = el("button", "panneau" + (i === 2 ? " est-vu" : ""), `<img src="${f.photo}" width="${f.l}" height="${f.h}" loading="lazy" alt="${f.alt}"><span class="plaque">${f.nom}</span>`);
-    p.type = "button"; p.dataset.feu = f.id; p.setAttribute("aria-label", `Voir ${f.nom.toLowerCase()}`);
-    p.addEventListener("click", () => montrerFeu(f.id)); feuPhotos.append(p);
-    const b = el("button", "demande", `<span class="demande__case" aria-hidden="true">+</span><b>${f.nom}</b><span>${f.detail}</span>`);
-    b.type = "button"; b.dataset.prendre = f.nom; b.setAttribute("aria-pressed", "false");
-    b.addEventListener("click", () => { montrerFeu(f.id); prendre(f.nom); });
-    b.addEventListener("pointerenter", () => montrerFeu(f.id));
-    demandes.append(b);
+  /* ───────── La table tournante : une assiette par comptoir. On la tire, on clique, on pousse au clavier. ───────── */
+  const plateau = $("[data-plateau]"), zone = $("[data-assiettes]"), onglets = $("[data-comptoirs]"), panneau = $("[data-comptoir]");
+  const N = KV.stands.length, PAS = 360 / N, photoDe = {};
+  let angle = 0, vitesse = 0, cible = 0, tire = false, enMarche = false, devant = 0, aBouge = false;
+  const assiettes = KV.stands.map((st, i) => {
+    st.plats.forEach((nom) => (photoDe[nom] = st.photo));
+    const b = el("button", "assiette", `<img src="${st.photo}" alt="" draggable="false">`);
+    b.type = "button"; b.tabIndex = -1; b.setAttribute("aria-hidden", "true");
+    b.addEventListener("click", () => { if (!aBouge) aller(i); }); zone.append(b);
+    const t = el("button"); t.type = "button"; t.id = `onglet-${st.id}`; t.textContent = st.enseigne;
+    t.setAttribute("role", "tab"); t.setAttribute("aria-controls", "comptoir");
+    t.addEventListener("click", () => aller(i));
+    t.addEventListener("keydown", (ev) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[ev.key]; if (!d) return; ev.preventDefault(); const k = (i + d + N) % N; aller(k); onglets.children[k].focus(); });
+    onglets.append(t);
+    return b;
   });
-
-  /* ───────── Les Étals : rangés par l'outil qu'on y trouve ───────── */
-  const outils = $("[data-outils]");
-  KV.etals.forEach((e) => {
-    const bloc = el("div", "outil", `<h4>${e.outil}</h4>`), liste = el("ul", "plats");
-    e.plats.forEach((nom) => {
-      const li = el("li"), b = el("button", "plat", `<span class="plat__case" aria-hidden="true">+</span><span class="plat__nom"></span>`);
-      b.type = "button"; b.dataset.prendre = nom; b.setAttribute("aria-pressed", "false"); b.children[1].textContent = nom;
-      b.addEventListener("click", () => prendre(nom));
-      li.append(b); liste.append(li);
+  const norme = (a) => ((a + 180) % 360 + 360) % 360 - 180;
+  function placer() {
+    const rayon = $(".plateau__cercle", plateau).offsetWidth / 2;
+    assiettes.forEach((b, i) => {
+      const phi = norme(i * PAS + angle), rad = (phi * Math.PI) / 180, pres = Math.max(0, Math.cos(rad));
+      const x = rayon * Math.sin(rad), y = rayon * (1 - Math.cos(rad)), s = 0.46 + 0.54 * Math.pow(pres, 2.4);
+      b.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) scale(${s.toFixed(3)}) rotate(${(phi * 0.9).toFixed(2)}deg)`;
+      b.style.zIndex = String(Math.round(pres * 10));
+      b.style.filter = `brightness(${(0.5 + 0.5 * Math.pow(pres, 5)).toFixed(3)})`;
+      b.style.visibility = Math.abs(phi) > 118 ? "hidden" : "visible";
     });
-    bloc.append(liste); outils.append(bloc);
+  }
+  function tic() {
+    if (!tire) {
+      const ecart = cible - angle; vitesse += ecart * 0.085; vitesse *= 0.72; angle += vitesse;
+      if (Math.abs(ecart) < 0.02 && Math.abs(vitesse) < 0.02) { angle = cible; vitesse = 0; enMarche = false; }
+    }
+    placer();
+    const i = ((Math.round(-angle / PAS) % N) + N) % N; if (i !== devant) montrer(i);
+    if (enMarche || tire) requestAnimationFrame(tic);
+  }
+  const lancer = () => { if (!enMarche) { enMarche = true; requestAnimationFrame(tic); } };
+  function aller(i) {
+    i = ((i % N) + N) % N; cible = angle + norme(-i * PAS - angle);
+    if (calme) { angle = cible; placer(); montrer(i); return; }
+    lancer();
+  }
+  $$("[data-tourner]").forEach((b) => b.addEventListener("click", () => aller(devant + +b.dataset.tourner)));
+  let x0 = 0, a0 = 0, xDernier = 0, tDernier = 0;
+  plateau.addEventListener("pointerdown", (ev) => {
+    if (ev.target.closest(".plateau__fleche")) return;
+    tire = true; aBouge = false; x0 = xDernier = ev.clientX; a0 = angle; tDernier = ev.timeStamp; vitesse = 0; plateau.classList.add("se-tire"); lancer();
   });
-  const ligne = $("[data-ligne]");
-  $$("[data-ligne-pas]").forEach((b) => b.addEventListener("click", () => {
-    ligne.scrollBy({ left: +b.dataset.lignePas * Math.min(620, ligne.clientWidth * 0.7), behavior: calme ? "auto" : "smooth" });
-  }));
-
-  let tirX = null, tirG = 0, aTire = false;
-  ligne.addEventListener("pointerdown", (ev) => { if (ev.pointerType !== "mouse") return; tirX = ev.clientX; tirG = ligne.scrollLeft; aTire = false; });
   addEventListener("pointermove", (ev) => {
-    if (tirX == null) return;
-    if (Math.abs(ev.clientX - tirX) > 5) { aTire = true; ligne.classList.add("se-tire"); }
-    if (aTire) ligne.scrollLeft = tirG - (ev.clientX - tirX);
+    if (!tire) return;
+    const dx = ev.clientX - x0, taille = assiettes[0].offsetWidth || 300, rayon = $(".plateau__cercle", plateau).offsetWidth / 2;
+    if (Math.abs(dx) > 6) aBouge = true;
+    angle = a0 + (dx / (taille * 0.8)) * PAS; // tirer d'une largeur d'assiette fait avancer d'un comptoir
+    vitesse = ((ev.clientX - xDernier) / rayon) * 57.3 * (16 / Math.max(1, ev.timeStamp - tDernier));
+    xDernier = ev.clientX; tDernier = ev.timeStamp;
   });
-  addEventListener("pointerup", () => { tirX = null; ligne.classList.remove("se-tire"); });
+  const lacher = () => {
+    if (!tire) return;
+    tire = false; plateau.classList.remove("se-tire");
+    let pas = Math.round((angle + vitesse * 6) / PAS); const depart = Math.round(a0 / PAS), dx = xDernier - x0;
+    if (pas === depart && Math.abs(dx) > 50) pas += Math.sign(dx); // un geste net fait toujours tourner d'un cran
+    cible = pas * PAS; lancer(); setTimeout(() => (aBouge = false), 60);
+  };
+  addEventListener("pointerup", lacher); addEventListener("pointercancel", lacher);
+  let repos;
+  plateau.addEventListener("wheel", (ev) => { // deux doigts sur le pavé tactile, de côté : la table tourne ; de haut en bas, la page défile
+    if (Math.abs(ev.deltaX) <= Math.abs(ev.deltaY)) return;
+    ev.preventDefault(); tire = true; angle -= (ev.deltaX / ((assiettes[0].offsetWidth || 300) * 0.9)) * PAS; lancer();
+    clearTimeout(repos); repos = setTimeout(() => { tire = false; cible = Math.round(angle / PAS) * PAS; lancer(); }, 110);
+  }, { passive: false });
+  panneau.addEventListener("keydown", (ev) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[ev.key]; if (d && ev.target === panneau) { ev.preventDefault(); aller(devant + d); } });
+  function montrer(i) {
+    devant = i; const st = KV.stands[i];
+    [...onglets.children].forEach((t, k) => { t.setAttribute("aria-selected", String(k === i)); t.tabIndex = k === i ? 0 : -1; });
+    assiettes.forEach((b, k) => b.classList.toggle("est-devant", k === i));
+    panneau.setAttribute("aria-labelledby", `onglet-${st.id}`);
+    $("[data-c-titre]").textContent = st.enseigne; $("[data-c-phrase]").textContent = st.phrase;
+    peindrePlats(); rejouer(panneau, "change");
+    const t = onglets.children[i];
+    if (onglets.scrollWidth > onglets.clientWidth) onglets.scrollTo({ left: t.offsetLeft - onglets.offsetLeft - 20, behavior: calme ? "auto" : "smooth" });
+  }
+  function peindrePlats() {
+    $("[data-plats]").replaceChildren(...KV.stands[devant].plats.map((nom) => {
+      const pris = choisis.includes(nom), li = el("li"), b = el("button", "plat", `<span class="plat__case" aria-hidden="true">${pris ? "–" : "+"}</span><span class="plat__nom"></span>`);
+      b.type = "button"; b.setAttribute("aria-pressed", String(pris)); b.disabled = pleine() && !pris; b.children[1].textContent = nom;
+      b.addEventListener("click", () => { prendre(nom); $$("[data-plats] .plat")[KV.stands[devant].plats.indexOf(nom)]?.focus({ preventScroll: true }); });
+      li.append(b); return li;
+    }));
+  }
+
+  /* ───────── Les avis : ce que disent ceux qui sont venus ───────── */
+  $("[data-cinq]").textContent = KV.google.cinqEtoiles.toLocaleString("fr-FR");
+  $("[data-avis-total]").textContent = KV.google.avis.toLocaleString("fr-FR");
+  $("[data-avis]").replaceChildren(...KV.avis.map((a) => {
+    const c = el("figure", "avis__carte", `<blockquote></blockquote><p><b aria-hidden="true">★★★★★</b>Avis Google, ${a.date}</p>`);
+    c.firstChild.textContent = `« ${a.texte} »`; return c;
+  }));
 
   /* ───────── La Pile : chaque tour découvre une assiette de plus. Le prix, lui, ne bouge pas. ───────── */
   const MOTS = ["Faites dix tours. Le prix n’en fait qu’un.", "Deuxième tour. Même prix.", "Toujours le même.", "Vous voyez l’idée.", "On a arrêté de compter.", "Gardez une place pour la Fontaine."];
@@ -360,7 +417,7 @@
   rafraichirIle = () => {
     if (annonce) return ecrireIle(annonce);
     if (table) return ecrireIle(`Table notée · ${table}`);
-    ecrireIle(innerWidth > 720 || !lieu || lieu === "Le Village" ? dernierEtat : `${lieu.replace(", côté sortie", "")} · ${dernierEtat.replace("Ouvert jusqu’à", "jusqu’à")}`);
+    ecrireIle(innerWidth > 720 || !lieu || lieu === "Kashmir Village" ? dernierEtat : `${lieu.replace(", côté sortie", "")} · ${dernierEtat.replace("Ouvert jusqu’à", "jusqu’à")}`);
   };
   function annoncer(texte, duree = 2800) {
     annonce = texte; rafraichirIle();
@@ -393,11 +450,11 @@
 
   /* ───────── Mise en route ───────── */
   peindre(); setInterval(peindre, 60_000);
-  peindreAssiette(); peindrePile(); peindreFontaine(); peindreTable(false);
+  placer(); montrer(0); peindreAssiette(); peindrePile(); peindreFontaine(); peindreTable(false);
   ajuster(); montrerVolet(0);
   document.fonts?.ready.then(() => { ajuster(); document.body.classList.add("est-entre"); });
   setTimeout(() => document.body.classList.add("est-entre"), 1200);
-  let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { ajuster(); empiler(); }, 120); });
+  let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { ajuster(); placer(); empiler(); }, 120); });
   addEventListener("scroll", surDefilement, { passive: true });
   if ("ResizeObserver" in window) { const ro = new ResizeObserver(empiler); chapitres.forEach((c) => ro.observe(c)); }
   empiler();
@@ -405,6 +462,8 @@
   rafraichirIle();
   // Ce qui arrive : une fois, quand on y est
   const aVoir = [...verbes, ...$$("[data-trio], .recit")];
+  // la première fois qu'elle arrive à l'écran, la table fait un tiers de tour et s'arrête
+  if ("IntersectionObserver" in window && !calme) new IntersectionObserver(([e], o) => { if (e.isIntersecting) { angle = cible + PAS * 1.6; lancer(); o.disconnect(); } }, { threshold: 0.35 }).observe(plateau);
   if ("IntersectionObserver" in window) {
     const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("est-pose", "est-vu"); io.unobserve(e.target); } }), { threshold: 0.2 });
     aVoir.forEach((x) => io.observe(x));

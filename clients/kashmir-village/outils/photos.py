@@ -22,7 +22,7 @@ PHOTOS = {
     # Entrez. — l'ouverture (trois images d'illustration), puis le Mur, la Treille, l'Allée
     "mur":          ("20-mur-entree",        (0, .10, .86, 1),        1050, {"clarte": -.18}),
     "mur-nom":      ("20-mur-entree",        (.03, .24, .52, .66),     600, {"clarte": -.18}),
-    "allee":        ("06-allee",             (.52, .06, 1, 1),         586, {"clarte": -.18}),
+    "allee":        ("06-allee",             (.30, .04, 1, 1),         854, {"clarte": -.18}),
     "treille":      ("07-tonnelle",          (0, 0, 1, 1),            1219, {"clarte": -.18}),
     "table-midi":   ("17-naan-brochettes",   (0, .07, 1, .934),       1043, {}),
     "table-soir":   ("18-grande-table-soir", (.07, 0, .925, 1),       1043, {}),
@@ -36,13 +36,20 @@ PHOTOS = {
     "pres":         ("11-tikka-macro",       (.06, .50, .97, .94),     940, {}),
     "pince":        ("09-comptoir-sushi",    (.10, .40, .95, .94),    1036, {}),
     "makis":        ("08-makis-soleil",      (0, .10, 1, .80),        1046, {}),
+    # Les assiettes de la table tournante : l'assiette entière, jamais un gros plan
+    "plat-brochettes": ("17-naan-brochettes", (.20, .366, 1, .884),     720, {}),
+    "plat-sauce":   ("12-butter-chicken",    (0, .272, 1, .928),       720, {}),
+    "plat-pain":    ("17-naan-brochettes",   (.20, 0, .86, .427),      688, {}),
+    "plat-makis":   ("08-makis-soleil",      (.12, .19, .90, .70),     720, {}),
+    "plat-etals":   ("16-buffet-louche",     (0, .30, .72, .94),       720, {}),
+    "plat-dessert": ("13-louche-chocolat",   (.04, .345, 1, 1),        720, {}),
     # Resservez-vous. — la Pile
     "pile":         ("19-naan-pile",         (0, 0, 1, 1),            1220, {}),
     # Restez. — la Fontaine, la Grande Table
     "fontaine":     ("15-fontaine",          (.012, 0, .988, 1),      1190, {}),
     "coulee":       ("13-louche-chocolat",   (0, .06, 1, .972),       1043, {}),
     "tablee":       ("01-tablee",            (0, 0, 1, 1),            2400, {"ia": True}),
-    "tablee-etroit": ("01-tablee",           (.315, 0, .64, 1),        894, {"ia": True}),
+    "tablee-etroit": ("01-tablee",           (.19, 0, .505, 1),        867, {"ia": True}),
     "amis":         ("02-bouchee",           (0, 0, 1, 1),            1448, {"ia": True}),
     "famille":      ("04-famille",           (0, 0, 1, 1),            1161, {"ia": True}),
     # Revenez. — le Cœur

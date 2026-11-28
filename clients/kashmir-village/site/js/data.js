@@ -35,25 +35,26 @@ window.KV = {
   // Combien de choses tiennent dans une assiette avant qu'on vous invite à refaire un tour.
   assiettePleine: 6,
 
-  // Le Feu : ce qui se demande, et la vraie photo où on le voit. Noms donnés d'après la couleur visible
-  // sur les photos de la maison [PHOTO] ; les noms que l'équipe emploie en salle priment. [À CONFIRMER]
-  feu: [
-    { id: "rouge", nom: "La rouge", detail: "Poulet, marinade rouge.", photo: "img/rouge.webp", l: 876, h: 701,
-      alt: "Des brochettes de poulet rouge et jaune sur l’assiette au nom de la maison, vues du dessus" },
-    { id: "jaune", nom: "La jaune", detail: "Poulet, marinade jaune.", photo: "img/jaune.webp", l: 1220, h: 1015,
-      alt: "Deux mains séparent un morceau de poulet jaune de sa pique, au-dessus de l’assiette" },
-    { id: "kebab", nom: "Le kebab", detail: "Haché, moulé sur la pique.", photo: "img/feu.webp", l: 1219, h: 1015,
-      alt: "Une main pose sur le passe une assiette de brochettes et de kebabs, le gril derrière elle" },
+  // La table tournante : une assiette par comptoir, toutes photographiées par la maison [PHOTO].
+  // Noms des plats d'après les photos ou les avis ; liste réelle [À CONFIRMER].
+  stands: [
+    { id: "feu", enseigne: "Le grill", phrase: "Saisi à la braise, à la demande, et servi brûlant.",
+      plats: ["Brochette rouge", "Brochette jaune", "Kebab à la braise"], photo: "img/plat-brochettes.webp" },
+    { id: "sauces", enseigne: "Les plats en sauce", phrase: "Mijotés, gardés bien chauds. On se sert à la louche.",
+      plats: ["Poulet, sauce orangée", "Poulet aux poivrons", "Curry doux", "Boulettes en sauce"], photo: "img/plat-sauce.webp" },
+    { id: "four", enseigne: "Le four", phrase: "Le pain sort gonflé du four, taché de brun. Un par convive.",
+      plats: ["Pain nature", "Pain au fromage"], photo: "img/plat-pain.webp" },
+    { id: "froid", enseigne: "Le frais", phrase: "Makis, salades, entrées fraîches : de quoi commencer léger.",
+      plats: ["Makis", "Californias", "Houmous", "Taboulé au persil"], photo: "img/plat-makis.webp" },
+    { id: "comptoir", enseigne: "Le comptoir chaud", phrase: "Tout le long du buffet, regarni pendant tout le service.",
+      plats: ["Samoussas", "Nems", "Beignets de légumes"], photo: "img/plat-etals.webp" },
+    { id: "douceurs", enseigne: "Les desserts", phrase: "Une fontaine de chocolat, de la glace à l’italienne, des gâteaux.",
+      plats: ["Fontaine de chocolat", "Glace à l’italienne", "Petits gâteaux"], photo: "img/plat-dessert.webp" },
   ],
-  pain: "Pain du Four",
 
-  // Les Étals, rangés par l'outil qu'on y trouve, pas par pays. Plats visibles sur les photos [PHOTO]
-  // ou cités par les clients ; liste réelle [À CONFIRMER].
-  etals: [
-    { outil: "À la louche", plats: ["Poulet aux poivrons", "Poulet, sauce orangée", "Curry doux", "Boulettes en sauce"] },
-    { outil: "À la pince", plats: ["Makis", "Californias", "Samoussas", "Nems", "Beignets de légumes"] },
-    { outil: "À la cuillère", plats: ["Houmous", "Taboulé au persil", "Pois chiches en salade"] },
-  ],
+  // Google, d'après un agrégateur consulté le 28/11/2026 : 2 825 avis, dont 1 387 à cinq étoiles (moyenne 3,8).
+  // À revérifier sur la fiche Google avant publication. [À CONFIRMER]
+  google: { avis: 2825, cinqEtoiles: 1387 },
 
   // Avis Google relevés via un agrégateur : à revérifier sur la fiche Google avant publication. [À CONFIRMER]
   avis: [
