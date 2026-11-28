@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kashmir Village — Servez-vous. Buffet-grill à Marseille</title>
+<meta name="description" content="Kashmir Village, buffet-grill à Marseille La Valentine. Un grill à la braise, les cuisines du monde, un seul prix. Ouvert tous les jours, midi et soir.">
+<meta name="theme-color" content="#0B2A20">
+<meta property="og:title" content="Kashmir Village — Servez-vous.">
+<meta property="og:description" content="Buffet-grill à Marseille La Valentine. Ouvert tous les jours, midi et soir.">
+<meta property="og:type" content="restaurant">
+<meta property="og:locale" content="fr_FR">
+<link rel="preload" href="fonts/bodoni-moda-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/anek-latin-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+<script>document.documentElement.classList.add('js');</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Restaurant","name":"Kashmir Village",
+ "address":{"@type":"PostalAddress","streetAddress":"252 route des Trois Lucs à la Valentine","postalCode":"13011","addressLocality":"Marseille","addressCountry":"FR"},
+ "telephone":"+33491913417","servesCuisine":["Grillades","Cuisines du monde"],"acceptsReservations":true,
+ "openingHoursSpecification":[
+  {"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],"opens":"11:45","closes":"15:00"},
+  {"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],"opens":"18:30","closes":"23:00"}]}
+</script>
+</head>
+<body>
+
+<a class="skip" href="#servez-vous">Aller au contenu</a>
+
+<header class="top" data-top>
+  <a class="marque" href="#entrez" aria-label="Kashmir Village, retour en haut">
+    <span class="marque__l"><i>K</i><i>A</i><i>S</i><i>H</i><i>M</i><i>I</i><i>R</i></span>
+    <span class="marque__l"><i>V</i><i>I</i><i>L</i><i>L</i><i>A</i><i>G</i><i>E</i></span>
+  </a>
+  <nav class="verbes-nav" aria-label="Le parcours">
+    <a href="#entrez">Entrez</a>
+    <a href="#servez-vous">Servez-vous</a>
+    <a href="#resservez-vous">Resservez-vous</a>
+    <a href="#restez">Restez</a>
+    <a href="#revenez">Revenez</a>
+  </nav>
+  <p class="etat"><i class="pt"></i><span data-etat-texte>Ouvert tous les jours</span></p>
+  <button class="btn btn--clair" type="button" data-reserver>Réserver</button>
+</header>
+
+<main>
+
+<!-- 1. Entrez. -->
+<section class="chapitre entrez" id="entrez" aria-labelledby="v-entrez">
+  <div class="entrez__infos">
+    <p class="entrez__chapo">Buffet-grill à la Valentine, Marseille. Un grill à la braise, un four en terre, les cuisines du monde le long d’un même comptoir.</p>
+    <dl class="fiche">
+      <div><dt data-jour>Aujourd’hui</dt><dd data-etat-texte>Ouvert tous les jours</dd></div>
+      <div>
+        <dt>
+          <span class="choix" role="group" aria-label="Choisir le service">
+            <button type="button" data-service-btn="midi" aria-pressed="false">Midi</button><button type="button" data-service-btn="soir" aria-pressed="true">Soir</button>
+          </span>
+        </dt>
+        <dd><b data-prix-adulte>—</b> par adulte</dd>
+      </div>
+      <div><dt>Enfants</dt><dd><b data-prix-enfant>—</b>, offert avant 3 ans</dd></div>
+    </dl>
+    <div class="entrez__actions">
+      <button class="btn btn--clair btn--grand" type="button" data-reserver>Réserver une table</button>
+      <a class="tel" href="tel:+33491913417">04&nbsp;91&nbsp;91&nbsp;34&nbsp;17</a>
+    </div>
+  </div>
+  <figure class="entrez__photo">
+    <img src="img/salle.jpg" width="965" height="1288" alt="La salle : une longue table de marbre dressée, des banquettes de velours vert, un plafond de fleurs" fetchpriority="high">
+  </figure>
+  <h1 class="verbe" id="v-entrez" data-verbe><span>Entrez.</span></h1>
+</section>
+
+<!-- 2. Servez-vous. -->
+<section class="chapitre servez" id="servez-vous" aria-labelledby="v-servez">
+  <h2 class="verbe" id="v-servez" data-verbe><span>Servez-</span><span>vous.</span></h2>
+  <p class="chapitre__chapo wrap">Personne ne décide à votre place. Faites tourner la table, prenez ce qui vous plaît.</p>
+
+  <div class="comptoirs wrap" role="tablist" aria-label="Les comptoirs" data-comptoirs></div>
+
+  <div class="plateau" data-plateau>
+    <div class="plateau__cercle" aria-hidden="true"></div>
+    <div class="plateau__assiettes" data-assiettes></div>
+    <svg class="bord" viewBox="0 0 600 600" aria-hidden="true">
+      <defs><path id="bord-cercle" d="M300,300 m-282,0 a282,282 0 1,1 564,0 a282,282 0 1,1 -564,0"/></defs>
+      <text><textPath href="#bord-cercle" data-bord></textPath></text>
+    </svg>
+    <button class="plateau__fleche plateau__fleche--g" type="button" data-tourner="-1" aria-label="Comptoir précédent">←</button>
+    <button class="plateau__fleche plateau__fleche--d" type="button" data-tourner="1" aria-label="Comptoir suivant">→</button>
+
+    <div class="comptoir" role="tabpanel" id="comptoir" tabindex="0" data-comptoir>
+      <h3 class="comptoir__titre" data-c-titre></h3>
+      <p class="comptoir__phrase" data-c-phrase></p>
+      <ul class="plats" data-plats></ul>
+      <p class="comptoir__note" data-c-note></p>
+    </div>
+  </div>
+
+  <div class="monassiette wrap" aria-live="polite">
+    <p class="monassiette__texte" data-compte></p>
+    <button class="btn btn--clair" type="button" data-suivante hidden>Prendre une assiette propre</button>
+  </div>
+</section>
+
+<!-- 3. Resservez-vous. -->
+<section class="chapitre resservez" id="resservez-vous" aria-labelledby="v-resservez">
+  <h2 class="verbe" id="v-resservez" data-verbe><span>Resservez-</span><span>vous.</span></h2>
+
+  <div class="preuve wrap">
+    <div class="preuve__pile">
+      <div class="pile" data-pile aria-hidden="true"></div>
+      <p class="preuve__rang" data-rang>Première assiette</p>
+      <button class="btn btn--sombre" type="button" data-encore>Encore une assiette</button>
+    </div>
+    <div class="preuve__prix">
+      <p class="preuve__quand"><span data-prix-quand>Ce soir</span>
+        <span class="choix" role="group" aria-label="Choisir le service">
+          <button type="button" data-service-btn="midi" aria-pressed="false">Midi</button><button type="button" data-service-btn="soir" aria-pressed="true">Soir</button>
+        </span>
+      </p>
+      <p class="preuve__montant" data-montant>—</p>
+      <p class="preuve__mot" data-preuve-mot>Le prix de la première.</p>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <table class="grille">
+      <caption class="sr">Prix du buffet par adulte selon le jour et le service</caption>
+      <thead><tr><td></td><th scope="col">Du lundi au vendredi</th><th scope="col">Samedi et dimanche</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Midi <small>11h45 – 15h</small></th><td data-cellule="semaine-midi">—</td><td data-cellule="weekend-midi">—</td></tr>
+        <tr><th scope="row">Soir <small>18h30 – 23h</small></th><td data-cellule="semaine-soir">—</td><td data-cellule="weekend-soir">—</td></tr>
+      </tbody>
+    </table>
+    <div class="notes">
+      <div><h3>Compris</h3><ul><li>Tous les comptoirs, autant de fois que vous voulez</li><li>Les grillades saisies à la commande</li><li>Un pain par convive, sorti du four</li></ul></div>
+      <div><h3>En supplément</h3><ul><li>Les boissons</li><li>Les pains supplémentaires</li></ul></div>
+      <div><h3>Les enfants</h3><ul><li>Tarif enfant, <span data-prix-enfant>—</span></li><li>Offert avant 3 ans</li></ul></div>
+    </div>
+    <p class="regle">Une seule demande : de petites assiettes, et ce qui est pris est mangé. Le buffet se déguste sur place.</p>
+  </div>
+</section>
+
+<!-- 4. Restez. -->
+<section class="chapitre restez" id="restez" aria-labelledby="v-restez">
+  <h2 class="verbe" id="v-restez" data-verbe><span>Restez.</span></h2>
+  <p class="chapitre__chapo wrap">Derrière la façade de bois, une grande salle climatisée. Des banquettes de velours, des tables de marbre cerclées de laiton, et une longue table pour vingt.</p>
+
+  <div class="lieu">
+    <figure class="lieu__photo lieu__photo--gauche"><img src="img/facade.jpg" width="985" height="1400" loading="lazy" alt="La façade de bois sombre du restaurant, l’enseigne Kashmir Village au-dessus de l’entrée"></figure>
+    <div class="lieu__texte">
+      <p class="lieu__legende">La façade, au 252 route des Trois Lucs.</p>
+      <ul class="faits">
+        <li>Salle climatisée</li><li>Accessible aux personnes à mobilité réduite</li><li>Wi-Fi</li><li>Privatisation sur demande</li>
+        <li>Carte bancaire, sans contact, espèces, titres-restaurant, chèques-vacances</li>
+      </ul>
+    </div>
+  </div>
+  <div class="lieu lieu--inverse">
+    <ul class="occasions">
+      <li><button type="button" data-reserver data-preset='{"adultes":2,"enfants":2}'><b>En famille</b><span>Tarif enfant, offert avant 3 ans, une fontaine de chocolat au dessert.</span></button></li>
+      <li><button type="button" data-reserver data-preset='{"adultes":6,"service":"midi"}'><b>Entre collègues</b><span>Le midi en semaine, au prix le plus doux. Personne n’attend son plat.</span></button></li>
+      <li><button type="button" data-reserver data-preset='{"adultes":12,"service":"soir","anniversaire":true}'><b>Pour un anniversaire</b><span>La longue table reçoit jusqu’à vingt convives. Dites-le à la réservation.</span></button></li>
+      <li><a href="tel:+33491913417"><b>Pour tout privatiser</b><span>Au-delà de vingt convives, un appel suffit : 04&nbsp;91&nbsp;91&nbsp;34&nbsp;17.</span></a></li>
+    </ul>
+    <figure class="lieu__photo lieu__photo--droite"><img src="img/buffet.jpg" width="927" height="908" loading="lazy" alt="Le long comptoir blanc du buffet, le grill au fond de la salle"></figure>
+  </div>
+</section>
+
+<!-- 5. Revenez. -->
+<section class="chapitre revenez" id="revenez" aria-labelledby="v-revenez">
+  <h2 class="verbe" id="v-revenez" data-verbe><span>Revenez.</span></h2>
+  <div class="revenez__grille wrap">
+    <div>
+      <p class="adresse">252 route des Trois Lucs<br>à la Valentine<br>13011 Marseille</p>
+      <p class="revenez__texte">Dans la zone commerciale de la Valentine. Sortie La Valentine depuis l’A50.</p>
+      <div class="revenez__actions">
+        <button class="btn btn--sombre btn--grand" type="button" data-reserver>Réserver une table</button>
+        <a class="btn btn--sombre-filet btn--grand" href="https://maps.app.goo.gl/EXqF7v6ve6XKN3Y3A" target="_blank" rel="noopener">Ouvrir l’itinéraire</a>
+      </div>
+      <a class="tel tel--grand" href="tel:+33491913417">04&nbsp;91&nbsp;91&nbsp;34&nbsp;17</a>
+    </div>
+    <div>
+      <dl class="horaires">
+        <dt>Tous les jours</dt>
+        <dd><span>Midi</span><span>11h45 – 15h</span></dd>
+        <dd><span>Soir</span><span>18h30 – 23h</span></dd>
+      </dl>
+      <div class="faq">
+        <details><summary>Faut-il réserver ?</summary><p>Le week-end, la salle se remplit vite : réservez. En ligne jusqu’à vingt personnes, par téléphone au-delà.</p></details>
+        <details><summary>Les boissons sont-elles comprises ?</summary><p>Non. Le prix couvre tous les comptoirs, les grillades et un pain par convive. Les boissons sont à la carte.</p></details>
+        <details><summary>Peut-on emporter ce qu’on n’a pas fini ?</summary><p>Le buffet se déguste sur place. Prenez de petites assiettes, et revenez.</p></details>
+        <details><summary>La salle est-elle accessible en fauteuil roulant ?</summary><p>Oui. Précisez-le à la réservation, nous choisirons la table en conséquence.</p></details>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="pied">
+  <div class="wrap pied__grille">
+    <p class="marque marque--pied" aria-label="Kashmir Village">
+      <span class="marque__l"><i>K</i><i>A</i><i>S</i><i>H</i><i>M</i><i>I</i><i>R</i></span>
+      <span class="marque__l"><i>V</i><i>I</i><i>L</i><i>L</i><i>A</i><i>G</i><i>E</i></span>
+    </p>
+    <ul>
+      <li><a href="https://www.instagram.com/kashmir.village/" target="_blank" rel="noopener">Instagram</a></li>
+      <li><a href="https://www.facebook.com/kashmirvillage/" target="_blank" rel="noopener">Facebook</a></li>
+      <li><a href="#revenez">Mentions légales</a></li>
+      <li><a href="#revenez">Allergènes et origine des viandes</a></li>
+    </ul>
+    <p class="pied__maquette">Maquette de travail. Prix, liste des plats et certaines informations pratiques à confirmer avec le restaurant.</p>
+  </div>
+</footer>
+
+<!-- Barre fixe sur téléphone -->
+<div class="barre" data-barre>
+  <p class="barre__info"><i class="pt"></i><span data-barre-texte>Ouvert tous les jours</span></p>
+  <a class="barre__tel" href="tel:+33491913417" aria-label="Appeler le restaurant">
+    <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M6.6 10.800c1.400 2.800 3.800 5.100 6.600 6.600l2.200-2.200c.300-.300.700-.400 1-.200 1.100.400 2.300.600 3.600.600.600 0 1 .400 1 1V20c0 .600-.400 1-1 1C10.600 21 3 13.400 3 4c0-.600.400-1 1-1h3.500c.600 0 1 .400 1 1 0 1.300.200 2.500.600 3.600.100.300 0 .700-.200 1z"/></svg>
+  </a>
+  <button class="btn btn--clair" type="button" data-reserver>Réserver</button>
+</div>
+
+<!-- La réservation -->
+<dialog class="resa" data-resa aria-labelledby="resa-titre">
+  <form class="resa__cadre" method="dialog" novalidate data-resa-form>
+    <header class="resa__tete">
+      <p class="resa__etape" data-resa-etape>Étape 1 sur 3</p>
+      <h2 id="resa-titre" data-resa-titre>Combien serez-vous ?</h2>
+      <button class="resa__fermer" type="button" data-resa-fermer aria-label="Fermer la réservation">×</button>
+    </header>
+    <div class="resa__corps" data-resa-corps></div>
+    <footer class="resa__pied">
+      <div class="ticket" data-ticket aria-live="polite"></div>
+      <div class="resa__boutons">
+        <button class="btn btn--sombre-filet" type="button" data-resa-retour hidden>Retour</button>
+        <button class="btn btn--sombre btn--grand" type="button" data-resa-suite>Continuer <span aria-hidden="true">→</span></button>
+      </div>
+      <p class="resa__maquette" data-resa-maquette>Maquette : aucune réservation n’est transmise au restaurant.</p>
+    </footer>
+  </form>
+</dialog>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script src="js/reservation.js"></script>
+</body>
+</html>
