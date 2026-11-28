@@ -12,8 +12,7 @@
 <meta property="og:locale" content="fr_FR">
 <link rel="preload" href="fonts/bodoni-moda-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/anek-latin-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="img/tablee.webp" as="image" type="image/webp" media="(min-width:721px)">
-<link rel="preload" href="img/tablee-etroit.webp" as="image" type="image/webp" media="(max-width:720px)">
+<link rel="preload" href="img/amis.webp" as="image" type="image/webp">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2397502F'/%3E%3Crect x='22' y='22' width='20' height='20' rx='3' fill='%23F4F0E8'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/style.css">
 <script>document.documentElement.classList.add('js');</script>
@@ -91,34 +90,51 @@
 <!-- ═════════ 1. Entrez. — le Mur, l'Allée, la Treille ═════════ -->
 <section class="chapitre entrez" id="entrez" aria-labelledby="v-entrez">
 
-  <!-- Le Mur : la terre cuite et la dorure de l'entrée. Le point d'« Entrez. » est un trou dans le Mur : on voit la salle au travers,
-       et il s'agrandit quand on avance, jusqu'à ce qu'on soit passé de l'autre côté. -->
-  <div class="seuil" id="lieu-mur" data-lieu="Le Mur" data-seuil>
-    <div class="seuil__scene">
-      <div class="seuil__salle" data-salle>
-        <picture>
-          <source media="(max-width:720px)" srcset="img/tablee-etroit.webp" width="894" height="1536">
-          <img src="img/tablee.webp" width="2400" height="1340" fetchpriority="high" alt="Une tablée au Village : on rit, les mains se tendent vers le pain, les grillades et les plats en sauce posés sur le marbre">
-        </picture>
-        <p class="seuil__dedans" data-dedans><span>Dehors, la zone commerciale.</span> <span>Dedans, le Village.</span></p>
-        <p class="seuil__ia">Image d’illustration, générée par IA</p>
-      </div>
-      <div class="seuil__mur terre" data-mur>
-        <p class="seuil__mot">Marseille compte 111&nbsp;quartiers.<br>Celui-ci tient sous une treille.</p>
-        <h1 class="verbe" id="v-entrez" data-verbe><button type="button" data-ordre="entrez" aria-label="Entrez." title="Passer le Mur"><span>Entrez</span></button></h1>
-        <button class="seuil__point" type="button" data-point data-ordre="entrez" aria-label="Regarder par le point, et entrer"></button>
-        <div class="seuil__prix">
-          <p class="seuil__heure">
-            <span class="choix" role="group" aria-label="Choisir le service">
-              <button type="button" data-service-btn="midi" aria-pressed="false">Midi</button><button type="button" data-service-btn="soir" aria-pressed="true">Soir</button>
-            </span>
-            <span class="seuil__lumiere"><span class="de-midi">L’heure des ombres</span><span class="de-soir">L’heure des lampes</span></span>
-          </p>
-          <p class="seuil__montant"><b data-prix-adulte>—</b> <span>par adulte, tout le buffet.<br><span data-etat-texte>Ouvert tous les jours</span>.</span></p>
-          <div class="seuil__actions">
-            <button class="btn btn--clair btn--grand" type="button" data-reserver>Réserver une table</button>
-            <a class="tel" href="tel:+33491913417">04&nbsp;91&nbsp;91&nbsp;34&nbsp;17</a>
-          </div>
+  <!-- L'ouverture : cinq volets, cinq raisons de venir. Celui qu'on choisit s'ouvre ; sur téléphone, on les feuillette du pouce. -->
+  <div class="affiche" id="lieu-mur" data-lieu="Le Village" data-affiche>
+    <div class="affiche__volets" role="group" aria-label="Le Village en cinq images">
+      <button class="volet est-vu" type="button" data-volet data-vers="#recit-amis" style="--pos:44% 50%;--pos-m:57% 50%">
+        <img src="img/amis.webp" width="1448" height="1034" fetchpriority="high" alt="Deux amies rient à table ; l’une fait goûter une bouchée à l’autre">
+        <span class="plaque">Entre amis</span>
+        <span class="volet__mot">«&nbsp;Goûte ça.&nbsp;»</span>
+        <span class="volet__ia">Illustration générée par IA</span>
+      </button>
+      <button class="volet" type="button" data-volet data-vers="#lieu-feu" style="--pos:60% 62%">
+        <img src="img/table-midi.webp" width="1043" height="1392" alt="Un pain sorti du four, des brochettes rouges et jaunes sur l’assiette au nom de la maison, l’ombre des feuilles sur la nappe">
+        <span class="plaque">La table</span>
+        <span class="volet__mot">On ne commande pas. On se lève.</span>
+      </button>
+      <button class="volet" type="button" data-volet data-vers="#lieu-fontaine" style="--pos:40% 40%">
+        <img src="img/fontaine.webp" width="1190" height="1587" alt="La fontaine de chocolat ; une main approche une crêpe pliée du chocolat qui coule">
+        <span class="plaque">Le dessert</span>
+        <span class="volet__mot">On finit à la Fontaine.</span>
+      </button>
+      <button class="volet" type="button" data-volet data-vers="#lieu-treille" style="--pos:50% 62%">
+        <img src="img/treille.webp" width="1219" height="1609" alt="La salle : un plafond de lattes d’où pendent lierre et feuilles orangées, des tables de marbre, des fauteuils de velours vert">
+        <span class="plaque">Le lieu</span>
+        <span class="volet__mot">Votre table est sous la Treille.</span>
+      </button>
+      <button class="volet" type="button" data-volet data-vers="#recit-famille" style="--pos:58% 46%">
+        <img src="img/famille.webp" width="1161" height="1355" alt="Une famille de quatre attablée dans la lumière du soir : les parents trinquent, les enfants rient">
+        <span class="plaque">En famille</span>
+        <span class="volet__mot">Les enfants partent devant.</span>
+        <span class="volet__ia">Illustration générée par IA</span>
+      </button>
+    </div>
+    <div class="affiche__fil" data-fil aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="affiche__bas">
+      <h1 class="verbe" id="v-entrez" data-verbe><button type="button" data-ordre="entrez" aria-label="Entrez." title="Entrer"><span>Entrez<i class="point" style="--img:url(../img/signee.webp);--pos:46% 60%"></i></span></button></h1>
+      <div class="affiche__prix">
+        <p class="affiche__heure">
+          <span class="choix" role="group" aria-label="Choisir le service">
+            <button type="button" data-service-btn="midi" aria-pressed="false">Midi</button><button type="button" data-service-btn="soir" aria-pressed="true">Soir</button>
+          </span>
+          <span class="affiche__lumiere"><span class="de-midi">L’heure des ombres</span><span class="de-soir">L’heure des lampes</span></span>
+        </p>
+        <p class="affiche__montant"><b data-prix-adulte>—</b> <span>par adulte, tout le buffet.<br><span data-etat-texte>Ouvert tous les jours</span>.</span></p>
+        <div class="affiche__actions">
+          <button class="btn btn--plein btn--grand" type="button" data-reserver>Réserver une table</button>
+          <a class="tel" href="tel:+33491913417">04&nbsp;91&nbsp;91&nbsp;34&nbsp;17</a>
         </div>
       </div>
     </div>
@@ -160,7 +176,7 @@
   <div class="recit wrap" id="recit-amis">
     <figure class="recit__photo" data-derive>
       <img src="img/amis.webp" width="1448" height="1034" loading="lazy" alt="Deux amies rient à table ; l’une tend sa fourchette pour faire goûter une bouchée à l’autre">
-      <figcaption class="ia">Image d’illustration, générée par IA</figcaption>
+      <figcaption class="ia">Illustration générée par IA</figcaption>
     </figure>
     <div class="recit__texte">
       <p class="plaque plaque--pose">Entre amis</p>
@@ -264,7 +280,7 @@
   <div class="recit recit--inverse wrap" id="recit-famille">
     <figure class="recit__photo recit__photo--haute" data-derive>
       <img src="img/famille.webp" width="1161" height="1355" loading="lazy" alt="Une famille de quatre attablée dans la lumière du soir : les parents trinquent, les enfants rient">
-      <figcaption class="ia">Image d’illustration, générée par IA</figcaption>
+      <figcaption class="ia">Illustration générée par IA</figcaption>
     </figure>
     <div class="recit__texte">
       <p class="plaque plaque--pose">En famille</p>
@@ -290,6 +306,11 @@
   </div>
 
   <div class="scene gtable wrap" id="lieu-grande-table" data-lieu="La Grande Table">
+    <figure class="banniere" data-derive>
+      <img src="img/tablee.webp" width="2400" height="1340" loading="lazy" alt="Une tablée : on rit, les mains se tendent vers le pain, les grillades et les plats en sauce posés sur le marbre">
+      <figcaption><span class="plaque">La tablée</span><span class="banniere__mot">Plus on est nombreux, plus la table est longue.</span></figcaption>
+      <span class="ia">Illustration générée par IA</span>
+    </figure>
     <div class="tablee__tete">
       <p class="plaque plaque--pose" data-table-plaque>Une table</p>
       <h3 class="titre">À votre tour. Combien serez-vous&nbsp;?</h3>
@@ -371,7 +392,7 @@
       <li><a href="#revenez">Mentions légales</a></li>
       <li><a href="#revenez">Allergènes et origine des viandes</a></li>
     </ul>
-    <p class="pied__maquette">Maquette de travail. Prix, liste des plats et certaines informations pratiques à confirmer avec le restaurant. Les photographies sont celles de la maison ; l’image d’ouverture est une illustration générée par IA, signalée comme telle.</p>
+    <p class="pied__maquette">Maquette de travail. Prix, liste des plats et certaines informations pratiques à confirmer avec le restaurant. Les photographies sont celles de la maison ; trois illustrations générées par IA sont signalées comme telles.</p>
   </div>
 </footer>
 

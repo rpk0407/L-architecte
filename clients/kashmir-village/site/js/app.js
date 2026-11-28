@@ -120,8 +120,9 @@
   const allerA = (cible, marge = 0) => scrollTo({ top: Math.max(0, hautNaturel(cible) - marge), behavior: calme ? "auto" : "smooth" });
   let enAttente = false;
   function surDefilement() {
-    if (!enAttente) { enAttente = true; requestAnimationFrame(() => { enAttente = false; peindreSeuil(); deriver(); }); }
-    barre.classList.toggle("est-la", scrollY > innerHeight * 1.2);
+    if (!enAttente) { enAttente = true; requestAnimationFrame(() => { enAttente = false; deriver(); }); }
+    barre.classList.toggle("est-la", etroit() || scrollY > innerHeight * 0.6);
+    if (auto && scrollY > innerHeight) { auto = false; clearTimeout(relais); affiche.classList.remove("joue"); } // plus personne ne regarde l'ouverture
     let courant = chapitres[0];
     chapitres.forEach((c, i) => {
       if (hauts[i] <= scrollY + innerHeight * 0.5) courant = c;
@@ -147,35 +148,36 @@
     ev.preventDefault(); allerA(but, but.classList.contains("chapitre") || but.id === "lieu-mur" ? 0 : 84);
   });
 
-  /* ───────── Le Mur : le point d'« Entrez. » est un trou. Il s'agrandit quand on avance, et on passe au travers. ───────── */
-  const seuil = $("[data-seuil]"), mur = $("[data-mur]"), salle = $("[data-salle]"), point = $("[data-point]");
-  let trou = null; // la place du point dans la scène, mesurée quand rien n'a bougé
-  function mesurerTrou() {
-    const s = $(".seuil__scene").getBoundingClientRect(), r = point.getBoundingClientRect();
-    trou = { x: r.left - s.left + r.width / 2, y: r.top - s.top + r.height / 2, r: r.width / 2, l: s.width, h: s.height };
-    peindreSeuil();
+  /* ───────── L'ouverture : cinq volets. Ils se relaient seuls ; dès qu'on y touche, c'est la main qui décide. ───────── */
+  const affiche = $("[data-affiche]"), volets = $$("[data-volet]"), fils = $$("[data-fil] i"), DUREE_VOLET = 6000;
+  let volet = 0, relais = null, auto = !calme;
+  const etroit = () => innerWidth <= 720;
+  function montrerVolet(i, parLaMain) {
+    volet = (i + volets.length) % volets.length;
+    volets.forEach((v, k) => { v.classList.toggle("est-vu", k === volet); v.setAttribute("aria-pressed", String(k === volet)); });
+    fils.forEach((f, k) => { f.classList.toggle("fait", k < volet); f.classList.remove("en-cours"); });
+    void affiche.offsetWidth; fils[volet].classList.add("en-cours");
+    if (parLaMain && !etroit()) auto = false; // sur grand écran, celui qui choisit garde la main
+    clearTimeout(relais); affiche.classList.toggle("joue", auto);
+    if (auto) relais = setTimeout(() => montrerVolet(volet + 1), DUREE_VOLET);
   }
-  const adoucir = (t) => t * t * (3 - 2 * t);
-  function peindreSeuil() {
-    if (!trou) return;
-    const r = seuil.getBoundingClientRect(), course = Math.max(1, r.height - innerHeight);
-    const p = calme ? 0 : Math.max(0, Math.min(1, -r.top / course)), e = adoucir(Math.min(1, p / 0.82));
-    const plein = Math.hypot(trou.l, trou.h) / 2 + 4;
-    mur.style.setProperty("--x", `${(trou.x + (trou.l / 2 - trou.x) * e).toFixed(1)}px`);
-    mur.style.setProperty("--y", `${(trou.y + (trou.h / 2 - trou.y) * e).toFixed(1)}px`);
-    mur.style.setProperty("--r", `${(trou.r + (plein - trou.r) * e * e).toFixed(1)}px`);
-    salle.style.setProperty("--p", e.toFixed(3));
-    salle.style.setProperty("--dedans", Math.max(0, Math.min(1, (p - 0.7) / 0.22)).toFixed(3));
-    mur.style.pointerEvents = e > 0.35 ? "none" : "";
-    mur.inert = e > 0.6;
-  }
-  // On regarde par un trou : la vue se décale quand on bouge
-  if (!calme && matchMedia("(hover: hover)").matches) {
-    $(".seuil__scene").addEventListener("pointermove", (ev) => {
-      salle.style.setProperty("--vx", ((ev.clientX / innerWidth) * 2 - 1).toFixed(3));
-      salle.style.setProperty("--vy", ((ev.clientY / innerHeight) * 2 - 1).toFixed(3));
+  affiche.style.setProperty("--duree", `${DUREE_VOLET}ms`);
+  volets.forEach((v, i) => {
+    v.addEventListener("click", (ev) => {
+      if (etroit()) { // comme une story : à droite on avance, au bord gauche on revient
+        const r = v.getBoundingClientRect();
+        return montrerVolet(volet + (ev.clientX - r.left < r.width * 0.3 ? -1 : 1), true);
+      }
+      if (i === volet) return allerA($(v.dataset.vers), 84); // le volet ouvert mène à sa suite, plus bas dans la page
+      montrerVolet(i, true);
     });
-  }
+    v.addEventListener("keydown", (ev) => {
+      const d = { ArrowRight: 1, ArrowLeft: -1 }[ev.key]; if (!d) return;
+      ev.preventDefault(); montrerVolet(volet + d, true); volets[volet].focus();
+    });
+  });
+  // on ne relaie pas ce que personne ne regarde
+  document.addEventListener("visibilitychange", () => { if (document.hidden) clearTimeout(relais); else if (auto) montrerVolet(volet); });
 
   /* ───────── Les photos dérivent un peu dans leur cadre, à mesure qu'elles traversent l'écran ───────── */
   const derives = $$("[data-derive]");
@@ -350,14 +352,14 @@
   }));
 
   /* ───────── L'île : elle dit où l'on est, et ce qu'on vient de faire ───────── */
-  const ile = $("[data-ile]"), ileBouton = $("[data-ile-bouton]"), ileTexte = $("[data-ile-texte]"), volet = $("[data-ile-volet]");
+  const ile = $("[data-ile]"), ileBouton = $("[data-ile-bouton]"), ileTexte = $("[data-ile-texte]"), voletIle = $("[data-ile-volet]");
   const fond = Object.assign(document.createElement("div"), { className: "fond-ile" }); document.body.append(fond);
   let annonce = null, table = null, minuterie;
   function ecrireIle(texte) { if (ileTexte.textContent !== texte) { ileTexte.textContent = texte; rejouer(ileTexte, "change"); } }
   rafraichirIle = () => {
     if (annonce) return ecrireIle(annonce);
     if (table) return ecrireIle(`Table notée · ${table}`);
-    ecrireIle(innerWidth > 720 || !lieu || lieu === "Le Mur" ? dernierEtat : `${lieu.replace(", côté sortie", "")} · ${dernierEtat.replace("Ouvert jusqu’à", "jusqu’à")}`);
+    ecrireIle(innerWidth > 720 || !lieu || lieu === "Le Village" ? dernierEtat : `${lieu.replace(", côté sortie", "")} · ${dernierEtat.replace("Ouvert jusqu’à", "jusqu’à")}`);
   };
   function annoncer(texte, duree = 2800) {
     annonce = texte; rafraichirIle();
@@ -365,17 +367,17 @@
   }
   function ouvrirIle(oui) {
     ile.classList.toggle("est-ouverte", oui); fond.classList.toggle("est-la", oui);
-    ileBouton.setAttribute("aria-expanded", String(oui)); volet.inert = !oui;
+    ileBouton.setAttribute("aria-expanded", String(oui)); voletIle.inert = !oui;
   }
   ileBouton.addEventListener("click", () => ouvrirIle(!ile.classList.contains("est-ouverte")));
   fond.addEventListener("click", () => ouvrirIle(false));
-  volet.addEventListener("click", (ev) => { if (ev.target.closest("a, [data-reserver]")) ouvrirIle(false); });
+  voletIle.addEventListener("click", (ev) => { if (ev.target.closest("a, [data-reserver]")) ouvrirIle(false); });
   addEventListener("keydown", (ev) => { if (ev.key === "Escape") ouvrirIle(false); });
   document.addEventListener("kv:table", (ev) => { table = ev.detail; rafraichirIle(); });
 
   /* ───────── Les verbes obéissent ───────── */
   const ORDRES = {
-    entrez: () => allerA($("#lieu-treille"), innerHeight * 0.55),
+    entrez: () => allerA($("#lieu-treille"), 84),
     servez: () => allerA($("#lieu-feu"), 84),
     resservez: () => { nouveauTour(); const m = $("[data-montant]").getBoundingClientRect(); if (m.top < 60 || m.bottom > innerHeight) allerA($("#lieu-pile"), 90); },
     restez: () => allerA($("#lieu-fontaine"), 84),
@@ -391,10 +393,10 @@
   /* ───────── Mise en route ───────── */
   peindre(); setInterval(peindre, 60_000);
   peindreAssiette(); peindrePile(); peindreFontaine(); peindreTable(false);
-  ajuster(); mesurerTrou();
-  document.fonts?.ready.then(() => { ajuster(); mesurerTrou(); document.body.classList.add("est-entre"); });
+  ajuster(); montrerVolet(0);
+  document.fonts?.ready.then(() => { ajuster(); document.body.classList.add("est-entre"); });
   setTimeout(() => document.body.classList.add("est-entre"), 1200);
-  let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { ajuster(); mesurerTrou(); empiler(); }, 120); });
+  let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { ajuster(); empiler(); }, 120); });
   addEventListener("scroll", surDefilement, { passive: true });
   if ("ResizeObserver" in window) { const ro = new ResizeObserver(empiler); chapitres.forEach((c) => ro.observe(c)); }
   empiler();
