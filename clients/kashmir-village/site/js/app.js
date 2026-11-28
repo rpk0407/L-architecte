@@ -1,11 +1,15 @@
-/* Kashmir Village — Servez-vous.
-   L'heure qu'il est, les cinq verbes, la table tournante, la pile d'assiettes. */
+/* Kashmir Village — le tour du Village.
+   L'heure qu'il est à Marseille, les cinq verbes, les lieux, et les gestes : demander au Feu, longer les Étals,
+   refaire un tour, tendre l'assiette sous la Fontaine, allonger la table.
+   Règle : rien ne bouge parce qu'on a fait défiler. Les choses arrivent une fois, ou répondent à une main. */
 (() => {
   "use strict";
   const KV = window.KV;
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+  const rejouer = (e, classe) => { e.classList.remove(classe); void e.offsetWidth; e.classList.add(classe); };
 
   /* ───────── L'heure à Marseille ───────── */
   const JOURS = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
@@ -18,36 +22,39 @@
   }
   const enMinutes = (hhmm) => { const [h, m] = hhmm.split(":").map(Number); return h * 60 + m; };
   const heure = (hhmm) => { const [h, m] = hhmm.split(":"); return `${+h}h${m === "00" ? "" : m}`; };
-  const euros = (n) => `${n.toFixed(2).replace(".", ",")} €`;
+  const euros = (n) => `${n.toFixed(2).replace(".", ",")} €`;
   const typeJour = (jour) => (KV.tarifs.joursWeekend.includes(jour) ? "weekend" : "semaine");
   const prix = (jour, service) => KV.tarifs[typeJour(jour)][service];
-  const grandPrix = (n) => { const [e, d] = n.toFixed(2).split("."); return `${e}<small>,${d} €</small>`; };
+  const grandPrix = (n) => { const [e, d] = n.toFixed(2).split("."); return `${e}<small>,${d} €</small>`; };
+  const ordinal = (n) => ["Premier", "Deuxième", "Troisième", "Quatrième", "Cinquième", "Sixième", "Septième", "Huitième", "Neuvième", "Dixième"][n - 1] || `${n}ᵉ`;
 
   function etat() {
     const n = maintenant(), s = KV.services;
     const mo = enMinutes(s.midi.ouvre), mf = enMinutes(s.midi.ferme), so = enMinutes(s.soir.ouvre), sf = enMinutes(s.soir.ferme);
     if (n.minutes < mo) return { ouvert: false, service: "midi", texte: `Ouvre à ${heure(s.midi.ouvre)}` };
     if (n.minutes < mf) return { ouvert: true, service: "midi", texte: `Ouvert jusqu’à ${heure(s.midi.ferme)}` };
-    if (n.minutes < so) return { ouvert: false, service: "soir", texte: `Réouvre à ${heure(s.soir.ouvre)}` };
+    if (n.minutes < so) return { ouvert: false, service: "soir", texte: `Le Feu reprend à ${heure(s.soir.ouvre)}` };
     if (n.minutes < sf) return { ouvert: true, service: "soir", texte: `Ouvert jusqu’à ${heure(s.soir.ferme)}` };
     return { ouvert: false, service: "midi", demain: true, texte: `Ouvre demain à ${heure(s.midi.ouvre)}` };
   }
 
-  /* ───────── Midi ou soir : tout ce qui dépend du jour et du service ───────── */
+  /* ───────── Midi ou soir : le prix, et la lumière de toute la page ───────── */
   let service = etat().service, dernierEtat = "", rafraichirIle = null;
   function peindre() {
     const n = maintenant(), e = etat();
     const jour = e.demain ? (n.jour + 1) % 7 : n.jour, p = prix(jour, service);
-    document.documentElement.dataset.ouvert = e.ouvert ? "oui" : "non";
-    document.documentElement.dataset.service = service;
+    const racine = document.documentElement;
+    racine.dataset.ouvert = e.ouvert ? "oui" : "non";
+    racine.dataset.service = service;
+    $('meta[name="theme-color"]').content = "#0B0E0C";
     $$("[data-h]").forEach((dd) => dd.classList.toggle("en-cours", e.ouvert && dd.dataset.h === e.service));
     $$("[data-service-btn]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.serviceBtn === service)));
     const leJour = (e.demain ? "demain, " : "") + new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", weekday: "long", day: "numeric", month: "long" })
       .format(new Date(Date.now() + (e.demain ? 864e5 : 0)));
-    $$("[data-jour]").forEach((el) => (el.textContent = leJour));
-    $$("[data-etat-texte]").forEach((el) => (el.textContent = e.texte));
-    $$("[data-prix-adulte]").forEach((el) => (el.textContent = euros(p)));
-    $$("[data-prix-enfant]").forEach((el) => (el.textContent = euros(KV.tarifs.enfant)));
+    $$("[data-jour]").forEach((x) => (x.textContent = leJour));
+    $$("[data-etat-texte]").forEach((x) => (x.textContent = e.texte));
+    $$("[data-prix-adulte]").forEach((x) => (x.textContent = euros(p)));
+    $$("[data-prix-enfant]").forEach((x) => (x.textContent = euros(KV.tarifs.enfant)));
     dernierEtat = e.texte; rafraichirIle?.();
     $("[data-barre-texte]").textContent = `${euros(prix(jour, e.service))} ${e.demain ? "demain midi" : e.service === "midi" ? "ce midi" : "ce soir"}`;
     $("[data-prix-quand]").textContent = `${e.demain ? "Demain" : "Aujourd’hui"},`;
@@ -59,259 +66,298 @@
         + (ici ? `<span class="ici">${e.demain ? "Demain" : "Aujourd’hui"}</span>` : "") + `<span class="aller">Réserver ${quand}</span></button>`;
       td.classList.toggle("est-ici", ici);
     });
+    peindreCadran(n);
   }
-  $$("[data-service-btn]").forEach((b) => b.addEventListener("click", () => {
-    if (service === b.dataset.serviceBtn) return;
+  // Le cadran : de 11 h à minuit, les deux services en laiton, un point pour l'heure qu'il est
+  function peindreCadran(n) {
+    const c = $("[data-cadran]"), d0 = 11 * 60, d1 = 24 * 60, pc = (m) => `${(Math.max(0, Math.min(1, (m - d0) / (d1 - d0))) * 100).toFixed(2)}%`;
+    if (!c.children.length) {
+      for (const s of [KV.services.midi, KV.services.soir]) {
+        const i = el("i"); i.style.left = pc(enMinutes(s.ouvre)); i.style.width = `calc(${pc(enMinutes(s.ferme))} - ${pc(enMinutes(s.ouvre))})`; c.append(i);
+      }
+      c.append(el("b"));
+    }
+    c.lastElementChild.style.left = pc(n.minutes);
+    c.lastElementChild.hidden = n.minutes < d0;
+  }
+  document.addEventListener("click", (ev) => {
+    const b = ev.target.closest("[data-service-btn]"); if (!b || service === b.dataset.serviceBtn) return;
     service = b.dataset.serviceBtn; peindre();
-    // le prix change en glissant, pas d'un coup
-    $$("[data-montant], [data-prix-adulte]").forEach((el) => { el.classList.remove("roule"); void el.offsetWidth; el.classList.add("roule"); });
-  }));
-  peindre();
-  setInterval(peindre, 60_000);
+    $$("[data-montant], [data-prix-adulte]").forEach((x) => rejouer(x, "roule")); // le prix change en glissant, pas d'un coup
+    annoncer(service === "midi" ? "L’heure des ombres" : "L’heure des lampes");
+  });
 
-  /* ───────── Les verbes : chacun occupe toute la largeur, et se pose en arrivant ───────── */
+  /* ───────── Les verbes : chacun prend toute la place qu'on lui laisse, et se pose en arrivant ───────── */
   const verbes = $$("[data-verbe]");
   function ajuster() {
     for (const v of verbes) {
       v.style.setProperty("--corps", "100px");
       const cs = getComputedStyle(v), dispo = v.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-      const large = Math.max(...$$("span", v).map((s) => s.getBoundingClientRect().width));
-      const enLigne = getComputedStyle($("span", v)).display !== "block";
-      const total = enLigne ? $$("span", v).reduce((a, s) => a + s.getBoundingClientRect().width, 0) : large;
+      const morceaux = $$("span", v), enLigne = getComputedStyle(morceaux[0]).display !== "block";
+      v.style.fontSize = "100px"; // on mesure à corps connu, quelle que soit la limite posée par la feuille de style
+      const larges = morceaux.map((s) => s.getBoundingClientRect().width);
+      v.style.fontSize = "";
+      const total = enLigne ? larges.reduce((a, b) => a + b, 0) : Math.max(...larges);
       v.style.setProperty("--corps", `${Math.floor((dispo / total) * 100 * 0.985)}px`);
     }
   }
-  ajuster();
-  document.fonts?.ready.then(() => { ajuster(); document.body.classList.add("est-entre"); });
-  setTimeout(() => document.body.classList.add("est-entre"), 1200);
-  let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { ajuster(); placer(); }, 120); });
 
-  if ("IntersectionObserver" in window) {
-    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("est-pose", "est-vu"); io.unobserve(e.target); } }), { threshold: 0.25 });
-    [...verbes, ...$$(".lieu")].forEach((el) => io.observe(el));
-  } else [...verbes, ...$$(".lieu")].forEach((el) => el.classList.add("est-pose", "est-vu"));
-
-  /* ───────── Les chapitres glissent les uns sur les autres, comme des feuilles ─────────
-     Chacun défile normalement, se cale quand son bas touche le bas de l'écran,
-     et le suivant vient le recouvrir. */
-  let chapitre = "entrez";
-  const barre = $("[data-barre]"), chapitres = $$(".chapitre"), liens = $$(".verbes-nav a, .ile__verbes a");
+  /* ───────── Les chapitres glissent les uns sur les autres, comme des feuilles ───────── */
+  let lieu = "", chapitre = "entrez";
+  const barre = $("[data-barre]"), chapitres = $$(".chapitre"), lieux = $$("[data-lieu]");
+  const liensVerbes = $$(".verbes-nav a, .plan__verbe"), liensLieux = $$(".plan ol ol a");
   let hauts = [];
   function empiler() {
     let y = $("main").offsetTop; hauts = [];
     chapitres.forEach((c) => { hauts.push(y); y += c.offsetHeight; c.style.top = `${Math.min(0, innerHeight - c.offsetHeight)}px`; });
     surDefilement();
   }
-  const hautNaturel = (el) => hauts[chapitres.indexOf(el)] ?? 0;
+  // Un chapitre calé sous un autre n'est plus à sa place d'origine : on calcule où il se trouve vraiment dans la page
+  function hautNaturel(cible) {
+    const c = cible.closest(".chapitre"); if (!c) return cible.getBoundingClientRect().top + scrollY;
+    return hauts[chapitres.indexOf(c)] + (cible.getBoundingClientRect().top - c.getBoundingClientRect().top);
+  }
+  const allerA = (cible, marge = 0) => scrollTo({ top: Math.max(0, hautNaturel(cible) - marge), behavior: calme ? "auto" : "smooth" });
+  let enAttente = false;
   function surDefilement() {
-    barre.classList.toggle("est-la", scrollY > innerHeight * 0.6);
+    if (!enAttente) { enAttente = true; requestAnimationFrame(() => { enAttente = false; peindreSeuil(); deriver(); }); }
+    barre.classList.toggle("est-la", scrollY > innerHeight * 1.2);
     let courant = chapitres[0];
     chapitres.forEach((c, i) => {
       if (hauts[i] <= scrollY + innerHeight * 0.5) courant = c;
       const suivant = chapitres[i + 1] || $(".pied");
-      const couvert = 1 - suivant.getBoundingClientRect().top / innerHeight; // part de l'écran déjà recouverte
-      c.style.setProperty("--couvert", Math.max(0, Math.min(1, couvert)).toFixed(3));
+      c.style.setProperty("--couvert", Math.max(0, Math.min(1, 1 - suivant.getBoundingClientRect().top / innerHeight)).toFixed(3));
     });
+    let ici = lieux[0];
+    for (const l of lieux) if (l.getBoundingClientRect().top <= innerHeight * 0.55 && chapitres.indexOf(l.closest(".chapitre")) <= chapitres.indexOf(courant)) ici = l;
     if (courant.id !== chapitre) {
       chapitre = courant.id;
-      liens.forEach((a) => a.setAttribute("aria-current", String(a.hash === `#${chapitre}`)));
+      liensVerbes.forEach((a) => a.setAttribute("aria-current", String(a.hash === `#${chapitre}`)));
+    }
+    if (ici.dataset.lieu !== lieu) {
+      lieu = ici.dataset.lieu;
+      liensLieux.forEach((a) => a.setAttribute("aria-current", String(a.hash === `#${ici.id}`)));
+      const plaque = $("[data-plaque]"); plaque.textContent = lieu; rejouer(plaque, "change");
       rafraichirIle?.();
     }
   }
-  addEventListener("scroll", surDefilement, { passive: true });
-  addEventListener("resize", empiler);
-  if ("ResizeObserver" in window) { const ro = new ResizeObserver(empiler); chapitres.forEach((c) => ro.observe(c)); }
-  empiler();
-  liens.forEach((a) => a.setAttribute("aria-current", String(a.hash === "#entrez")));
-  // Un chapitre calé sous un autre n'est plus à sa place d'origine : on y retourne par sa position réelle
   document.addEventListener("click", (ev) => {
     const a = ev.target.closest('a[href^="#"]'); if (!a) return;
-    const but = document.getElementById(a.hash.slice(1)); if (!but || !chapitres.includes(but)) return;
-    ev.preventDefault(); scrollTo({ top: hautNaturel(but), behavior: calme ? "auto" : "smooth" });
+    const but = document.getElementById(a.hash.slice(1)); if (!but || !but.closest(".chapitre")) return;
+    ev.preventDefault(); allerA(but, but.classList.contains("chapitre") || but.id === "lieu-mur" ? 0 : 84);
   });
 
-  /* ───────── La table tournante ───────── */
-  const plateau = $("[data-plateau]"), zone = $("[data-assiettes]"), onglets = $("[data-comptoirs]"), panneau = $("[data-comptoir]");
-  const N = KV.stands.length, PAS = 360 / N;
-  let angle = 0, vitesse = 0, cible = 0, tire = false, enMarche = false, devant = 0;
-  let choisis = [], finies = 0;
-
-  const assiettes = KV.stands.map((s, i) => {
-    const b = document.createElement("button");
-    b.type = "button"; b.className = "assiette"; b.tabIndex = -1; b.setAttribute("aria-hidden", "true");
-    const img = document.createElement("img");
-    img.src = s.photo; img.alt = ""; img.draggable = false;
-    b.append(img); zone.append(b);
-    b.addEventListener("click", () => { if (!aBouge) aller(i); });
-
-    const t = document.createElement("button");
-    t.type = "button"; t.id = `onglet-${s.id}`; t.textContent = s.enseigne;
-    t.setAttribute("role", "tab"); t.setAttribute("aria-controls", "comptoir");
-    t.addEventListener("click", () => aller(i));
-    t.addEventListener("keydown", (ev) => {
-      const d = { ArrowRight: 1, ArrowLeft: -1 }[ev.key]; if (!d) return;
-      ev.preventDefault(); const k = (i + d + N) % N; aller(k); onglets.children[k].focus();
-    });
-    onglets.append(t);
-    return b;
-  });
-
-  const norme = (a) => ((a + 180) % 360 + 360) % 360 - 180;
-  function placer() {
-    const R = parseFloat(getComputedStyle(plateau).getPropertyValue("--R")) || plateau.querySelector(".plateau__cercle").offsetWidth / 2;
-    const rayon = plateau.querySelector(".plateau__cercle").offsetWidth / 2 || R;
-    assiettes.forEach((b, i) => {
-      const phi = norme(i * PAS + angle), rad = (phi * Math.PI) / 180, pres = Math.max(0, Math.cos(rad));
-      const x = rayon * Math.sin(rad), y = rayon * (1 - Math.cos(rad)), s = 0.46 + 0.54 * Math.pow(pres, 2.4);
-      b.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) scale(${s.toFixed(3)}) rotate(${(phi * 0.9).toFixed(2)}deg)`;
-      b.style.zIndex = String(Math.round(pres * 10));
-      b.style.filter = `brightness(${(0.42 + 0.58 * Math.pow(pres, 5)).toFixed(3)})`;
-      b.style.visibility = Math.abs(phi) > 118 ? "hidden" : "visible";
+  /* ───────── Le Mur : le point d'« Entrez. » est un trou. Il s'agrandit quand on avance, et on passe au travers. ───────── */
+  const seuil = $("[data-seuil]"), mur = $("[data-mur]"), salle = $("[data-salle]"), point = $("[data-point]");
+  let trou = null; // la place du point dans la scène, mesurée quand rien n'a bougé
+  function mesurerTrou() {
+    const s = $(".seuil__scene").getBoundingClientRect(), r = point.getBoundingClientRect();
+    trou = { x: r.left - s.left + r.width / 2, y: r.top - s.top + r.height / 2, r: r.width / 2, l: s.width, h: s.height };
+    peindreSeuil();
+  }
+  const adoucir = (t) => t * t * (3 - 2 * t);
+  function peindreSeuil() {
+    if (!trou) return;
+    const r = seuil.getBoundingClientRect(), course = Math.max(1, r.height - innerHeight);
+    const p = calme ? 0 : Math.max(0, Math.min(1, -r.top / course)), e = adoucir(Math.min(1, p / 0.82));
+    const plein = Math.hypot(trou.l, trou.h) / 2 + 4;
+    mur.style.setProperty("--x", `${(trou.x + (trou.l / 2 - trou.x) * e).toFixed(1)}px`);
+    mur.style.setProperty("--y", `${(trou.y + (trou.h / 2 - trou.y) * e).toFixed(1)}px`);
+    mur.style.setProperty("--r", `${(trou.r + (plein - trou.r) * e * e).toFixed(1)}px`);
+    salle.style.setProperty("--p", e.toFixed(3));
+    salle.style.setProperty("--dedans", Math.max(0, Math.min(1, (p - 0.7) / 0.22)).toFixed(3));
+    mur.style.pointerEvents = e > 0.35 ? "none" : "";
+    mur.inert = e > 0.6;
+  }
+  // On regarde par un trou : la vue se décale quand on bouge
+  if (!calme && matchMedia("(hover: hover)").matches) {
+    $(".seuil__scene").addEventListener("pointermove", (ev) => {
+      salle.style.setProperty("--vx", ((ev.clientX / innerWidth) * 2 - 1).toFixed(3));
+      salle.style.setProperty("--vy", ((ev.clientY / innerHeight) * 2 - 1).toFixed(3));
     });
   }
-  function plusProche(i) { // l'angle cible le plus court pour amener le comptoir i devant
-    const voulu = -i * PAS;
-    return angle + norme(voulu - angle);
-  }
-  function tic() {
-    if (!tire) {
-      const ecart = cible - angle;
-      vitesse += ecart * 0.085; vitesse *= 0.72;
-      angle += vitesse;
-      if (Math.abs(ecart) < 0.02 && Math.abs(vitesse) < 0.02) { angle = cible; vitesse = 0; enMarche = false; }
+
+  /* ───────── Les photos dérivent un peu dans leur cadre, à mesure qu'elles traversent l'écran ───────── */
+  const derives = $$("[data-derive]");
+  function deriver() {
+    if (calme) return;
+    for (const d of derives) {
+      const r = d.getBoundingClientRect();
+      if (r.bottom < -80 || r.top > innerHeight + 80) continue;
+      d.style.setProperty("--d", Math.max(-1, Math.min(1, (r.top + r.height / 2 - innerHeight / 2) / innerHeight)).toFixed(3));
     }
-    placer();
-    const i = ((Math.round(-angle / PAS) % N) + N) % N;
-    if (i !== devant) montrer(i);
-    if (enMarche || tire) requestAnimationFrame(tic); else enMarche = false;
-  }
-  function lancer() { if (!enMarche) { enMarche = true; requestAnimationFrame(tic); } }
-  function aller(i) {
-    cible = plusProche(((i % N) + N) % N);
-    if (calme) { angle = cible; placer(); montrer(((i % N) + N) % N); return; }
-    lancer();
-  }
-  $$("[data-tourner]").forEach((b) => b.addEventListener("click", () => aller(devant + +b.dataset.tourner)));
-
-  // On fait tourner la table en la tirant
-  let x0 = 0, a0 = 0, xDernier = 0, tDernier = 0, aBouge = false;
-  plateau.addEventListener("pointerdown", (ev) => {
-    if (ev.target.closest(".comptoir, .plateau__fleche")) return;
-    tire = true; aBouge = false; x0 = xDernier = ev.clientX; a0 = angle; tDernier = ev.timeStamp; vitesse = 0;
-    plateau.classList.add("se-tire"); lancer();
-  });
-  addEventListener("pointermove", (ev) => {
-    if (!tire) return;
-    const dx = ev.clientX - x0, rayon = plateau.querySelector(".plateau__cercle").offsetWidth / 2;
-    if (Math.abs(dx) > 6) aBouge = true;
-    const taille = assiettes[0].offsetWidth || rayon;
-    angle = a0 + (dx / (taille * 0.8)) * PAS; // tirer d'une largeur d'assiette fait avancer d'un comptoir
-    const dt = Math.max(1, ev.timeStamp - tDernier);
-    vitesse = ((ev.clientX - xDernier) / rayon) * 57.3 * (16 / dt);
-    xDernier = ev.clientX; tDernier = ev.timeStamp;
-  });
-  const lacher = () => {
-    if (!tire) return;
-    tire = false; plateau.classList.remove("se-tire");
-    let pas = Math.round((angle + vitesse * 6) / PAS);
-    const depart = Math.round(a0 / PAS), dx = xDernier - x0;
-    if (pas === depart && Math.abs(dx) > 50) pas += Math.sign(dx); // un geste net fait toujours tourner d'un cran
-    cible = pas * PAS;
-    lancer();
-    setTimeout(() => (aBouge = false), 60);
-  };
-  addEventListener("pointerup", lacher); addEventListener("pointercancel", lacher);
-
-  function rejouer(el, classe) { el.classList.remove(classe); void el.offsetWidth; el.classList.add(classe); }
-  function montrer(i) {
-    devant = i; const s = KV.stands[i];
-    [...onglets.children].forEach((t, k) => { t.setAttribute("aria-selected", String(k === i)); t.tabIndex = k === i ? 0 : -1; });
-    assiettes.forEach((b, k) => b.classList.toggle("est-devant", k === i));
-    panneau.setAttribute("aria-labelledby", `onglet-${s.id}`);
-    $("[data-c-titre]").textContent = s.titre;
-    $("[data-c-phrase]").textContent = s.phrase;
-    $("[data-c-note]").textContent = s.note;
-    peindrePlats(); rejouer(panneau, "change");
-    const t = onglets.children[i];
-    if (onglets.scrollWidth > onglets.clientWidth) onglets.scrollTo({ left: t.offsetLeft - onglets.offsetLeft - 20, behavior: calme ? "auto" : "smooth" });
   }
 
-  /* ───────── L'assiette : ce qu'on y met s'inscrit sur le bord ───────── */
-  const bord = $("[data-bord]");
-  function peindrePlats() {
-    const s = KV.stands[devant], plein = choisis.length >= KV.assiettePleine;
-    $("[data-plats]").replaceChildren(...s.plats.map((nom) => {
-      const pris = choisis.includes(nom), li = document.createElement("li"), b = document.createElement("button");
-      b.type = "button"; b.className = "plat"; b.setAttribute("aria-pressed", String(pris)); b.disabled = plein && !pris;
-      b.innerHTML = `<span class="plat__case" aria-hidden="true">${pris ? "–" : "+"}</span><span class="plat__nom"></span><span class="plat__etat">dans l’assiette</span>`;
-      b.children[1].textContent = nom;
-      b.addEventListener("click", () => {
-        pris ? choisis.splice(choisis.indexOf(nom), 1) : choisis.push(nom);
-        peindreAssiette(); peindrePlats(); navigator.vibrate?.(8);
-        rejouer(assiettes[devant], "touche");
-        annoncer(choisis.length >= KV.assiettePleine ? "Assiette pleine" : `Votre assiette · ${choisis.length}`);
-        $("[data-plats]").querySelectorAll(".plat")[s.plats.indexOf(nom)]?.focus({ preventScroll: true });
-      });
-      li.append(b); return li;
-    }));
+  /* ───────── L'assiette : ce qu'on prend s'écrit sur son bord, à la suite du nom de la maison ───────── */
+  let choisis = [], tours = 1;
+  const assiette = $("[data-assiette]"), bord = $("[data-bord]"), ARC = 1340;
+  const pleine = () => choisis.length >= KV.assiettePleine;
+  function prendre(nom) {
+    const i = choisis.indexOf(nom);
+    if (i >= 0) choisis.splice(i, 1); else if (!pleine()) choisis.push(nom); else return false;
+    peindreAssiette(); navigator.vibrate?.(8); rejouer(assiette, "touche");
+    annoncer(pleine() ? "Assiette pleine" : choisis.length ? `Votre assiette · ${choisis.length}` : "Assiette vide");
+    return true;
   }
-  const ordinal = (n) => ["Première", "Deuxième", "Troisième", "Quatrième", "Cinquième", "Sixième", "Septième", "Huitième", "Neuvième", "Dixième"][n - 1] || `${n}ᵉ`;
   function peindreAssiette() {
-    const n = choisis.length, plein = n >= KV.assiettePleine;
-    const base = n ? choisis.join("  ·  ") + "  ·  " : "Servez-vous  ·  ";
-    let texte = base; while (texte.length < 96) texte += base;
-    bord.textContent = texte; bord.setAttribute("textLength", "1760"); bord.setAttribute("lengthAdjust", "spacing");
-    $("[data-compte]").textContent = plein ? "Assiette pleine. Posez-la, prenez-en une autre."
-      : n ? `${ordinal(finies + 1)} assiette : ${n} ${n > 1 ? "choses" : "chose"} dedans.`
-      : finies ? `${ordinal(finies + 1)} assiette. Elle est propre.` : "Votre assiette est vide.";
-    $("[data-suivante]").hidden = !plein;
+    const n = choisis.length;
+    bord.textContent = choisis.join("  ·  ");
+    bord.removeAttribute("textLength");
+    if (n && bord.getComputedTextLength() > ARC) { bord.setAttribute("textLength", ARC); bord.setAttribute("lengthAdjust", "spacingAndGlyphs"); }
+    $("[data-tour]").textContent = `${ordinal(tours)} tour`;
+    $("[data-compte]").textContent = pleine() ? "Assiette pleine. Posez-la, refaites un tour."
+      : n ? `${n} ${n > 1 ? "choses" : "chose"} dans l’assiette. Il reste de la place.`
+      : tours > 1 ? "Une assiette propre. Elle est vide." : "Votre assiette est vide.";
+    $("[data-autre-tour]").hidden = !pleine();
+    // tout ce qui peut se prendre reflète l'état de l'assiette
+    $$("[data-prendre]").forEach((b) => {
+      const pris = choisis.includes(b.dataset.prendre);
+      b.setAttribute("aria-pressed", String(pris)); b.disabled = pleine() && !pris;
+      const c = $(".plat__case, .demande__case", b); if (c) c.textContent = pris ? "–" : "+";
+    });
+    const pain = $("[data-pain]"), aLePain = choisis.includes(KV.pain);
+    pain.textContent = aLePain ? "Un pain, c’est demandé" : "Demander un pain"; pain.setAttribute("aria-pressed", String(aLePain));
+    pain.disabled = pleine() && !aLePain;
   }
-  $("[data-suivante]").addEventListener("click", () => {
-    finies++; choisis = []; passages = Math.max(passages, finies + 1);
-    peindreAssiette(); peindrePlats(); peindrePile(true);
-    annoncer(`${finies} ${finies > 1 ? "assiettes finies" : "assiette finie"} · même prix`);
+  $("[data-pain]").addEventListener("click", () => prendre(KV.pain));
+  $("[data-autre-tour]").addEventListener("click", () => { nouveauTour(); allerA($("#lieu-pile"), 90); });
+
+  /* ───────── Le Feu : on demande, et la photo de ce qu'on a demandé vient devant ───────── */
+  const feuPhotos = $("[data-feu-photos]"), demandes = $("[data-demandes]");
+  function montrerFeu(id) { $$(".panneau", feuPhotos).forEach((p) => p.classList.toggle("est-vu", p.dataset.feu === id)); }
+  KV.feu.forEach((f, i) => {
+    const p = el("button", "panneau" + (i === 2 ? " est-vu" : ""), `<img src="${f.photo}" width="${f.l}" height="${f.h}" loading="lazy" alt="${f.alt}"><span class="plaque">${f.nom}</span>`);
+    p.type = "button"; p.dataset.feu = f.id; p.setAttribute("aria-label", `Voir ${f.nom.toLowerCase()}`);
+    p.addEventListener("click", () => montrerFeu(f.id)); feuPhotos.append(p);
+    const b = el("button", "demande", `<span class="demande__case" aria-hidden="true">+</span><b>${f.nom}</b><span>${f.detail}</span>`);
+    b.type = "button"; b.dataset.prendre = f.nom; b.setAttribute("aria-pressed", "false");
+    b.addEventListener("click", () => { montrerFeu(f.id); prendre(f.nom); });
+    b.addEventListener("pointerenter", () => montrerFeu(f.id));
+    demandes.append(b);
   });
 
-  /* ───────── La pile : les assiettes montent, le prix ne bouge pas ───────── */
-  let passages = 1;
-  const pile = $("[data-pile]");
-  const MOTS = ["Le prix de la première.", "Toujours le même prix.", "Toujours le même.", "Vous voyez l’idée.", "On ne compte pas. Vous non plus.", "Gardez une place pour le chocolat."];
-  function peindrePile(nouvelle) {
-    const vues = Math.min(passages, 14);
-    if (pile.children.length !== vues) {
-      pile.replaceChildren(...Array.from({ length: vues }, () => document.createElement("i")));
-      if (nouvelle && !calme) pile.lastElementChild.classList.add("arrive");
-    }
-    $("[data-rang]").textContent = `${ordinal(passages)} assiette`;
-    $("[data-preuve-mot]").textContent = MOTS[Math.min(passages, MOTS.length) - 1];
+  /* ───────── Les Étals : rangés par l'outil qu'on y trouve ───────── */
+  const outils = $("[data-outils]");
+  KV.etals.forEach((e) => {
+    const bloc = el("div", "outil", `<h4>${e.outil}</h4>`), liste = el("ul", "plats");
+    e.plats.forEach((nom) => {
+      const li = el("li"), b = el("button", "plat", `<span class="plat__case" aria-hidden="true">+</span><span class="plat__nom"></span>`);
+      b.type = "button"; b.dataset.prendre = nom; b.setAttribute("aria-pressed", "false"); b.children[1].textContent = nom;
+      b.addEventListener("click", () => prendre(nom));
+      li.append(b); liste.append(li);
+    });
+    bloc.append(liste); outils.append(bloc);
+  });
+  const ligne = $("[data-ligne]");
+  $$("[data-ligne-pas]").forEach((b) => b.addEventListener("click", () => {
+    ligne.scrollBy({ left: +b.dataset.lignePas * Math.min(620, ligne.clientWidth * 0.7), behavior: calme ? "auto" : "smooth" });
+  }));
+
+  let tirX = null, tirG = 0, aTire = false;
+  ligne.addEventListener("pointerdown", (ev) => { if (ev.pointerType !== "mouse") return; tirX = ev.clientX; tirG = ligne.scrollLeft; aTire = false; });
+  addEventListener("pointermove", (ev) => {
+    if (tirX == null) return;
+    if (Math.abs(ev.clientX - tirX) > 5) { aTire = true; ligne.classList.add("se-tire"); }
+    if (aTire) ligne.scrollLeft = tirG - (ev.clientX - tirX);
+  });
+  addEventListener("pointerup", () => { tirX = null; ligne.classList.remove("se-tire"); });
+
+  /* ───────── La Pile : chaque tour découvre une assiette de plus. Le prix, lui, ne bouge pas. ───────── */
+  const MOTS = ["Faites dix tours. Le prix n’en fait qu’un.", "Deuxième tour. Même prix.", "Toujours le même.", "Vous voyez l’idée.", "On a arrêté de compter.", "Gardez une place pour la Fontaine."];
+  function peindrePile() {
+    $("[data-pile-photo]").style.setProperty("--tour", Math.min(tours - 1, 4));
+    $("[data-rang]").textContent = `${ordinal(tours)} tour`;
+    $("[data-preuve-mot]").textContent = MOTS[Math.min(tours, MOTS.length) - 1];
   }
-  function encore() {
-    passages++; peindrePile(true); navigator.vibrate?.(10);
+  function nouveauTour() {
+    tours++; choisis = []; peindreAssiette(); peindrePile(); navigator.vibrate?.(10);
     rejouer($("[data-montant]"), "refuse"); // le prix fait non de la tête
-    annoncer(`${passages} assiettes · même prix`);
+    annoncer(`${ordinal(tours)} tour · même prix`);
   }
-  $("[data-encore]").addEventListener("click", encore);
-  pile.addEventListener("click", encore);
+  $$("[data-encore]").forEach((b) => b.addEventListener("click", nouveauTour));
 
-  placer(); montrer(0); peindreAssiette(); peindrePile(false);
-  // La première fois qu'elle arrive à l'écran, la table fait un quart de tour et s'arrête
-  if ("IntersectionObserver" in window && !calme) {
-    new IntersectionObserver(([e], o) => { if (e.isIntersecting) { angle = cible + PAS * 1.6; lancer(); o.disconnect(); } }, { threshold: 0.35 }).observe(plateau);
+  /* ───────── La Fontaine : on maintient, le chocolat descend. On relâche trop tôt, il remonte. ───────── */
+  const coulee = $("[data-coulee]"), tremper = $("[data-tremper]"), DUREE = 1300;
+  let p = 0, sens = 0, dernier = 0, trempe = false, enCours = false;
+  function peindreFontaine() {
+    coulee.style.setProperty("--p", p.toFixed(3)); tremper.style.setProperty("--p", trempe ? 0 : p.toFixed(3));
+    $("[data-fontaine-mot]").textContent = trempe ? "Voilà." : p > 0.05 ? "Encore un peu…" : "Tenez-la dessous.";
+    $("[data-tremper-texte]").textContent = trempe ? "Recommencer" : "Maintenir pour tendre l’assiette";
   }
+  function couler(t) {
+    const dt = Math.min(60, t - dernier); dernier = t;
+    p = Math.max(0, Math.min(1, p + (sens * dt) / (sens > 0 ? DUREE : DUREE * 0.45)));
+    if (p >= 1 && !trempe) { trempe = true; sens = 0; navigator.vibrate?.(14); annoncer("Le dernier tour est sucré"); }
+    peindreFontaine();
+    if (sens !== 0 && p > 0 && p < 1) requestAnimationFrame(couler); else enCours = false;
+  }
+  function tenir(oui) {
+    if (trempe) return;
+    if (calme) { if (oui) { p = 1; trempe = true; peindreFontaine(); } return; }
+    sens = oui ? 1 : -1;
+    if (!enCours) { enCours = true; dernier = performance.now(); requestAnimationFrame(couler); }
+  }
+  function remettre() { trempe = false; p = 0; sens = 0; peindreFontaine(); }
+  for (const zone of [tremper, $("[data-fontaine]")]) {
+    zone.addEventListener("pointerdown", (ev) => { if (trempe) return; zone.setPointerCapture?.(ev.pointerId); tenir(true); });
+    zone.addEventListener("pointerup", () => tenir(false));
+    zone.addEventListener("pointercancel", () => tenir(false));
+    zone.addEventListener("contextmenu", (ev) => ev.preventDefault());
+  }
+  // Au clavier, Entrée ou Espace : on maintient la touche, ou un appui bref suffit et le geste va au bout
+  tremper.addEventListener("keydown", (ev) => {
+    if ((ev.key !== " " && ev.key !== "Enter") || ev.repeat) return;
+    ev.preventDefault();
+    if (trempe) return remettre();
+    if (calme) return tenir(true);
+    sens = 1; if (!enCours) { enCours = true; dernier = performance.now(); requestAnimationFrame(couler); }
+  });
+  // Une fois l'assiette servie, le bouton sert à recommencer — mais pas au moment où on relâche
+  let pret = false;
+  tremper.addEventListener("click", (ev) => { if (trempe && pret && ev.detail > 0) { pret = false; remettre(); } });
+  tremper.addEventListener("pointerup", () => setTimeout(() => (pret = trempe), 60));
 
-  /* ───────── L'île : elle dit où on en est, et ce qu'on vient de faire ───────── */
+  /* ───────── La Grande Table : des modules de deux, bout à bout ───────── */
+  let convives = 2, occasion = null;
+  const plan = $("[data-plan]"), MAX = KV.reservation.maxEnLigne;
+  function peindreTable(anime) {
+    const modules = Math.ceil(convives / 2);
+    const avant = plan.children.length;
+    plan.replaceChildren(...Array.from({ length: modules }, (_, k) => {
+      const m = el("div", "module", `<i></i><b></b><i class="${k === modules - 1 && convives % 2 ? "vide" : ""}"></i>`);
+      if (!anime || k < avant) m.style.animation = "none"; // seule la table qu'on vient d'ajouter se pose
+      return m;
+    }));
+    $("[data-convives-n]").textContent = convives;
+    $('[data-convives="-1"]').disabled = convives <= 1; $('[data-convives="1"]').disabled = convives >= MAX;
+    $("[data-table-plaque]").textContent = convives >= 9 ? "La Grande Table" : "Une table";
+    $("[data-table-mot]").textContent = convives === 1 ? "Seul, et très bien. Une place sous la Treille."
+      : convives === 2 ? "Une table de deux, sous la Treille."
+      : convives >= MAX ? `${MAX} convives : c’est toute la Grande Table. Au-delà, on appelle.`
+      : convives >= 9 ? `${modules} tables bout à bout : la Grande Table.`
+      : `${modules} tables de deux, bout à bout.`;
+    const b = $("[data-dresser]");
+    b.textContent = `Dresser la table pour ${convives}`;
+    const enfants = occasion?.enfants || 0;
+    b.dataset.preset = JSON.stringify({ adultes: Math.max(1, convives - enfants), enfants, service: occasion?.service || service, anniversaire: !!occasion?.anniversaire });
+    $$("[data-occasion]").forEach((o) => o.setAttribute("aria-pressed", String(!!occasion && o.dataset.occasion === JSON.stringify(occasion))));
+  }
+  $$("[data-convives]").forEach((b) => b.addEventListener("click", () => {
+    convives = Math.max(1, Math.min(MAX, convives + +b.dataset.convives)); occasion = null; peindreTable(true); navigator.vibrate?.(6);
+  }));
+  $$("[data-occasion]").forEach((b) => b.addEventListener("click", () => {
+    const o = JSON.parse(b.dataset.occasion); occasion = o; convives = o.n; peindreTable(true); annoncer(b.textContent);
+  }));
+
+  /* ───────── L'île : elle dit où l'on est, et ce qu'on vient de faire ───────── */
   const ile = $("[data-ile]"), ileBouton = $("[data-ile-bouton]"), ileTexte = $("[data-ile-texte]"), volet = $("[data-ile-volet]");
   const fond = Object.assign(document.createElement("div"), { className: "fond-ile" }); document.body.append(fond);
-  const VERBES = { "entrez": "Entrez", "servez-vous": "Servez-vous", "resservez-vous": "Resservez-vous", "restez": "Restez", "revenez": "Revenez" };
   let annonce = null, table = null, minuterie;
-  function ecrireIle(texte) {
-    if (ileTexte.textContent === texte) return;
-    ileTexte.textContent = texte; rejouer(ileTexte, "change");
-  }
+  function ecrireIle(texte) { if (ileTexte.textContent !== texte) { ileTexte.textContent = texte; rejouer(ileTexte, "change"); } }
   rafraichirIle = () => {
     if (annonce) return ecrireIle(annonce);
     if (table) return ecrireIle(`Table notée · ${table}`);
-    ecrireIle(chapitre === "entrez" || innerWidth > 1100 ? dernierEtat : `${VERBES[chapitre]} · ${dernierEtat.replace("Ouvert jusqu’à", "jusqu’à")}`);
+    ecrireIle(innerWidth > 720 || !lieu || lieu === "Le Mur" ? dernierEtat : `${lieu.replace(", côté sortie", "")} · ${dernierEtat.replace("Ouvert jusqu’à", "jusqu’à")}`);
   };
   function annoncer(texte, duree = 2800) {
     annonce = texte; rafraichirIle();
@@ -326,35 +372,40 @@
   volet.addEventListener("click", (ev) => { if (ev.target.closest("a, [data-reserver]")) ouvrirIle(false); });
   addEventListener("keydown", (ev) => { if (ev.key === "Escape") ouvrirIle(false); });
   document.addEventListener("kv:table", (ev) => { table = ev.detail; rafraichirIle(); });
-  rafraichirIle();
 
   /* ───────── Les verbes obéissent ───────── */
-  const versLe = (sel, marge = 96) => { const el = $(sel); scrollTo({ top: el.getBoundingClientRect().top + scrollY - marge, behavior: calme ? "auto" : "smooth" }); };
-  const visible = (el) => { const r = el.getBoundingClientRect(); return r.top > 60 && r.bottom < innerHeight; };
   const ORDRES = {
-    entrez: () => scrollTo({ top: hautNaturel($("#servez-vous")), behavior: calme ? "auto" : "smooth" }),
-    servez: () => { aller(devant + 1); if (!visible(assiettes[devant])) versLe(".plateau", 80); },
-    resservez: () => { encore(); if (!visible($("[data-montant]"))) versLe(".preuve", 110); },
-    restez: () => versLe(".lieu", 80),
+    entrez: () => allerA($("#lieu-treille"), innerHeight * 0.55),
+    servez: () => allerA($("#lieu-feu"), 84),
+    resservez: () => { nouveauTour(); const m = $("[data-montant]").getBoundingClientRect(); if (m.top < 60 || m.bottom > innerHeight) allerA($("#lieu-pile"), 90); },
+    restez: () => allerA($("#lieu-fontaine"), 84),
   };
   $$("[data-ordre]").forEach((b) => b.addEventListener("click", () => ORDRES[b.dataset.ordre]()));
-
-  /* ───────── Deux doigts sur le pavé tactile font tourner la table ───────── */
-  let cumul = 0, repos;
-  plateau.addEventListener("wheel", (ev) => {
-    if (Math.abs(ev.deltaX) <= Math.abs(ev.deltaY)) return; // le défilement vertical reste celui de la page
-    ev.preventDefault();
-    cumul += ev.deltaX;
-    const taille = assiettes[0].offsetWidth || 300;
-    tire = true; angle -= (ev.deltaX / (taille * 0.9)) * PAS; lancer();
-    clearTimeout(repos); repos = setTimeout(() => { tire = false; cible = Math.round(angle / PAS) * PAS; cumul = 0; lancer(); }, 110);
-  }, { passive: false });
-  panneau.addEventListener("keydown", (ev) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[ev.key]; if (d) { ev.preventDefault(); aller(devant + d); } });
+  $("[data-refaire]").addEventListener("click", () => scrollTo({ top: 0, behavior: calme ? "auto" : "smooth" }));
 
   /* ───────── L'adresse se copie d'un geste ───────── */
   $$("[data-copier]").forEach((b) => b.addEventListener("click", async () => {
-    try { await navigator.clipboard.writeText(b.dataset.copier); annoncer("Adresse copiée"); } catch { annoncer("252 route des Trois Lucs"); }
+    try { await navigator.clipboard.writeText(b.dataset.copier); annoncer("Adresse copiée"); } catch { annoncer("252 route des Trois-Lucs"); }
   }));
+
+  /* ───────── Mise en route ───────── */
+  peindre(); setInterval(peindre, 60_000);
+  peindreAssiette(); peindrePile(); peindreFontaine(); peindreTable(false);
+  ajuster(); mesurerTrou();
+  document.fonts?.ready.then(() => { ajuster(); mesurerTrou(); document.body.classList.add("est-entre"); });
+  setTimeout(() => document.body.classList.add("est-entre"), 1200);
+  let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { ajuster(); mesurerTrou(); empiler(); }, 120); });
+  addEventListener("scroll", surDefilement, { passive: true });
+  if ("ResizeObserver" in window) { const ro = new ResizeObserver(empiler); chapitres.forEach((c) => ro.observe(c)); }
+  empiler();
+  liensVerbes.forEach((a) => a.setAttribute("aria-current", String(a.hash === "#entrez")));
+  rafraichirIle();
+  // Ce qui arrive : une fois, quand on y est
+  const aVoir = [...verbes, ...$$("[data-trio], .recit")];
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("est-pose", "est-vu"); io.unobserve(e.target); } }), { threshold: 0.2 });
+    aVoir.forEach((x) => io.observe(x));
+  } else aVoir.forEach((x) => x.classList.add("est-pose", "est-vu"));
 
   /* ───────── Ce que la réservation a besoin de savoir ───────── */
   window.KVapp = { maintenant, enMinutes, heure, euros, prix, typeJour, service: () => service, calme };

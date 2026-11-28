@@ -32,60 +32,27 @@ window.KV = {
     joursWeekend: [6, 0], // samedi, dimanche. Vendredi soir et jours fériés : [À CONFIRMER]
   },
 
-  // Combien de choses tiennent dans une assiette avant qu'on vous invite à en prendre une autre.
+  // Combien de choses tiennent dans une assiette avant qu'on vous invite à refaire un tour.
   assiettePleine: 6,
 
-  // Les comptoirs montrés sur la table tournante : seulement ceux dont on a une vraie photo d'assiette.
-  // Plats visibles sur les photos [PHOTO] ou cités par les clients ; liste réelle [À CONFIRMER].
-  stands: [
-    {
-      id: "grill", enseigne: "Le grill", titre: "Le grill",
-      phrase: "La braise ne s’éteint pas du service. Vous choisissez, on saisit, c’est servi brûlant sur l’assiette au nom de la maison.",
-      plats: ["Brochette de poulet mariné", "Kebab épicé à la braise", "Poulet aux herbes"],
-      note: "Saisi à la commande. Comptez quelques minutes.",
-      photo: "img/assiette-grill.jpg", entiere: true,
-      alt: "Assiette de brochettes grillées, au nom de la maison",
-    },
-    {
-      id: "orient", enseigne: "L’Orient", titre: "L’Orient",
-      phrase: "Le comptoir frais. Celui qui laisse de la place pour la suite.",
-      plats: ["Houmous", "Taboulé au persil", "Pois chiches en salade", "Beignets d’aubergine"],
-      note: "",
-      photo: "img/assiette-orient.jpg", entiere: true,
-      alt: "Assiette de taboulé, houmous et pois chiches",
-    },
-    {
-      id: "four", enseigne: "Le four", titre: "Le four",
-      phrase: "Un four en terre, une pâte plaquée à la main. Le pain en sort gonflé, taché de brun, trop chaud pour être tenu.",
-      plats: ["Pain naan nature", "Naan au fromage"],
-      note: "Cuit à la commande. Un pain par convive est compris.",
-      photo: "img/assiette-four.jpg",
-      alt: "Pains tout juste sortis du four",
-    },
-    {
-      id: "asie", enseigne: "L’Asie", titre: "L’Asie",
-      phrase: "Des nouilles sautées, des crevettes, des légumes encore croquants.",
-      plats: ["Nouilles sautées aux crevettes", "Légumes sautés au wok", "Nems"],
-      note: "",
-      photo: "img/assiette-asie.jpg",
-      alt: "Nouilles sautées aux crevettes",
-    },
-    {
-      id: "croustillant", enseigne: "Le croustillant", titre: "Le croustillant",
-      phrase: "Tout ce qui craque sous la dent, à tremper dans les trois sauces de la maison.",
-      plats: ["Beignets de légumes", "Oignons frits", "Samoussas", "Falafels"],
-      note: "",
-      photo: "img/assiette-croustillant.jpg",
-      alt: "Beignets, oignons frits et nems",
-    },
-    {
-      id: "douceurs", enseigne: "Les douceurs", titre: "Les douceurs",
-      phrase: "Une fontaine de chocolat pour finir. Au bar, les fruits frais passent au pilon.",
-      plats: ["Fontaine de chocolat", "Glace à l’italienne", "Cocktail de fruits frais"],
-      note: "Les boissons sont en supplément.",
-      photo: "img/assiette-douceurs.jpg",
-      alt: "Cocktail de fruits frais, fraise, citron vert et menthe",
-    },
+  // Le Feu : ce qui se demande, et la vraie photo où on le voit. Noms donnés d'après la couleur visible
+  // sur les photos de la maison [PHOTO] ; les noms que l'équipe emploie en salle priment. [À CONFIRMER]
+  feu: [
+    { id: "rouge", nom: "La rouge", detail: "Poulet, marinade rouge.", photo: "img/rouge.webp", l: 876, h: 701,
+      alt: "Des brochettes de poulet rouge et jaune sur l’assiette au nom de la maison, vues du dessus" },
+    { id: "jaune", nom: "La jaune", detail: "Poulet, marinade jaune.", photo: "img/jaune.webp", l: 1220, h: 1015,
+      alt: "Deux mains séparent un morceau de poulet jaune de sa pique, au-dessus de l’assiette" },
+    { id: "kebab", nom: "Le kebab", detail: "Haché, moulé sur la pique.", photo: "img/feu.webp", l: 1219, h: 1015,
+      alt: "Une main pose sur le passe une assiette de brochettes et de kebabs, le gril derrière elle" },
+  ],
+  pain: "Pain du Four",
+
+  // Les Étals, rangés par l'outil qu'on y trouve, pas par pays. Plats visibles sur les photos [PHOTO]
+  // ou cités par les clients ; liste réelle [À CONFIRMER].
+  etals: [
+    { outil: "À la louche", plats: ["Poulet aux poivrons", "Poulet, sauce orangée", "Curry doux", "Boulettes en sauce"] },
+    { outil: "À la pince", plats: ["Makis", "Californias", "Samoussas", "Nems", "Beignets de légumes"] },
+    { outil: "À la cuillère", plats: ["Houmous", "Taboulé au persil", "Pois chiches en salade"] },
   ],
 
   // Avis Google relevés via un agrégateur : à revérifier sur la fiche Google avant publication. [À CONFIRMER]

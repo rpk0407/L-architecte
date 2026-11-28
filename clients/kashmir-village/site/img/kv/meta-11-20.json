@@ -1,0 +1,2407 @@
+{
+ "11-tikka-macro": {
+  "fichier": "11-tikka-macro.jpg",
+  "width": 1036,
+  "height": 1590,
+  "source": {
+   "fichier": "11-tikka-macro.jpg",
+   "taille": [
+    1220,
+    1590
+   ],
+   "profil_icc": "Display P3 (« sRGB EOTF with DCI-P3 Color Gamut », profil Android)",
+   "crop": [
+    0,
+    0,
+    1036,
+    1590
+   ],
+   "choix_du_crop": "côté droit coupé (x ≥ 1036) : retire compteur et icône son d'un seul trait ; la variante pleine largeur (lignes 119-1477) aurait été 0,65 % plus grande mais coupait la pointe du morceau principal",
+   "conversion": "Display P3 → sRGB (LittleCMS, colorimétrie relative) ; JPEG q92, 4:4:4, sans EXIF ni ICC (sRGB implicite)",
+   "pixels_hors_gamut_srgb_pct": 7.68
+  },
+  "interface": [
+   {
+    "type": "compteur de carrousel Instagram « 2/2 » (pastille grise semi-opaque)",
+    "box": [
+     1038,
+     27,
+     139,
+     90
+    ]
+   },
+   {
+    "type": "icône Instagram son coupé (disque gris + haut-parleur barré)",
+    "box": [
+     1087,
+     1480,
+     90,
+     90
+    ]
+   }
+  ],
+  "focal": {
+   "x": 45.4,
+   "y": 17.6
+  },
+  "sujet": [
+   150,
+   60,
+   610,
+   900
+  ],
+  "sujet_description": "le morceau de poulet dressé en pointe avec ses feuilles de menthe (pointe à y≈70) ; les morceaux du premier plan sont du contexte",
+  "crops": {
+   "4:5": [
+    0,
+    0,
+    1036,
+    1295
+   ],
+   "1:1": [
+    0,
+    0,
+    1036,
+    1036
+   ],
+   "16:9": null,
+   "9:16": [
+    24,
+    0,
+    894,
+    1589
+   ],
+   "3:4": [
+    0,
+    0,
+    1036,
+    1381
+   ]
+  },
+  "crops_notes": {
+   "4:5": "sujet entier, aucun encombrement relevé dans le cadre",
+   "1:1": "sujet entier, aucun encombrement relevé dans le cadre",
+   "16:9": "impossible : le plus grand 16:9 du master fait 1036×583 px, côté court < 600 px",
+   "9:16": "sujet entier, aucun encombrement relevé dans le cadre",
+   "3:4": "sujet entier, aucun encombrement relevé dans le cadre"
+  },
+  "palette": [
+   {
+    "hex": "#AD310A",
+    "part": 0.378
+   },
+   {
+    "hex": "#CBC8C7",
+    "part": 0.227
+   },
+   {
+    "hex": "#F07829",
+    "part": 0.154
+   },
+   {
+    "hex": "#ED9C72",
+    "part": 0.134
+   },
+   {
+    "hex": "#682712",
+    "part": 0.107
+   }
+  ],
+  "luminance": {
+   "moyenne": 121.7,
+   "p5": 41.7,
+   "p95": 224.0,
+   "moyenne_5pct_sombres": 33.9,
+   "moyenne_5pct_claires": 229.4
+  },
+  "lumiere": "Soleil direct, dur : spéculaires blancs francs sur la sauce, ombres nettes ; lumière venant de l'arrière-plan (contre-jour partiel), même séance que 12. Jour. Fond désaturé numériquement : température non mesurable sur le fond ; sujet très chaud (orange saturé).",
+  "nettete": {
+   "plan_net": "pointe et feuille de menthe du morceau principal ; avant et arrière-plans très flous (macro, faible profondeur de champ)",
+   "box_plan_net": [
+    330,
+    40,
+    400,
+    500
+   ],
+   "agrandissement_mesure": 2.289,
+   "largeur_utile_estimee_px": 453,
+   "preuve_agrandissement": "pic d'interpolation à 0,437 cycle/px avec harmoniques 0,126 et 0,311, grille JPEG d'origine étirée à 18,3 px : agrandissement ×2,29 d'un fichier d'environ 533 px de large",
+   "a_100_pct": "très mou à 100 % : détails lissés, artefacts de compression, aucune texture fine. N'utiliser qu'en petit format, ou en grand flou volontaire.",
+   "affichage_net_max_css_px": {
+    "1x": 453,
+    "2x": 226
+   }
+  },
+  "zones_calmes": [
+   {
+    "box": [
+     768,
+     272,
+     256,
+     176
+    ],
+    "luminance_moyenne": 219.9,
+    "ecart_type_luminance": 16.4,
+    "couleur_moyenne": "#DCDCDC",
+    "qualite": "modérément calme",
+    "contraste_wcag_marbre_F4F0E8": 1.21,
+    "contraste_wcag_encre_0B0E0C": 14.14,
+    "texte_conseille": "encre #0B0E0C"
+   },
+   {
+    "box": [
+     0,
+     1280,
+     224,
+     192
+    ],
+    "luminance_moyenne": 61.1,
+    "ecart_type_luminance": 9.3,
+    "couleur_moyenne": "#9A2802",
+    "qualite": "modérément calme",
+    "contraste_wcag_marbre_F4F0E8": 6.93,
+    "contraste_wcag_encre_0B0E0C": 2.46,
+    "texte_conseille": "marbre #F4F0E8"
+   }
+  ],
+  "encombrement": [],
+  "marque": {
+   "present": false,
+   "box": null,
+   "description": "logo absent"
+  },
+  "provenance": {
+   "verdict": "photo retouchée",
+   "confiance": "élevée pour la retouche ; base photographique probable",
+   "indices": [
+    "fond strictement neutre (R=G=B, chroma 0,000) sur 20,5 % de l'image alors que le sujet est très saturé : désaturation numérique",
+    "aucune teinte entre 60° et 330° dans toute l'image : la menthe, verte au naturel, est rendue olive/grise (teinte 36°) et la zone sombre en haut à gauche reste brun-rouge (teinte 10°). C'est un masque par plage de teinte (« color splash »), pas un détourage",
+    "chroma bimodal : 20,5 % neutre, 1 % intermédiaire, 78,5 % très saturé",
+    "profondeur de champ macro cohérente, reflets spéculaires cohérents ; même plat et même publication que 12 (compteur 2/2)",
+    "aucun indice de génération, mais la résolution réelle (~450 px utiles en largeur) limite l'examen fin",
+    "Capture d'écran Instagram enregistrée par un téléphone Xiaomi (EXIF : logiciel « Android BP2A.250605.031.A3 », date 2026-11-28 ; segment APP4 XIAOMI_CUSTOMIZE) ; aucune donnée de prise de vue (ni appareil, ni objectif, ni date de capture), aucun XMP, aucun manifeste C2PA. L'absence de métadonnées ne prouve rien dans un sens ou dans l'autre."
+   ]
+  }
+ },
+ "12-butter-chicken": {
+  "fichier": "12-butter-chicken.jpg",
+  "width": 1043,
+  "height": 1591,
+  "source": {
+   "fichier": "12-butter-chicken.jpg",
+   "taille": [
+    1220,
+    1597
+   ],
+   "profil_icc": "Display P3 (« sRGB EOTF with DCI-P3 Color Gamut », profil Android)",
+   "crop": [
+    0,
+    0,
+    1043,
+    1591
+   ],
+   "choix_du_crop": "côté droit coupé (x ≥ 1043) + 6 lignes du bas (bande blanche) ; variante pleine largeur (lignes 98-1456) quasi égale (−0,09 %) mais tangente au bord bas du bol",
+   "conversion": "Display P3 → sRGB (LittleCMS, colorimétrie relative) ; JPEG q92, 4:4:4, sans EXIF ni ICC (sRGB implicite)",
+   "pixels_hors_gamut_srgb_pct": 2.15
+  },
+  "interface": [
+   {
+    "type": "compteur de carrousel Instagram « 1/2 » (pastille grise semi-opaque)",
+    "box": [
+     1045,
+     7,
+     132,
+     89
+    ]
+   },
+   {
+    "type": "icône Instagram son coupé (disque gris + haut-parleur barré)",
+    "box": [
+     1087,
+     1459,
+     90,
+     90
+    ]
+   },
+   {
+    "type": "bande blanche d'interface (bord de capture), lignes 1592-1596",
+    "box": [
+     0,
+     1592,
+     1220,
+     5
+    ]
+   }
+  ],
+  "focal": {
+   "x": 49.4,
+   "y": 52.2
+  },
+  "sujet": [
+   130,
+   580,
+   700,
+   715
+  ],
+  "sujet_description": "les morceaux de poulet et le logo « Kashmir » du marli ; le disque de sauce (x 40-1008, y 605-1370) et le bol entier (y 540-1455) sont à garder quand le format le permet",
+  "crops": {
+   "4:5": [
+    0,
+    336,
+    1004,
+    1255
+   ],
+   "1:1": [
+    0,
+    500,
+    1043,
+    1043
+   ],
+   "16:9": null,
+   "9:16": [
+    68,
+    0,
+    895,
+    1591
+   ],
+   "3:4": [
+    0,
+    202,
+    980,
+    1307
+   ]
+  },
+  "crops_notes": {
+   "4:5": "verre exclu ; rogne ~3 px du bord droit de la sauce",
+   "1:1": "bol entier, verre exclu",
+   "16:9": "impossible : le plus grand 16:9 du master fait 1043×587 px, côté court < 600 px",
+   "9:16": "sujet entier, aucun encombrement relevé dans le cadre",
+   "3:4": "verre exclu ; rogne ~28 px du bord droit de la sauce (sinon un éclat de verre entre dans le coin haut droit) ; encombrement dans le cadre : verre coupé par le bord droit (3 %)"
+  },
+  "palette": [
+   {
+    "hex": "#C6C4BB",
+    "part": 0.421
+   },
+   {
+    "hex": "#EA7635",
+    "part": 0.203
+   },
+   {
+    "hex": "#88786C",
+    "part": 0.172
+   },
+   {
+    "hex": "#A42310",
+    "part": 0.13
+   },
+   {
+    "hex": "#543724",
+    "part": 0.074
+   }
+  ],
+  "luminance": {
+   "moyenne": 143.1,
+   "p5": 38.4,
+   "p95": 206.1,
+   "moyenne_5pct_sombres": 28.8,
+   "moyenne_5pct_claires": 211.1
+  },
+  "lumiere": "Soleil direct, dur et rasant, venant du haut droit de l'image : ombres portées longues des verres et des couverts vers la gauche, bande d'ombre diagonale d'un montant de fenêtre. Jour (heure exacte indéterminable). Blancs légèrement chauds (≈ 6100 K mesurés sur les hautes lumières quasi neutres).",
+  "nettete": {
+   "plan_net": "sauce et morceaux au centre, logo du marli lisible ; couverts et verres légèrement flous",
+   "box_plan_net": [
+    130,
+    560,
+    750,
+    750
+   ],
+   "agrandissement_mesure": 2.289,
+   "largeur_utile_estimee_px": 456,
+   "preuve_agrandissement": "pic d'interpolation à 0,437 cycle/px avec harmoniques 0,126 et 0,311, grille JPEG d'origine étirée à 18,3 px : agrandissement ×2,29 d'un fichier d'environ 533 px de large",
+   "a_100_pct": "très mou à 100 % (même fichier que 11) ; le logo du marli reste lisible mais baveux.",
+   "affichage_net_max_css_px": {
+    "1x": 456,
+    "2x": 228
+   }
+  },
+  "zones_calmes": [
+   {
+    "box": [
+     112,
+     256,
+     512,
+     272
+    ],
+    "luminance_moyenne": 199.3,
+    "ecart_type_luminance": 4.5,
+    "couleur_moyenne": "#C7C8C1",
+    "qualite": "calme",
+    "contraste_wcag_marbre_F4F0E8": 1.48,
+    "contraste_wcag_encre_0B0E0C": 11.51,
+    "texte_conseille": "encre #0B0E0C"
+   }
+  ],
+  "encombrement": [
+   {
+    "type": "verre coupé par le bord droit",
+    "poids": "faible",
+    "box": [
+     975,
+     0,
+     68,
+     335
+    ],
+    "box_source": [
+     975,
+     0,
+     68,
+     335
+    ]
+   }
+  ],
+  "marque": {
+   "present": true,
+   "box": [
+    292,
+    580,
+    190,
+    58
+   ],
+   "description": "« Kashmir », imprimé en noir sur le marli du bol (ligne « Village » masquée par la sauce)"
+  },
+  "provenance": {
+   "verdict": "photo",
+   "confiance": "moyenne à élevée",
+   "indices": [
+    "logo « Kashmir » du marli lisible, conforme au logo réel (K à longue jambe), qui suit la courbure du bol ; la ligne « Village » serait sous la sauce, ce qui est cohérent",
+    "ombres portées des couverts et des verres orientées dans le même sens (soleil du haut droit), bande d'ombre de fenêtre cohérente",
+    "même publication que 11 (compteur 1/2)",
+    "étalonnage global probable (orange très saturé), aucune retouche locale détectée ; la très faible résolution réelle (×2,29) empêche d'exclure une retouche fine",
+    "Capture d'écran Instagram enregistrée par un téléphone Xiaomi (EXIF : logiciel « Android BP2A.250605.031.A3 », date 2026-11-28 ; segment APP4 XIAOMI_CUSTOMIZE) ; aucune donnée de prise de vue (ni appareil, ni objectif, ni date de capture), aucun XMP, aucun manifeste C2PA. L'absence de métadonnées ne prouve rien dans un sens ou dans l'autre."
+   ]
+  }
+ },
+ "13-louche-chocolat": {
+  "fichier": "13-louche-chocolat.jpg",
+  "width": 1043,
+  "height": 1525,
+  "source": {
+   "fichier": "13-louche-chocolat.jpg",
+   "taille": [
+    1220,
+    2712
+   ],
+   "profil_icc": "Display P3 (« Display P3 Gamut with sRGB Transfer », profil Android)",
+   "crop": [
+    0,
+    481,
+    1043,
+    1525
+   ],
+   "choix_du_crop": "zone photo de la capture (lignes 481-2005), côté droit coupé (x ≥ 1043) pour le compteur ; la variante sous le compteur (+6,8 %) coupait la louche",
+   "conversion": "Display P3 → sRGB (LittleCMS, colorimétrie relative) ; JPEG q92, 4:4:4, sans EXIF ni ICC (sRGB implicite)",
+   "pixels_hors_gamut_srgb_pct": 0.47
+  },
+  "interface": [
+   {
+    "type": "barre d'état du téléphone (heure, icônes réseau, batterie)",
+    "box": [
+     84,
+     42,
+     1057,
+     43
+    ]
+   },
+   {
+    "type": "en-tête Instagram « ← Posts » + bouton « Follow »",
+    "box": [
+     55,
+     152,
+     1100,
+     111
+    ]
+   },
+   {
+    "type": "ligne du compte (avatar logo, « kashmir.village », lieu, menu)",
+    "box": [
+     36,
+     335,
+     1145,
+     123
+    ]
+   },
+   {
+    "type": "compteur de carrousel Instagram « 1/3 » (pastille grise semi-opaque)",
+    "box": [
+     1045,
+     520,
+     132,
+     91
+    ]
+   },
+   {
+    "type": "points de pagination du carrousel",
+    "box": [
+     574,
+     2046,
+     70,
+     18
+    ]
+   },
+   {
+    "type": "rangée d'actions (j'aime + compteur, commentaire, republier, partager, enregistrer)",
+    "box": [
+     40,
+     2107,
+     1132,
+     77
+    ]
+   },
+   {
+    "type": "légende (« kashmir.village La semaine commence avec de belles gourmandises… more »)",
+    "box": [
+     41,
+     2230,
+     1104,
+     106
+    ]
+   },
+   {
+    "type": "date (« June 24, 2024 • See translation »)",
+    "box": [
+     41,
+     2366,
+     582,
+     34
+    ]
+   },
+   {
+    "type": "début de la publication suivante (avatar + nom, coupé)",
+    "box": [
+     0,
+     2496,
+     1220,
+     64
+    ]
+   },
+   {
+    "type": "barre de navigation du téléphone (■ ● ◀)",
+    "box": [
+     328,
+     2603,
+     560,
+     65
+    ]
+   },
+   {
+    "type": "fond blanc d'interface hors photo (tout sauf les lignes 481-2005)",
+    "box": [
+     0,
+     0,
+     1220,
+     481
+    ]
+   }
+  ],
+  "focal": {
+   "x": 65.2,
+   "y": 40.0
+  },
+  "sujet": [
+   320,
+   15,
+   600,
+   1000
+  ],
+  "sujet_description": "la louche (bord haut à y≈20), les coulures de chocolat et la glace à l'italienne jusqu'au haut du ramequin ; les deux gâteaux et la main sont secondaires",
+  "crops": {
+   "4:5": [
+    228,
+    0,
+    814,
+    1018
+   ],
+   "1:1": [
+    0,
+    0,
+    1043,
+    1043
+   ],
+   "16:9": null,
+   "9:16": [
+    304,
+    0,
+    738,
+    1312
+   ],
+   "3:4": [
+    281,
+    0,
+    762,
+    1016
+   ]
+  },
+  "crops_notes": {
+   "4:5": "encombrement dans le cadre : papier alu / film froissé (24 %)",
+   "1:1": "inclut forcément le papier alu flou au-dessus de l'assiette (fond gauche) : un carré contenant le sujet ne peut pas l'éviter ; encombrement dans le cadre : papier alu / film froissé (100 %)",
+   "16:9": "impossible : le plus grand 16:9 du master fait 1043×587 px, côté court < 600 px",
+   "9:16": "sujet entier, aucun encombrement relevé dans le cadre",
+   "3:4": "liseré de papier alu flou au bord gauche (inévitable avec ~20 px d'air au-dessus de la louche) ; encombrement dans le cadre : papier alu / film froissé (6 %)"
+  },
+  "palette": [
+   {
+    "hex": "#DDCEC1",
+    "part": 0.359
+   },
+   {
+    "hex": "#857363",
+    "part": 0.322
+   },
+   {
+    "hex": "#3A2F27",
+    "part": 0.144
+   },
+   {
+    "hex": "#A25A39",
+    "part": 0.121
+   },
+   {
+    "hex": "#F2C24B",
+    "part": 0.054
+   }
+  ],
+  "luminance": {
+   "moyenne": 142.3,
+   "p5": 35.8,
+   "p95": 230.1,
+   "moyenne_5pct_sombres": 20.4,
+   "moyenne_5pct_claires": 237.8
+  },
+  "lumiere": "Intérieur, éclairage artificiel : lumière principale douce venant du haut et de l'avant, spots chauds en bokeh, lumière plus froide à droite. Hautes lumières de la glace ≈ 5700 K, neutre-chaud. Heure indéterminée.",
+  "nettete": {
+   "plan_net": "louche, coulures et glace (plan central) ; fond en bokeh",
+   "box_plan_net": [
+    320,
+    0,
+    600,
+    1000
+   ],
+   "agrandissement_mesure": 1.1296,
+   "largeur_utile_estimee_px": 923,
+   "preuve_agrandissement": "pic d'interpolation à 0,115 cycle/px et grille JPEG 8×8 étirée à 9,04 px : fichier Instagram de 1080 px agrandi ×1,13 à la largeur d'écran (1220 px)",
+   "a_100_pct": "correct en taille réelle ; forte accentuation locale (contours cernés de halos clairs), compression Instagram visible dans les aplats.",
+   "affichage_net_max_css_px": {
+    "1x": 923,
+    "2x": 462
+   }
+  },
+  "zones_calmes": [
+   {
+    "box": [
+     112,
+     1024,
+     256,
+     240
+    ],
+    "luminance_moyenne": 218.6,
+    "ecart_type_luminance": 8.2,
+    "couleur_moyenne": "#EAD9BC",
+    "qualite": "texturé (voile ou ombre portée nécessaire sous le texte)",
+    "contraste_wcag_marbre_F4F0E8": 1.22,
+    "contraste_wcag_encre_0B0E0C": 14.01,
+    "texte_conseille": "encre #0B0E0C"
+   },
+   {
+    "box": [
+     96,
+     128,
+     224,
+     224
+    ],
+    "luminance_moyenne": 102.2,
+    "ecart_type_luminance": 21.3,
+    "couleur_moyenne": "#786350",
+    "qualite": "texturé (voile ou ombre portée nécessaire sous le texte)",
+    "contraste_wcag_marbre_F4F0E8": 4.99,
+    "contraste_wcag_encre_0B0E0C": 3.42,
+    "texte_conseille": "marbre #F4F0E8"
+   },
+   {
+    "box": [
+     0,
+     672,
+     288,
+     144
+    ],
+    "luminance_moyenne": 138.0,
+    "ecart_type_luminance": 17.9,
+    "couleur_moyenne": "#A78661",
+    "qualite": "texturé (voile ou ombre portée nécessaire sous le texte)",
+    "contraste_wcag_marbre_F4F0E8": 2.98,
+    "contraste_wcag_encre_0B0E0C": 5.72,
+    "texte_conseille": "encre #0B0E0C"
+   }
+  ],
+  "encombrement": [
+   {
+    "type": "papier alu / film froissé (flou), fond gauche au-dessus de l'assiette",
+    "poids": "fort",
+    "box": [
+     0,
+     860,
+     300,
+     150
+    ],
+    "box_source": [
+     0,
+     1341,
+     300,
+     150
+    ]
+   },
+   {
+    "type": "papier alu / film froissé (flou), fond gauche sous l'assiette",
+    "poids": "fort",
+    "box": [
+     0,
+     1300,
+     340,
+     225
+    ],
+    "box_source": [
+     0,
+     1781,
+     340,
+     225
+    ]
+   }
+  ],
+  "marque": {
+   "present": false,
+   "box": null,
+   "description": "logo absent"
+  },
+  "provenance": {
+   "verdict": "photo",
+   "confiance": "moyenne à élevée",
+   "indices": [
+    "publication du compte @kashmir.village du 24 juin 2024 (carrousel 1/3), visible sur la capture",
+    "physique cohérente : coulures continues de la louche à la glace, reflets de la louche cohérents avec les spots, bokeh circulaire d'objectif",
+    "main crédible (pouce sur le bord, doigts sous l'assiette)",
+    "fontaine à chocolat floue au fond, cohérente avec 15",
+    "forte accentuation locale : traitement, pas synthèse",
+    "Capture d'écran Instagram enregistrée par un téléphone Xiaomi (EXIF : logiciel « Android BP2A.250605.031.A3 », date 2026-11-28 ; segment APP4 XIAOMI_CUSTOMIZE) ; aucune donnée de prise de vue (ni appareil, ni objectif, ni date de capture), aucun XMP, aucun manifeste C2PA. L'absence de métadonnées ne prouve rien dans un sens ou dans l'autre."
+   ]
+  }
+ },
+ "14-cocktail": {
+  "fichier": "14-cocktail.jpg",
+  "width": 1220,
+  "height": 1220,
+  "source": {
+   "fichier": "14-cocktail.jpg",
+   "taille": [
+    1220,
+    2712
+   ],
+   "profil_icc": "Display P3 (« Display P3 Gamut with sRGB Transfer », profil Android)",
+   "crop": [
+    0,
+    757,
+    1220,
+    1220
+   ],
+   "choix_du_crop": "zone photo exacte de la capture (lignes 757-1976), carré 1220×1220 ; aucun recouvrement d'interface dans la photo",
+   "conversion": "Display P3 → sRGB (LittleCMS, colorimétrie relative) ; JPEG q92, 4:4:4, sans EXIF ni ICC (sRGB implicite)",
+   "pixels_hors_gamut_srgb_pct": 0.49
+  },
+  "interface": [
+   {
+    "type": "barre d'état du téléphone (heure, icônes réseau, batterie)",
+    "box": [
+     84,
+     38,
+     1057,
+     43
+    ]
+   },
+   {
+    "type": "en-tête Instagram « ← Posts » + bouton « Follow »",
+    "box": [
+     55,
+     152,
+     1100,
+     111
+    ]
+   },
+   {
+    "type": "bas de la publication précédente (icônes coupées)",
+    "box": [
+     63,
+     312,
+     1107,
+     16
+    ]
+   },
+   {
+    "type": "légende de la publication précédente (« Cuisine du monde made with love… À déguster tout le week-end… more »)",
+    "box": [
+     40,
+     368,
+     1089,
+     112
+    ]
+   },
+   {
+    "type": "date précédente (« September 6, 2024 »)",
+    "box": [
+     41,
+     510,
+     345,
+     38
+    ]
+   },
+   {
+    "type": "ligne du compte (avatar logo, « kashmir.village », lieu, menu)",
+    "box": [
+     36,
+     611,
+     1145,
+     123
+    ]
+   },
+   {
+    "type": "points de pagination du carrousel",
+    "box": [
+     574,
+     2017,
+     70,
+     19
+    ]
+   },
+   {
+    "type": "rangée d'actions (j'aime + compteur, commentaire, republier, partager, enregistrer)",
+    "box": [
+     40,
+     2078,
+     1132,
+     77
+    ]
+   },
+   {
+    "type": "légende (« kashmir.village Préparé par notre barman with love… more »)",
+    "box": [
+     41,
+     2200,
+     1055,
+     104
+    ]
+   },
+   {
+    "type": "date (« September 4, 2024 • See translation »)",
+    "box": [
+     41,
+     2337,
+     672,
+     38
+    ]
+   },
+   {
+    "type": "publication suivante (compte + lieu, coupée)",
+    "box": [
+     36,
+     2451,
+     1145,
+     108
+    ]
+   },
+   {
+    "type": "barre de navigation du téléphone (■ ● ◀)",
+    "box": [
+     328,
+     2599,
+     560,
+     65
+    ]
+   },
+   {
+    "type": "fond blanc d'interface hors photo (tout sauf les lignes 757-1976)",
+    "box": [
+     0,
+     0,
+     1220,
+     757
+    ]
+   }
+  ],
+  "focal": {
+   "x": 50.0,
+   "y": 52.5
+  },
+  "sujet": [
+   450,
+   545,
+   300,
+   675
+  ],
+  "sujet_description": "le verre de cocktail avec sa garniture (ombrelle, citron, fraise, paille) ; le logo incrusté au-dessus est hors sujet strict",
+  "crops": {
+   "4:5": [
+    122,
+    0,
+    976,
+    1220
+   ],
+   "1:1": [
+    0,
+    0,
+    1220,
+    1220
+   ],
+   "16:9": [
+    0,
+    534,
+    1220,
+    686
+   ],
+   "9:16": [
+    266,
+    0,
+    686,
+    1220
+   ],
+   "3:4": [
+    152,
+    0,
+    915,
+    1220
+   ]
+  },
+  "crops_notes": {
+   "4:5": "sujet entier, aucun encombrement relevé dans le cadre",
+   "1:1": "sujet entier, aucun encombrement relevé dans le cadre",
+   "16:9": "le logo incrusté est hors cadre",
+   "9:16": "sujet entier, aucun encombrement relevé dans le cadre",
+   "3:4": "sujet entier, aucun encombrement relevé dans le cadre"
+  },
+  "palette": [
+   {
+    "hex": "#25390D",
+    "part": 0.321
+   },
+   {
+    "hex": "#D3C8CB",
+    "part": 0.242
+   },
+   {
+    "hex": "#705654",
+    "part": 0.229
+   },
+   {
+    "hex": "#99772E",
+    "part": 0.16
+   },
+   {
+    "hex": "#C7412C",
+    "part": 0.047
+   }
+  ],
+  "luminance": {
+   "moyenne": 109.5,
+   "p5": 28.8,
+   "p95": 233.3,
+   "moyenne_5pct_sombres": 21.7,
+   "moyenne_5pct_claires": 247.2
+  },
+  "lumiere": "Intérieur, lumière diffuse frontale ; cœur central très clair (hautes lumières proches de l'écrêtage), mousse et treillage plus sombres. ≈ 6200 K sur les blancs, impression neutre. Heure indéterminée.",
+  "nettete": {
+   "plan_net": "verre et garniture ; mur de mousse et cœur flous (faible profondeur de champ)",
+   "box_plan_net": [
+    440,
+    540,
+    330,
+    680
+   ],
+   "agrandissement_mesure": 1.1296,
+   "largeur_utile_estimee_px": 1080,
+   "preuve_agrandissement": "pic d'interpolation à 0,115 cycle/px et grille JPEG 8×8 étirée à 9,04 px : fichier Instagram de 1080 px agrandi ×1,13 à la largeur d'écran (1220 px)",
+   "a_100_pct": "correct ; le logo incrusté est net alors que le mur est flou (voir provenance).",
+   "affichage_net_max_css_px": {
+    "1x": 1080,
+    "2x": 540
+   }
+  },
+  "zones_calmes": [
+   {
+    "box": [
+     800,
+     0,
+     144,
+     272
+    ],
+    "luminance_moyenne": 188.7,
+    "ecart_type_luminance": 14.6,
+    "couleur_moyenne": "#C5BAC3",
+    "qualite": "calme",
+    "contraste_wcag_marbre_F4F0E8": 1.66,
+    "contraste_wcag_encre_0B0E0C": 10.31,
+    "texte_conseille": "encre #0B0E0C"
+   },
+   {
+    "box": [
+     1040,
+     224,
+     176,
+     272
+    ],
+    "luminance_moyenne": 34.7,
+    "ecart_type_luminance": 9.9,
+    "couleur_moyenne": "#192809",
+    "qualite": "modérément calme",
+    "contraste_wcag_marbre_F4F0E8": 13.66,
+    "contraste_wcag_encre_0B0E0C": 1.25,
+    "texte_conseille": "marbre #F4F0E8"
+   }
+  ],
+  "encombrement": [],
+  "marque": {
+   "present": true,
+   "box": [
+    445,
+    160,
+    330,
+    222
+   ],
+   "description": "logo « Kashmir Village » blanc incrusté numériquement dans le cœur de mousse (fait partie de l'image publiée)"
+  },
+  "provenance": {
+   "verdict": "photo retouchée",
+   "confiance": "élevée pour l'incrustation du logo",
+   "indices": [
+    "le logo blanc a des bords nets (transition 10-90 % ≈ 2 px) alors que le bord du cœur et la mousse, sur le même plan du mur, sont flous (11-14 px) : un logo physique sur ce mur serait aussi flou, donc il a été incrusté numériquement",
+    "logo écrêté au blanc pur (255), plat, sans perspective ni ombrage",
+    "scène cohérente (verre, garniture, paille, treillage, mousse, fleurs artificielles), profondeur de champ optique crédible",
+    "publication @kashmir.village du 4 septembre 2024, visible sur la capture",
+    "Capture d'écran Instagram enregistrée par un téléphone Xiaomi (EXIF : logiciel « Android BP2A.250605.031.A3 », date 2026-11-28 ; segment APP4 XIAOMI_CUSTOMIZE) ; aucune donnée de prise de vue (ni appareil, ni objectif, ni date de capture), aucun XMP, aucun manifeste C2PA. L'absence de métadonnées ne prouve rien dans un sens ou dans l'autre."
+   ]
+  }
+ },
+ "15-fontaine": {
+  "fichier": "15-fontaine.jpg",
+  "width": 1220,
+  "height": 1587,
+  "source": {
+   "fichier": "15-fontaine.jpg",
+   "taille": [
+    1220,
+    1587
+   ],
+   "profil_icc": "Display P3 (« sRGB EOTF with DCI-P3 Color Gamut », profil Android)",
+   "crop": [
+    0,
+    0,
+    1220,
+    1587
+   ],
+   "choix_du_crop": "image entière : aucun élément d'interface trouvé",
+   "conversion": "Display P3 → sRGB (LittleCMS, colorimétrie relative) ; JPEG q92, 4:4:4, sans EXIF ni ICC (sRGB implicite)",
+   "pixels_hors_gamut_srgb_pct": 6.23
+  },
+  "interface": [],
+  "focal": {
+   "x": 65.6,
+   "y": 42.8
+  },
+  "sujet": [
+   300,
+   360,
+   735,
+   830
+  ],
+  "sujet_description": "la moitié droite de la fontaine (étages et coulures) et la crêpe tenue par les doigts ; le poignet et le bracelet (x ≥ 1080) peuvent être sacrifiés",
+  "crops": {
+   "4:5": [
+    79,
+    310,
+    1000,
+    1250
+   ],
+   "1:1": [
+    6,
+    310,
+    1074,
+    1074
+   ],
+   "16:9": null,
+   "9:16": [
+    300,
+    280,
+    735,
+    1307
+   ],
+   "3:4": [
+    127,
+    310,
+    952,
+    1269
+   ]
+  },
+  "crops_notes": {
+   "4:5": "sujet entier, aucun encombrement relevé dans le cadre",
+   "1:1": "sujet entier, aucun encombrement relevé dans le cadre",
+   "16:9": "impossible sans perdre le sujet : fontaine + crêpe = 830 px de haut > 686 px. Variante si l'on accepte de couper le pied de la fontaine : [0, 400, 1080, 608] (exclut bracelet et lettrage)",
+   "9:16": "inclut l'extrémité basse du fragment de lettrage (lignes 280-310) : inévitable avec la largeur du sujet ; encombrement dans le cadre : fragment de lettrage blanc sur panneau noir en arc (13 %)",
+   "3:4": "sujet entier, aucun encombrement relevé dans le cadre"
+  },
+  "palette": [
+   {
+    "hex": "#DAB18F",
+    "part": 0.247
+   },
+   {
+    "hex": "#1D0E06",
+    "part": 0.243
+   },
+   {
+    "hex": "#683212",
+    "part": 0.237
+   },
+   {
+    "hex": "#DD6813",
+    "part": 0.167
+   },
+   {
+    "hex": "#BC8C2B",
+    "part": 0.106
+   }
+  ],
+  "luminance": {
+   "moyenne": 98.0,
+   "p5": 2.3,
+   "p95": 199.0,
+   "moyenne_5pct_sombres": 1.2,
+   "moyenne_5pct_claires": 213.2
+  },
+  "lumiere": "Intérieur, spots chauds (bokeh orangé au fond) ; reflets spéculaires puissants sur le chocolat, lumière latérale/arrière gauche ; ombres très denses (5 % les plus sombres à 1/255). Rendu chaud (≈ 5100 K mesurés sur les rares hautes lumières neutres, après étalonnage). Heure indéterminée.",
+  "nettete": {
+   "plan_net": "main, crêpe et bords des étages de la fontaine ; fruits du premier plan très flous",
+   "box_plan_net": [
+    600,
+    480,
+    620,
+    360
+   ],
+   "agrandissement_mesure": 1.1375,
+   "largeur_utile_estimee_px": 1073,
+   "preuve_agrandissement": "pic d'interpolation à 0,121 cycle/px et harmoniques jusqu'au 7e rang, sans grille JPEG détectable : agrandissement ×1,14 d'une source d'environ 1072 px (image de vidéo ou zoom de l'appli possible)",
+   "a_100_pct": "traitement contrasté et lissé (rendu un peu peint dans les raisins et les reflets) ; ombres bouchées.",
+   "affichage_net_max_css_px": {
+    "1x": 1073,
+    "2x": 536
+   }
+  },
+  "zones_calmes": [
+   {
+    "box": [
+     848,
+     0,
+     368,
+     352
+    ],
+    "luminance_moyenne": 187.8,
+    "ecart_type_luminance": 5.4,
+    "couleur_moyenne": "#DFB596",
+    "qualite": "calme",
+    "contraste_wcag_marbre_F4F0E8": 1.65,
+    "contraste_wcag_encre_0B0E0C": 10.35,
+    "texte_conseille": "encre #0B0E0C"
+   }
+  ],
+  "encombrement": [
+   {
+    "type": "bracelet à motifs de trèfle noir cerclé d'or, dessin associé à une maison de joaillerie (marque tierce probable, non vérifiable)",
+    "poids": "fort",
+    "box": [
+     1080,
+     750,
+     140,
+     260
+    ],
+    "box_source": [
+     1080,
+     750,
+     140,
+     260
+    ]
+   },
+   {
+    "type": "fragment de lettrage blanc sur panneau noir en arc (illisible, origine inconnue)",
+    "poids": "fort",
+    "box": [
+     535,
+     80,
+     135,
+     230
+    ],
+    "box_source": [
+     535,
+     80,
+     135,
+     230
+    ]
+   }
+  ],
+  "marque": {
+   "present": false,
+   "box": null,
+   "description": "logo non identifié ; un fragment de lettrage blanc illisible sur un panneau noir en arc (encombrement) pourrait appartenir à une enseigne"
+  },
+  "provenance": {
+   "verdict": "photo",
+   "confiance": "moyenne",
+   "indices": [
+    "main crédible (ongles, bagues, plis), motifs du bracelet réguliers et cohérents, crêpe à texture dentelée naturelle",
+    "coulures et reflets de la fontaine physiquement plausibles, spots du fond en bokeh",
+    "traitement très contrasté et lissé (raisins un peu « peints ») : compatible avec un post-traitement de téléphone ou d'appli",
+    "rééchantillonnage différent des autres (×1,14, source ≈ 1072 px), sans grille JPEG : peut-être une image de vidéo/Reel. Aucune interface visible, donc l'origine Instagram n'est pas prouvée par l'image elle-même (même téléphone, même session de captures)",
+    "Capture d'écran Instagram enregistrée par un téléphone Xiaomi (EXIF : logiciel « Android BP2A.250605.031.A3 », date 2026-11-28 ; segment APP4 XIAOMI_CUSTOMIZE) ; aucune donnée de prise de vue (ni appareil, ni objectif, ni date de capture), aucun XMP, aucun manifeste C2PA. L'absence de métadonnées ne prouve rien dans un sens ou dans l'autre."
+   ]
+  }
+ },
+ "16-buffet-louche": {
+  "fichier": "16-buffet-louche.jpg",
+  "width": 1220,
+  "height": 1379,
+  "source": {
+   "fichier": "16-buffet-louche.jpg",
+   "taille": [
+    1220,
+    1485
+   ],
+   "profil_icc": "Display P3 (« sRGB EOTF with DCI-P3 Color Gamut », profil Android)",
+   "crop": [
+    0,
+    106,
+    1220,
+    1379
+   ],
+   "choix_du_crop": "106 lignes du haut retirées (compteur) ; plus grand que la coupe à droite (+8,6 %) et ne touche pas le sujet",
+   "conversion": "Display P3 → sRGB (LittleCMS, colorimétrie relative) ; JPEG q92, 4:4:4, sans EXIF ni ICC (sRGB implicite)",
+   "pixels_hors_gamut_srgb_pct": 3.63
+  },
+  "interface": [
+   {
+    "type": "compteur de carrousel Instagram « 1/2 » (pastille grise semi-opaque)",
+    "box": [
+     1045,
+     14,
+     132,
+     90
+    ]
+   }
+  ],
+  "focal": {
+   "x": 49.2,
+   "y": 47.1
+  },
+  "sujet": [
+   510,
+   150,
+   710,
+   600
+  ],
+  "sujet_description": "la main, la cuillère et la bouchée de curry rouge qu'elle soulève (avant-bras coupé en haut à droite)",
+  "crops": {
+   "4:5": [
+    271,
+    150,
+    949,
+    1186
+   ],
+   "1:1": [
+    270,
+    150,
+    950,
+    950
+   ],
+   "16:9": [
+    146,
+    150,
+    1074,
+    604
+   ],
+   "9:16": [
+    444,
+    0,
+    776,
+    1379
+   ],
+   "3:4": [
+    289,
+    138,
+    931,
+    1241
+   ]
+  },
+  "crops_notes": {
+   "4:5": "encombrement dans le cadre : chevalet étiquette de plat (67 %), chevalet étiquette de plat (64 %), chevalet étiquette de plat (25 %)",
+   "1:1": "encombrement dans le cadre : chevalet étiquette de plat (68 %), chevalet étiquette de plat (64 %), chevalet étiquette de plat (25 %)",
+   "16:9": "inclut le bas du tuk-tuk (coin haut gauche) : l'exclure couperait le dos de la main ou ferait passer le côté court sous 600 px ; encombrement dans le cadre : tuk-tuk miniature décoratif (25 %), chevalet étiquette de plat (92 %), chevalet étiquette de plat (64 %), chevalet étiquette de plat (25 %)",
+   "9:16": "encombrement dans le cadre : chevalet étiquette de plat (2 %), chevalet étiquette de plat (100 %), chevalet étiquette de plat (100 %), chevalet étiquette de plat (100 %)",
+   "3:4": "encombrement dans le cadre : chevalet étiquette de plat (63 %), chevalet étiquette de plat (69 %), chevalet étiquette de plat (31 %)"
+  },
+  "palette": [
+   {
+    "hex": "#A04316",
+    "part": 0.295
+   },
+   {
+    "hex": "#BFBDC2",
+    "part": 0.25
+   },
+   {
+    "hex": "#583122",
+    "part": 0.236
+   },
+   {
+    "hex": "#646C83",
+    "part": 0.141
+   },
+   {
+    "hex": "#E5921A",
+    "part": 0.079
+   }
+  ],
+  "luminance": {
+   "moyenne": 111.8,
+   "p5": 32.4,
+   "p95": 208.8,
+   "moyenne_5pct_sombres": 21.8,
+   "moyenne_5pct_claires": 223.6
+  },
+  "lumiere": "Intérieur, éclairage mixte : lumière froide sur le comptoir blanc (≈ 7000 K sur les blancs) et lumière chaude sur les bacs ; douce et enveloppante, reflets francs sur l'inox. Heure indéterminée.",
+  "nettete": {
+   "plan_net": "cuillère, curry rouge et main ; chevalets et décor du fond flous",
+   "box_plan_net": [
+    480,
+    150,
+    740,
+    600
+   ],
+   "agrandissement_mesure": 1.1296,
+   "largeur_utile_estimee_px": 1080,
+   "preuve_agrandissement": "pic d'interpolation à 0,115 cycle/px et grille JPEG 8×8 étirée à 9,04 px : fichier Instagram de 1080 px agrandi ×1,13 à la largeur d'écran (1220 px)",
+   "a_100_pct": "accentuation et saturation fortes ; reste propre à taille réelle.",
+   "affichage_net_max_css_px": {
+    "1x": 1080,
+    "2x": 540
+   }
+  },
+  "zones_calmes": [
+   {
+    "box": [
+     912,
+     1120,
+     304,
+     256
+    ],
+    "luminance_moyenne": 183.0,
+    "ecart_type_luminance": 10.6,
+    "couleur_moyenne": "#B6B7BC",
+    "qualite": "calme",
+    "contraste_wcag_marbre_F4F0E8": 1.76,
+    "contraste_wcag_encre_0B0E0C": 9.67,
+    "texte_conseille": "encre #0B0E0C"
+   }
+  ],
+  "encombrement": [
+   {
+    "type": "tuk-tuk miniature décoratif (cliché « indien » explicite, contraire au brief)",
+    "poids": "fort",
+    "box": [
+     0,
+     20,
+     270,
+     280
+    ],
+    "box_source": [
+     0,
+     126,
+     270,
+     280
+    ]
+   },
+   {
+    "type": "chevalet étiquette de plat (texte flou, illisible)",
+    "poids": "négligeable",
+    "box": [
+     205,
+     125,
+     245,
+     315
+    ],
+    "box_source": [
+     205,
+     231,
+     245,
+     315
+    ]
+   },
+   {
+    "type": "chevalet étiquette de plat (texte flou, illisible)",
+    "poids": "négligeable",
+    "box": [
+     540,
+     55,
+     190,
+     265
+    ],
+    "box_source": [
+     540,
+     161,
+     190,
+     265
+    ]
+   },
+   {
+    "type": "chevalet étiquette de plat, coupé au bord gauche",
+    "poids": "négligeable",
+    "box": [
+     0,
+     360,
+     72,
+     205
+    ],
+    "box_source": [
+     0,
+     466,
+     72,
+     205
+    ]
+   },
+   {
+    "type": "chevalet étiquette de plat (fond)",
+    "poids": "négligeable",
+    "box": [
+     870,
+     0,
+     140,
+     200
+    ],
+    "box_source": [
+     870,
+     106,
+     140,
+     200
+    ]
+   },
+   {
+    "type": "chevalet étiquette de plat (fond)",
+    "poids": "négligeable",
+    "box": [
+     1060,
+     0,
+     90,
+     135
+    ],
+    "box_source": [
+     1060,
+     106,
+     90,
+     135
+    ]
+   }
+  ],
+  "marque": {
+   "present": false,
+   "box": null,
+   "description": "logo absent"
+  },
+  "provenance": {
+   "verdict": "photo",
+   "confiance": "moyenne à élevée",
+   "indices": [
+    "chevalets, bacs inox et reflets cohérents ; main crédible (pilosité, plis, ongles)",
+    "texte des chevalets simplement flou, sans le pseudo-texte typique des images générées",
+    "saturation et micro-contraste forts : traitement",
+    "publication Instagram (compteur 1/2)",
+    "Capture d'écran Instagram enregistrée par un téléphone Xiaomi (EXIF : logiciel « Android BP2A.250605.031.A3 », date 2026-11-28 ; segment APP4 XIAOMI_CUSTOMIZE) ; aucune donnée de prise de vue (ni appareil, ni objectif, ni date de capture), aucun XMP, aucun manifeste C2PA. L'absence de métadonnées ne prouve rien dans un sens ou dans l'autre."
+   ]
+  }
+ },
+ "17-naan-brochettes": {
+  "fichier": "17-naan-brochettes.jpg",
+  "width": 1043,
+  "height": 1611,
+  "source": {
+   "fichier": "17-naan-brochettes.jpg",
+   "taille": [
+    1220,
+    1611
+   ],
+   "profil_icc": "Display P3 (« sRGB EOTF with DCI-P3 Color Gamut », profil Android)",
+   "crop": [
+    0,
+    0,
+    1043,
+    1611
+   ],
+   "choix_du_crop": "côté droit coupé (x ≥ 1043) : retire compteur, icône son et colonne blanche ; la variante pleine largeur coupait le haut du naan",
+   "conversion": "Display P3 → sRGB (LittleCMS, colorimétrie relative) ; JPEG q92, 4:4:4, sans EXIF ni ICC (sRGB implicite)",
+   "pixels_hors_gamut_srgb_pct": 1.77
+  },
+  "interface": [
+   {
+    "type": "compteur de carrousel Instagram « 1/2 » (pastille grise semi-opaque)",
+    "box": [
+     1045,
+     31,
+     132,
+     90
+    ]
+   },
+   {
+    "type": "icône Instagram son coupé (disque gris + haut-parleur barré)",
+    "box": [
+     1087,
+     1486,
+     90,
+     90
+    ]
+   },
+   {
+    "type": "colonne blanche 1 px (bord de capture), x = 1219",
+    "box": [
+     1219,
+     0,
+     1,
+     1611
+    ]
+   }
+  ],
+  "focal": {
+   "x": 61.4,
+   "y": 62.1
+  },
+  "sujet": [
+   280,
+   25,
+   745,
+   1315
+  ],
+  "sujet_description": "le naan (haut à y≈25) et l'assiette de brochettes rouges et jaunes avec le logo (pointes des bâtons à y≈1335)",
+  "crops": {
+   "4:5": null,
+   "1:1": null,
+   "16:9": null,
+   "9:16": [
+    119,
+    0,
+    906,
+    1611
+   ],
+   "3:4": [
+    20,
+    0,
+    1005,
+    1340
+   ]
+  },
+  "crops_notes": {
+   "4:5": "impossible avec naan + brochettes (1315 px de haut > 1304). Variante brochettes + logo seules, sans le naan : [190, 545, 853, 1066]",
+   "1:1": "impossible avec naan + brochettes (1315 px de haut > 1043). Variante brochettes + logo seules : [150, 568, 893, 893]",
+   "16:9": "impossible : le plus grand 16:9 du master fait 1043×587 px, côté court < 600 px",
+   "9:16": "inclut le verre coupé au bord droit (inévitable sans couper les brochettes jaunes) ; encombrement dans le cadre : verre coupé par le bord droit (53 %)",
+   "3:4": "exclut la marque noire de la serviette ; inclut l'éclat de verre au bord droit ; encombrement dans le cadre : verre coupé par le bord droit (53 %)"
+  },
+  "palette": [
+   {
+    "hex": "#D3D1CD",
+    "part": 0.416
+   },
+   {
+    "hex": "#AD968C",
+    "part": 0.283
+   },
+   {
+    "hex": "#CD9B61",
+    "part": 0.107
+   },
+   {
+    "hex": "#943D18",
+    "part": 0.098
+   },
+   {
+    "hex": "#563328",
+    "part": 0.096
+   }
+  ],
+  "luminance": {
+   "moyenne": 160.6,
+   "p5": 39.9,
+   "p95": 222.3,
+   "moyenne_5pct_sombres": 22.6,
+   "moyenne_5pct_claires": 226.9
+  },
+  "lumiere": "Soleil direct, dur, entrant du haut gauche : ombres portées nettes des verres (avec caustiques), ombre de feuillage sur la nappe, ombre propre de l'assiette côté droit. Jour. Blancs ≈ 6400 K, neutres.",
+  "nettete": {
+   "plan_net": "vue de dessus, tout le plan de table est net (logo, brochettes, naan)",
+   "box_plan_net": [
+    280,
+    0,
+    763,
+    1400
+   ],
+   "agrandissement_mesure": 1.1296,
+   "largeur_utile_estimee_px": 923,
+   "preuve_agrandissement": "pic d'interpolation à 0,115 cycle/px et grille JPEG 8×8 étirée à 9,04 px : fichier Instagram de 1080 px agrandi ×1,13 à la largeur d'écran (1220 px)",
+   "a_100_pct": "légère mollesse générale ; logo de l'assiette net et lisible.",
+   "affichage_net_max_css_px": {
+    "1x": 923,
+    "2x": 462
+   }
+  },
+  "zones_calmes": [
+   {
+    "box": [
+     0,
+     848,
+     272,
+     304
+    ],
+    "luminance_moyenne": 213.7,
+    "ecart_type_luminance": 3.8,
+    "couleur_moyenne": "#D5D6D4",
+    "qualite": "calme",
+    "contraste_wcag_marbre_F4F0E8": 1.28,
+    "contraste_wcag_encre_0B0E0C": 13.31,
+    "texte_conseille": "encre #0B0E0C"
+   },
+   {
+    "box": [
+     0,
+     1408,
+     320,
+     176
+    ],
+    "luminance_moyenne": 208.3,
+    "ecart_type_luminance": 9.2,
+    "couleur_moyenne": "#CFD1CE",
+    "qualite": "modérément calme",
+    "contraste_wcag_marbre_F4F0E8": 1.35,
+    "contraste_wcag_encre_0B0E0C": 12.61,
+    "texte_conseille": "encre #0B0E0C"
+   },
+   {
+    "box": [
+     128,
+     0,
+     128,
+     336
+    ],
+    "luminance_moyenne": 175.3,
+    "ecart_type_luminance": 3.7,
+    "couleur_moyenne": "#C2ABA4",
+    "qualite": "modérément calme",
+    "contraste_wcag_marbre_F4F0E8": 1.91,
+    "contraste_wcag_encre_0B0E0C": 8.92,
+    "texte_conseille": "encre #0B0E0C"
+   }
+  ],
+  "encombrement": [
+   {
+    "type": "fragment d'impression noire sur la serviette en papier, coupé au bord gauche (illisible)",
+    "poids": "fort",
+    "box": [
+     0,
+     90,
+     15,
+     50
+    ],
+    "box_source": [
+     0,
+     90,
+     15,
+     50
+    ]
+   },
+   {
+    "type": "verre coupé par le bord droit",
+    "poids": "faible",
+    "box": [
+     1005,
+     680,
+     38,
+     250
+    ],
+    "box_source": [
+     1005,
+     680,
+     38,
+     250
+    ]
+   }
+  ],
+  "marque": {
+   "present": true,
+   "box": [
+    572,
+    702,
+    126,
+    67
+   ],
+   "description": "« Kashmir Village » imprimé en noir sur le marli de l'assiette des brochettes, net et lisible"
+  },
+  "provenance": {
+   "verdict": "photo",
+   "confiance": "élevée",
+   "indices": [
+    "logo « Kashmir Village » de l'assiette exact (construction K/V en cœur), net, dans le plan de l'assiette",
+    "ombres portées cohérentes (soleil du haut gauche), caustiques réalistes des verres, ombre de feuillage cohérente",
+    "brochettes continues, bâtons alignés de part et d'autre de la viande ; naan aux cloques et brûlures naturelles",
+    "Capture d'écran Instagram enregistrée par un téléphone Xiaomi (EXIF : logiciel « Android BP2A.250605.031.A3 », date 2026-11-28 ; segment APP4 XIAOMI_CUSTOMIZE) ; aucune donnée de prise de vue (ni appareil, ni objectif, ni date de capture), aucun XMP, aucun manifeste C2PA. L'absence de métadonnées ne prouve rien dans un sens ou dans l'autre."
+   ]
+  }
+ },
+ "18-grande-table-soir": {
+  "fichier": "18-grande-table-soir.jpg",
+  "width": 1220,
+  "height": 1391,
+  "source": {
+   "fichier": "18-grande-table-soir.jpg",
+   "taille": [
+    1220,
+    2712
+   ],
+   "profil_icc": "Display P3 (« Display P3 Gamut with sRGB Transfer », profil Android)",
+   "crop": [
+    0,
+    612,
+    1220,
+    1391
+   ],
+   "choix_du_crop": "zone photo (lignes 483-2002) amputée des 129 lignes du haut (compteur) : garde toute la largeur, la symétrie et les 12 fauteuils (+7,8 % vs coupe à droite) mais coupe la coupole haute du luminaire en rotin. Variante conservant le luminaire entier : source [0, 483, 1036, 1520] (coupe deux fauteuils à droite)",
+   "conversion": "Display P3 → sRGB (LittleCMS, colorimétrie relative) ; JPEG q92, 4:4:4, sans EXIF ni ICC (sRGB implicite)",
+   "pixels_hors_gamut_srgb_pct": 0.9
+  },
+  "interface": [
+   {
+    "type": "barre d'état du téléphone (heure, icônes réseau, batterie)",
+    "box": [
+     84,
+     38,
+     1057,
+     43
+    ]
+   },
+   {
+    "type": "en-tête Instagram « ← Posts » + bouton « Follow »",
+    "box": [
+     55,
+     152,
+     1100,
+     111
+    ]
+   },
+   {
+    "type": "ligne du compte (avatar logo, « kashmir.village », lieu, menu)",
+    "box": [
+     36,
+     335,
+     1145,
+     123
+    ]
+   },
+   {
+    "type": "compteur de carrousel Instagram « 2/2 » (pastille grise semi-opaque)",
+    "box": [
+     1038,
+     520,
+     139,
+     90
+    ]
+   },
+   {
+    "type": "points de pagination du carrousel",
+    "box": [
+     589,
+     2046,
+     43,
+     18
+    ]
+   },
+   {
+    "type": "rangée d'actions (j'aime + compteur, commentaire, republier, partager, enregistrer)",
+    "box": [
+     40,
+     2107,
+     1132,
+     77
+    ]
+   },
+   {
+    "type": "légende (« kashmir.village Et si ce soir on se laissait aller aux délices… more »)",
+    "box": [
+     41,
+     2230,
+     1028,
+     104
+    ]
+   },
+   {
+    "type": "date (« October 7, 2024 • See translation »)",
+    "box": [
+     41,
+     2366,
+     617,
+     34
+    ]
+   },
+   {
+    "type": "publication suivante (compte, coupée)",
+    "box": [
+     36,
+     2480,
+     1145,
+     79
+    ]
+   },
+   {
+    "type": "barre de navigation du téléphone (■ ● ◀)",
+    "box": [
+     328,
+     2599,
+     560,
+     65
+    ]
+   },
+   {
+    "type": "fond blanc d'interface hors photo (tout sauf les lignes 483-2002)",
+    "box": [
+     0,
+     0,
+     1220,
+     483
+    ]
+   }
+  ],
+  "focal": {
+   "x": 49.2,
+   "y": 51.8
+  },
+  "sujet": [
+   85,
+   585,
+   1055,
+   665
+  ],
+  "sujet_description": "la table dressée et les douze fauteuils (dossiers inclus, pieds avant coupables) ; luminaire et miroir secondaires",
+  "crops": {
+   "4:5": [
+    43,
+    0,
+    1113,
+    1391
+   ],
+   "1:1": [
+    0,
+    110,
+    1220,
+    1220
+   ],
+   "16:9": [
+    0,
+    564,
+    1220,
+    686
+   ],
+   "9:16": null,
+   "3:4": [
+    92,
+    0,
+    1043,
+    1391
+   ]
+  },
+  "crops_notes": {
+   "4:5": "encombrement dans le cadre : reflet dans le miroir : silhouette sombre verticale (100 %)",
+   "1:1": "encombrement dans le cadre : reflet dans le miroir : silhouette sombre verticale (100 %)",
+   "16:9": "sujet entier, aucun encombrement relevé dans le cadre",
+   "9:16": "impossible : la tablée fait 1055 px de large > 782 px. Une variante « table seule » couperait les fauteuils",
+   "3:4": "rogne ~7 px du fauteuil extérieur gauche et ~5 px du droit (le sujet mesure 1055 px, le cadre 1043) ; encombrement dans le cadre : reflet dans le miroir : silhouette sombre verticale (100 %)"
+  },
+  "palette": [
+   {
+    "hex": "#511F0A",
+    "part": 0.308
+   },
+   {
+    "hex": "#201410",
+    "part": 0.305
+   },
+   {
+    "hex": "#4E3E38",
+    "part": 0.218
+   },
+   {
+    "hex": "#8B320A",
+    "part": 0.114
+   },
+   {
+    "hex": "#C19158",
+    "part": 0.054
+   }
+  ],
+  "luminance": {
+   "moyenne": 48.4,
+   "p5": 10.6,
+   "p95": 113.9,
+   "moyenne_5pct_sombres": 6.0,
+   "moyenne_5pct_claires": 161.0
+  },
+  "lumiere": "Soir, intérieur : lumière chaude et basse (suspension en rotin, photophores rouges), forte chute vers les bords ; tamisée, contraste élevé, ombres profondes (luminance moyenne 48/255). Sources visiblement chaudes (la mesure automatique sur hautes lumières neutres, ≈ 5300 K, porte sur trop peu de pixels pour être représentative).",
+  "nettete": {
+   "plan_net": "table et fauteuils du milieu ; fond et luminaire un peu mous",
+   "box_plan_net": [
+    250,
+    600,
+    700,
+    450
+   ],
+   "agrandissement_mesure": 1.1296,
+   "largeur_utile_estimee_px": 1080,
+   "preuve_agrandissement": "pic d'interpolation à 0,115 cycle/px et grille JPEG 8×8 étirée à 9,04 px : fichier Instagram de 1080 px agrandi ×1,13 à la largeur d'écran (1220 px)",
+   "a_100_pct": "image sombre à forte réduction de bruit : tissus et bois lissés, mollesse marquée dans les ombres.",
+   "affichage_net_max_css_px": {
+    "1x": 1080,
+    "2x": 540
+   }
+  },
+  "zones_calmes": [
+   {
+    "box": [
+     912,
+     0,
+     144,
+     480
+    ],
+    "luminance_moyenne": 33.7,
+    "ecart_type_luminance": 7.6,
+    "couleur_moyenne": "#4A1904",
+    "qualite": "calme",
+    "contraste_wcag_marbre_F4F0E8": 12.92,
+    "contraste_wcag_encre_0B0E0C": 1.32,
+    "texte_conseille": "marbre #F4F0E8"
+   },
+   {
+    "box": [
+     16,
+     160,
+     400,
+     144
+    ],
+    "luminance_moyenne": 24.1,
+    "ecart_type_luminance": 7.6,
+    "couleur_moyenne": "#311207",
+    "qualite": "calme",
+    "contraste_wcag_marbre_F4F0E8": 15.1,
+    "contraste_wcag_encre_0B0E0C": 1.13,
+    "texte_conseille": "marbre #F4F0E8"
+   }
+  ],
+  "encombrement": [
+   {
+    "type": "reflet dans le miroir : silhouette sombre verticale (personne possible, non identifiable)",
+    "poids": "faible",
+    "box": [
+     550,
+     268,
+     118,
+     120
+    ],
+    "box_source": [
+     550,
+     880,
+     118,
+     120
+    ]
+   }
+  ],
+  "marque": {
+   "present": false,
+   "box": null,
+   "description": "logo absent"
+  },
+  "provenance": {
+   "verdict": "photo",
+   "confiance": "moyenne",
+   "indices": [
+    "perspective centrale cohérente, douze fauteuils identiques au bon nombre de pieds, mise en place régulière mais pas dupliquée",
+    "reflet du miroir cohérent avec la pièce",
+    "image très sombre, réduction de bruit forte (tissus lissés) : avec le ×1,13, cela limite l'examen",
+    "publication @kashmir.village du 7 octobre 2024, visible sur la capture",
+    "décor (fauteuils gris, murs orange à moulures) différent de la salle du brief (fauteuils en velours bleu-vert) : autre salle ou décor antérieur, à confirmer avec le client",
+    "Capture d'écran Instagram enregistrée par un téléphone Xiaomi (EXIF : logiciel « Android BP2A.250605.031.A3 », date 2026-11-28 ; segment APP4 XIAOMI_CUSTOMIZE) ; aucune donnée de prise de vue (ni appareil, ni objectif, ni date de capture), aucun XMP, aucun manifeste C2PA. L'absence de métadonnées ne prouve rien dans un sens ou dans l'autre."
+   ]
+  }
+ },
+ "19-naan-pile": {
+  "fichier": "19-naan-pile.jpg",
+  "width": 1220,
+  "height": 1490,
+  "source": {
+   "fichier": "19-naan-pile.jpg",
+   "taille": [
+    1220,
+    1620
+   ],
+   "profil_icc": "Display P3 (« sRGB EOTF with DCI-P3 Color Gamut », profil Android)",
+   "crop": [
+    0,
+    1,
+    1220,
+    1490
+   ],
+   "choix_du_crop": "ligne 0 et 129 lignes du bas retirées (icône son) ; la pile d'assiettes continue hors cadre de toute façon",
+   "conversion": "Display P3 → sRGB (LittleCMS, colorimétrie relative) ; JPEG q92, 4:4:4, sans EXIF ni ICC (sRGB implicite)",
+   "pixels_hors_gamut_srgb_pct": 0.75
+  },
+  "interface": [
+   {
+    "type": "icône Instagram son coupé (disque gris + haut-parleur barré)",
+    "box": [
+     1087,
+     1493,
+     90,
+     90
+    ]
+   },
+   {
+    "type": "ligne 0 éclaircie (fusion avec l'interface, bord de capture)",
+    "box": [
+     0,
+     0,
+     1220,
+     1
+    ]
+   }
+  ],
+  "focal": {
+   "x": 54.9,
+   "y": 59.7
+  },
+  "sujet": [
+   130,
+   740,
+   990,
+   480
+  ],
+  "sujet_description": "le naan gonflé et les premières assiettes de la pile",
+  "crops": {
+   "4:5": [
+    129,
+    238,
+    1001,
+    1251
+   ],
+   "1:1": [
+    122,
+    366,
+    1098,
+    1098
+   ],
+   "16:9": [
+    0,
+    650,
+    1220,
+    686
+   ],
+   "9:16": null,
+   "3:4": [
+    129,
+    58,
+    1073,
+    1431
+   ]
+  },
+  "crops_notes": {
+   "4:5": "inclut forcément le bas de l'étagère à produits (fond haut gauche) : le naan est trop large pour l'éviter ; encombrement dans le cadre : étagère de cuisine : produits et contenants (55 %), équipement mural rond (100 %), objet violet (14 %)",
+   "1:1": "encombrement dans le cadre : équipement mural rond (100 %), objet violet (19 %)",
+   "16:9": "encombrement dans le cadre : équipement mural rond (94 %), objet violet (100 %)",
+   "9:16": "impossible : le naan et la pile font 990 px de large > 838 px",
+   "3:4": "inclut forcément l'étagère à produits (fond haut gauche) ; encombrement dans le cadre : étagère de cuisine : produits et contenants (72 %), équipement mural rond (100 %), objet violet (14 %)"
+  },
+  "palette": [
+   {
+    "hex": "#1B211D",
+    "part": 0.322
+   },
+   {
+    "hex": "#5E4E3F",
+    "part": 0.226
+   },
+   {
+    "hex": "#A59384",
+    "part": 0.19
+   },
+   {
+    "hex": "#E29D57",
+    "part": 0.14
+   },
+   {
+    "hex": "#D3D3D5",
+    "part": 0.122
+   }
+  ],
+  "luminance": {
+   "moyenne": 105.5,
+   "p5": 16.3,
+   "p95": 216.1,
+   "moyenne_5pct_sombres": 12.4,
+   "moyenne_5pct_claires": 240.4
+  },
+  "lumiere": "Cuisine : tubes fluorescents au plafond (lumière diffuse, plutôt froide, venant du haut), fenêtre claire en contre-jour ; naan modelé doucement par le haut. Jour. ≈ 6300 K sur les blancs.",
+  "nettete": {
+   "plan_net": "naan et haut de la pile ; fond de cuisine très flou (bokeh homogène)",
+   "box_plan_net": [
+    140,
+    740,
+    960,
+    420
+   ],
+   "agrandissement_mesure": 1.1375,
+   "largeur_utile_estimee_px": 1073,
+   "preuve_agrandissement": "pic d'interpolation à 0,121 cycle/px et harmoniques jusqu'au 7e rang, sans grille JPEG détectable : agrandissement ×1,14 d'une source d'environ 1072 px (image de vidéo ou zoom de l'appli possible)",
+   "a_100_pct": "naan net et détaillé ; flou d'arrière-plan très lisse (optique ou mode portrait, indéterminable).",
+   "affichage_net_max_css_px": {
+    "1x": 1073,
+    "2x": 536
+   }
+  },
+  "zones_calmes": [
+   {
+    "box": [
+     864,
+     336,
+     320,
+     240
+    ],
+    "luminance_moyenne": 30.5,
+    "ecart_type_luminance": 11.6,
+    "couleur_moyenne": "#14221E",
+    "qualite": "calme",
+    "contraste_wcag_marbre_F4F0E8": 14.51,
+    "contraste_wcag_encre_0B0E0C": 1.18,
+    "texte_conseille": "marbre #F4F0E8"
+   },
+   {
+    "box": [
+     0,
+     608,
+     128,
+     384
+    ],
+    "luminance_moyenne": 20.1,
+    "ecart_type_luminance": 4.3,
+    "couleur_moyenne": "#0E1614",
+    "qualite": "calme",
+    "contraste_wcag_marbre_F4F0E8": 16.17,
+    "contraste_wcag_encre_0B0E0C": 1.06,
+    "texte_conseille": "marbre #F4F0E8"
+   }
+  ],
+  "encombrement": [
+   {
+    "type": "étagère de cuisine : produits et contenants (flacon jaune à bouchon rouge, pots blancs, paquet bleu, boîtes métal), marques illisibles",
+    "poids": "fort",
+    "box": [
+     0,
+     200,
+     460,
+     165
+    ],
+    "box_source": [
+     0,
+     201,
+     460,
+     165
+    ]
+   },
+   {
+    "type": "équipement mural rond (boîtier/applique), flou",
+    "poids": "faible",
+    "box": [
+     270,
+     640,
+     85,
+     160
+    ],
+    "box_source": [
+     270,
+     641,
+     85,
+     160
+    ]
+   },
+   {
+    "type": "objet violet (bac ou planche) au bord gauche",
+    "poids": "faible",
+    "box": [
+     0,
+     1012,
+     150,
+     50
+    ],
+    "box_source": [
+     0,
+     1013,
+     150,
+     50
+    ]
+   }
+  ],
+  "marque": {
+   "present": false,
+   "box": null,
+   "description": "logo absent"
+  },
+  "provenance": {
+   "verdict": "photo",
+   "confiance": "moyenne",
+   "indices": [
+    "cuisine cohérente (tubes fluorescents, carrelage, étagères, fenêtre), flou d'arrière-plan progressif",
+    "naan aux cloques et brûlures naturelles, reflets cohérents de la pile d'assiettes",
+    "même rééchantillonnage particulier que 15 (×1,14)",
+    "flou d'arrière-plan très homogène : optique ou mode portrait logiciel, indéterminable",
+    "Capture d'écran Instagram enregistrée par un téléphone Xiaomi (EXIF : logiciel « Android BP2A.250605.031.A3 », date 2026-11-28 ; segment APP4 XIAOMI_CUSTOMIZE) ; aucune donnée de prise de vue (ni appareil, ni objectif, ni date de capture), aucun XMP, aucun manifeste C2PA. L'absence de métadonnées ne prouve rien dans un sens ou dans l'autre."
+   ]
+  }
+ },
+ "20-mur-entree": {
+  "fichier": "20-mur-entree.jpg",
+  "width": 1220,
+  "height": 1360,
+  "source": {
+   "fichier": "20-mur-entree.jpg",
+   "taille": [
+    1220,
+    1611
+   ],
+   "profil_icc": "Display P3 (« sRGB EOTF with DCI-P3 Color Gamut », profil Android)",
+   "crop": [
+    0,
+    123,
+    1220,
+    1360
+   ],
+   "choix_du_crop": "123 lignes du haut et 128 du bas retirées (compteur, icône son) ; la coupe à droite (+1,3 %) aurait tranché la colonne et l'allée et laissé une lamelle de fauteuil",
+   "conversion": "Display P3 → sRGB (LittleCMS, colorimétrie relative) ; JPEG q92, 4:4:4, sans EXIF ni ICC (sRGB implicite)",
+   "pixels_hors_gamut_srgb_pct": 3.85
+  },
+  "interface": [
+   {
+    "type": "compteur de carrousel Instagram « 1/2 » (pastille grise semi-opaque)",
+    "box": [
+     1045,
+     32,
+     132,
+     89
+    ]
+   },
+   {
+    "type": "icône Instagram son coupé (disque gris + haut-parleur barré)",
+    "box": [
+     1087,
+     1485,
+     90,
+     90
+    ]
+   }
+  ],
+  "focal": {
+   "x": 24.6,
+   "y": 43.4
+  },
+  "sujet": [
+   85,
+   390,
+   425,
+   405
+  ],
+  "sujet_description": "le logo doré peint sur le mur cannelé en terre cuite ; bambous et allée secondaires",
+  "crops": {
+   "4:5": [
+    0,
+    0,
+    979,
+    1224
+   ],
+   "1:1": [
+    0,
+    102,
+    976,
+    976
+   ],
+   "16:9": [
+    0,
+    389,
+    1074,
+    604
+   ],
+   "9:16": [
+    0,
+    0,
+    765,
+    1360
+   ],
+   "3:4": [
+    0,
+    0,
+    979,
+    1305
+   ]
+  },
+  "crops_notes": {
+   "4:5": "sujet entier, aucun encombrement relevé dans le cadre",
+   "1:1": "sujet entier, aucun encombrement relevé dans le cadre",
+   "16:9": "personne exclue ; inclut en partie le meuble d'accueil et les feuilles du premier plan ; encombrement dans le cadre : meuble d'accueil / caisse au fond de l'allée (46 %), feuilles de plante floues au premier plan, bord droit (19 %)",
+   "9:16": "sujet entier, aucun encombrement relevé dans le cadre",
+   "3:4": "sujet entier, aucun encombrement relevé dans le cadre"
+  },
+  "palette": [
+   {
+    "hex": "#905331",
+    "part": 0.424
+   },
+   {
+    "hex": "#CFAD5F",
+    "part": 0.163
+   },
+   {
+    "hex": "#CFC7BA",
+    "part": 0.156
+   },
+   {
+    "hex": "#21272A",
+    "part": 0.137
+   },
+   {
+    "hex": "#8894A5",
+    "part": 0.121
+   }
+  ],
+  "luminance": {
+   "moyenne": 121.6,
+   "p5": 23.0,
+   "p95": 216.5,
+   "moyenne_5pct_sombres": 11.6,
+   "moyenne_5pct_claires": 228.5
+  },
+  "lumiere": "Intérieur de jour : plafonniers chauds et lumière du jour froide au fond du couloir ; rendu HDR (sol bleuté froid, mur et plafond chauds), lumière douce sans ombre portée marquée. ≈ 6450 K mesurés (mélange de sources).",
+  "nettete": {
+   "plan_net": "mur au logo et bambous ; plante du premier plan floue",
+   "box_plan_net": [
+    80,
+    380,
+    560,
+    500
+   ],
+   "agrandissement_mesure": 1.1296,
+   "largeur_utile_estimee_px": 1080,
+   "preuve_agrandissement": "pic d'interpolation à 0,115 cycle/px et grille JPEG 8×8 étirée à 9,04 px : fichier Instagram de 1080 px agrandi ×1,13 à la largeur d'écran (1220 px)",
+   "a_100_pct": "rendu HDR à forte micro-accentuation (halos sur les contours, sol très contrasté).",
+   "affichage_net_max_css_px": {
+    "1x": 1080,
+    "2x": 540
+   }
+  },
+  "zones_calmes": [
+   {
+    "box": [
+     560,
+     0,
+     416,
+     112
+    ],
+    "luminance_moyenne": 187.1,
+    "ecart_type_luminance": 7.5,
+    "couleur_moyenne": "#D6B88A",
+    "qualite": "modérément calme",
+    "contraste_wcag_marbre_F4F0E8": 1.67,
+    "contraste_wcag_encre_0B0E0C": 10.24,
+    "texte_conseille": "encre #0B0E0C"
+   }
+  ],
+  "encombrement": [
+   {
+    "type": "personne debout derrière le meuble d'accueil, en partie masquée par la plante (tête ~30 px, visage non identifiable)",
+    "poids": "fort",
+    "box": [
+     1095,
+     450,
+     75,
+     315
+    ],
+    "box_source": [
+     1095,
+     573,
+     75,
+     315
+    ]
+   },
+   {
+    "type": "meuble d'accueil / caisse au fond de l'allée",
+    "poids": "faible",
+    "box": [
+     1030,
+     430,
+     95,
+     335
+    ],
+    "box_source": [
+     1030,
+     553,
+     95,
+     335
+    ]
+   },
+   {
+    "type": "feuilles de plante floues au premier plan, bord droit",
+    "poids": "faible",
+    "box": [
+     980,
+     0,
+     240,
+     770
+    ],
+    "box_source": [
+     980,
+     123,
+     240,
+     770
+    ]
+   }
+  ],
+  "marque": {
+   "present": true,
+   "box": [
+    85,
+    390,
+    425,
+    405
+   ],
+   "description": "logo « Kashmir Village » peint en relief doré sur le mur cannelé en terre cuite"
+  },
+  "provenance": {
+   "verdict": "photo",
+   "confiance": "élevée",
+   "indices": [
+    "logo peint en relief (empâtements dorés) qui épouse les cannelures du mur",
+    "architecture cohérente (treillis, colonne, bambous, perspective du couloir), personne et meuble du fond cohérents",
+    "rendu HDR marqué (sol bleuté, plafond chaud, micro-contraste) : traitement de téléphone",
+    "Capture d'écran Instagram enregistrée par un téléphone Xiaomi (EXIF : logiciel « Android BP2A.250605.031.A3 », date 2026-11-28 ; segment APP4 XIAOMI_CUSTOMIZE) ; aucune donnée de prise de vue (ni appareil, ni objectif, ni date de capture), aucun XMP, aucun manifeste C2PA. L'absence de métadonnées ne prouve rien dans un sens ou dans l'autre."
+   ]
+  }
+ }
+}
