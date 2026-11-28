@@ -14,7 +14,7 @@
 <link rel="preload" href="fonts/bodoni-moda-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/anek-latin-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="img/tablee.webp" as="image" type="image/webp" media="(min-width:721px)">
-<link rel="preload" href="img/tablee-etroit.webp" as="image" type="image/webp" media="(max-width:720px)">
+<link rel="preload" href="img/tablee-pano.webp" as="image" type="image/webp" media="(max-width:720px)">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2397502F'/%3E%3Crect x='22' y='22' width='20' height='20' rx='3' fill='%23F4F0E8'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/style.css">
 <script>document.documentElement.classList.add('js');</script>
@@ -95,9 +95,9 @@
   <!-- L'ouverture : cinq volets, cinq raisons de venir. Celui qu'on choisit s'ouvre ; sur téléphone, on les feuillette du pouce. -->
   <div class="affiche" id="lieu-mur" data-lieu="Kashmir Village" data-affiche>
     <div class="affiche__volets" role="group" aria-label="Kashmir Village en cinq images">
-      <button class="volet est-vu" type="button" data-volet data-vers="#lieu-grande-table" style="--pos:36% 50%">
+      <button class="volet volet--pano est-vu" type="button" data-volet data-duree="11000" data-vers="#lieu-grande-table" style="--pos:36% 50%">
         <picture>
-          <source media="(max-width:720px)" srcset="img/tablee-etroit.webp" width="867" height="1536">
+          <source media="(max-width:720px)" srcset="img/tablee-pano.webp" width="1760" height="983">
           <img src="img/tablee.webp" width="2400" height="1340" fetchpriority="high" alt="Une tablée : deux amis rient en mangeant, les mains se tendent vers le pain, les grillades et les plats en sauce">
         </picture>
         <span class="plaque">La tablée</span>

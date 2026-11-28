@@ -159,8 +159,10 @@
     fils.forEach((f, k) => { f.classList.toggle("fait", k < volet); f.classList.remove("en-cours"); });
     void affiche.offsetWidth; fils[volet].classList.add("en-cours");
     if (parLaMain && !etroit()) auto = false; // sur grand écran, celui qui choisit garde la main
+    const duree = (etroit() && +volets[volet].dataset.duree) || DUREE_VOLET; // la tablée prend le temps de défiler en entier
+    affiche.style.setProperty("--duree", `${duree}ms`);
     clearTimeout(relais); affiche.classList.toggle("joue", auto);
-    if (auto) relais = setTimeout(() => montrerVolet(volet + 1), DUREE_VOLET);
+    if (auto) relais = setTimeout(() => montrerVolet(volet + 1), duree);
   }
   affiche.style.setProperty("--duree", `${DUREE_VOLET}ms`);
   volets.forEach((v, i) => {

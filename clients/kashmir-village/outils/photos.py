@@ -49,7 +49,7 @@ PHOTOS = {
     "fontaine":     ("15-fontaine",          (.012, 0, .988, 1),      1190, {}),
     "coulee":       ("13-louche-chocolat",   (0, .06, 1, .972),       1043, {}),
     "tablee":       ("01-tablee",            (0, 0, 1, 1),            2400, {"ia": True}),
-    "tablee-etroit": ("01-tablee",           (.19, 0, .505, 1),        867, {"ia": True}),
+    "tablee-pano":  ("01-tablee",            (0, 0, 1, 1),            1760, {"ia": True}),
     "amis":         ("02-bouchee",           (0, 0, 1, 1),            1448, {"ia": True}),
     "famille":      ("04-famille",           (0, 0, 1, 1),            1161, {"ia": True}),
     # Revenez. — le Cœur

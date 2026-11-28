@@ -588,6 +588,11 @@ i{font-style:normal}
   .volet.est-vu{opacity:1;visibility:visible;transition:opacity .45s}
   .volet img{filter:none;object-position:var(--pos-m,var(--pos,50% 50%))}
   .volet::after{display:none}
+  /* La tablée est une photo large : sur téléphone on la montre à toute sa hauteur, et elle défile lentement
+     d'un bord à l'autre le temps du volet. On la voit en entier, sans la réduire à une bande. */
+  .volet--pano img,.volet--pano.est-vu img{left:0;right:auto;width:auto;height:100%;max-width:none;object-fit:fill;--course:calc(100% - (100vw - 16px));transform:translateX(calc(var(--course) * -.2));transition:none}
+  .affiche.joue .volet--pano.est-vu img{animation:pano var(--duree,11s) cubic-bezier(.45,.05,.55,.95) forwards}
+  @keyframes pano{from{transform:translateX(0)}to{transform:translateX(calc(var(--course) * -1))}}
   .volet .plaque{top:92px;left:16px}
   .volet__ia{top:92px;right:14px}
   .volet__mot{left:18px;right:18px;bottom:26px;font-size:12vw}
