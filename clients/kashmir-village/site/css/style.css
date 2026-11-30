@@ -429,6 +429,25 @@ i{font-style:normal}
 .appel .tel{border-bottom-color:currentColor}
 .appel .tel:hover{color:inherit;opacity:.75}
 
+/* Les tarifs : la grille, la règle, et les quatorze prochains jours */
+.tarifs{padding-top:clamp(50px,9vh,110px)}
+.tarifs .titre{margin-top:10px}
+.tarifs__jour{margin-top:16px;display:inline-block;padding:10px 16px 9px;border-radius:999px;background:var(--texte);color:var(--sol);font-weight:700;line-height:1.25}
+.tarifs .grille{margin-top:clamp(22px,4vh,40px)}
+.grille td .quels{display:block;margin-top:8px;font-family:var(--sans);font-weight:600;font-size:14px;letter-spacing:0;line-height:1.2;opacity:.75}
+.tarifs__regle{margin-top:14px;max-width:60ch;font-weight:500;color:var(--doux)}
+.tarifs__sous{margin-top:clamp(30px,5vh,50px);font-family:var(--serif);font-weight:900;font-size:clamp(22px,2vw,30px);line-height:1.05;letter-spacing:-.02em}
+.quinzaine{display:flex;gap:8px;margin-top:14px;padding-bottom:8px;overflow-x:auto;scrollbar-width:thin}
+.qj{flex:none;width:118px;padding:12px 12px 10px;border-radius:18px;background:var(--carte);text-align:left;line-height:1.2;transition:background .3s var(--souple),transform .5s var(--pose)}
+.qj:hover{background:var(--filet);transform:translateY(-3px)}
+.qj.est-auj{box-shadow:inset 0 0 0 2px var(--texte)}
+.qj b{display:block;margin-bottom:8px;font-family:var(--serif);font-weight:900;font-size:21px;letter-spacing:-.01em;font-feature-settings:"lnum"}
+.qj span{display:flex;justify-content:space-between;gap:6px;margin-top:3px;font-size:14px;font-weight:500;font-feature-settings:"tnum" "lnum"}
+.qj span i{color:var(--doux)}
+.qj span.fort{font-weight:800}
+.qj span.fort::after{content:"";order:-1;align-self:center;width:6px;height:6px;border-radius:50%;background:var(--laiton);margin-right:-2px}
+.qj small{display:block;min-height:1.3em;margin-top:6px;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--accent);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
 /* L'effet des photos : en entrant à l'écran, chaque photo se découvre du bas vers le haut en reculant un peu,
    au rythme du défilement, puis dérive doucement dans son cadre. */
 .vignette,.tuile__photo,.usage__photo,.recit__photo,.tablee__photo{clip-path:inset(calc((1 - var(--r,1)) * 100%) 0 0 0)}

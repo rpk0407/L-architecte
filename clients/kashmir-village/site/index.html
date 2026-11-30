@@ -299,18 +299,24 @@
     </div>
   </div>
 
-  <div class="wrap">
+  <div class="wrap tarifs" id="tarifs">
+    <p class="surtitre">Les tarifs</p>
+    <h3 class="titre">Un prix par adulte, tout le buffet.</h3>
+    <p class="tarifs__jour" data-tarif-jour></p>
     <table class="grille">
       <caption class="sr">Prix du buffet par adulte selon le jour et le service</caption>
-      <thead><tr><td></td><th scope="col">Du lundi au vendredi</th><th scope="col">Samedi et dimanche</th></tr></thead>
+      <thead><tr><td></td><th scope="col">En semaine</th><th scope="col">Week-end, jours fériés, vacances</th></tr></thead>
       <tbody>
         <tr><th scope="row">Midi <small>11h45 – 15h</small></th><td data-cellule="semaine-midi">—</td><td data-cellule="weekend-midi">—</td></tr>
         <tr><th scope="row">Soir <small>18h30 – 23h</small></th><td data-cellule="semaine-soir">—</td><td data-cellule="weekend-soir">—</td></tr>
       </tbody>
     </table>
+    <p class="tarifs__regle">Le soir, le tarif week-end commence dès le vendredi et vaut aussi la veille des jours fériés.</p>
+    <h4 class="tarifs__sous">Les quatorze prochains jours</h4>
+    <div class="quinzaine" data-quinzaine></div>
     <div class="notes">
-      <div><h3>Compris</h3><ul><li>Tous les Étals, autant de tours que vous voulez</li><li>Le Feu, à la demande</li><li>Un pain par convive, sorti du Four</li><li>La Fontaine</li></ul></div>
-      <div><h3>En supplément</h3><ul><li>Les boissons</li><li>Les pains supplémentaires</li></ul></div>
+      <div><h3>Compris</h3><ul><li>Tous les comptoirs du buffet, à volonté</li><li>Le grill, à la demande</li><li><b>1 naan par personne</b>, sorti du four</li><li>Les desserts et la fontaine de chocolat</li></ul></div>
+      <div><h3>En supplément</h3><ul><li>Les boissons</li><li>Les naans supplémentaires<span data-naan-sup></span></li></ul></div>
       <div><h3>Les enfants</h3><ul><li>Tarif enfant, <span data-prix-enfant>—</span></li><li>Offert avant 3 ans</li></ul></div>
     </div>
   </div>
@@ -446,7 +452,7 @@
       </dl>
       <div class="faq">
         <details><summary>Faut-il réserver&nbsp;?</summary><p>Le week-end, la Treille se remplit vite&nbsp;: réservez. En ligne jusqu’à vingt convives, par téléphone au-delà.</p></details>
-        <details><summary>Les boissons sont-elles comprises&nbsp;?</summary><p>Non. Le prix couvre tous les Étals, le Feu, la Fontaine et un pain par convive. Les boissons sont à la carte.</p></details>
+        <details><summary>Les boissons sont-elles comprises&nbsp;?</summary><p>Non. Le prix couvre tout le buffet, le grill, les desserts et un naan par personne. Les boissons et les naans supplémentaires sont à la carte.</p></details>
         <details><summary>Peut-on emporter ce qu’on n’a pas fini&nbsp;?</summary><p>Le buffet se déguste sur place. Peu, et souvent&nbsp;: refaites un tour.</p></details>
         <details><summary>La salle est-elle accessible en fauteuil roulant&nbsp;?</summary><p>Oui. Dites-le à la réservation, la table sera choisie en conséquence.</p></details>
       </div>
@@ -468,6 +474,7 @@
       <li><a href="https://www.instagram.com/kashmir.village/" target="_blank" rel="noopener">Instagram</a></li>
       <li><a href="https://www.facebook.com/kashmirvillage/" target="_blank" rel="noopener">Facebook</a></li>
       <li><a href="#revenez">Mentions légales</a></li>
+      <li data-equipe><a href="equipe.html">Écran de l’équipe (aperçu)</a></li>
       <li><a href="#revenez">Allergènes et origine des viandes</a></li>
     </ul>
     <p class="pied__maquette">Maquette de travail. Prix, liste des plats et certaines informations pratiques à confirmer avec le restaurant.</p>
@@ -505,6 +512,7 @@
 </dialog>
 
 <script src="js/data.js"></script>
+<script src="js/tarifs.js"></script>
 <script src="js/app.js"></script>
 <script src="js/reservation.js"></script>
 </body>

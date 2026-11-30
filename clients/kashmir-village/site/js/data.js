@@ -16,7 +16,7 @@ window.KV = {
   facebook: "https://www.facebook.com/kashmirvillage/", // [OFFICIEL]
 
   // "demo" : rien n'est envoyé au restaurant. "zenchef" : la dernière étape ouvre le module de réservation du restaurant.
-  reservation: { mode: "demo", zenchefRid: 364187, maxEnLigne: 20 }, // rid et limite de 20 : [OFFICIEL]
+  reservation: { mode: "demo", zenchefRid: 364187, maxEnLigne: 20, parCreneau: 70 }, // 70 couverts par quart d'heure : réglage lu sur le module de réservation actuel // rid et limite de 20 : [OFFICIEL]
 
   // Tous les jours, deux services. [OFFICIEL] — heures de première et dernière table : [À CONFIRMER]
   services: {
@@ -25,11 +25,20 @@ window.KV = {
   },
 
   // [À CONFIRMER] Seule grille complète trouvée : une publication de juillet 2024.
+  // D'après la grille publiée en juillet 2024 : « formule à volonté comprenant 1 naan (hors boisson) ».
+  // Semaine : midi du lundi au vendredi, soir du lundi au jeudi. Week-end : midi samedi, dimanche et jours fériés ;
+  // soir du vendredi au dimanche, jours fériés et veilles de jours fériés. Montants et règles [À CONFIRMER].
   tarifs: {
     semaine: { midi: 16.9, soir: 23.9 },
     weekend: { midi: 20.9, soir: 25.9 },
     enfant: 12.9,
-    joursWeekend: [6, 0], // samedi, dimanche. Vendredi soir et jours fériés : [À CONFIRMER]
+    fortMidi: [6, 0],     // jours de la semaine au tarif week-end, le midi (0 = dimanche)
+    fortSoir: [5, 6, 0],  // et le soir : dès le vendredi
+    feries: true,         // les jours fériés au tarif week-end
+    veilles: true,        // les veilles de jours fériés aussi, le soir
+    // Vacances scolaires au tarif week-end : à la main du patron, depuis l'écran de l'équipe. [À CONFIRMER]
+    vacances: [{ nom: "Vacances de Noël", du: "2026-12-19", au: "2027-01-03" }],
+    naanSup: null,        // prix d'un naan supplémentaire : inconnu [À CONFIRMER]
   },
 
   // Combien de choses tiennent dans une assiette avant qu'on vous invite à refaire un tour.

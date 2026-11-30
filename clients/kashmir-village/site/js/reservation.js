@@ -23,9 +23,11 @@
 
   function creneaux(service, k) {
     const s = KV.services[service], n = A.maintenant(), auj = cle(jourUTC(n)) === k, liste = [];
+    const S = window.KVtarifs, B = S.blocages(), ferme = !!B[`${k}|${service}`]; // ce que l'équipe a fermé
     for (let m = A.enMinutes(s.premiereTable); m <= A.enMinutes(s.derniereTable); m += 15) {
       const hh = String(Math.floor(m / 60)).padStart(2, "0"), mm = String(m % 60).padStart(2, "0");
-      liste.push({ h: `${hh}:${mm}`, libre: !auj || m >= n.minutes + 20 });
+      const h = `${hh}:${mm}`, plein = S.couverts(k, service, h) >= KV.reservation.parCreneau;
+      liste.push({ h, libre: (!auj || m >= n.minutes + 20) && !ferme && !B[`${k}|${service}|${h}`] && !plein });
     }
     return liste;
   }
@@ -41,9 +43,10 @@
       service = preset.service || service;
       for (let i = 0; i < 14; i++) {
         const d = jourUTC(n, i);
-        if (A.typeJour(d.getUTCDay()) === preset.type && serviceLibre(service, cle(d))) { k = cle(d); break; }
+        if (A.typeJour(cle(d), service) === preset.type && serviceLibre(service, cle(d))) { k = cle(d); break; }
       }
     }
+    if (preset.date) { k = preset.date; service = preset.service || service; if (!serviceLibre(service, k)) service = service === "midi" ? "soir" : "midi"; }
     r = { etape: 0, adultes: preset.adultes ?? 2, enfants: preset.enfants ?? 0, petits: 0, date: k, service, heure: null,
           nom: "", tel: "", email: "", mot: "", envies: new Set(preset.anniversaire ? ["Anniversaire"] : []) };
     dlg.showModal(); peindre();
@@ -58,16 +61,16 @@
 
   /* ───────── Le ticket : ce que ça coûtera, avant de s'asseoir ───────── */
   const total = () => r.adultes + r.enfants + r.petits;
-  const prixAdulte = () => A.prix(dateDe(r.date).getUTCDay(), r.service);
+  const prixAdulte = () => A.prix(r.date, r.service);
   function peindreTicket() {
     if (r.etape === 3) { ticket.innerHTML = ""; return; }
     const pa = prixAdulte(), lignes = [];
     const quand = `${fmt(dateDe(r.date), { weekday: "short", day: "numeric", month: "short" })} · ${KV.services[r.service].nom.toLowerCase()}${r.heure ? " · " + A.heure(r.heure) : ""}`;
     lignes.push(`<p class="ticket__resume">${r.etape === 0 ? "Sur la base de " : ""}${quand}</p>`);
     lignes.push(`<p class="ticket__ligne"><span>${r.adultes} ${r.adultes > 1 ? "adultes" : "adulte"} × ${A.euros(pa)}</span><i></i><b>${A.euros(r.adultes * pa)}</b></p>`);
-    if (r.enfants) lignes.push(`<p class="ticket__ligne"><span>${r.enfants} ${r.enfants > 1 ? "enfants" : "enfant"} × ${A.euros(KV.tarifs.enfant)}</span><i></i><b>${A.euros(r.enfants * KV.tarifs.enfant)}</b></p>`);
+    if (r.enfants) lignes.push(`<p class="ticket__ligne"><span>${r.enfants} ${r.enfants > 1 ? "enfants" : "enfant"} × ${A.euros(A.tarifs().enfant)}</span><i></i><b>${A.euros(r.enfants * A.tarifs().enfant)}</b></p>`);
     if (r.petits) lignes.push(`<p class="ticket__ligne"><span>${r.petits} ${r.petits > 1 ? "tout-petits" : "tout-petit"}</span><i></i><b>offert</b></p>`);
-    lignes.push(`<p class="ticket__ligne ticket__total"><span>Sur place, hors boissons</span><i></i><b>${A.euros(r.adultes * pa + r.enfants * KV.tarifs.enfant)}</b></p>`);
+    lignes.push(`<p class="ticket__ligne ticket__total"><span>Sur place, 1 naan par personne compris, hors boissons</span><i></i><b>${A.euros(r.adultes * pa + r.enfants * A.tarifs().enfant)}</b></p>`);
     ticket.innerHTML = lignes.join("");
   }
 
@@ -99,7 +102,7 @@
       </div>
       <div class="compteurs">
         ${ligne("adultes", "Adultes", "", 1)}
-        ${ligne("enfants", "Enfants", `Tarif enfant, ${A.euros(KV.tarifs.enfant)}`, 0)}
+        ${ligne("enfants", "Enfants", `Tarif enfant, ${A.euros(A.tarifs().enfant)}`, 0)}
         ${ligne("petits", "Moins de 3 ans", "Offert", 0)}
       </div>
       ${total() > MAX ? `<p class="alerte" role="alert">En ligne, nous prenons les tables jusqu’à ${MAX} personnes. Pour une tablée plus grande, appelez-nous : <a href="${KV.telHref}">${KV.tel}</a>.</p>` : ""}`;
@@ -117,11 +120,11 @@
     for (let i = 0; i < 21; i++) {
       const d = jourUTC(n, i), k = cle(d);
       if (i === 0 && !serviceLibre("midi", k) && !serviceLibre("soir", k)) continue;
-      const we = A.typeJour(d.getUTCDay()) === "weekend";
+      const we = A.typeJour(k, "midi") === "weekend";
       jours.push(`<button type="button" class="jour ${we ? "jour--we" : ""}" data-jour="${k}" aria-pressed="${k === r.date}" aria-label="${fmt(d, { weekday: "long", day: "numeric", month: "long" })}">
         <span>${i === 0 ? "auj." : fmt(d, { weekday: "short" })}</span><b>${d.getUTCDate()}</b><span>${fmt(d, { month: "short" })}</span></button>`);
     }
-    const jour = dateDe(r.date).getUTCDay();
+    const jour = r.date;
     const carte = (s) => {
       const sv = KV.services[s], libre = serviceLibre(s, r.date);
       return `<button type="button" class="service" data-service="${s}" aria-pressed="${s === r.service}" ${libre ? "" : "disabled"}>
@@ -193,7 +196,7 @@
   function etapeNote() {
     const prenom = r.nom.trim().split(/\s+/)[0];
     const quand = `${fmt(dateDe(r.date), { weekday: "long", day: "numeric", month: "long" })} à ${A.heure(r.heure)}`;
-    const pa = prixAdulte(), montant = A.euros(r.adultes * pa + r.enfants * KV.tarifs.enfant);
+    const pa = prixAdulte(), montant = A.euros(r.adultes * pa + r.enfants * A.tarifs().enfant);
     corps.innerHTML = `
       <div class="carton">
         <p class="carton__maison">Kashmir Village</p>
@@ -252,6 +255,7 @@
     if (r.etape === 2 && !verifier()) return;
     if (r.etape === 3) return dlg.close();
     r.etape++; peindre();
+    if (r.etape === 3) window.KVtarifs.ajouter({ nom: r.nom.trim(), tel: r.tel.trim(), date: r.date, service: r.service, heure: r.heure, adultes: r.adultes, enfants: r.enfants, petits: r.petits, envies: [...r.envies], mot: r.mot || "", source: "site" });
     if (r.etape === 3) document.dispatchEvent(new CustomEvent("kv:table", { detail: `${fmt(dateDe(r.date), { weekday: "short", day: "numeric", month: "short" })}, ${A.heure(r.heure)}` }));
   });
   retour.addEventListener("click", () => { r.etape--; peindre(); });

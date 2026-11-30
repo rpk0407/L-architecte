@@ -23,8 +23,11 @@
   const enMinutes = (hhmm) => { const [h, m] = hhmm.split(":").map(Number); return h * 60 + m; };
   const heure = (hhmm) => { const [h, m] = hhmm.split(":"); return `${+h}h${m === "00" ? "" : m}`; };
   const euros = (n) => `${n.toFixed(2).replace(".", ",")} €`;
-  const typeJour = (jour) => (KV.tarifs.joursWeekend.includes(jour) ? "weekend" : "semaine");
-  const prix = (jour, service) => KV.tarifs[typeJour(jour)][service];
+  // Le tarif dépend du jour ET du service : week-end, jours fériés, veilles, vacances (voir tarifs.js)
+  const TF = window.KVtarifs, T = () => TF.reglages();
+  const cleDe = (n, plus = 0) => new Date(Date.UTC(n.a, n.m - 1, n.j + plus)).toISOString().slice(0, 10);
+  const typeJour = (k, s) => TF.type(k, s).type;
+  const prix = (k, s) => TF.prix(k, s);
   const grandPrix = (n) => { const [e, d] = n.toFixed(2).split("."); return `${e}<small>,${d} €</small>`; };
   const ordinal = (n) => ["Premier", "Deuxième", "Troisième", "Quatrième", "Cinquième", "Sixième", "Septième", "Huitième", "Neuvième", "Dixième"][n - 1] || `${n}ᵉ`;
 
@@ -42,7 +45,7 @@
   let service = etat().service, dernierEtat = "", rafraichirIle = null;
   function peindre() {
     const n = maintenant(), e = etat();
-    const jour = e.demain ? (n.jour + 1) % 7 : n.jour, p = prix(jour, service);
+    const jour = cleDe(n, e.demain ? 1 : 0), p = prix(jour, service);
     const racine = document.documentElement;
     racine.dataset.ouvert = e.ouvert ? "oui" : "non";
     racine.dataset.service = service;
@@ -54,19 +57,37 @@
     $$("[data-jour]").forEach((x) => (x.textContent = leJour));
     $$("[data-etat-texte]").forEach((x) => (x.textContent = e.texte));
     $$("[data-prix-adulte]").forEach((x) => (x.textContent = euros(p)));
-    $$("[data-prix-enfant]").forEach((x) => (x.textContent = euros(KV.tarifs.enfant)));
+    $$("[data-prix-enfant]").forEach((x) => (x.textContent = euros(T().enfant)));
     dernierEtat = e.texte; rafraichirIle?.();
     $("[data-barre-texte]").textContent = `${euros(prix(jour, e.service))} ${e.demain ? "demain midi" : e.service === "midi" ? "ce midi" : "ce soir"}`;
     $("[data-prix-quand]").textContent = `${e.demain ? "Demain" : "Aujourd’hui"},`;
     $("[data-montant]").innerHTML = grandPrix(p);
     $$("[data-cellule]").forEach((td) => {
-      const [t, s] = td.dataset.cellule.split("-"), ici = t === typeJour(jour) && s === service;
+      const [t, s] = td.dataset.cellule.split("-"), ici = t === typeJour(jour, s) && s === service;
       const quand = `${t === "semaine" ? "en semaine" : "le week-end"}, ${s === "midi" ? "le midi" : "le soir"}`;
-      td.innerHTML = `<button type="button" data-reserver data-preset='{"service":"${s}","type":"${t}"}' aria-label="${euros(KV.tarifs[t][s])} ${quand} : réserver">${grandPrix(KV.tarifs[t][s])}`
+      td.innerHTML = `<button type="button" data-reserver data-preset='{"service":"${s}","type":"${t}"}' aria-label="${euros(T()[t][s])} ${quand} : réserver">${grandPrix(T()[t][s])}<span class="quels">${QUELS[td.dataset.cellule]}</span>`
         + (ici ? `<span class="ici">${e.demain ? "Demain" : "Aujourd’hui"}</span>` : "") + `<span class="aller">Réserver ${quand}</span></button>`;
       td.classList.toggle("est-ici", ici);
     });
+    const tj = TF.type(jour, service), nomJour = new Intl.DateTimeFormat("fr-FR", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" }).format(TF.dateDe(jour));
+    $("[data-tarif-jour]").textContent = `${e.demain ? "Demain" : "Aujourd’hui"}, ${nomJour}, ${service === "midi" ? "le midi" : "le soir"} : tarif ${tj.type === "weekend" ? "week-end" : "semaine"}${["semaine", "week-end"].includes(tj.raison) ? "" : ` (${tj.raison})`}.`;
+    $("[data-naan-sup]").textContent = T().naanSup ? `, ${euros(T().naanSup)} pièce` : "";
+    peindreQuinzaine(cleDe(n));
     peindreCadran(n);
+  }
+  const QUELS = { "semaine-midi": "lundi au vendredi", "weekend-midi": "samedi, dimanche, fériés, vacances", "semaine-soir": "lundi au jeudi", "weekend-soir": "vendredi au dimanche, fériés et veilles, vacances" };
+  // Les quatorze prochains jours : le prix du midi et du soir, jour par jour. Un jour se touche pour réserver.
+  function peindreQuinzaine(auj) {
+    const f = (o) => new Intl.DateTimeFormat("fr-FR", { timeZone: "UTC", ...o });
+    $("[data-quinzaine]").innerHTML = Array.from({ length: 14 }, (_, i) => {
+      const k = TF.plus(auj, i), d = TF.dateDe(k), tm = TF.type(k, "midi"), ts = TF.type(k, "soir");
+      const pourquoi = [tm.raison, ts.raison].find((r) => !["semaine", "week-end", "vendredi soir"].includes(r)) || "";
+      return `<button type="button" class="qj${i === 0 ? " est-auj" : ""}" data-reserver data-preset='{"date":"${k}"}' aria-label="${f({ weekday: "long", day: "numeric", month: "long" }).format(d)} : ${euros(TF.prix(k, "midi"))} le midi, ${euros(TF.prix(k, "soir"))} le soir. Réserver">
+        <b>${i === 0 ? "auj." : f({ weekday: "short" }).format(d)} ${d.getUTCDate()}</b>
+        <span class="${tm.type === "weekend" ? "fort" : ""}"><i>Midi</i>${euros(TF.prix(k, "midi"))}</span>
+        <span class="${ts.type === "weekend" ? "fort" : ""}"><i>Soir</i>${euros(TF.prix(k, "soir"))}</span>
+        <small>${pourquoi}</small></button>`;
+    }).join("");
   }
   // Le cadran : de 11 h à minuit, les deux services en laiton, un point pour l'heure qu'il est
   function peindreCadran(n) {
@@ -507,7 +528,7 @@
   // Titres, cartes et photos montent en place en arrivant, avec un léger décalage entre voisins
   if ("IntersectionObserver" in window && !calme) {
     const ioM = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("est-monte"); ioM.unobserve(e.target); } }), { threshold: 0.15, rootMargin: "0px 0px -6% 0px" });
-    $$("main .titre, .chapitre__chapo, .avis__carte, .notes > div, .feu__photo, .feu__phrase, .four, .fontaine__vue, .tablee__photo, .comptoirs, .grille, .pile__vue, .pile__prix, .occasions, .coeur, .preuves li, .salle__texte, .vignette, .tuile, .usage, .appel").forEach((x) => {
+    $$("main .titre, .chapitre__chapo, .avis__carte, .notes > div, .feu__photo, .feu__phrase, .four, .fontaine__vue, .tablee__photo, .comptoirs, .grille, .pile__vue, .pile__prix, .occasions, .coeur, .tarifs__jour, .preuves li, .salle__texte, .vignette, .tuile, .usage, .appel").forEach((x) => {
       const rang = [...x.parentElement.children].indexOf(x);
       x.style.setProperty("--d", `${Math.min(rang, 4) * 0.08}s`); x.classList.add("a-monter"); ioM.observe(x);
     });
@@ -520,5 +541,6 @@
   } else aVoir.forEach((x) => x.classList.add("est-pose", "est-vu"));
 
   /* ───────── Ce que la réservation a besoin de savoir ───────── */
-  window.KVapp = { maintenant, enMinutes, heure, euros, prix, typeJour, service: () => service, calme };
+  window.KVapp = { maintenant, enMinutes, heure, euros, prix, typeJour, tarifs: T, service: () => service, calme };
+  addEventListener("storage", peindre); // le patron change un tarif sur l'écran de l'équipe : le site suit
 })();
