@@ -341,7 +341,6 @@ i{font-style:normal}
 .entrez .defile{margin-top:0}
 .servez .defile{margin-top:clamp(30px,5vh,60px)}
 .defile__n:not(:has(i)){font-stretch:112%;font-size:13px;letter-spacing:.08em;text-transform:uppercase;padding:8px 14px 7px}
-.resservez{padding-bottom:0}
 .defile__scene{position:relative;display:grid;gap:10px;padding:10px}
 .defile__vue{position:relative;margin:0;min-height:74svh;border-radius:var(--r-l);overflow:hidden;background:var(--encre)}
 .defile__cadre{position:absolute;inset:0;overflow:hidden}
@@ -375,6 +374,62 @@ i{font-style:normal}
   .defile.est-anime .defile__cadre::after{background:linear-gradient(180deg,rgba(7,10,8,.5) 0,rgba(7,10,8,0) 26%)}
   .defile.est-anime .defile__vue figcaption{left:calc(57% + clamp(40px,5vw,90px));right:clamp(50px,6vw,100px);bottom:auto;top:50%;transform:translateY(-50%)}
 }
+
+/* ───────── Les pièces communes du parcours : étiquettes, puces, preuves, tuiles, usages, appel à réserver ───────── */
+/* L'étiquette : un mot collé sur la photo, légèrement de travers */
+.tag{position:absolute;left:12px;top:12px;z-index:1;padding:8px 13px 7px;border-radius:999px;background:var(--marbre);color:var(--encre);font-weight:800;font-size:13.5px;line-height:1;white-space:nowrap;transform:rotate(-3deg);box-shadow:0 8px 14px -8px rgba(0,0,0,.65)}
+.tag--or{background:var(--laiton)}
+.tag--encre{background:var(--encre);color:var(--marbre)}
+.tag--bas{left:auto;top:auto;right:12px;bottom:12px;transform:rotate(2.5deg)}
+.puces{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.puces li{padding:9px 15px 8px;border-radius:999px;background:var(--carte);font-weight:600;font-size:15px;line-height:1.2}
+.surtitre{font-weight:700;font-size:13px;font-stretch:112%;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.preuves{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,1vw,14px);padding-top:clamp(18px,3vh,30px)}
+.preuves li{padding:clamp(14px,1.6vw,22px);border-radius:var(--r);background:var(--carte)}
+.preuves b{display:block;font-family:var(--serif);font-weight:900;font-size:clamp(21px,2.1vw,32px);line-height:1;letter-spacing:-.02em;white-space:nowrap}
+.preuves span{display:block;margin-top:8px;font-size:.92em;font-weight:500;color:var(--doux)}
+/* La salle */
+.salle{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(26px,5vw,90px);align-items:center;padding-top:clamp(50px,9vh,110px);padding-bottom:clamp(60px,10vh,120px)}
+.salle__texte .titre{margin-top:10px;max-width:12ch}
+.salle__phrase{margin-top:16px;max-width:40ch;font-size:1.06em;color:var(--doux)}
+.salle__texte .btn{margin-top:26px}
+.salle__photos{display:grid;grid-template-columns:3fr 2fr;grid-template-rows:1fr 1fr;gap:clamp(8px,1vw,14px);aspect-ratio:11/10}
+.vignette{position:relative;margin:0;border-radius:var(--r-l);overflow:hidden;background:var(--velours)}
+.vignette img,.tuile__photo img,.usage__photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--pos,50% 50%);transition:transform 1.2s var(--souple)}
+.vignette:hover img,.tuile:hover img,.usage:hover img{transform:scale(1.06)}
+.vignette--grande{grid-row:1/3}
+.vignette:hover .tag,.tuile:hover .tag,.usage:hover .tag{transform:rotate(0)}
+.tag{transition:transform .5s var(--pose)}
+/* Le buffet : six tuiles */
+.servez>.puces{margin-top:clamp(16px,2.6vh,26px)}
+.buffet{padding-top:clamp(34px,6vh,70px)}
+.buffet__tete{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 30px}
+.buffet__tete .titre{max-width:16ch}
+.buffet__astuce{font-weight:700;color:var(--doux)}
+.tuiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1.2vw,18px);margin-top:clamp(22px,4vh,40px)}
+.tuile{display:flex;flex-direction:column;margin:0;border-radius:var(--r-l);overflow:hidden;background:var(--carte)}
+.tuile__photo,.usage__photo{position:relative;aspect-ratio:4/3;overflow:hidden;background:var(--velours)}
+.tuile figcaption{padding:clamp(14px,1.5vw,22px)}
+.tuile b,.usage b{display:block;font-family:var(--serif);font-weight:900;font-size:clamp(23px,2.1vw,32px);line-height:1.02;letter-spacing:-.02em}
+.tuile figcaption span{display:block;margin-top:8px;font-size:.96em;color:var(--doux)}
+/* Les usages : quatre cartes */
+.usages{padding-top:clamp(50px,9vh,110px)}
+.usages .titre{margin-top:10px}
+.usages__liste{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,1.2vw,18px);margin-top:clamp(22px,4vh,40px)}
+.usage{border-radius:var(--r-l);overflow:hidden;background:var(--carte)}
+.usage__photo{aspect-ratio:5/4}
+.usage__texte{padding:clamp(14px,1.5vw,22px)}
+.usage__n{font-weight:800;font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.usage b{margin-top:8px;font-size:clamp(21px,1.75vw,27px)}
+.usage__texte p:last-child{margin-top:8px;font-size:.95em;color:var(--doux)}
+/* L'appel à réserver : le prix du moment, un bouton, le téléphone */
+.appel{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 30px;margin-top:clamp(34px,6vh,70px);padding:clamp(18px,2.2vw,30px) clamp(20px,2.6vw,38px);border-radius:var(--r-l);background:var(--texte);color:var(--sol)}
+.appel p{max-width:36ch;font-weight:600;line-height:1.3}
+.appel b{display:block;margin-bottom:6px;font-family:var(--serif);font-weight:900;font-size:clamp(38px,4.4vw,64px);line-height:.9;letter-spacing:-.03em;font-feature-settings:"lnum"}
+.appel__actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px}
+.appel .btn{background:var(--sol);color:var(--texte)}
+.appel .tel{border-bottom-color:currentColor}
+.appel .tel:hover{color:inherit;opacity:.75}
 
 /* Ce qui arrive à l'écran monte en place, une fois */
 .a-monter{opacity:0;transform:translateY(34px)}
@@ -616,6 +671,9 @@ i{font-style:normal}
   .feu{grid-template-columns:minmax(0,1fr)}
   .etals__bas{grid-template-columns:minmax(0,1fr)}
   .avis__liste{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .usages__liste{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tuiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .salle{grid-template-columns:minmax(0,1fr)}
   .plateau__fleche--g{left:var(--g)}.plateau__fleche--d{right:var(--g)}
 }
 
@@ -657,6 +715,24 @@ i{font-style:normal}
   .affiche__montant b{font-size:54px}
   .affiche__actions .btn{flex:1}
   .lieux{padding-top:44px;padding-bottom:50px}
+  .preuves{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .preuves b{font-size:5.2vw;white-space:normal}
+  .salle{padding-top:44px;padding-bottom:54px}
+  .salle__texte .btn{width:100%}
+  .salle__photos{margin-inline:calc(8px - var(--g));aspect-ratio:1/1}
+  /* les tuiles se feuillettent de côté : la page reste courte */
+  .tuiles{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:calc(var(--g) * -1);padding-inline:var(--g);scroll-padding-inline:var(--g);scrollbar-width:none}
+  .tuiles::-webkit-scrollbar{display:none}
+  .tuile{flex:none;width:76vw;scroll-snap-align:start}
+  .buffet__astuce::after{content:" · glissez →"}
+  .usages{padding-top:50px}
+  .usages__liste{grid-template-columns:minmax(0,1fr);gap:10px}
+  .usage{display:grid;grid-template-columns:38% minmax(0,1fr)}
+  .usage__photo{aspect-ratio:auto;min-height:150px}
+  .usage__texte{align-self:center;padding:14px}
+  .usage .tag{left:8px;top:8px;font-size:11.5px;padding:7px 10px 6px}
+  .appel{margin-top:34px}
+  .appel__actions,.appel .btn{width:100%}
   .etals.nuit{padding:34px 0 38px}
   .gtable{padding-top:20px}
 
@@ -722,7 +798,6 @@ i{font-style:normal}
   .chapitre::after{display:none}
   /* la fin de chaque chapitre reste au-dessus de la barre flottante */
   .servez,.resservez,.restez,.revenez{padding-top:54px;padding-bottom:64px}
-  .resservez{padding-bottom:0}
   .defile__vue figcaption{bottom:104px}
   .defile__mot{font-size:11.5vw}
   .defile.est-anime .defile__marque{top:78px}

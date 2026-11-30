@@ -356,7 +356,7 @@
   }
 
   /* ───────── Les avis : ce que disent ceux qui sont venus ───────── */
-  $("[data-cinq]").textContent = KV.google.cinqEtoiles.toLocaleString("fr-FR");
+  $$("[data-cinq]").forEach((x) => (x.textContent = KV.google.cinqEtoiles.toLocaleString("fr-FR")));
   $("[data-avis-total]").textContent = KV.google.avis.toLocaleString("fr-FR");
   $("[data-avis]").replaceChildren(...KV.avis.map((a) => {
     const c = el("figure", "avis__carte", `<blockquote></blockquote><p><b aria-hidden="true">★★★★★</b>Avis Google, ${a.date}</p>`);
@@ -476,8 +476,8 @@
 
   /* ───────── Les verbes obéissent ───────── */
   const ORDRES = {
-    entrez: () => allerA($("#lieu-treille"), 0),
-    servez: () => allerA($("#lieu-feu"), 0),
+    entrez: () => allerA($("#lieu-treille"), 110),
+    servez: () => allerA($("#lieu-feu"), 110),
     resservez: () => { nouveauTour(); const m = $("[data-montant]").getBoundingClientRect(); if (m.top < 60 || m.bottom > innerHeight) allerA($("#lieu-pile"), 90); },
     restez: () => allerA($("#lieu-fontaine"), 84),
   };
@@ -506,7 +506,7 @@
   // Titres, cartes et photos montent en place en arrivant, avec un léger décalage entre voisins
   if ("IntersectionObserver" in window && !calme) {
     const ioM = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("est-monte"); ioM.unobserve(e.target); } }), { threshold: 0.15, rootMargin: "0px 0px -6% 0px" });
-    $$("main .titre, .chapitre__chapo, .avis__carte, .notes > div, .feu__photo, .feu__phrase, .four, .fontaine__vue, .tablee__photo, .comptoirs, .grille, .pile__vue, .pile__prix, .occasions, .coeur").forEach((x) => {
+    $$("main .titre, .chapitre__chapo, .avis__carte, .notes > div, .feu__photo, .feu__phrase, .four, .fontaine__vue, .tablee__photo, .comptoirs, .grille, .pile__vue, .pile__prix, .occasions, .coeur, .preuves li, .salle__texte, .vignette, .tuile, .usage, .appel").forEach((x) => {
       const rang = [...x.parentElement.children].indexOf(x);
       x.style.setProperty("--d", `${Math.min(rang, 4) * 0.08}s`); x.classList.add("a-monter"); ioM.observe(x);
     });
