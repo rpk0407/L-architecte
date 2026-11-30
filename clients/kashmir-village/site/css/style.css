@@ -228,8 +228,6 @@ i{font-style:normal}
 .recit__photo{position:relative;aspect-ratio:1448/1034;border-radius:var(--r-xl);overflow:hidden;background:var(--velours)}
 .recit__photo--haute{aspect-ratio:1161/1355}
 .recit__photo img{position:absolute;left:0;top:-5%;width:100%;height:110%;object-fit:cover;transform:translateY(calc(var(--d,0) * 4%))}
-.js .recit__photo{clip-path:inset(0 0 100% 0 round var(--r-xl))}
-.js .recit.est-vu .recit__photo{clip-path:inset(0 round var(--r-xl));transition:clip-path 1.3s var(--souple)}
 .recit__mot{font-family:var(--serif);font-weight:800;font-variation-settings:"opsz" 8;font-size:clamp(38px,5.2vw,80px);line-height:.94;letter-spacing:-.035em;text-wrap:balance}
 .recit__texte p:not(.plaque){margin-top:clamp(16px,2.6vh,26px);max-width:40ch;font-size:1.08em;color:var(--doux)}
 .recit__texte .recit__fait{font-weight:600;color:var(--texte)}
@@ -430,6 +428,13 @@ i{font-style:normal}
 .appel .btn{background:var(--sol);color:var(--texte)}
 .appel .tel{border-bottom-color:currentColor}
 .appel .tel:hover{color:inherit;opacity:.75}
+
+/* L'effet des photos : en entrant à l'écran, chaque photo se découvre du bas vers le haut en reculant un peu,
+   au rythme du défilement, puis dérive doucement dans son cadre. */
+.vignette,.tuile__photo,.usage__photo,.recit__photo,.tablee__photo{clip-path:inset(calc((1 - var(--r,1)) * 100%) 0 0 0)}
+.vignette img,.tuile__photo img,.usage__photo img{inset:-7% 0;height:114%;translate:0 calc(var(--d,0) * 5%);scale:calc(1.26 - var(--r,1) * .26);transition:none}
+.recit__photo img,.tablee__photo img{scale:calc(1.22 - var(--r,1) * .22)}
+.vignette:hover img,.tuile:hover img,.usage:hover img{transform:none}
 
 /* Ce qui arrive à l'écran monte en place, une fois */
 .a-monter{opacity:0;transform:translateY(34px)}

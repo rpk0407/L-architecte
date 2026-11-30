@@ -220,13 +220,14 @@
   }
 
   /* ───────── Les photos dérivent un peu dans leur cadre, à mesure qu'elles traversent l'écran ───────── */
-  const derives = $$("[data-derive]");
+  const derives = $$("[data-derive], .vignette, .tuile__photo, .usage__photo");
   function deriver() {
     if (calme) return;
     for (const d of derives) {
       const r = d.getBoundingClientRect();
       if (r.bottom < -80 || r.top > innerHeight + 80) continue;
       d.style.setProperty("--d", Math.max(-1, Math.min(1, (r.top + r.height / 2 - innerHeight / 2) / innerHeight)).toFixed(3));
+      d.style.setProperty("--r", borne((innerHeight - r.top) / (innerHeight * 0.5)).toFixed(3)); // la part de la photo déjà découverte
     }
   }
 
