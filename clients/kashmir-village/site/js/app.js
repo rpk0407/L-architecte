@@ -57,7 +57,9 @@
     $$("[data-prix-adulte]").forEach((x) => (x.textContent = euros(p)));
     $$("[data-prix-enfant]").forEach((x) => (x.textContent = euros(T().enfant)));
     dernierEtat = e.texte; rafraichirIle?.();
-    $("[data-barre-texte]").textContent = `${euros(prix(jour, e.service))} ${e.demain ? "demain midi" : e.service === "midi" ? "ce midi" : "ce soir"}`;
+    // le prix du service en cours, ou du prochain : l'accroche de l'ouverture et la barre du bas
+    $$("[data-prix-maintenant]").forEach((x) => (x.textContent = euros(prix(jour, e.service))));
+    $$("[data-quand]").forEach((x) => (x.textContent = e.demain ? "demain midi" : e.service === "midi" ? "ce midi" : "ce soir"));
     peindreCarte(jour, e);
     peindreCadran(n);
   }
@@ -154,7 +156,8 @@
   let enAttente = false, actives = "";
   function surDefilement() {
     if (!enAttente) { enAttente = true; requestAnimationFrame(() => { enAttente = false; deriver(); }); }
-    barre.classList.toggle("est-la", etroit() || scrollY > innerHeight * 0.6);
+    barre.classList.toggle("est-la", document.body.classList.contains("est-entre") && (etroit() || scrollY > innerHeight * 0.6));
+    barre.classList.toggle("sur-affiche", scrollY < affiche.offsetHeight - innerHeight + 90);
     ile.classList.toggle("a-passe", scrollY > affiche.offsetHeight - 140);
     if (auto && scrollY > innerHeight) { auto = false; clearTimeout(relais); affiche.classList.remove("joue"); } // plus personne ne regarde l'ouverture
     // la rubrique la plus basse dont le haut a passé le seuil ; deux rubriques côte à côte s'allument ensemble
@@ -221,15 +224,25 @@
   document.addEventListener("visibilitychange", () => { if (document.hidden) clearTimeout(relais); else if (auto) montrerVolet(volet); });
   $('[data-ordre="entrez"]').addEventListener("click", () => allerA($("#tarifs"), marge()));
 
-  /* ───────── Les photos se découvrent du bas vers le haut en arrivant, puis dérivent un peu dans leur cadre ───────── */
-  const derives = $$(".vignette");
+  /* ───────── Au défilement : les deux tablées dérivent dans leur cadre, le bord des médailles tourne, la devise s'allume mot à mot ───────── */
+  const enseignes = $$("[data-enseigne]"), medailles = $$(".medaille"), devise = $("[data-devise]"), motsDevise = devise ? $$("a", devise) : [];
   function deriver() {
     if (calme) return;
-    for (const d of derives) {
-      const r = d.getBoundingClientRect();
-      if (r.bottom < -80 || r.top > innerHeight + 80) continue;
-      d.style.setProperty("--d", Math.max(-1, Math.min(1, (r.top + r.height / 2 - innerHeight / 2) / innerHeight)).toFixed(3));
-      d.style.setProperty("--r", borne((innerHeight - r.top) / (innerHeight * 0.5)).toFixed(3)); // la part de la photo déjà découverte
+    const H = innerHeight;
+    for (const d of enseignes) {
+      const r = d.getBoundingClientRect(); if (r.bottom < -80 || r.top > H + 80) continue;
+      d.style.setProperty("--d", Math.max(-1, Math.min(1, (r.top + r.height / 2 - H / 2) / H)).toFixed(3));
+    }
+    for (const m of medailles) {
+      const r = m.getBoundingClientRect(); if (r.bottom < -40 || r.top > H + 40) continue;
+      m.style.setProperty("--tour", `${((H - r.top) * 0.16).toFixed(1)}deg`);
+    }
+    if (devise) {
+      const r = devise.getBoundingClientRect();
+      if (r.bottom > -40 && r.top < H + 40) {
+        const avance = borne((H * 0.88 - r.top) / (H * 0.5));
+        motsDevise.forEach((m, i) => m.classList.toggle("allume", avance >= (i + 1) / (motsDevise.length + 0.5)));
+      }
     }
   }
 
@@ -321,13 +334,107 @@
   $$("[data-n-comptoirs]").forEach((x) => (x.textContent = N));
   $$("[data-max-table]").forEach((x) => (x.textContent = KV.reservation.maxEnLigne));
 
-  /* ───────── Les avis : ce que disent ceux qui sont venus ───────── */
+  /* ───────── Les avis : un paquet de cartes. On tire celle du dessus, elle s'envole et passe dessous ; les pastilles vont droit à un avis. ───────── */
   $$("[data-cinq]").forEach((x) => (x.textContent = KV.google.cinqEtoiles.toLocaleString("fr-FR")));
   $("[data-avis-total]").textContent = KV.google.avis.toLocaleString("fr-FR");
-  $("[data-avis]").replaceChildren(...KV.avis.map((a) => {
-    const c = el("figure", "avis__carte", `<blockquote></blockquote><p><b aria-hidden="true">★★★★★</b>Avis Google, ${a.date}</p>`);
-    c.firstChild.textContent = `«\u00A0${a.texte}\u00A0»`; return c;
-  }));
+  const paquet = $("[data-paquet]"), pile = $("[data-paquet-cartes]"), filAvis = $("[data-paquet-fil]"), rangAvis = $("[data-paquet-rang]");
+  const NA = KV.avis.length, DUREE_AVIS = 6500;
+  let dessus = 0, avisAuto = !calme, avisRelais = null, avisVisible = false, enVol = false;
+  // les mots qui comptent, surlignés au feutre de laiton
+  const surligner = (texte, mots) => {
+    const frag = document.createDocumentFragment();
+    if (!mots?.length) { frag.append(texte); return frag; }
+    const motif = mots.map((m) => m.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|"), re = new RegExp(`(${motif})`, "gi");
+    texte.split(re).forEach((bout, i) => bout && frag.append(i % 2 ? Object.assign(document.createElement("mark"), { textContent: bout }) : bout));
+    return frag;
+  };
+  const cartes = KV.avis.map((a, i) => {
+    const c = el("article", "carte-avis", `<p class="carte-avis__etoiles" aria-label="Cinq étoiles sur cinq">★★★★★</p><blockquote></blockquote><p class="carte-avis__pied"><span>Avis Google, ${a.date}</span>${a.theme ? `<span class="carte-avis__theme">${a.theme}</span>` : ""}</p>`);
+    $("blockquote", c).append("« ", surligner(a.texte, a.mots), " »");
+    c.setAttribute("aria-label", `Avis ${i + 1} sur ${NA}`);
+    pile.append(c); return c;
+  });
+  const pastillesAvis = KV.avis.map((a, i) => {
+    const b = el("button"); b.type = "button"; b.textContent = a.theme || `Avis ${i + 1}`;
+    b.addEventListener("click", () => { arreterAvis(); rangerPaquet(i); });
+    $("[data-themes]").append(b); return b;
+  });
+  function rangerPaquet(nouveau) {
+    if (nouveau != null) dessus = (nouveau + NA) % NA;
+    cartes.forEach((c, i) => {
+      const prof = (i - dessus + NA) % NA;
+      c.style.setProperty("--prof", prof); c.style.zIndex = String(NA - prof);
+      c.classList.toggle("est-dessus", prof === 0); c.setAttribute("aria-hidden", String(prof !== 0));
+    });
+    pastillesAvis.forEach((b, i) => b.setAttribute("aria-pressed", String(i === dessus)));
+    rangAvis.textContent = `${dessus + 1} / ${NA}`;
+    relancerAvis();
+  }
+  // la carte du dessus s'envole d'un côté, puis repasse sous le paquet
+  function envoyer(sens = -1) {
+    if (enVol) return;
+    const c = cartes[dessus];
+    if (calme) return rangerPaquet(dessus + 1);
+    enVol = true; c.classList.add("part");
+    c.style.transform = `translate(${sens * 125}%, -6%) rotate(${sens * 18}deg)`; c.style.opacity = "0";
+    setTimeout(() => {
+      c.classList.remove("part"); c.style.transition = "none"; c.style.transform = ""; c.style.opacity = "";
+      rangerPaquet(dessus + 1); void c.offsetWidth; c.style.transition = ""; enVol = false;
+    }, 480);
+    navigator.vibrate?.(6);
+  }
+  // la dernière carte revient par la gauche et se pose sur le paquet
+  function rappeler() {
+    if (enVol) return;
+    const i = (dessus - 1 + NA) % NA, c = cartes[i];
+    if (calme) return rangerPaquet(i);
+    c.style.transition = "none"; c.style.transform = "translate(-125%, -6%) rotate(-18deg)"; c.style.opacity = "0";
+    rangerPaquet(i); void c.offsetWidth;
+    c.style.transition = ""; c.style.transform = ""; c.style.opacity = "";
+  }
+  function relancerAvis() {
+    clearTimeout(avisRelais); paquet.classList.remove("joue"); void filAvis.offsetWidth;
+    if (!avisAuto || !avisVisible || document.hidden) return;
+    paquet.style.setProperty("--duree", `${DUREE_AVIS}ms`); paquet.classList.add("joue");
+    avisRelais = setTimeout(() => envoyer(-1), DUREE_AVIS);
+  }
+  function arreterAvis() { avisAuto = false; clearTimeout(avisRelais); paquet.classList.remove("joue"); }
+  // du doigt ou à la souris : on tire la carte, au-delà d'un certain élan elle part
+  let ax0 = 0, ay0 = 0, adx = 0, at0 = 0, tient = false;
+  pile.addEventListener("pointerdown", (ev) => {
+    const c = ev.target.closest(".carte-avis");
+    if (!c || c !== cartes[dessus] || enVol || ev.button > 0) return;
+    tient = true; ax0 = ev.clientX; ay0 = ev.clientY; adx = 0; at0 = ev.timeStamp;
+    c.setPointerCapture?.(ev.pointerId); c.classList.add("se-tire");
+  });
+  pile.addEventListener("pointermove", (ev) => {
+    if (!tient) return;
+    adx = ev.clientX - ax0; const ady = ev.clientY - ay0;
+    if (Math.abs(ady) > Math.abs(adx) + 6 && Math.abs(adx) < 12) { // la main veut faire défiler la page : on la laisse
+      tient = false; cartes[dessus].classList.remove("se-tire"); cartes[dessus].style.transform = ""; return;
+    }
+    if (Math.abs(adx) > 6) arreterAvis();
+    cartes[dessus].style.transform = `translate(${adx}px, ${ady * 0.15}px) rotate(${adx / 16}deg)`;
+  });
+  const lacherCarte = (ev) => {
+    if (!tient) return;
+    tient = false; const c = cartes[dessus]; c.classList.remove("se-tire");
+    const elan = adx / Math.max(1, ev.timeStamp - at0);
+    if (Math.abs(adx) > 90 || (Math.abs(adx) > 30 && Math.abs(elan) > 0.6)) envoyer(Math.sign(adx) || -1);
+    else c.style.transform = "";
+  };
+  pile.addEventListener("pointerup", lacherCarte); pile.addEventListener("pointercancel", lacherCarte);
+  $$("[data-paquet-aller]").forEach((b) => b.addEventListener("click", () => { arreterAvis(); +b.dataset.paquetAller > 0 ? envoyer(-1) : rappeler(); }));
+  paquet.addEventListener("keydown", (ev) => {
+    if (ev.target !== paquet) return;
+    const d = { ArrowRight: 1, ArrowLeft: -1 }[ev.key]; if (!d) return;
+    ev.preventDefault(); arreterAvis(); d > 0 ? envoyer(-1) : rappeler();
+  });
+  // à la souris, survoler le paquet le met en pause
+  paquet.addEventListener("pointerenter", (ev) => { if (ev.pointerType === "mouse") { clearTimeout(avisRelais); paquet.classList.remove("joue"); } });
+  paquet.addEventListener("pointerleave", (ev) => { if (ev.pointerType === "mouse") relancerAvis(); });
+  document.addEventListener("visibilitychange", relancerAvis);
+  rangerPaquet(0);
 
   /* ───────── Les photos en grand : on touche une photo, on passe à la suivante d'une flèche ou d'un geste ───────── */
   const visio = $("[data-visio]"), photos = $$("[data-photo]");
@@ -340,6 +447,7 @@
       $("[data-visio-mot]").textContent = photos[vue].dataset.legende || "";
     };
     photos.forEach((b, i) => b.addEventListener("click", () => { voir(i); visio.showModal(); }));
+    $$("[data-voir-photo]").forEach((b) => b.addEventListener("click", () => { voir(+b.dataset.voirPhoto); visio.showModal(); }));
     $$("[data-visio-aller]").forEach((b) => b.addEventListener("click", () => voir(vue + +b.dataset.visioAller)));
     $("[data-visio-fermer]").addEventListener("click", () => visio.close());
     visio.addEventListener("click", (ev) => { if (ev.target === visio) visio.close(); });
@@ -374,15 +482,47 @@
     try { await navigator.clipboard.writeText(b.dataset.copier); annoncer("Adresse copiée"); } catch { annoncer("252 route des Trois-Lucs"); }
   }));
 
+  /* ───────── Les chiffres qui roulent : chaque chiffre glisse jusqu'au nouveau, comme sur un compteur ───────── */
+  function rouler(cible, avant, apres) {
+    if (calme || !avant || avant === apres) { cible.textContent = apres; return; }
+    const n = Math.max(avant.length, apres.length), a = avant.padStart(n, "\0"), b = apres.padStart(n, "\0");
+    const vu = document.createElement("span"); vu.setAttribute("aria-hidden", "true");
+    const bandes = [];
+    [...b].forEach((c, i) => {
+      if (c === "\0") return;
+      if (!/\d/.test(c)) return vu.append(c);
+      const cas = vu.appendChild(el("span", "rouleau__case")), bande = cas.appendChild(el("span", "rouleau__bande", "<i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i>"));
+      bande.style.setProperty("--v", /\d/.test(a[i]) ? a[i] : 0); bande.style.transitionDelay = `${(n - i) * 40}ms`;
+      bandes.push([bande, c]);
+    });
+    cible.replaceChildren(vu, el("span", "sr", apres));
+    void cible.offsetWidth;
+    bandes.forEach(([bande, c]) => bande.style.setProperty("--v", c));
+  }
+
+  /* ───────── Le bord des médailles : leur phrase en fait le tour complet, comme le nom de la maison sur le bord des assiettes ───────── */
+  function border() {
+    $$("[data-bord]").forEach((tp) => {
+      const motif = `${tp.dataset.bord}\u00A0·\u00A0`, tour = 2 * Math.PI * 82; // espaces insécables : le SVG ne les avale pas à la jointure
+      tp.removeAttribute("textLength"); tp.textContent = motif;
+      const long = tp.getComputedTextLength?.() || 0; if (!long) return;
+      const fois = Math.max(1, Math.round(tour / long));
+      tp.textContent = motif.repeat(fois);
+      tp.setAttribute("textLength", tour.toFixed(1)); tp.setAttribute("lengthAdjust", long * fois > tour ? "spacingAndGlyphs" : "spacing");
+    });
+  }
+
   /* ───────── Ce que la réservation a besoin de savoir ───────── */
-  window.KVapp = { maintenant, enMinutes, heure, euros, prix, typeJour, tarifs: T, service: () => service, calme };
+  window.KVapp = { maintenant, enMinutes, heure, euros, prix, typeJour, tarifs: T, service: () => service, calme, rouler };
 
   /* ───────── Mise en route ───────── */
   peindre(); setInterval(peindre, 60_000);
   placer(); montrer(0);
   ajuster(); montrerVolet(0);
-  document.fonts?.ready.then(() => { ajuster(); document.body.classList.add("est-entre"); });
-  setTimeout(() => document.body.classList.add("est-entre"), 1200);
+  border();
+  const entrer = () => { if (document.body.classList.contains("est-entre")) return; document.body.classList.add("est-entre"); surDefilement(); };
+  document.fonts?.ready.then(() => { ajuster(); border(); entrer(); });
+  setTimeout(entrer, 1200);
   let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { ajuster(); placer(); surDefilement(); }, 120); });
   addEventListener("scroll", surDefilement, { passive: true });
   surDefilement(); rafraichirIle();
@@ -390,13 +530,33 @@
   // Titres, cartes et chiffres montent en place en arrivant, avec un léger décalage entre voisins
   if ("IntersectionObserver" in window && !calme) {
     const ioM = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("est-monte"); ioM.unobserve(e.target); } }), { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
-    $$("main .titre, .etals__chapo, .comptoirs, .regles li, .maison__phrase, .chiffres li, .devise, .avis__carte, .appel, .horaires, .faq").forEach((x) => {
+    $$("main .titre, .etals__chapo, .comptoirs, .regles li, .maison__phrase, .vignettes, .medaille, .devise, .avis__source, .themes, .paquet, .appel, .horaires, .faq").forEach((x) => {
       const rang = [...x.parentElement.children].indexOf(x);
       x.style.setProperty("--d", `${Math.min(rang, 4) * 0.08}s`); x.classList.add("a-monter"); ioM.observe(x);
     });
     // la première fois qu'elle arrive à l'écran, la table fait un tiers de tour et s'arrête
     new IntersectionObserver(([e], o) => { if (e.isIntersecting) { angle = cible + PAS * 1.6; lancer(); o.disconnect(); } }, { threshold: 0.35 }).observe(plateau);
   }
+  // Les chiffres comptent jusqu'à leur valeur quand on les voit
+  const compteurs = $$("[data-compter]");
+  compteurs.forEach((x) => (x.dataset.cible = (x.textContent.match(/\d/g) || []).join("")));
+  const compter = (x) => {
+    const cible = +x.dataset.cible; if (!cible) return;
+    const t0 = performance.now(), d = 1400;
+    const pas = (t) => { const k = borne((t - t0) / d); x.textContent = Math.round(cible * (1 - Math.pow(1 - k, 3))).toLocaleString("fr-FR"); if (k < 1) requestAnimationFrame(pas); };
+    requestAnimationFrame(pas);
+  };
+  // Les deux tablées s'ouvrent avec le geste de l'ouverture ; les étoiles s'allument une à une
+  const aOuvrir = [...enseignes, ...$$("[data-etoiles]")];
+  if ("IntersectionObserver" in window && !calme) {
+    compteurs.forEach((x) => (x.textContent = "0"));
+    const ioC = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { compter(e.target); ioC.unobserve(e.target); } }), { threshold: 0.6 });
+    compteurs.forEach((x) => ioC.observe(x));
+    const ioE = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("est-vu"); ioE.unobserve(e.target); } }), { threshold: 0.28 });
+    aOuvrir.forEach((x) => ioE.observe(x));
+  } else aOuvrir.forEach((x) => x.classList.add("est-vu"));
+  // le paquet d'avis ne défile seul que lorsqu'on le regarde
+  if ("IntersectionObserver" in window) new IntersectionObserver(([e]) => { avisVisible = e.isIntersecting; relancerAvis(); }, { threshold: 0.4 }).observe(paquet);
   // les deux verbes se posent en arrivant
   if ("IntersectionObserver" in window) {
     const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("est-pose"); io.unobserve(e.target); } }), { threshold: 0.2 });

@@ -65,10 +65,11 @@ window.KV = {
   google: { avis: 2825, cinqEtoiles: 1387 },
 
   // Avis Google relevés via un agrégateur : à revérifier sur la fiche Google avant publication. [À CONFIRMER]
+  // « theme » : la pastille qui mène à l’avis ; « mots » : ce qui est surligné dans la citation.
   avis: [
-    { texte: "Naan maison, dans le four traditionnel, plats de qualités, produits frais !", date: "mars 2026" },
-    { texte: "Le cheese naan très bon, les entrées au top, les grillades parfaite.", date: "mai 2025" },
-    { texte: "Le buffet est toujours bien garni et réapprovisionné.", date: "décembre 2025" },
-    { texte: "Large choix pour adultes et enfants.", date: "septembre 2024" },
+    { texte: "Naan maison, dans le four traditionnel, plats de qualités, produits frais !", date: "mars 2026", theme: "Le naan", mots: ["Naan maison", "four traditionnel"] },
+    { texte: "Le cheese naan très bon, les entrées au top, les grillades parfaite.", date: "mai 2025", theme: "Les grillades", mots: ["cheese naan", "grillades"] },
+    { texte: "Le buffet est toujours bien garni et réapprovisionné.", date: "décembre 2025", theme: "Le buffet", mots: ["bien garni"] },
+    { texte: "Large choix pour adultes et enfants.", date: "septembre 2024", theme: "En famille", mots: ["adultes et enfants"] },
   ],
 };

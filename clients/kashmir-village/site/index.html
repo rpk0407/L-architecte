@@ -133,19 +133,12 @@
     <div class="affiche__fil" data-fil aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <div class="affiche__bas">
       <h1 class="verbe" id="v-entrez" data-verbe><button type="button" data-ordre="entrez" aria-label="Entrez." title="Voir la carte"><span>Entrez<i class="point" style="--img:url(../img/signee.webp);--pos:46% 60%"></i></span></button></h1>
-      <div class="affiche__prix">
-        <p class="affiche__quoi">Buffet à volonté · Grill à la braise · Cuisines du monde</p>
-        <p class="affiche__heure">
-          <span class="choix" role="group" aria-label="Choisir le service">
-            <button type="button" data-service-btn="midi" aria-pressed="false">Midi</button><button type="button" data-service-btn="soir" aria-pressed="true">Soir</button>
-          </span>
-          <span class="affiche__lumiere"><span class="de-midi">11h45 – 15h</span><span class="de-soir">18h30 – 23h</span></span>
+      <div class="accroche" data-accroche>
+        <p class="accroche__info">
+          <span class="accroche__prix"><b data-prix-maintenant>—</b> par adulte, <span data-quand>ce soir</span></span>
+          <span class="accroche__etat"><i class="carreau"></i><span data-etat-texte>Ouvert tous les jours</span>&nbsp;· tout le buffet à volonté</span>
         </p>
-        <p class="affiche__montant"><b data-prix-adulte>—</b> <span>par adulte, tout le buffet.<br><span data-etat-texte>Ouvert tous les jours</span>.</span></p>
-        <div class="affiche__actions">
-          <button class="btn btn--plein btn--grand" type="button" data-reserver>Réserver une table</button>
-          <a class="tel" href="tel:+33491913417">04&nbsp;91&nbsp;91&nbsp;34&nbsp;17</a>
-        </div>
+        <button class="btn accroche__btn" type="button" data-reserver>Réserver une table <span class="fleche" aria-hidden="true">→</span></button>
       </div>
     </div>
   </div>
@@ -249,59 +242,100 @@
   </div>
 </section>
 
-<!-- ═════════ La maison : six photos, quatre chiffres, cinq verbes ═════════ -->
+<!-- ═════════ Le Village : deux tablées en grand, quatre médailles, cinq verbes ═════════ -->
 <section class="section maison" id="photos" aria-labelledby="t-maison">
-  <div class="wrap">
-    <div class="maison__tete">
-      <div>
-        <p class="surtitre">Restez.</p>
-        <h2 class="titre" id="t-maison">Bienvenue au Village.</h2>
-      </div>
+  <div class="wrap maison__tete">
+    <div>
+      <p class="surtitre">Restez.</p>
+      <h2 class="titre" id="t-maison">Bienvenue au Village.</h2>
+    </div>
+    <div class="maison__droite">
       <p class="maison__phrase">Un plafond de treillis, du lierre jusqu’aux épaules, des tables de marbre et des fauteuils de velours. On vient pour le buffet. On reste pour la salle.</p>
+      <div class="vignettes" role="group" aria-label="Le Village en photos">
+        <button type="button" data-photo data-legende="Entre amis. On pique chez le voisin, on fait goûter, on repart chercher la même chose." style="--pos:50% 35%"><img src="img/amis.webp" width="1448" height="1034" loading="lazy" alt="Deux amies rient à table ; l’une fait goûter une bouchée à l’autre"></button>
+        <button type="button" data-photo data-legende="En famille. Les enfants connaissent le chemin de la fontaine avant vous." style="--pos:60% 40%"><img src="img/famille.webp" width="1161" height="1355" loading="lazy" alt="Une famille de quatre attablée dans la lumière du soir : les parents trinquent, les enfants rient"></button>
+        <button type="button" data-photo data-legende="La salle. Un plafond de lattes, du lierre, des tables de marbre et des fauteuils de velours." style="--pos:50% 55%"><img src="img/treille.webp" width="1219" height="1609" loading="lazy" alt="La salle : un plafond de lattes d’où pendent du lierre et des feuilles orangées, des tables de marbre, des fauteuils de velours vert"></button>
+        <button type="button" data-photo data-legende="La grande table. Jusqu’à vingt convives, sous la lampe de rotin." style="--pos:50% 62%"><img src="img/table-soir.webp" width="1043" height="1391" loading="lazy" alt="La grande table dressée pour douze, sous une lampe de rotin, contre le mur orangé"></button>
+        <button type="button" data-photo data-legende="La fontaine de chocolat. Le dernier tour est sucré." style="--pos:60% 42%"><img src="img/fontaine-fruits.webp" width="1080" height="1588" loading="lazy" alt="La fontaine de chocolat, entourée de fruits frais"></button>
+        <button type="button" data-photo data-legende="Le bar. Des cocktails de fruits frais, devant le nom de la maison." style="--pos:50% 34%"><img src="img/cocktails.webp" width="1220" height="1489" loading="lazy" alt="Deux cocktails de fruits devant le nom Kashmir Village peint en doré"></button>
+        <button class="vignettes__tout" type="button" data-voir-photo="0">Voir les 6 photos <span class="fleche" aria-hidden="true">→</span></button>
+      </div>
     </div>
-    <div class="mosaique" data-mosaique>
-      <button class="vignette" type="button" style="grid-area:a;--pos:50% 40%" data-photo data-legende="Entre amis. On pique chez le voisin, on fait goûter, on repart chercher la même chose.">
-        <img src="img/amis.webp" width="1448" height="1034" loading="lazy" alt="Deux amies rient à table ; l’une fait goûter une bouchée à l’autre"><span class="tag">«&nbsp;Goûte ça.&nbsp;»</span>
-      </button>
-      <button class="vignette" type="button" style="grid-area:b;--pos:50% 60%" data-photo data-legende="La salle. Un plafond de lattes, du lierre, des tables de marbre et des fauteuils de velours.">
-        <img src="img/treille.webp" width="1219" height="1609" loading="lazy" alt="La salle : un plafond de lattes d’où pendent du lierre et des feuilles orangées, des tables de marbre, des fauteuils de velours vert"><span class="tag tag--or">Sous la treille</span>
-      </button>
-      <button class="vignette" type="button" style="grid-area:c;--pos:50% 30%" data-photo data-legende="En famille. Les enfants connaissent le chemin de la fontaine avant vous.">
-        <img src="img/famille.webp" width="1161" height="1355" loading="lazy" alt="Une famille de quatre attablée dans la lumière du soir : les parents trinquent, les enfants rient"><span class="tag">Les enfants d’abord</span>
-      </button>
-      <button class="vignette" type="button" style="grid-area:d;--pos:50% 62%" data-photo data-legende="La grande table. Jusqu’à vingt convives, sous la lampe de rotin.">
-        <img src="img/table-soir.webp" width="1043" height="1391" loading="lazy" alt="La grande table dressée pour douze, sous une lampe de rotin, contre le mur orangé"><span class="tag tag--encre">Jusqu’à 20 à table</span>
-      </button>
-      <button class="vignette" type="button" style="grid-area:e;--pos:60% 42%" data-photo data-legende="La fontaine de chocolat. Le dernier tour est sucré.">
-        <img src="img/fontaine-fruits.webp" width="1080" height="1588" loading="lazy" alt="La fontaine de chocolat, entourée de fruits frais"><span class="tag tag--or">Final obligatoire</span>
-      </button>
-      <button class="vignette" type="button" style="grid-area:f;--pos:50% 34%" data-photo data-legende="Le bar. Des cocktails de fruits frais, devant le nom de la maison.">
-        <img src="img/cocktails.webp" width="1220" height="1489" loading="lazy" alt="Deux cocktails de fruits devant le nom Kashmir Village peint en doré"><span class="tag">Le spot photo</span>
-      </button>
-    </div>
-    <ul class="chiffres">
-      <li><b>7/7</b><span>Ouvert tous les jours, midi et soir.</span></li>
-      <li><b data-n-comptoirs>7</b><span>comptoirs, tous à volonté.</span></li>
-      <li><b data-cinq>—</b><span>avis cinq étoiles sur Google.</span></li>
-      <li><b data-max-table>20</b><span>convives à la grande table.</span></li>
+  </div>
+
+  <figure class="enseigne enseigne--amis" data-enseigne>
+    <div class="enseigne__cadre" style="--pos:50% 30%;--pos-m:53% 40%"><img src="img/amis.webp" width="1448" height="1034" loading="lazy" alt="Deux amies rient à table ; l’une fait goûter une bouchée à l’autre"></div>
+    <figcaption class="enseigne__texte">
+      <span class="plaque">Entre amis</span>
+      <span class="enseigne__mot">«&nbsp;Goûte&nbsp;ça.&nbsp;»</span>
+      <span class="enseigne__ligne">Chacun revient avec son assiette, et personne ne mange que la sienne. La moitié finit au milieu de la table.</span>
+      <span class="enseigne__actions"><button class="btn btn--clair btn--grand" type="button" data-reserver data-preset='{"adultes":4}'>Venir entre amis <span class="fleche" aria-hidden="true">→</span></button></span>
+    </figcaption>
+    <button class="rond enseigne__voir" type="button" data-voir-photo="0" aria-label="Voir la photo en grand"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 10V4h6M20 14v6h-6M4 4l6.5 6.5M20 20l-6.5-6.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <span class="enseigne__fil" aria-hidden="true"></span>
+  </figure>
+
+  <div class="wrap">
+    <ul class="medailles">
+      <li class="medaille">
+          <svg class="medaille__bord" viewBox="0 0 200 200" aria-hidden="true"><path id="bord-1" d="M100,100 m-82,0 a82,82 0 1,1 164,0 a82,82 0 1,1 -164,0" fill="none"/><text><textPath href="#bord-1" data-bord="Ouvert tous les jours · midi et soir">Ouvert tous les jours · midi et soir</textPath></text></svg>
+          <span class="medaille__coeur"><b data-compter>7</b><span>jours sur 7</span></span>
+        </li>
+      <li class="medaille">
+          <svg class="medaille__bord" viewBox="0 0 200 200" aria-hidden="true"><path id="bord-2" d="M100,100 m-82,0 a82,82 0 1,1 164,0 a82,82 0 1,1 -164,0" fill="none"/><text><textPath href="#bord-2" data-bord="Tout est à volonté · du grill aux desserts">Tout est à volonté · du grill aux desserts</textPath></text></svg>
+          <span class="medaille__coeur"><b data-n-comptoirs data-compter>7</b><span>comptoirs</span></span>
+        </li>
+      <li class="medaille">
+          <svg class="medaille__bord" viewBox="0 0 200 200" aria-hidden="true"><path id="bord-3" d="M100,100 m-82,0 a82,82 0 1,1 164,0 a82,82 0 1,1 -164,0" fill="none"/><text><textPath href="#bord-3" data-bord="La grande table · anniversaires · tablées">La grande table · anniversaires · tablées</textPath></text></svg>
+          <span class="medaille__coeur"><b data-max-table data-compter>20</b><span>convives</span></span>
+        </li>
+      <li class="medaille medaille--lien"><a href="#avis" aria-label="Avis cinq étoiles sur Google : les lire">
+          <svg class="medaille__bord" viewBox="0 0 200 200" aria-hidden="true"><path id="bord-4" d="M100,100 m-82,0 a82,82 0 1,1 164,0 a82,82 0 1,1 -164,0" fill="none"/><text><textPath href="#bord-4" data-bord="Sur Google · voir ce qu’ils en disent">Sur Google · voir ce qu’ils en disent</textPath></text></svg>
+          <span class="medaille__coeur"><b data-cinq data-compter>—</b><span>avis 5 étoiles</span></span>
+        </a></li>
     </ul>
-    <p class="devise" aria-label="Entrez. Servez-vous. Resservez-vous. Restez. Revenez.">
+  </div>
+
+  <figure class="enseigne enseigne--famille" data-enseigne>
+    <div class="enseigne__cadre" style="--pos:50% 36%;--pos-m:57% 38%"><img src="img/famille.webp" width="1161" height="1355" loading="lazy" alt="Une famille de quatre attablée dans la lumière du soir : les parents trinquent, les enfants rient"></div>
+    <figcaption class="enseigne__texte">
+      <span class="plaque">En famille</span>
+      <span class="enseigne__mot">Les enfants partent devant.</span>
+      <span class="enseigne__ligne">Ils connaissent le chemin de la fontaine avant vous. Vous, restez assis encore un peu&nbsp;: personne n’apporte l’addition tant qu’on ne la demande pas.</span>
+      <span class="enseigne__fait">Tarif enfant <b data-prix-enfant>—</b>, offert avant 3&nbsp;ans.</span>
+      <span class="enseigne__actions"><button class="btn btn--clair btn--grand" type="button" data-reserver data-preset='{"adultes":2,"enfants":2}'>Venir en famille <span class="fleche" aria-hidden="true">→</span></button></span>
+    </figcaption>
+    <button class="rond enseigne__voir" type="button" data-voir-photo="1" aria-label="Voir la photo en grand"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 10V4h6M20 14v6h-6M4 4l6.5 6.5M20 20l-6.5-6.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <span class="enseigne__fil" aria-hidden="true"></span>
+  </figure>
+
+  <div class="wrap">
+    <p class="devise" data-devise aria-label="Entrez. Servez-vous. Resservez-vous. Restez. Revenez.">
       <a href="#entrez">Entrez.</a> <a href="#buffet">Servez-vous.</a> <a href="#tarifs">Resservez-vous.</a> <a href="#photos">Restez.</a> <a href="#venir">Revenez.</a>
     </p>
   </div>
 </section>
 
-<!-- ═════════ Les avis ═════════ -->
+<!-- ═════════ Les avis : un paquet de cartes qu'on fait passer du doigt ═════════ -->
 <section class="section avis-zone" id="avis" aria-labelledby="t-avis">
   <div class="avis wrap">
-    <div class="avis__tete">
-      <div>
-        <p class="avis__etoiles" aria-hidden="true">★★★★★</p>
-        <h2 class="titre" id="t-avis"><span data-cinq>—</span> fois cinq étoiles sur Google.</h2>
-      </div>
-      <p class="avis__source">Sur <span data-avis-total>—</span> avis. <a href="https://maps.app.goo.gl/EXqF7v6ve6XKN3Y3A" target="_blank" rel="noopener">Lire les avis sur Google&nbsp;↗</a></p>
+    <div class="avis__note">
+      <p class="surtitre">Ils en parlent</p>
+      <p class="avis__etoiles" data-etoiles aria-hidden="true"><i>★</i><i>★</i><i>★</i><i>★</i><i>★</i></p>
+      <h2 class="titre" id="t-avis"><b data-cinq data-compter>—</b> fois cinq étoiles.</h2>
+      <p class="avis__source">Sur <span data-avis-total>—</span> avis Google. <a href="https://maps.app.goo.gl/EXqF7v6ve6XKN3Y3A" target="_blank" rel="noopener">Les lire sur Google&nbsp;↗</a></p>
+      <p class="themes__titre">Ce qu’ils retiennent</p>
+      <div class="themes" role="group" aria-label="Ce qu’ils retiennent" data-themes></div>
     </div>
-    <div class="avis__liste" data-avis></div>
+    <div class="paquet" data-paquet tabindex="0" aria-roledescription="carrousel" aria-label="Avis Google. Glissez une carte, ou utilisez les flèches, pour passer à la suivante.">
+      <div class="paquet__cartes" data-paquet-cartes></div>
+      <div class="paquet__bas">
+        <button class="rond" type="button" data-paquet-aller="-1" aria-label="Avis précédent">←</button>
+        <p class="paquet__rang" data-paquet-rang>1 / 4</p>
+        <span class="paquet__fil" aria-hidden="true"><i data-paquet-fil></i></span>
+        <button class="rond" type="button" data-paquet-aller="1" aria-label="Avis suivant">→</button>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -367,11 +401,11 @@
 
 <!-- Barre fixe sur téléphone -->
 <div class="barre" data-barre>
-  <p class="barre__info"><i class="carreau"></i><span data-barre-texte>Ouvert tous les jours</span></p>
+  <p class="barre__info"><span><b data-prix-maintenant>—</b> <small data-quand>ce soir</small></span><span><i class="carreau"></i><span data-etat-texte>Ouvert tous les jours</span></span></p>
   <a class="barre__tel" href="tel:+33491913417" aria-label="Appeler le restaurant">
     <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M6.6 10.800c1.400 2.800 3.800 5.100 6.600 6.600l2.200-2.200c.300-.300.700-.400 1-.200 1.100.400 2.300.600 3.600.600.600 0 1 .400 1 1V20c0 .600-.400 1-1 1C10.600 21 3 13.400 3 4c0-.600.400-1 1-1h3.500c.600 0 1 .400 1 1 0 1.300.200 2.500.600 3.600.100.300 0 .700-.200 1z"/></svg>
   </a>
-  <button class="btn btn--clair" type="button" data-reserver>Réserver</button>
+  <button class="btn btn--clair barre__btn" type="button" data-reserver>Réserver</button>
 </div>
 
 <!-- La réservation -->

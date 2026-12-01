@@ -270,7 +270,7 @@
 
   /* ───────── Sur la carte : la table se règle sans ouvrir de fenêtre ───────── */
   const zone = $("[data-express]");
-  let x = null;
+  let x = null, dernierTotal = null;
   function premierJour() { // aujourd'hui s'il reste une table à prendre, sinon demain
     const n = A.maintenant();
     for (let i = 0; i < 21; i++) { const k = cle(jourUTC(n, i)); if (serviceLibre("midi", k) || serviceLibre("soir", k)) return { k, i }; }
@@ -315,6 +315,8 @@
       <button class="btn btn--clair btn--grand" type="button" data-reserver data-preset='${preset}'>${x.heure ? `Réserver pour ${A.heure(x.heure)}` : "Réserver cette table"} <span aria-hidden="true">→</span></button>
       <p class="x__note">${plein ? `En ligne jusqu’à ${MAX} convives. ` : ""}Au-delà de ${MAX} convives, appelez le <a class="tel" href="${KV.telHref}">${KV.tel}</a>.</p>`;
     const rail = $(".x__jours", zone); rail.scrollLeft = defile;
+    const total = $(".add--total b", zone), montant = total.textContent; // l'addition roule jusqu'au nouveau montant
+    A.rouler ? A.rouler(total, dernierTotal, montant) : null; dernierTotal = montant;
     if (garde) $(garde, zone)?.focus({ preventScroll: true });
     document.dispatchEvent(new CustomEvent("kv:express", { detail: { date: x.date, service: x.service, type: A.typeJour(x.date, x.service) } }));
   }
@@ -324,11 +326,12 @@
       const k = b.dataset.xPas;
       x[k] = Math.max(k === "adultes" ? 1 : 0, x[k] + +b.dataset.d);
       if (x.adultes + x.enfants > MAX) x[k]--;
-      return peindreX(`[data-x-pas="${k}"][data-d="${b.dataset.d}"]:not([disabled]), [data-x-pas="${k}"]:not([disabled])`);
+      peindreX(`[data-x-pas="${k}"][data-d="${b.dataset.d}"]:not([disabled]), [data-x-pas="${k}"]:not([disabled])`);
+      return $(`[data-x-pas="${k}"]`, zone)?.closest(".compte")?.querySelector("output")?.classList.add("pop");
     }
-    if (b.dataset.xJour) { x.date = b.dataset.xJour; return peindreX(`[data-x-jour="${x.date}"]`); }
+    if (b.dataset.xJour) { x.date = b.dataset.xJour; peindreX(`[data-x-jour="${x.date}"]`); return $(`[data-x-jour="${x.date}"]`, zone)?.classList.add("pop"); }
     if (b.dataset.xService) { x.service = b.dataset.xService; x.heure = null; return peindreX(`[data-x-service="${x.service}"]`); }
-    x.heure = b.dataset.xHeure; peindreX(`[data-x-heure="${x.heure}"]`);
+    x.heure = b.dataset.xHeure; peindreX(`[data-x-heure="${x.heure}"]`); $(`[data-x-heure="${x.heure}"]`, zone)?.classList.add("pop");
   });
   // Une ligne de la carte des tarifs règle la table sur le prochain jour à ce tarif
   function regler({ type, service }) {
