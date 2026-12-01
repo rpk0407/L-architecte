@@ -147,7 +147,7 @@
   }
 
   /* ───────── Où l'on est dans la page : la rubrique en cours s'allume dans l'île ───────── */
-  const ile = $("[data-ile]"), barre = $("[data-barre]"), affiche = $("[data-affiche]");
+  const ile = $("[data-ile]"), barre = $("[data-barre]"), affiche = $("[data-affiche]"), accroche = $("[data-accroche]");
   const liens = $$("[data-nav] a"), onglets = $("[data-onglets]");
   const rubriques = [...new Set(liens.map((a) => a.hash))].map((h) => $(h)).filter(Boolean);
   const etroit = () => innerWidth <= 720;
@@ -156,8 +156,10 @@
   let enAttente = false, actives = "";
   function surDefilement() {
     if (!enAttente) { enAttente = true; requestAnimationFrame(() => { enAttente = false; deriver(); }); }
-    barre.classList.toggle("est-la", document.body.classList.contains("est-entre") && (etroit() || scrollY > innerHeight * 0.6));
-    barre.classList.toggle("sur-affiche", scrollY < affiche.offsetHeight - innerHeight + 90);
+    // sur téléphone, la barre du bas ne vient qu'une fois passé le bouton de l'ouverture : jamais deux boutons à la fois
+    const entre = document.body.classList.contains("est-entre"), pastille = accroche.getBoundingClientRect();
+    const pastilleVue = etroit() && pastille.height > 0 && pastille.bottom > 72 && pastille.top < innerHeight;
+    barre.classList.toggle("est-la", entre && (etroit() ? !pastilleVue : scrollY > innerHeight * 0.6));
     ile.classList.toggle("a-passe", scrollY > affiche.offsetHeight - 140);
     if (auto && scrollY > innerHeight) { auto = false; clearTimeout(relais); affiche.classList.remove("joue"); } // plus personne ne regarde l'ouverture
     // la rubrique la plus basse dont le haut a passé le seuil ; deux rubriques côte à côte s'allument ensemble
@@ -224,18 +226,14 @@
   document.addEventListener("visibilitychange", () => { if (document.hidden) clearTimeout(relais); else if (auto) montrerVolet(volet); });
   $('[data-ordre="entrez"]').addEventListener("click", () => allerA($("#tarifs"), marge()));
 
-  /* ───────── Au défilement : les deux tablées dérivent dans leur cadre, le bord des médailles tourne, la devise s'allume mot à mot ───────── */
-  const enseignes = $$("[data-enseigne]"), medailles = $$(".medaille"), devise = $("[data-devise]"), motsDevise = devise ? $$("a", devise) : [];
+  /* ───────── Au défilement : les deux tablées dérivent dans leur cadre, la devise s'allume mot à mot ───────── */
+  const enseignes = $$("[data-enseigne]"), devise = $("[data-devise]"), motsDevise = devise ? $$("a", devise) : [];
   function deriver() {
     if (calme) return;
     const H = innerHeight;
     for (const d of enseignes) {
       const r = d.getBoundingClientRect(); if (r.bottom < -80 || r.top > H + 80) continue;
       d.style.setProperty("--d", Math.max(-1, Math.min(1, (r.top + r.height / 2 - H / 2) / H)).toFixed(3));
-    }
-    for (const m of medailles) {
-      const r = m.getBoundingClientRect(); if (r.bottom < -40 || r.top > H + 40) continue;
-      m.style.setProperty("--tour", `${((H - r.top) * 0.16).toFixed(1)}deg`);
     }
     if (devise) {
       const r = devise.getBoundingClientRect();
@@ -500,18 +498,6 @@
     bandes.forEach(([bande, c]) => bande.style.setProperty("--v", c));
   }
 
-  /* ───────── Le bord des médailles : leur phrase en fait le tour complet, comme le nom de la maison sur le bord des assiettes ───────── */
-  function border() {
-    $$("[data-bord]").forEach((tp) => {
-      const motif = `${tp.dataset.bord}\u00A0·\u00A0`, tour = 2 * Math.PI * 82; // espaces insécables : le SVG ne les avale pas à la jointure
-      tp.removeAttribute("textLength"); tp.textContent = motif;
-      const long = tp.getComputedTextLength?.() || 0; if (!long) return;
-      const fois = Math.max(1, Math.round(tour / long));
-      tp.textContent = motif.repeat(fois);
-      tp.setAttribute("textLength", tour.toFixed(1)); tp.setAttribute("lengthAdjust", long * fois > tour ? "spacingAndGlyphs" : "spacing");
-    });
-  }
-
   /* ───────── Ce que la réservation a besoin de savoir ───────── */
   window.KVapp = { maintenant, enMinutes, heure, euros, prix, typeJour, tarifs: T, service: () => service, calme, rouler };
 
@@ -519,9 +505,8 @@
   peindre(); setInterval(peindre, 60_000);
   placer(); montrer(0);
   ajuster(); montrerVolet(0);
-  border();
   const entrer = () => { if (document.body.classList.contains("est-entre")) return; document.body.classList.add("est-entre"); surDefilement(); };
-  document.fonts?.ready.then(() => { ajuster(); border(); entrer(); });
+  document.fonts?.ready.then(() => { ajuster(); entrer(); });
   setTimeout(entrer, 1200);
   let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { ajuster(); placer(); surDefilement(); }, 120); });
   addEventListener("scroll", surDefilement, { passive: true });
@@ -530,7 +515,7 @@
   // Titres, cartes et chiffres montent en place en arrivant, avec un léger décalage entre voisins
   if ("IntersectionObserver" in window && !calme) {
     const ioM = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("est-monte"); ioM.unobserve(e.target); } }), { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
-    $$("main .titre, .etals__chapo, .comptoirs, .regles li, .maison__phrase, .vignettes, .medaille, .devise, .avis__source, .themes, .paquet, .appel, .horaires, .faq").forEach((x) => {
+    $$("main .titre, .etals__chapo, .comptoirs, .regles li, .maison__phrase, .vignettes, .reperes li, .devise, .avis__source, .themes, .paquet, .appel, .horaires, .faq").forEach((x) => {
       const rang = [...x.parentElement.children].indexOf(x);
       x.style.setProperty("--d", `${Math.min(rang, 4) * 0.08}s`); x.classList.add("a-monter"); ioM.observe(x);
     });

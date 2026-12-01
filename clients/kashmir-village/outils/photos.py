@@ -4,7 +4,8 @@ Part des fichiers nettoyés (site/img/kv/NN-nom.jpg : recadrage seul, interface 
 et fabrique les images que la page affiche (site/img/*.webp).
 
 Deux opérations seulement, toutes deux globales : un recadrage, et un même étalonnage pour toutes
-(aucune retouche locale, rien de généré). L'étalonnage calme les verts du feuillage, pose le noir sur
+(aucune retouche locale, rien de généré). Les deux photos des tablées ont en plus une version agrandie
+pour les grands écrans (agrandissement et netteté appliqués à toute l'image). L'étalonnage calme les verts du feuillage, pose le noir sur
 l'encre de la page et laisse intacts les rouges, les orangés et la peau.
 
     python3 -I outils/photos.py            # fabrique tout
@@ -52,6 +53,9 @@ PHOTOS = {
     "tablee-pano":  ("01-tablee",            (0, 0, 1, 1),            1760, {"ia": True}),
     "amis":         ("02-bouchee",           (0, 0, 1, 1),            1448, {"ia": True}),
     "famille":      ("04-famille",           (0, 0, 1, 1),            1161, {"ia": True}),
+    # les deux tablées en plein écran, sur grand écran (le téléphone garde les versions ci-dessus)
+    "amis-grand":   ("02-bouchee",           (0, 0, 1, 1),            2200, {"ia": True, "agrandir": True}),
+    "famille-grand": ("04-famille",          (0, .10, 1, .86),        1900, {"ia": True, "agrandir": True}),
     "cocktail":     ("14-cocktail",          (0, 0, 1, 1),            1220, {}),
     "crevettes":    ("21-buffet-crevettes",  (0, 0, 1, 1),            1040, {}),
     "plat-wok":     ("21-buffet-crevettes",  (.24, .22, .91, .80),     700, {}),
@@ -110,6 +114,8 @@ def fabriquer(nom):
     im = etalonner(im, clarte=regl.get("clarte", 0))
     if im.width > large:
         im = im.resize((large, round(im.height * large / im.width)), Image.LANCZOS)
+    elif regl.get("agrandir") and im.width < large:  # pour les grands écrans : agrandie une fois ici, plutôt qu'étirée par le navigateur
+        im = im.resize((large, round(im.height * large / im.width)), Image.LANCZOS).filter(ImageFilter.UnsharpMask(radius=1.4, percent=55, threshold=2))
     im.save(OUT / f"{nom}.webp", "WEBP", quality=80, method=6)
     return im
 
