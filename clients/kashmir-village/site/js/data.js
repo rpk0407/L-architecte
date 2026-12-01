@@ -41,25 +41,22 @@ window.KV = {
     naanSup: null,        // prix d'un naan supplémentaire : inconnu [À CONFIRMER]
   },
 
-  // Combien de choses tiennent dans une assiette avant qu'on vous invite à refaire un tour.
-  assiettePleine: 6,
-
-  // La table tournante : une assiette par comptoir, toutes photographiées par la maison [PHOTO].
+  // La table tournante : une assiette par comptoir, toutes photographiées par la maison [PHOTO]. « tag » : le mot collé sur l'assiette.
   // Noms des plats d'après les photos ou les avis ; liste réelle [À CONFIRMER].
   stands: [
-    { id: "feu", enseigne: "Le grill", phrase: "Saisi à la braise, à la demande, et servi brûlant.",
+    { id: "feu", tag: "Saisi minute", enseigne: "Le grill", phrase: "Saisi à la braise, à la demande, et servi brûlant.",
       plats: ["Brochette rouge", "Brochette jaune", "Kebab à la braise"], photo: "img/plat-brochettes.webp" },
-    { id: "sauces", enseigne: "Les plats en sauce", phrase: "Mijotés, gardés bien chauds. On se sert à la louche.",
+    { id: "sauces", tag: "À la louche", enseigne: "Les plats en sauce", phrase: "Mijotés, gardés bien chauds. On se sert à la louche.",
       plats: ["Poulet, sauce orangée", "Poulet aux poivrons", "Curry doux", "Boulettes en sauce"], photo: "img/plat-sauce.webp" },
-    { id: "four", enseigne: "Le four", phrase: "Le pain sort gonflé du four, taché de brun. Un par convive.",
+    { id: "four", tag: "1 naan compris", enseigne: "Le four", phrase: "Le pain sort gonflé du four, taché de brun. Un par convive.",
       plats: ["Pain nature", "Pain au fromage"], photo: "img/plat-pain.webp" },
-    { id: "froid", enseigne: "Le frais", phrase: "Makis, salades, entrées fraîches : de quoi commencer léger.",
+    { id: "froid", tag: "Pour commencer léger", enseigne: "Le frais", phrase: "Makis, salades, entrées fraîches : de quoi commencer léger.",
       plats: ["Makis", "Californias", "Houmous", "Taboulé au persil"], photo: "img/plat-makis.webp" },
-    { id: "wok", enseigne: "Le wok", phrase: "Crevettes, nouilles et légumes sautés, côte à côte sur le buffet.",
+    { id: "wok", tag: "Ça saute", enseigne: "Le wok", phrase: "Crevettes, nouilles et légumes sautés, côte à côte sur le buffet.",
       plats: ["Crevettes sautées", "Nouilles sautées", "Légumes sautés", "Nems"], photo: "img/plat-wok.webp" },
-    { id: "douceurs", enseigne: "Les desserts", phrase: "Une fontaine de chocolat, de la glace à l’italienne, des gâteaux.",
+    { id: "douceurs", tag: "Final obligatoire", enseigne: "Les desserts", phrase: "Une fontaine de chocolat, de la glace à l’italienne, des gâteaux.",
       plats: ["Fontaine de chocolat", "Glace à l’italienne", "Petits gâteaux"], photo: "img/plat-dessert.webp" },
-    { id: "bar", enseigne: "Le bar", phrase: "Des cocktails de fruits frais, préparés au bar. Les boissons sont en supplément.",
+    { id: "bar", tag: "En supplément", enseigne: "Le bar", phrase: "Des cocktails de fruits frais, préparés au bar. Les boissons sont en supplément.",
       plats: ["Cocktail de fruits frais"], photo: "img/plat-cocktail.webp" },
   ],
 

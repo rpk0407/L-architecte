@@ -1,4 +1,6 @@
-/* Kashmir Village — réserver une table en trois gestes, l'addition sous les yeux. */
+/* Kashmir Village — réserver une table.
+   Sur la carte : combien, quel jour, quelle heure, et l'addition qui suit. Puis une fenêtre pour le nom et le mobile.
+   Depuis n'importe quel bouton « Réserver » : la même chose en trois étapes, dans la fenêtre. */
 (() => {
   "use strict";
   const KV = window.KV, A = window.KVapp;
@@ -49,6 +51,9 @@
     if (preset.date) { k = preset.date; service = preset.service || service; if (!serviceLibre(service, k)) service = service === "midi" ? "soir" : "midi"; }
     r = { etape: 0, adultes: preset.adultes ?? 2, enfants: preset.enfants ?? 0, petits: 0, date: k, service, heure: null,
           nom: "", tel: "", email: "", mot: "", envies: new Set(preset.anniversaire ? ["Anniversaire"] : []) };
+    // venu de la carte : le jour et l'heure sont déjà choisis, on passe directement au nom
+    if (preset.heure && creneaux(service, k).some((c) => c.h === preset.heure && c.libre)) r.heure = preset.heure;
+    if (preset.etape) r.etape = Math.min(preset.etape, r.heure ? 2 : 1);
     dlg.showModal(); peindre();
   }
   document.addEventListener("click", (ev) => {
@@ -231,7 +236,7 @@
   const ETAPES = [
     { titre: "Combien serez-vous ?", suite: "Choisir le jour", rendu: etapeConvives },
     { titre: "Quel jour, quel service ?", suite: "Vos coordonnées", rendu: etapeJour },
-    { titre: "À quel nom ?", suite: "Confirmer la réservation", rendu: etapeNom },
+    { titre: "À quel nom ?", suite: "Confirmer la table", rendu: etapeNom },
     { titre: "C’est noté.", suite: "Fermer", rendu: etapeNote },
   ];
   function peindre({ garderFocus, sansAnim } = {}) {
@@ -257,8 +262,88 @@
     r.etape++; peindre();
     if (r.etape === 3) window.KVtarifs.ajouter({ nom: r.nom.trim(), tel: r.tel.trim(), date: r.date, service: r.service, heure: r.heure, adultes: r.adultes, enfants: r.enfants, petits: r.petits, envies: [...r.envies], mot: r.mot || "", source: "site" });
     if (r.etape === 3) document.dispatchEvent(new CustomEvent("kv:table", { detail: `${fmt(dateDe(r.date), { weekday: "short", day: "numeric", month: "short" })}, ${A.heure(r.heure)}` }));
+    if (r.etape === 3) peindreX();
   });
   retour.addEventListener("click", () => { r.etape--; peindre(); });
   $("[data-resa-form]").addEventListener("submit", (e) => { e.preventDefault(); suite.click(); });
   if (KV.reservation.mode !== "demo") $("[data-resa-maquette]").hidden = true;
+
+  /* ───────── Sur la carte : la table se règle sans ouvrir de fenêtre ───────── */
+  const zone = $("[data-express]");
+  let x = null;
+  function premierJour() { // aujourd'hui s'il reste une table à prendre, sinon demain
+    const n = A.maintenant();
+    for (let i = 0; i < 21; i++) { const k = cle(jourUTC(n, i)); if (serviceLibre("midi", k) || serviceLibre("soir", k)) return { k, i }; }
+    return { k: cle(jourUTC(n)), i: 0 };
+  }
+  function peindreX(garde) {
+    if (!zone) return;
+    const n = A.maintenant(), debut = premierJour();
+    if (!x) x = { adultes: 2, enfants: 0, date: debut.k, service: A.service(), heure: null };
+    if (x.date < debut.k) x.date = debut.k;
+    if (!serviceLibre(x.service, x.date)) { x.service = x.service === "midi" ? "soir" : "midi"; x.heure = null; }
+    const libres = creneaux(x.service, x.date);
+    if (x.heure && !libres.some((c) => c.h === x.heure && c.libre)) x.heure = null;
+    const pa = A.prix(x.date, x.service), pe = A.tarifs().enfant, plein = x.adultes + x.enfants >= MAX;
+    const compte = (k, nom, sous, min) => `
+      <div class="compte"><span>${nom}<small>${sous}</small></span>
+        <span class="compte__pas"><button type="button" data-x-pas="${k}" data-d="-1" aria-label="Un de moins : ${nom}" ${x[k] <= min ? "disabled" : ""}>−</button>
+        <output aria-label="${nom}">${x[k]}</output>
+        <button type="button" data-x-pas="${k}" data-d="1" aria-label="Un de plus : ${nom}" ${plein ? "disabled" : ""}>+</button></span></div>`;
+    const jours = Array.from({ length: 14 }, (_, j) => {
+      const d = jourUTC(n, debut.i + j), k = cle(d), fort = A.typeJour(k, x.service) === "weekend";
+      return `<button type="button" class="xj${fort ? " fort" : ""}" data-x-jour="${k}" aria-pressed="${k === x.date}" aria-label="${fmt(d, { weekday: "long", day: "numeric", month: "long" })}, ${A.euros(A.prix(k, x.service))} par adulte">
+        <span>${debut.i + j === 0 ? "auj." : fmt(d, { weekday: "short" })}</span><b>${d.getUTCDate()}</b><em>${A.euros(A.prix(k, x.service))}</em></button>`;
+    }).join("");
+    const service = (s) => `<button type="button" class="xs" data-x-service="${s}" aria-pressed="${s === x.service}" ${serviceLibre(s, x.date) ? "" : "disabled"}><b>${KV.services[s].nom}</b><span>${A.heure(KV.services[s].ouvre)} – ${A.heure(KV.services[s].ferme)}</span></button>`;
+    const quand = `${fmt(dateDe(x.date), { weekday: "long", day: "numeric", month: "long" })}, ${x.heure ? A.heure(x.heure) : x.service === "midi" ? "le midi" : "le soir"}`;
+    const preset = JSON.stringify({ adultes: x.adultes, enfants: x.enfants, date: x.date, service: x.service, heure: x.heure, etape: x.heure ? 2 : 1 });
+    const defile = $(".x__jours", zone)?.scrollLeft ?? 0;
+    zone.innerHTML = `
+      <div class="x__bloc"><h3>Vous serez</h3><div class="x__comptes">${compte("adultes", "Adultes", `${A.euros(pa)} par personne`, 1)}${compte("enfants", "Enfants", `${A.euros(pe)}, offert avant 3 ans`, 0)}</div></div>
+      <div class="x__bloc"><h3>Le jour</h3><div class="x__jours">${jours}</div></div>
+      <div class="x__bloc"><h3 id="x-heure">L’heure d’arrivée</h3>
+        <div class="x__service" role="group" aria-label="Le service">${service("midi")}${service("soir")}</div>
+        <div class="x__heures" role="group" aria-labelledby="x-heure">${libres.map((c) => `<button type="button" class="xh" data-x-heure="${c.h}" aria-pressed="${c.h === x.heure}" ${c.libre ? "" : "disabled"}>${A.heure(c.h)}</button>`).join("")}</div>
+      </div>
+      <div class="x__addition" aria-live="polite">
+        <p class="add__quand">${quand}</p>
+        <p class="add"><span>${x.adultes} ${x.adultes > 1 ? "adultes" : "adulte"} × ${A.euros(pa)}</span><b>${A.euros(x.adultes * pa)}</b></p>
+        ${x.enfants ? `<p class="add"><span>${x.enfants} ${x.enfants > 1 ? "enfants" : "enfant"} × ${A.euros(pe)}</span><b>${A.euros(x.enfants * pe)}</b></p>` : ""}
+        <p class="add add--total"><span>À régler sur place<small>1 naan par personne compris, hors boissons</small></span><b>${A.euros(x.adultes * pa + x.enfants * pe)}</b></p>
+      </div>
+      <button class="btn btn--clair btn--grand" type="button" data-reserver data-preset='${preset}'>${x.heure ? `Réserver pour ${A.heure(x.heure)}` : "Réserver cette table"} <span aria-hidden="true">→</span></button>
+      <p class="x__note">${plein ? `En ligne jusqu’à ${MAX} convives. ` : ""}Au-delà de ${MAX} convives, appelez le <a class="tel" href="${KV.telHref}">${KV.tel}</a>.</p>`;
+    const rail = $(".x__jours", zone); rail.scrollLeft = defile;
+    if (garde) $(garde, zone)?.focus({ preventScroll: true });
+    document.dispatchEvent(new CustomEvent("kv:express", { detail: { date: x.date, service: x.service, type: A.typeJour(x.date, x.service) } }));
+  }
+  zone?.addEventListener("click", (ev) => {
+    const b = ev.target.closest("[data-x-pas], [data-x-jour], [data-x-service], [data-x-heure]"); if (!b) return;
+    if (b.dataset.xPas) {
+      const k = b.dataset.xPas;
+      x[k] = Math.max(k === "adultes" ? 1 : 0, x[k] + +b.dataset.d);
+      if (x.adultes + x.enfants > MAX) x[k]--;
+      return peindreX(`[data-x-pas="${k}"][data-d="${b.dataset.d}"]:not([disabled]), [data-x-pas="${k}"]:not([disabled])`);
+    }
+    if (b.dataset.xJour) { x.date = b.dataset.xJour; return peindreX(`[data-x-jour="${x.date}"]`); }
+    if (b.dataset.xService) { x.service = b.dataset.xService; x.heure = null; return peindreX(`[data-x-service="${x.service}"]`); }
+    x.heure = b.dataset.xHeure; peindreX(`[data-x-heure="${x.heure}"]`);
+  });
+  // Une ligne de la carte des tarifs règle la table sur le prochain jour à ce tarif
+  function regler({ type, service }) {
+    if (!x) return;
+    const n = A.maintenant();
+    for (let i = 0; i < 21; i++) {
+      const k = cle(jourUTC(n, i));
+      if (A.typeJour(k, service) === type && serviceLibre(service, k)) { x.date = k; x.service = service; x.heure = null; break; }
+    }
+    peindreX();
+    const rail = $(".x__jours", zone), choisi = $(`[data-x-jour="${x.date}"]`, zone);
+    if (choisi) rail.scrollTo({ left: Math.max(0, choisi.offsetLeft - rail.offsetLeft - 60), behavior: A.calme ? "auto" : "smooth" });
+  }
+  window.KVresa = { regler };
+  peindreX();
+  setInterval(() => peindreX(), 5 * 60_000); // les créneaux passés se ferment d'eux-mêmes
+  addEventListener("storage", () => peindreX()); // l'équipe ferme un créneau : la carte suit
 })();
