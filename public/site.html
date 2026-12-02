@@ -482,9 +482,9 @@ position:relative;font:400 17px/1.5 var(--f-sans);color:var(--os);background:var
 .hr-word{width:100%;max-width:640px;min-width:0;overflow:hidden}
 /* the first view: the page opens grown out (dark, the name in bone with its hair grown), then a clipper crosses the whole
    screen behind a line of red light and leaves the fresh page in its wake. .hr-night is that dark page, clipped away from
-   the left by the script; it holds a copy of the hero's words in bone. Never with reduced motion; gone by itself after 7 s
-   whatever happens to the script. */
-.hr-night{position:absolute;inset:0;z-index:4;background:var(--encre);color:var(--os);pointer-events:none;animation:nightOff 0s 7s forwards}
+   the left by the script; it holds a copy of the hero's words in bone. Gone by itself after 12 s if the script never comes
+   (a phone on a slow network gets it late); once the opening starts, 7 s from its start (night()). */
+.hr-night{position:absolute;inset:0;z-index:4;background:var(--encre);color:var(--os);pointer-events:none;animation:nightOff 0s 12s forwards}
 @keyframes nightOff{to{visibility:hidden}}
 .hr-night *{animation:none!important}
 .hr-night .hr-sub,.hr-night .hr-rate{color:var(--os)}
@@ -502,7 +502,6 @@ position:relative;font:400 17px/1.5 var(--f-sans);color:var(--os);background:var
 .hr-bits{position:absolute;z-index:5;inset:0;width:100%;height:100%;pointer-events:none}
 /* not fixed itself: a fixed box would be a stacking context and hold its bar under the page */
 .tb-ghost{position:absolute;top:0;left:0;width:0;height:0;pointer-events:none}
-@media (prefers-reduced-motion:reduce){.hr-night{display:none}}
 .hr-sub{font:400 21px/1.15 var(--f-serif);color:var(--encre);opacity:.86;animation:rise .9s .5s var(--ease) both}
 .hr-rate{display:inline-flex;align-items:center;gap:10px;min-height:36px;font:500 14px/1 var(--f-sans);color:var(--encre);animation:rise .9s .65s var(--ease) both}
 .hr-rate .stars{position:relative;display:block;width:74px;height:14px;fill:var(--encre)}
@@ -2284,14 +2283,15 @@ const CH = [
 /* ---------- the site's own words: fixed, the owner does not edit the site ----------
    Prices and hours come from the salon (/api/public/salon `menu` and `hoursText`), the old menu until it answers. */
 const HERO_WORD = 'L’Architecte';
-/* The opening plays at every entry. A page reloaded, or come back to with Back, would be put back where it was by the
-   browser, below the opening: it opens at its top instead, without its #chapter. Not with reduced motion (nothing plays), nor on a booking link. */
+/* The opening plays at every entry, on every phone and computer. A page reloaded, come back to with Back, or reopened by
+   the phone after it put the tab to sleep would be put back where it was by the browser, below the opening: it opens at
+   its top instead, without its #chapter. A link to a chapter (/#carte) and a booking link keep where they lead. */
 (function () {
   try {
     const nav = performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null;
-    if (!nav || (nav.type !== 'reload' && nav.type !== 'back_forward')) return;
-    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const type = nav ? nav.type : 'navigate';
     if (/[?&]reserver(&|=|$)/.test(window.location.search)) return;
+    if (type === 'navigate' && window.location.hash) return;
     window.history.scrollRestoration = 'manual';
     if (window.location.hash) window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
@@ -2672,9 +2672,9 @@ Bits.prototype.step = function () {
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    // the first view opens on the night page (see night()), its top bar in bone; never with reduced motion
-    let night = true;
-    try { night = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { night = true; }
+    // the first view opens on the night page (see night()), its top bar in bone. On every phone, « reduce motion » included:
+    // the opening is the salon's signature, short (2.4 s), and a scroll ends it at once
+    const night = true;
     this._night = night;
     this.state = {
       now: Date.now(), chap: 0, tone: night ? 'dark' : 'light', scrolled: false, ctaHide: false, menu: false,
@@ -2727,6 +2727,16 @@ class Component extends DCLogic {
     // back from another page, the browser shows this one as it left it, without loading it: the opening plays again all the same
     this.onShow = (e) => { if (e && e.persisted) this.nightAgain(); };
     window.addEventListener('pageshow', this.onShow);
+    // the site left open in the phone's browser and come back to later is an entry too: after 30 s away when the top of
+    // the page is in view, after 10 min wherever it was left (from the top then). A glance at a message changes nothing.
+    this.onVis = () => {
+      if (document.visibilityState === 'hidden') { this._awayAt = Date.now(); return; }
+      const away = this._awayAt ? Date.now() - this._awayAt : 0;
+      this._awayAt = 0;
+      const top = (window.scrollY || 0) <= (window.innerHeight || 800) * 0.3;
+      if (away >= 600000 || (top && away >= 30000)) this.nightAgain();
+    };
+    document.addEventListener('visibilitychange', this.onVis);
     const go = () => { if (!this._mounted || this._fontsOk) return; this._fontsOk = true; this.boot(); this.measure(true); this.intro(); this.toHash(); };
     try {
       if (document.fonts && document.fonts.load) {
@@ -2790,6 +2800,7 @@ class Component extends DCLogic {
     window.removeEventListener('scroll', this.onScroll);
     window.removeEventListener('resize', this.onResize);
     if (this.onShow) window.removeEventListener('pageshow', this.onShow);
+    if (this.onVis) document.removeEventListener('visibilitychange', this.onVis);
     if (this._cutsOff) this._cutsOff();
     this.bkDestroy();
     try { document.documentElement.style.overflow = ''; } catch (e) { /* ignore */ }
@@ -2876,7 +2887,7 @@ class Component extends DCLogic {
     this.drawHero();
     if (!this._night) return;
     // not over a booking, nor when the page opens lower down
-    let skip = this._rm || (window.scrollY || 0) > (window.innerHeight || 800) * 0.3 || !!document.querySelector('.bk.open');
+    let skip = (window.scrollY || 0) > (window.innerHeight || 800) * 0.3 || !!document.querySelector('.bk.open') || !!window.location.hash;
     try { if (/[?&]reserver(&|=|$)/.test(window.location.search)) skip = true; } catch (e) { /* ignore */ }
     if (skip) { this.nightEnd(true); return; }
     if (!this.htHero) { this._nightWait = true; return; }
@@ -2969,11 +2980,16 @@ class Component extends DCLogic {
 
   /* The first view. The page is grown out: dark, the name in bone, its hair growing. A clipper comes in from the left behind
      a line of red light and crosses the whole screen: in its wake the fresh page (stone, the name sharp, the man), the
-     clippings falling. The top bar changes with it, at the line. Once per page view; never with reduced motion. */
+     clippings falling. The top bar changes with it, at the line. At every entry (nightAgain), on every phone. */
   night() {
     const hero = this._hero, tb = document.querySelector('.lp .tb');
     const ov = hero && hero.querySelector('.hr-night');
     if (!hero || !ov || !tb || !this.nightSync()) return false;
+    // the safeguard starts now: on a slow phone the script comes late, and the dark page must still be there for the cut
+    ov.style.animation = 'none';
+    void ov.offsetWidth;
+    ov.style.animation = 'nightOff 0s 7s forwards';
+    ov.style.display = '';
     hero.insertAdjacentHTML('beforeend', '<i class="hr-cut" aria-hidden="true"></i>' + CLIPPER_SVG + '<canvas class="hr-bits" aria-hidden="true"></canvas>');
     const line = hero.querySelector('.hr-cut'), tdz = hero.querySelector('.tdz'), bcv = hero.querySelector('.hr-bits');
     if (!line || !tdz || !bcv) return false;
@@ -3043,17 +3059,13 @@ class Component extends DCLogic {
     return true;
   }
 
-  /* the opening once more, on a page that is already there (shown again by the browser's Back): from the top, like an entry.
-     Not over an open booking or the open menu, nor with reduced motion. */
+  /* the opening once more, on a page that is already there (shown again by the browser's Back, or the phone coming back to
+     the site): from the top, like an entry. Not over an open booking or the open menu. */
   nightAgain() {
     const hero = this._hero, ov = hero && hero.querySelector('.hr-night');
-    if (this._rm || this._nightRun || !this._fontsOk || !this.htHero || !ov) return;
+    if (this._nightRun || !this._fontsOk || !this.htHero || !ov) return;
     if (this.state.menu || this.state.sheet || document.querySelector('.bk.open')) return;
     try { window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); } catch (e) { window.scrollTo(0, 0); }
-    ov.style.animation = 'none';
-    void ov.offsetWidth; // the 7 s safeguard starts again
-    ov.style.animation = '';
-    ov.style.display = '';
     this._night = true;
     this.frame();
     if (!this.night()) this.nightEnd(true);
