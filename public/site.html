@@ -2295,7 +2295,8 @@ const HERO_WORD = 'L’Architecte';
     window.history.scrollRestoration = 'manual';
     if (window.location.hash) window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-    window.addEventListener('load', function () { setTimeout(function () { try { window.history.scrollRestoration = 'auto'; } catch (e) { /* ignore */ } }, 0); });
+    // left on « manual » for good: put back to « auto » at load, a browser still restoring the old place (a slow page, a
+    // phone) took the page back down, below the opening
   } catch (e) { /* ignore */ }
 })();
 /* the clipper that crosses the first view, seen from above, black and bone: its teeth (tips at x 354 of 360) lead */
