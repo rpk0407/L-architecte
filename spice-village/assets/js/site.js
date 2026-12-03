@@ -718,7 +718,4 @@
       }
     });
   }
-
-  // Shared with convert.js (booking module, dock, finale)
-  window.SV = { upcoming, adultPrice, svcName, svcDate, svcLong, openBooking, eur, hm, canDialog, MAX_ONLINE, PHONE };
 })();
