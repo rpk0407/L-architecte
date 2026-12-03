@@ -101,6 +101,23 @@
   const svcDate = (s) => `${s.dd.d} ${MONTHS[s.dd.m - 1]} · ${hm(s.open)}`;
   const svcLong = (s) => `${DOW_FULL[s.dd.dow]} ${s.dd.d} ${MONTHS_FULL[s.dd.m - 1]}, ${s.dinner ? 'le soir' : 'le midi'}`;
 
+  // Your table, set on the menu card (how many, which day, which service)
+  const table = { adult: 2, teen: 0, kid: 0, baby: 0, k: 0, dinner: false, touchee: false };
+  const tablePax = () => table.adult + table.teen + table.kid + table.baby;
+  // a service can be booked online until an hour before it closes
+  function libre(k, dinner) {
+    const now = parisNow();
+    const h = HOURS[day(now, k).dow][dinner ? 1 : 0];
+    return !!h && (k > 0 || now.min <= h[1] - 60);
+  }
+  function tableSvc() {
+    const dd = day(parisNow(), table.k);
+    const h = HOURS[dd.dow][table.dinner ? 1 : 0] || [0, 0];
+    return { dd, k: table.k, dinner: table.dinner, open: h[0], close: h[1] };
+  }
+  // which line of the menu a service uses: the week price or the week-end one
+  const typeDe = (dd, dinner) => (adultPrice(dd, dinner) > (dinner ? 25.90 : 18.90) ? 'weekend' : 'semaine');
+
   /* ------------------------------------------------------------------
      Live status (hero pill + hours card) and today's row
      ------------------------------------------------------------------ */
@@ -322,10 +339,11 @@
   $$('[data-book]').forEach((a) => a.addEventListener('click', (e) => {
     if (!canDialog || e.metaKey || e.ctrlKey || e.shiftKey) return;
     e.preventDefault();
-    const pax = a.dataset.book === 'calc' ? calcPeople() : 2;
+    // once the visitor has set a table on the menu card, every button books that table
+    const pax = table.touchee ? tablePax() : 2;
     fermerIle();
     if (pax > MAX_ONLINE) { location.href = `tel:${PHONE}`; return; }
-    openBooking({ pax, svc: next() });
+    openBooking({ pax, svc: table.touchee ? tableSvc() : next() });
   }));
 
   /* ------------------------------------------------------------------
@@ -571,9 +589,10 @@
      ------------------------------------------------------------------ */
   const fab = $('[data-fab]');
   const barre = $('[data-barre]'); // the same button, as a bar, on phones
-  let heroVisible = true, footerVisible = false, sceneCovers = false;
+  let heroVisible = true, footerVisible = false, sceneCovers = false, tableVisible = false;
   function updateFab() {
-    const on = !heroVisible && !footerVisible && !sceneCovers && !$$('dialog[open]').length && !(hdr && hdr.classList.contains('est-ouverte'));
+    // never two booking buttons on screen: the bar steps aside while "Votre table" and its own button are in view
+    const on = !heroVisible && !footerVisible && !sceneCovers && !tableVisible && !$$('dialog[open]').length && !(hdr && hdr.classList.contains('est-ouverte'));
     if (fab) fab.classList.toggle('is-on', on);
     if (barre) barre.classList.toggle('is-on', on);
   }
@@ -581,6 +600,8 @@
     new IntersectionObserver(([en]) => { heroVisible = en.isIntersecting; updateFab(); }, { rootMargin: '0px 0px -35% 0px' }).observe(hero);
     const ftr = $('.ftr');
     if (ftr) new IntersectionObserver(([en]) => { footerVisible = en.isIntersecting; updateFab(); }).observe(ftr);
+    const tbl = $('[data-table]');
+    if (tbl) new IntersectionObserver(([en]) => { tableVisible = en.isIntersecting; updateFab(); }, { rootMargin: '0px 0px -12% 0px' }).observe(tbl);
   }
 
   /* ------------------------------------------------------------------
@@ -711,6 +732,72 @@
     revealables.forEach((el) => io.observe(el));
   } else {
     revealables.forEach((el) => el.classList.add('is-in'));
+  }
+
+  /* ------------------------------------------------------------------
+     Les feuilles: as a sheet comes up, the section it covers steps back a
+     little and dims, like a card going under the next one. Tied to the
+     scroll, never on the pinned enseigne nor the ribbon; with reduced
+     motion nothing moves.
+     ------------------------------------------------------------------ */
+  const paires = $$('.feuille').map((f) => {
+    let sous = f.previousElementSibling;
+    if (sous && sous.tagName === 'MAIN') sous = sous.lastElementChild; // the footer covers "Revenez."
+    // a light section only dims a little: a dark veil would turn its cream grey
+    return sous && !sous.matches('.enseigne, .marquee') ? { f, sous, p: -1, voile: null, ombre: sous.matches('.surface-cream') ? .2 : .42 } : null;
+  }).filter(Boolean);
+  if (paires.length && !reduce) {
+    paires.forEach((x) => {
+      x.sous.classList.add('recule');
+      x.voile = document.createElement('i');
+      x.voile.className = 'voile';
+      x.voile.setAttribute('aria-hidden', 'true');
+      x.sous.appendChild(x.voile);
+    });
+    let fraf = 0;
+    const reculer = () => {
+      fraf = 0;
+      const vh = innerHeight, y = scrollY;
+      // read everything, then write: where the sheet is, and where the top of the section under it is
+      const mes = paires.map((x) => [x.f.getBoundingClientRect().top, x.sous.offsetTop - y]);
+      paires.forEach((x, i) => {
+        const [haut, sousHaut] = mes[i];
+        // it only steps back once its own top has left the screen, so no gap ever opens above it
+        const libre = clamp(-sousHaut / (vh * .25), 0, 1);
+        const p = Math.round(clamp((vh - haut) / vh, 0, 1) * libre * 400) / 400;
+        if (p === x.p) return;
+        x.p = p;
+        x.sous.style.transform = p > 0 ? `scale(${(1 - p * .035).toFixed(4)})` : '';
+        x.sous.style.willChange = p > 0 && p < 1 ? 'transform' : '';
+        x.voile.style.opacity = (p * x.ombre).toFixed(3);
+      });
+    };
+    addEventListener('scroll', () => { if (!fraf) fraf = requestAnimationFrame(reculer); }, { passive: true });
+    addEventListener('resize', () => { if (!fraf) fraf = requestAnimationFrame(reculer); });
+    reculer();
+  }
+
+  /* Photos drift a little inside their frames as you go past: depth, not movement. */
+  const profonds = $$('[data-profondeur]');
+  if (profonds.length && !reduce && 'IntersectionObserver' in window) {
+    const vus = new Set();
+    let praf = 0;
+    const deriver = () => {
+      praf = 0;
+      const vh = innerHeight;
+      const mesures = [...vus].map((f) => [f, f.getBoundingClientRect()]);
+      mesures.forEach(([f, r]) => {
+        const p = clamp((r.top + r.height / 2 - vh / 2) / (vh / 2 + r.height / 2), -1, 1);
+        const img = f.querySelector('img');
+        if (img) img.style.translate = `0 ${(-p * f.dataset.profondeur).toFixed(2)}%`;
+      });
+    };
+    const io2 = new IntersectionObserver((es) => {
+      es.forEach((e) => (e.isIntersecting ? vus.add(e.target) : vus.delete(e.target)));
+      if (!praf) praf = requestAnimationFrame(deriver);
+    }, { rootMargin: '15% 0px' });
+    profonds.forEach((f) => io2.observe(f));
+    addEventListener('scroll', () => { if (vus.size && !praf) praf = requestAnimationFrame(deriver); }, { passive: true });
   }
 
   const words = $('[data-words]');
@@ -1016,51 +1103,179 @@
   }
 
   /* ------------------------------------------------------------------
-     Table calculator
+     La carte, as on the Kashmir Village site. On the right, how many you
+     are and which day; the bill adds up as you go. On the left, the line
+     of the menu your table uses is framed, and the one for the next
+     service says when it is. A line of the menu sets the table too.
      ------------------------------------------------------------------ */
-  const calc = $('[data-calc]');
-  const counts = { adult: 2, teen: 0, kid: 0, baby: 0 };
-  function calcPeople() { return counts.adult + counts.teen + counts.kid + counts.baby; }
-  if (calc) {
-    const radios = $$('input[name="svc"]', calc);
-    const total = $('[data-total]', calc);
-    const detail = $('[data-total-detail]', calc);
-    const note = $('[data-group-note]', calc);
-    const NAMES = { adult: ['adulte', 'adultes'], teen: ['ado', 'ados'], kid: ['enfant', 'enfants'], baby: ['petit', 'petits'] };
-    const svcPrice = () => { const r = radios.find((x) => x.checked); return r ? parseFloat(r.value) : 18.90; };
+  const carte = $('[data-carte]');
+  if (carte) {
+    const zone = $('[data-table]', carte);
+    const rail = $('[data-table-jours]', carte);
+    const svcs = $$('[data-table-service]', carte);
+    const quand = $('[data-table-quand]', carte);
+    const lignes = $('[data-table-lignes]', carte);
+    const total = $('[data-table-total]', carte);
+    const bouton = $('[data-table-book]', carte);
+    const note = $('[data-table-note]', carte);
+    const lignesCarte = $$('[data-ligne]', carte);
+    const PRIX = { teen: 18.90, kid: 12.90, baby: 0 };
+    const NOMS = { adult: ['adulte', 'adultes'], teen: ['ado', 'ados'], kid: ['enfant', 'enfants'], baby: ['petit', 'petits'] };
+    const MIN = { adult: 1, teen: 0, kid: 0, baby: 0 };
+    const MAX_TABLE = 30, JOURS = 14;
+    let k0 = 0, depart = '';
+    zone.hidden = false;
 
-    // Default: the next service, from the time in Cabriès
-    const next = upcoming(1)[0];
-    if (next) {
-      const p = adultPrice(next.dd, next.dinner).toFixed(2);
-      const r = radios.find((x) => x.value === p);
-      if (r) r.checked = true;
+    // the service the table takes on day k: the one asked for, or the other one if it is over
+    const servicePour = (k) => (libre(k, table.dinner) ? table.dinner : libre(k, !table.dinner) ? !table.dinner : null);
+    const code = (dd, dinner) => `${typeDe(dd, dinner)}-${dinner ? 'soir' : 'midi'}`;
+
+    // two weeks of days, from today (or tomorrow, once today's last service is over)
+    function batirRail() {
+      const now = parisNow();
+      const debut = libre(0, false) || libre(0, true) ? 0 : 1;
+      const cle = `${now.iso}:${debut}`;
+      if (cle === depart) return;
+      depart = cle;
+      k0 = debut;
+      rail.replaceChildren(...Array.from({ length: JOURS }, (_, j) => {
+        const k = k0 + j, dd = day(now, k);
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'tj';
+        b.dataset.k = k;
+        b.innerHTML = `<span>${k === 0 ? 'auj.' : DOW[dd.dow]}</span><b>${dd.d}</b><em></em>`;
+        return b;
+      }));
     }
-    if (!radios.some((x) => x.checked)) radios[0].checked = true;
 
-    function update() {
-      let sum = 0;
-      $$('[data-step]', calc).forEach((st) => {
-        const k = st.dataset.step;
-        const price = st.dataset.price === 'svc' ? svcPrice() : parseFloat(st.dataset.price);
-        sum += price * counts[k];
-        $('output', st).textContent = counts[k];
-        const [minus, plus] = $$('button', st);
-        minus.disabled = counts[k] <= 0;
-        plus.disabled = counts[k] >= 30;
+    function peindre() {
+      batirRail();
+      const now = parisNow();
+      if (table.k < k0 || table.k >= k0 + JOURS || servicePour(table.k) === null) {
+        const s = upcoming(1)[0];
+        table.k = s ? s.k : k0;
+        if (s) table.dinner = s.dinner;
+      }
+      const sp = servicePour(table.k);
+      if (sp !== null) table.dinner = sp;
+      const dd = day(now, table.k);
+
+      $$('.tj', rail).forEach((b) => {
+        const k = +b.dataset.k, d = day(now, k), s = servicePour(k), ferme = s === null;
+        b.disabled = ferme;
+        b.setAttribute('aria-pressed', String(k === table.k));
+        b.classList.toggle('fort', !ferme && typeDe(d, s) === 'weekend');
+        $('em', b).textContent = ferme ? 'fermé' : eur(adultPrice(d, s));
+        b.setAttribute('aria-label', `${DOW_FULL[d.dow]} ${d.d} ${MONTHS_FULL[d.m - 1]}${ferme ? ', fermé' : `, ${eur(adultPrice(d, s))} par adulte`}`);
       });
-      rouler(total, eur(sum)); // the digits roll to the new total
-      const parts = Object.keys(counts).filter((k) => counts[k]).map((k) => `${counts[k]} ${NAMES[k][counts[k] > 1 ? 1 : 0]}`);
-      detail.textContent = parts.length ? parts.join(' · ') : 'Ajoutez des convives';
-      note.hidden = calcPeople() <= MAX_ONLINE;
+      svcs.forEach((b) => {
+        const soir = b.dataset.tableService === 'soir';
+        const h = HOURS[dd.dow][soir ? 1 : 0];
+        b.disabled = !libre(table.k, soir);
+        b.setAttribute('aria-pressed', String(soir === table.dinner));
+        $('span', b).textContent = h ? `${hh(h[0])} – ${hh(h[1])}` : '';
+      });
+
+      const pa = adultPrice(dd, table.dinner);
+      const prix = { adult: pa, ...PRIX };
+      $$('[data-compte]', carte).forEach((c) => {
+        const k = c.dataset.compte;
+        $('output', c).textContent = table[k];
+        const [moins, plus] = $$('button', c);
+        moins.disabled = table[k] <= MIN[k];
+        plus.disabled = tablePax() >= MAX_TABLE;
+      });
+      $('[data-compte="adult"] [data-compte-sous]', carte).textContent = `13 ans et plus · ${eur(pa)}`;
+
+      quand.textContent = `${DOW_FULL[dd.dow]} ${dd.d} ${MONTHS_FULL[dd.m - 1]}, ${table.dinner ? 'le soir' : 'le midi'}`;
+      let somme = 0;
+      lignes.replaceChildren(...Object.keys(NOMS).filter((k) => table[k]).map((k) => {
+        const n = table[k], p = document.createElement('p');
+        somme += n * prix[k];
+        p.className = 'add';
+        p.innerHTML = `<span>${n} ${NOMS[k][n > 1 ? 1 : 0]}${prix[k] ? ` × ${eur(prix[k])}` : ''}</span><b>${prix[k] ? eur(n * prix[k]) : 'gratuit'}</b>`;
+        return p;
+      }));
+      const txt = eur(somme);
+      if (!total.dataset.v) { total.dataset.v = txt; total.textContent = txt; } else rouler(total, txt); // the digits roll
+
+      const groupe = tablePax() > MAX_ONLINE;
+      bouton.innerHTML = groupe
+        ? `Appeler pour ${tablePax()} personnes<svg aria-hidden="true"><use href="#i-phone"/></svg>`
+        : 'Réserver cette table<svg aria-hidden="true"><use href="#i-arrow"/></svg>';
+      note.classList.toggle('est-groupe', groupe);
+      const choix = code(dd, table.dinner);
+      lignesCarte.forEach((l) => l.classList.toggle('est-choisie', l.dataset.ligne === choix));
     }
-    $$('[data-step]', calc).forEach((st) => {
-      const [minus, plus] = $$('button', st);
-      minus.addEventListener('click', () => { counts[st.dataset.step] = Math.max(0, counts[st.dataset.step] - 1); update(); });
-      plus.addEventListener('click', () => { counts[st.dataset.step] = Math.min(30, counts[st.dataset.step] + 1); update(); });
+
+    // the line of the next service says when it is: « Ce soir », « Demain midi »…
+    function ici() {
+      const s = upcoming(1)[0];
+      lignesCarte.forEach((l) => {
+        const oui = !!s && l.dataset.ligne === code(s.dd, s.dinner);
+        l.classList.toggle('est-ici', oui);
+        let badge = $('.ligne__ici', l);
+        if (oui) {
+          if (!badge) { badge = document.createElement('em'); badge.className = 'ligne__ici'; $('.ligne__quoi b', l).append(badge); }
+          badge.textContent = svcName(s);
+        } else if (badge) badge.remove();
+      });
+    }
+
+    const montrerJour = () => {
+      const b = $(`.tj[data-k="${table.k}"]`, rail);
+      if (!b) return;
+      const x = rail.scrollLeft + b.getBoundingClientRect().left - rail.getBoundingClientRect().left - 40;
+      rail.scrollTo({ left: Math.max(0, x), behavior: reduce ? 'auto' : 'smooth' });
+    };
+
+    carte.addEventListener('click', (e) => {
+      const pas = e.target.closest('[data-pas]');
+      const jour = e.target.closest('.tj');
+      const svc = e.target.closest('[data-table-service]');
+      const ligne = e.target.closest('button[data-ligne]');
+      if (pas) {
+        const c = pas.closest('[data-compte]'), k = c.dataset.compte;
+        const avant = table[k];
+        table[k] = clamp(table[k] + +pas.dataset.pas, MIN[k], MAX_TABLE);
+        if (tablePax() > MAX_TABLE) table[k] = avant;
+        table.touchee = true;
+        peindre();
+        rejouer($('output', c), 'pop');
+      } else if (jour && !jour.disabled) {
+        table.k = +jour.dataset.k;
+        table.touchee = true;
+        peindre();
+        rejouer(jour, 'pop');
+      } else if (svc && !svc.disabled) {
+        table.dinner = svc.dataset.tableService === 'soir';
+        table.touchee = true;
+        peindre();
+      } else if (ligne) {
+        const [type, quand2] = ligne.dataset.ligne.split('-');
+        const soir = quand2 === 'soir', now = parisNow();
+        for (let k = k0; k < k0 + JOURS; k++) {
+          if (libre(k, soir) && typeDe(day(now, k), soir) === type) { table.k = k; table.dinner = soir; break; }
+        }
+        table.touchee = true;
+        peindre();
+        montrerJour();
+        annoncer(`Votre table : ${quand.textContent}`);
+        // on one column, the table is under the menu: bring it into view
+        if (matchMedia('(max-width: 999px)').matches) $('#votre-table').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+      }
     });
-    radios.forEach((r) => r.addEventListener('change', update));
-    update();
+
+    bouton.addEventListener('click', () => {
+      if (tablePax() > MAX_ONLINE) { location.href = `tel:${PHONE}`; return; }
+      fermerIle();
+      openBooking({ pax: tablePax(), svc: tableSvc() });
+    });
+
+    peindre();
+    ici();
+    setInterval(() => { peindre(); ici(); }, 60000);
   }
 
   /* ------------------------------------------------------------------

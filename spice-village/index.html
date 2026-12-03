@@ -112,8 +112,8 @@
         <img class="hdr__word" src="assets/img/logo-wordmark.webp" width="1044" height="405" alt="Spice Village">
       </a>
       <nav class="hdr__nav" aria-label="Navigation principale">
+        <a href="#tarifs" data-nav>Tarifs</a>
         <a href="#buffet" data-nav>Le buffet</a>
-        <a href="#menu" data-nav>Formules</a>
         <a href="#galerie" data-nav>Galerie</a>
         <a href="#infos" data-nav>Horaires</a>
         <a href="#acces" data-nav>Accès</a>
@@ -141,13 +141,13 @@
     </div>
     <div class="cadran" data-cadran aria-hidden="true"></div>
     <!-- On phones, the sections sit under the name once the opening is behind you -->
-    <nav class="onglets" aria-label="Les rubriques" data-onglets><a href="#buffet" data-nav>Buffet</a><a href="#moments" data-nav>Le Village</a><a href="#menu" data-nav>Formules</a><a href="#galerie" data-nav>Galerie</a><a href="#infos" data-nav>Horaires</a><a href="#acces" data-nav>Accès</a></nav>
+    <nav class="onglets" aria-label="Les rubriques" data-onglets><a href="#tarifs" data-nav>Tarifs</a><a href="#buffet" data-nav>Buffet</a><a href="#moments" data-nav>Le Village</a><a href="#galerie" data-nav>Galerie</a><a href="#infos" data-nav>Horaires</a><a href="#acces" data-nav>Accès</a></nav>
     <div class="ile__volet" id="ile-volet" data-ile-volet inert>
       <div class="ile__dedans"><div class="ile__grille">
         <nav class="plan" aria-label="Aller à">
-          <a href="#buffet" data-nav style="--i:0"><b>Le buffet</b><span>Six escales, à volonté</span></a>
-          <a href="#moments" data-nav style="--i:1"><b>Le Village</b><span>Les tablées, le bar</span></a>
-          <a href="#menu" data-nav style="--i:2"><b>Les formules</b><span>Midi, soir, enfants</span></a>
+          <a href="#tarifs" data-nav style="--i:0"><b>Les tarifs</b><span>Midi, soir, enfants · votre table</span></a>
+          <a href="#buffet" data-nav style="--i:1"><b>Le buffet</b><span>Six escales, à volonté</span></a>
+          <a href="#moments" data-nav style="--i:2"><b>Le Village</b><span>Les tablées, le bar</span></a>
           <a href="#galerie" data-nav style="--i:3"><b>Galerie</b><span>Le soir, la salle</span></a>
           <a href="#infos" data-nav style="--i:4"><b>Horaires</b><span>Du mardi au dimanche</span></a>
           <a href="#acces" data-nav style="--i:5"><b>Accès</b><span>Cabriès, itinéraire, téléphone</span></a>
@@ -222,6 +222,97 @@
   </div>
 </section>
 
+<!-- ============ LA CARTE, as on the Kashmir Village site: right after the opening, the prices on the left,
+     your table on the right. What you pick on the right lights up on the left. ============ -->
+<section class="tarifs feuille" id="tarifs" aria-label="Les tarifs et votre table">
+  <div class="container">
+    <div class="carte" data-carte data-reveal>
+
+      <div class="carte__page carte__prix" id="la-carte">
+        <header class="carte__tete">
+          <img class="carte__logo" src="assets/img/logo-monogram-ink.webp" width="452" height="493" alt="" loading="lazy" decoding="async">
+          <p class="t-eyebrow carte__sur">La carte</p>
+          <h2 class="carte__titre">Buffet à volonté</h2>
+          <p class="carte__chapo">Un seul prix par personne. Les six escales, autant de fois que vous voulez.</p>
+        </header>
+        <section class="rubrique" aria-labelledby="r-midi">
+          <h3 id="r-midi"><span>Le midi</span><small>12h – 14h30 · 15h le week-end</small></h3>
+          <button type="button" class="ligne" data-ligne="semaine-midi" aria-label="Du mardi au vendredi, le midi : 18,90&nbsp;€ par adulte. Régler votre table sur ce tarif"><span class="ligne__quoi"><b>Du mardi au vendredi</b><small>hors jours fériés</small></span><i class="ligne__points" aria-hidden="true"></i><span class="ligne__prix">18,90&nbsp;€</span></button>
+          <button type="button" class="ligne" data-ligne="weekend-midi" aria-label="Samedi et dimanche, le midi : 23,90&nbsp;€ par adulte. Régler votre table sur ce tarif"><span class="ligne__quoi"><b>Samedi et dimanche</b><small>et les jours fériés</small></span><i class="ligne__points" aria-hidden="true"></i><span class="ligne__prix">23,90&nbsp;€</span></button>
+        </section>
+        <section class="rubrique" aria-labelledby="r-soir">
+          <h3 id="r-soir"><span>Le soir</span><small>19h – 22h30 · 18h30 le week-end</small></h3>
+          <button type="button" class="ligne" data-ligne="semaine-soir" aria-label="Du mardi au jeudi, le soir : 25,90&nbsp;€ par adulte. Régler votre table sur ce tarif"><span class="ligne__quoi"><b>Du mardi au jeudi</b><small>hors jours fériés et leurs veilles</small></span><i class="ligne__points" aria-hidden="true"></i><span class="ligne__prix">25,90&nbsp;€</span></button>
+          <button type="button" class="ligne" data-ligne="weekend-soir" aria-label="Du vendredi au dimanche, le soir : 26,90&nbsp;€ par adulte. Régler votre table sur ce tarif"><span class="ligne__quoi"><b>Du vendredi au dimanche</b><small>jours fériés et veilles de jours fériés</small></span><i class="ligne__points" aria-hidden="true"></i><span class="ligne__prix">26,90&nbsp;€</span></button>
+        </section>
+        <section class="rubrique" aria-labelledby="r-jeunes">
+          <h3 id="r-jeunes"><span>Les jeunes</span><small>midi et soir</small></h3>
+          <p class="ligne"><span class="ligne__quoi"><b>Ados</b><small>de 10 à 12 ans</small></span><i class="ligne__points" aria-hidden="true"></i><span class="ligne__prix">18,90&nbsp;€</span></p>
+          <p class="ligne"><span class="ligne__quoi"><b>Enfants</b><small>de 3 à 9 ans</small></span><i class="ligne__points" aria-hidden="true"></i><span class="ligne__prix">12,90&nbsp;€</span></p>
+          <p class="ligne"><span class="ligne__quoi"><b>Moins de 3 ans</b></span><i class="ligne__points" aria-hidden="true"></i><span class="ligne__mot">gratuit</span></p>
+        </section>
+        <section class="rubrique" aria-labelledby="r-compris">
+          <h3 id="r-compris"><span>Compris dans le prix</span></h3>
+          <ul class="inclus" role="list">
+            <li>Entrées froides &amp; chaudes</li>
+            <li>Grillades</li>
+            <li>Plats chauds</li>
+            <li>Naan, sorti du four</li>
+            <li>Sushi &amp; makis</li>
+            <li>Desserts</li>
+          </ul>
+        </section>
+        <footer class="carte__pied">
+          <svg class="rope" viewBox="0 0 220 54" aria-hidden="true"><use href="#rope"/></svg>
+          <p class="carte__merci">Toute l’équipe vous souhaite un bon appétit&nbsp;!</p>
+          <p class="carte__note">Merci de respecter la nourriture et notre travail&nbsp;: tout gaspillage abusif sera facturé. Sur place uniquement, tout emporté sera facturé.</p>
+          <a class="carte__pdf" href="https://userdocs.zenchef.com/381308/5Z1kQfRJRtPO1mVSjvqVDnz70QRLEdEiBlBOSVEu.pdf" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-doc"/></svg>La carte en PDF</a>
+        </footer>
+      </div>
+
+      <div class="carte__page carte__table surface-green grain" id="votre-table">
+        <header class="carte__tete">
+          <span class="carte__medaille" aria-hidden="true"><img src="assets/img/point-assiette.webp" width="320" height="320" alt="" loading="lazy" decoding="async"></span>
+          <p class="t-eyebrow carte__sur">Réserver</p>
+          <h2 class="carte__titre">Votre table</h2>
+          <p class="carte__chapo">Dites combien vous serez et quel jour&nbsp;: l’addition se fait sous vos yeux.</p>
+        </header>
+        <div class="table" data-table hidden>
+          <div class="table__bloc">
+            <h3>Vous serez</h3>
+            <div class="table__comptes">
+              <div class="compte" data-compte="adult"><span>Adultes<small data-compte-sous>13 ans et plus</small></span><span class="compte__pas"><button type="button" data-pas="-1" aria-label="Un adulte de moins"><svg aria-hidden="true"><use href="#i-minus"/></svg></button><output aria-live="polite" aria-label="Adultes">2</output><button type="button" data-pas="1" aria-label="Un adulte de plus"><svg aria-hidden="true"><use href="#i-plus"/></svg></button></span></div>
+              <div class="compte" data-compte="teen"><span>Ados<small data-compte-sous>10 à 12 ans · 18,90&nbsp;€</small></span><span class="compte__pas"><button type="button" data-pas="-1" aria-label="Un ado de moins"><svg aria-hidden="true"><use href="#i-minus"/></svg></button><output aria-live="polite" aria-label="Ados">0</output><button type="button" data-pas="1" aria-label="Un ado de plus"><svg aria-hidden="true"><use href="#i-plus"/></svg></button></span></div>
+              <div class="compte" data-compte="kid"><span>Enfants<small data-compte-sous>3 à 9 ans · 12,90&nbsp;€</small></span><span class="compte__pas"><button type="button" data-pas="-1" aria-label="Un enfant de moins"><svg aria-hidden="true"><use href="#i-minus"/></svg></button><output aria-live="polite" aria-label="Enfants">0</output><button type="button" data-pas="1" aria-label="Un enfant de plus"><svg aria-hidden="true"><use href="#i-plus"/></svg></button></span></div>
+              <div class="compte" data-compte="baby"><span>Petits<small data-compte-sous>moins de 3 ans · gratuit</small></span><span class="compte__pas"><button type="button" data-pas="-1" aria-label="Un tout-petit de moins"><svg aria-hidden="true"><use href="#i-minus"/></svg></button><output aria-live="polite" aria-label="Petits">0</output><button type="button" data-pas="1" aria-label="Un tout-petit de plus"><svg aria-hidden="true"><use href="#i-plus"/></svg></button></span></div>
+            </div>
+          </div>
+          <div class="table__bloc">
+            <h3 id="t-jour">Le jour</h3>
+            <div class="table__jours" role="group" aria-labelledby="t-jour" data-table-jours></div>
+          </div>
+          <div class="table__bloc">
+            <h3 id="t-service">Le service</h3>
+            <div class="table__service" role="group" aria-labelledby="t-service">
+              <button type="button" class="ts" data-table-service="midi" aria-pressed="false"><b>Midi</b><span></span></button>
+              <button type="button" class="ts" data-table-service="soir" aria-pressed="false"><b>Soir</b><span></span></button>
+            </div>
+          </div>
+          <div class="table__addition">
+            <p class="add__quand" data-table-quand></p>
+            <div data-table-lignes></div>
+            <p class="add add--total"><span>À régler sur place<small>boissons en plus</small></span><b data-table-total></b></p>
+          </div>
+          <button class="btn btn--gold table__btn" type="button" data-table-book>Réserver cette table<svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
+          <p class="table__note" data-table-note>En ligne jusqu’à 10 convives. Au-delà, appelez le <a href="tel:+33744229136">07 44 22 91 36</a>.</p>
+        </div>
+        <p class="table__secours"><a class="btn btn--gold" href="https://bookings.zenchef.com/results?rid=381308" target="_blank" rel="noopener" data-book>Réserver une table</a></p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
 <!-- ============ L'ENSEIGNE: a scroll scene. The photo grows from a card to the whole screen,
      the camera goes into the neon, the neon lights up and the essentials rise on that movement. ============ -->
 <section class="enseigne" id="enseigne" aria-labelledby="enseigne-title" data-enseigne>
@@ -255,28 +346,28 @@
 </div>
 
 <!-- ============ SPICE VILLAGE (original intro) ============ -->
-<section class="village surface-cream" id="village" aria-labelledby="village-title">
+<section class="village surface-cream feuille" id="village" aria-labelledby="village-title">
   <div class="container">
-    <header class="shead shead--center" data-reveal>
+    <header class="shead shead--center fil" data-reveal>
       <p class="t-eyebrow shead__eyebrow">Bienvenue</p>
       <h2 class="t-h2" id="village-title">Spice Village</h2>
       <hr class="rule rule--diamond">
     </header>
     <p class="village__text" data-words>Régalez-vous chez Spice Village avec un buffet à volonté en perpétuelle évolution, mettant à l’honneur les plus belles saveurs du monde&nbsp;: inspirations indiennes, pakistanaises, orientales et occidentales. Composez votre assiette selon vos envies, laissez-vous surprendre par de nouvelles découvertes gourmandes, le tout dans un cadre spacieux.</p>
     <div class="village__photos">
-      <figure class="frame grade vp vp--1" data-curtain><img src="assets/img/salle-cerisiers.webp" srcset="assets/img/salle-cerisiers-sm.webp 800w, assets/img/salle-cerisiers.webp 1030w" sizes="(max-width: 900px) 92vw, 46vw" width="1030" height="811" loading="lazy" decoding="async" alt="La salle sous les cerisiers en fleurs, avec ses tables en marbre et ses fauteuils en velours vert."></figure>
-      <figure class="frame grade vp vp--2" data-curtain><img src="assets/img/entree-fontaine-sm.webp" width="800" height="1263" loading="lazy" decoding="async" alt="L’entrée : une fontaine noire à étages entre des cerisiers en fleurs et des poteaux à cordon rouge."><div class="corners"></div></figure>
-      <figure class="frame grade vp vp--3" data-curtain><img src="assets/img/naan-assiette-sm.webp" width="800" height="1259" loading="lazy" decoding="async" alt="Deux mains déchirent un naan doré dans une assiette Spice Village."></figure>
+      <figure class="frame grade vp vp--1" data-curtain data-profondeur="4"><img src="assets/img/salle-cerisiers.webp" srcset="assets/img/salle-cerisiers-sm.webp 800w, assets/img/salle-cerisiers.webp 1030w" sizes="(max-width: 900px) 92vw, 46vw" width="1030" height="811" loading="lazy" decoding="async" alt="La salle sous les cerisiers en fleurs, avec ses tables en marbre et ses fauteuils en velours vert."></figure>
+      <figure class="frame grade vp vp--2" data-curtain data-profondeur="5.5"><img src="assets/img/entree-fontaine-sm.webp" width="800" height="1263" loading="lazy" decoding="async" alt="L’entrée : une fontaine noire à étages entre des cerisiers en fleurs et des poteaux à cordon rouge."><div class="corners"></div></figure>
+      <figure class="frame grade vp vp--3" data-curtain data-profondeur="5"><img src="assets/img/naan-assiette-sm.webp" width="800" height="1259" loading="lazy" decoding="async" alt="Deux mains déchirent un naan doré dans une assiette Spice Village."></figure>
     </div>
   </div>
 </section>
 
 <!-- ============ LE BUFFET (new) ============ -->
-<section class="buffet surface-green grain" id="buffet" aria-labelledby="buffet-title">
+<section class="buffet surface-green grain feuille" id="buffet" aria-labelledby="buffet-title">
   <!-- La table tournante, as on the Kashmir Village site: one plate per stop of the buffet.
        Drag it, click a plate, use the arrows or the keyboard. Without script, the six stops are listed. -->
   <div class="container buffet__head">
-    <header class="shead" data-reveal>
+    <header class="shead fil" data-reveal>
       <p class="t-eyebrow shead__eyebrow">Le buffet</p>
       <h2 class="t-h2" id="buffet-title">Un tour du monde, <span class="t-accent gold">à volonté</span></h2>
       <p class="t-lead shead__lead">Six escales, autant d’allers-retours que vous voulez. Le buffet change au fil des jours&nbsp;: faites tourner la table pour voir ce qui vous attend.</p>
@@ -361,9 +452,9 @@
 </section>
 
 <!-- ============ LE VILLAGE, C’EST VOUS (new: branded photos with people) ============ -->
-<section class="moments surface-night grain" id="moments" aria-labelledby="moments-title">
+<section class="moments surface-night grain feuille" id="moments" aria-labelledby="moments-title">
   <div class="container">
-    <header class="shead" data-reveal>
+    <header class="shead fil" data-reveal>
       <p class="t-eyebrow shead__eyebrow">Moments</p>
       <h2 class="t-h2" id="moments-title">Le Village, <span class="t-accent gold">c’est vous</span></h2>
       <p class="t-lead shead__lead">Des tablées qui rient fort, des assiettes qu’on se passe, des verres qui trinquent. Identifiez-nous&nbsp;: <a href="https://www.instagram.com/spicevillage13480/" target="_blank" rel="noopener">@spicevillage13480</a>.</p>
@@ -405,87 +496,8 @@
       <li><span class="reperes__titre">À volonté</span><b><span data-compter>6</span>&nbsp;escales</b><span class="reperes__note">Des entrées aux desserts</span></li>
       <li><span class="reperes__titre">Les cuisines</span><b><span data-compter>4</span>&nbsp;cuisines</b><span class="reperes__note">Indienne, pakistanaise, libanaise, orientale</span></li>
       <li><span class="reperes__titre">Ouvert</span><b><span data-compter>6</span>&nbsp;jours sur&nbsp;7</b><span class="reperes__note">Du mardi au dimanche, midi et soir</span></li>
-      <li><a href="#menu"><span class="reperes__titre">Le midi, dès</span><b><span data-compter>18</span>,90&nbsp;€</b><span class="reperes__note">par adulte, en semaine · les formules&nbsp;<span class="fleche" aria-hidden="true">→</span></span></a></li>
+      <li><a href="#tarifs"><span class="reperes__titre">Le midi, dès</span><b><span data-compter>18</span>,90&nbsp;€</b><span class="reperes__note">par adulte, en semaine · la carte&nbsp;<span class="fleche" aria-hidden="true">→</span></span></a></li>
     </ul>
-  </div>
-</section>
-
-<!-- ============ MENU & FORMULES (the PDF menu, as text) ============ -->
-<section class="menu surface-cream" id="menu" aria-labelledby="menu-title">
-  <div class="container">
-    <header class="shead shead--center" data-reveal>
-      <p class="t-eyebrow shead__eyebrow">Menu</p>
-      <h2 class="t-h2" id="menu-title">Nos formules</h2>
-      <hr class="rule rule--diamond">
-      <p class="t-lead shead__lead">Buffet et grill à volonté, sur place uniquement.</p>
-    </header>
-
-    <div class="menu__grid">
-      <div class="menu__incl" data-reveal>
-        <h3 class="t-h3">À volonté, à chaque formule</h3>
-        <ol class="incl" role="list">
-          <li><span>01</span>Entrées froides &amp; chaudes</li>
-          <li><span>02</span>Grillades</li>
-          <li><span>03</span>Plats chauds</li>
-          <li><span>04</span>Naan <em>(pain indien)</em></li>
-          <li><span>05</span>Dessert</li>
-        </ol>
-        <svg class="rope" viewBox="0 0 220 54" aria-hidden="true"><use href="#rope"/></svg>
-        <p class="menu__thanks">Toute l’équipe vous souhaite un bon appétit&nbsp;!</p>
-        <a class="btn btn--outline btn--sm" href="https://userdocs.zenchef.com/381308/5Z1kQfRJRtPO1mVSjvqVDnz70QRLEdEiBlBOSVEu.pdf" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-doc"/></svg>Voir la carte (PDF)</a>
-      </div>
-
-      <div class="card-price" data-reveal>
-        <div class="card-price__group">
-          <h3 class="t-eyebrow">En semaine</h3>
-          <div class="price-row"><div><b>Midi</b><span>du mardi au vendredi</span></div><strong>18,90<sup>€</sup></strong></div>
-          <div class="price-row"><div><b>Soir</b><span>du mardi au jeudi</span></div><strong>25,90<sup>€</sup></strong></div>
-        </div>
-        <div class="card-price__group">
-          <h3 class="t-eyebrow">En week-end</h3>
-          <div class="price-row"><div><b>Midi</b><span>samedi, dimanche et jours fériés</span></div><strong>23,90<sup>€</sup></strong></div>
-          <div class="price-row"><div><b>Soir</b><span>du vendredi au dimanche, jours fériés et veilles de jours fériés</span></div><strong>26,90<sup>€</sup></strong></div>
-        </div>
-        <div class="card-price__group card-price__group--split">
-          <div>
-            <h3 class="t-eyebrow">Enfants</h3>
-            <div class="price-row"><div><b>De 3 à 9 ans</b></div><strong>12,90<sup>€</sup></strong></div>
-            <div class="price-row"><div><b>Moins de 3 ans</b></div><strong class="free">Gratuit</strong></div>
-          </div>
-          <div>
-            <h3 class="t-eyebrow">Adolescents</h3>
-            <div class="price-row"><div><b>De 10 à 12 ans</b></div><strong>18,90<sup>€</sup></strong></div>
-          </div>
-        </div>
-        <p class="card-price__note">Merci de respecter la nourriture et notre travail&nbsp;: tout gaspillage abusif vous sera facturé. Consommation sur place uniquement, tout emporté sera facturé.</p>
-      </div>
-    </div>
-
-    <!-- Table calculator -->
-    <div class="calc surface-green grain" data-calc data-reveal>
-      <div class="calc__head">
-        <p class="t-eyebrow gold">Votre table</p>
-        <h3 class="t-h3">Combien pour votre tablée&nbsp;?</h3>
-      </div>
-      <fieldset class="calc__services">
-        <legend class="sr-only">Service</legend>
-        <label><input type="radio" name="svc" value="18.90"><span><b>Midi en semaine</b><small>mar. – ven.</small></span></label>
-        <label><input type="radio" name="svc" value="25.90"><span><b>Soir en semaine</b><small>mar. – jeu.</small></span></label>
-        <label><input type="radio" name="svc" value="23.90"><span><b>Midi week-end</b><small>sam., dim., fériés</small></span></label>
-        <label><input type="radio" name="svc" value="26.90"><span><b>Soir week-end</b><small>ven. – dim., fériés</small></span></label>
-      </fieldset>
-      <div class="calc__people">
-        <div class="stepper" data-step="adult" data-price="svc"><span class="stepper__label">Adultes<small>13 ans et plus</small></span><button type="button" aria-label="Un adulte de moins"><svg><use href="#i-minus"/></svg></button><output aria-live="polite">2</output><button type="button" aria-label="Un adulte de plus"><svg><use href="#i-plus"/></svg></button></div>
-        <div class="stepper" data-step="teen" data-price="18.90"><span class="stepper__label">Ados<small>10 à 12 ans</small></span><button type="button" aria-label="Un ado de moins"><svg><use href="#i-minus"/></svg></button><output aria-live="polite">0</output><button type="button" aria-label="Un ado de plus"><svg><use href="#i-plus"/></svg></button></div>
-        <div class="stepper" data-step="kid" data-price="12.90"><span class="stepper__label">Enfants<small>3 à 9 ans</small></span><button type="button" aria-label="Un enfant de moins"><svg><use href="#i-minus"/></svg></button><output aria-live="polite">0</output><button type="button" aria-label="Un enfant de plus"><svg><use href="#i-plus"/></svg></button></div>
-        <div class="stepper" data-step="baby" data-price="0"><span class="stepper__label">Petits<small>moins de 3 ans</small></span><button type="button" aria-label="Un tout-petit de moins"><svg><use href="#i-minus"/></svg></button><output aria-live="polite">0</output><button type="button" aria-label="Un tout-petit de plus"><svg><use href="#i-plus"/></svg></button></div>
-      </div>
-      <div class="calc__total">
-        <p><span class="sr-only">Total estimé : </span><strong data-total>37,80&nbsp;€</strong><small data-total-detail>2 adultes</small></p>
-        <a class="btn btn--gold" href="https://bookings.zenchef.com/results?rid=381308" target="_blank" rel="noopener" data-book="calc">Réserver pour cette table</a>
-      </div>
-      <p class="calc__note" data-group-note hidden>Plus de 10 personnes&nbsp;? Réservez par téléphone au <a href="tel:+33744229136">07 44 22 91 36</a>.</p>
-    </div>
   </div>
 </section>
 
@@ -504,7 +516,7 @@
 
   <div class="container gallery-wrap">
     <header class="shead shead--row" data-reveal>
-      <div>
+      <div class="fil">
         <p class="t-eyebrow shead__eyebrow">Galerie</p>
         <h2 class="t-h2">Un décor qui <span class="t-accent gold">se partage</span></h2>
       </div>
@@ -522,18 +534,18 @@
       <li class="g"><button type="button" class="frame grade" data-full="assets/img/grill-brochettes.webp"><img src="assets/img/grill-brochettes-sm.webp" width="800" height="1057" loading="lazy" decoding="async" alt="Brochettes sur le grill, la fumée s’élève."></button></li>
     </ul>
     <!-- La devise, as on the Kashmir Village site: the words light up one after the other as you scroll -->
-    <p class="devise" data-devise><a href="#village">Entrez.</a> <a href="#buffet">Composez.</a> <a href="#menu">Resservez-vous.</a> <a href="#moments">Trinquez.</a> <a href="#acces">Revenez.</a></p>
+    <p class="devise" data-devise><a href="#village">Entrez.</a> <a href="#buffet">Composez.</a> <a href="#tarifs">Resservez-vous.</a> <a href="#moments">Trinquez.</a> <a href="#acces">Revenez.</a></p>
   </div>
 </section>
 
 <!-- ============ LA FAMILLE (Kashmir Village) ============ -->
-<section class="family surface-cream" id="famille" aria-labelledby="family-title">
+<section class="family surface-cream feuille" id="famille" aria-labelledby="family-title">
   <div class="container family__in">
-    <figure class="family__photo frame grade" data-curtain>
+    <figure class="family__photo frame grade" data-curtain data-profondeur="5">
       <img src="assets/img/kashmir-tikka.webp" srcset="assets/img/kashmir-tikka-sm.webp 800w, assets/img/kashmir-tikka.webp 1220w" sizes="(max-width: 900px) 92vw, 520px" width="1220" height="1475" loading="lazy" decoding="async" alt="Brochettes de poulet servies dans une assiette au logo Kashmir Village.">
       <div class="corners"></div>
     </figure>
-    <div class="family__text" data-reveal>
+    <div class="family__text fil" data-reveal>
       <p class="t-eyebrow shead__eyebrow">La famille</p>
       <h2 class="t-h2" id="family-title">De la famille de <span class="t-accent">Kashmir Village</span></h2>
       <hr class="rule rule--gold rule--left">
@@ -594,9 +606,9 @@
 </section>
 
 <!-- ============ ACCÈS/CONTACT (original) ============ -->
-<section class="access surface-green grain" id="acces" aria-labelledby="access-title">
+<section class="access surface-green grain feuille" id="acces" aria-labelledby="access-title">
   <div class="container access__in">
-    <div class="access__text" data-reveal>
+    <div class="access__text fil" data-reveal>
       <h2 class="t-h2" id="access-title">Accès/Contact</h2>
       <hr class="rule rule--gold rule--left">
       <address>
@@ -618,7 +630,7 @@
 </section>
 
 <!-- ============ NOUS CONTACTER | NEWSLETTER (original) ============ -->
-<section class="contact surface-cream" id="contact" aria-label="Nous contacter et newsletter">
+<section class="contact surface-cream feuille" id="contact" aria-label="Nous contacter et newsletter">
   <div class="container">
     <div class="duo duo--reverse">
       <div class="duo__b surface-green grain" data-reveal>
@@ -651,7 +663,7 @@
 </main>
 
 <!-- ============ FOOTER ============ -->
-<footer class="ftr surface-night">
+<footer class="ftr surface-night feuille">
   <div class="tileband tileband--top pattern-tile-gold" aria-hidden="true"></div>
   <div class="container ftr__in">
     <div class="ftr__brand">
