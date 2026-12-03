@@ -672,15 +672,15 @@ html.has-dialog { overflow: hidden; }
   .volet--pano img, .volet--pano.est-vu img { left: 0; right: auto; width: auto; max-width: none; height: 100%; object-fit: fill; --course: calc(100% - 100vw); transform: translateX(calc(var(--course) * -.2)); transition: none; }
   .hero.joue .volet--pano.est-vu img { animation: pano var(--duree, 11s) cubic-bezier(.45, .05, .55, .95) forwards; }
   .volet::after { display: none; }
-  .volet figcaption { left: 16px; right: 16px; top: 108px; gap: 12px; }
+  .volet figcaption { left: 16px; right: 16px; top: calc(118px + env(safe-area-inset-top, 0px)); gap: 12px; }
   .volet__mot { font-size: 10.6vw; max-width: 13ch; }
-  .hero__fil { position: absolute; left: 16px; right: 64px; top: 88px; z-index: 4; display: flex; gap: 5px; pointer-events: none; }
+  .hero__fil { position: absolute; left: 16px; right: 64px; top: calc(98px + env(safe-area-inset-top, 0px)); z-index: 4; display: flex; gap: 5px; pointer-events: none; }
   .hero__fil i { position: relative; flex: 1; height: 3px; border-radius: 2px; background: rgba(244, 237, 219, .35); overflow: hidden; }
   .hero__fil i::after { content: ""; position: absolute; inset: 0; background: var(--cream-50); transform: scaleX(0); transform-origin: left; }
   .hero__fil i.fait::after { transform: scaleX(1); }
   .hero.joue .hero__fil i.en-cours::after { animation: fil var(--duree, 6s) linear forwards; }
   .hero:not(.joue) .hero__fil i.en-cours::after { transform: scaleX(1); }
-  .hero__rail { top: 74px; right: 12px; transform: none; }
+  .hero__rail { top: calc(82px + env(safe-area-inset-top, 0px)); right: 12px; transform: none; }
   .hero__rail button:not(.hero__pause) { display: none; }
   .hero__rail .hero__pause { width: 36px; height: 36px; margin: 0; }
   .hero__bas { padding: 0 16px 12px; }
