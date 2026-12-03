@@ -260,7 +260,7 @@
       hero.classList.remove('joue');
       void hero.offsetWidth; // restart the progress line
       if (fils[cur]) fils[cur].classList.add('en-cours');
-      const duree = (narrow.matches && +volets[cur].dataset.duree) || DUREE;
+      const duree = +(narrow.matches ? volets[cur].dataset.duree : volets[cur].dataset.dureeLarge) || DUREE;
       hero.style.setProperty('--duree', `${duree}ms`);
       clearTimeout(timer);
       const play = auto && inView && !document.hidden;
@@ -374,15 +374,127 @@
      Floating “Réserver une table”
      ------------------------------------------------------------------ */
   const fab = $('[data-fab]');
-  let heroVisible = true, footerVisible = false;
+  let heroVisible = true, footerVisible = false, sceneCovers = false;
   function updateFab() {
     if (!fab) return;
-    fab.classList.toggle('is-on', !heroVisible && !footerVisible && !$$('dialog[open]').length);
+    fab.classList.toggle('is-on', !heroVisible && !footerVisible && !sceneCovers && !$$('dialog[open]').length);
   }
   if (fab && 'IntersectionObserver' in window) {
     new IntersectionObserver(([en]) => { heroVisible = en.isIntersecting; updateFab(); }, { rootMargin: '0px 0px -35% 0px' }).observe(hero);
     const ftr = $('.ftr');
     if (ftr) new IntersectionObserver(([en]) => { footerVisible = en.isIntersecting; updateFab(); }).observe(ftr);
+  }
+
+  /* ------------------------------------------------------------------
+     L'enseigne: one scroll, one camera move. The whole photo starts as a
+     card, grows to fill the screen, the camera goes into the neon, the
+     neon lights up, and the four essentials rise on that movement.
+     ------------------------------------------------------------------ */
+  const ens = $('[data-enseigne]');
+  if (ens && !reduce) {
+    const scene = $('[data-ens-scene]', ens);
+    const photo = $('[data-ens-photo]', ens);
+    const img = $('img', photo);
+    const nuit = $('[data-ens-nuit]', ens);
+    const halo = $('[data-ens-halo]', ens);
+    const intro = $('[data-ens-intro]', ens);
+    const cartes = $$('[data-ens-cartes] li', ens);
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const seg = (p, a, b) => clamp((p - a) / (b - a), 0, 1);
+    const inOut = (t) => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    const out = (t) => 1 - Math.pow(1 - t, 3);
+    const AR = 1220 / 1587; // the photo, portrait
+    const FX = .51, FY = .56; // the neon sign, in the photo
+    let W = 0, H = 0, wide = true, card = null, iw = 0, ih = 0, s0 = 1, t1 = null, zoom = 1.5, near = false, raf = 0, lit = false;
+
+    ens.classList.add('is-anime');
+    img.loading = 'eager';
+
+    function measure() {
+      W = scene.clientWidth;
+      H = scene.clientHeight;
+      wide = W >= 900;
+      // At full screen the photo covers the stage, centred on the sign
+      iw = Math.max(W, H * AR);
+      ih = iw / AR;
+      img.style.width = `${iw}px`;
+      img.style.height = `${ih}px`;
+      t1 = { x: clamp(W / 2 - FX * iw, W - iw, 0), y: clamp(H / 2 - FY * ih, H - ih, 0) };
+      // At the start the whole photo sits in a card
+      if (wide) {
+        const hx = clamp(W * .042, 20, 64);
+        const ch = Math.min(H * .76, (W * .42) / AR);
+        const cw = ch * AR;
+        card = { l: W - hx - cw - W * .04, t: (H - ch) / 2 + 14, w: cw, h: ch };
+        zoom = 1.5;
+      } else {
+        intro.style.transform = '';
+        const top = intro.offsetTop + intro.offsetHeight + 22;
+        const room = H - top - Math.max(18, H * .04);
+        const ch = Math.max(200, Math.min(room, (W * .8) / AR));
+        const cw = ch * AR;
+        card = { l: (W - cw) / 2, t: top + Math.max(0, (room - ch) / 2), w: cw, h: ch };
+        zoom = 2;
+      }
+      s0 = card.w / iw;
+      draw();
+    }
+
+    function draw() {
+      raf = 0;
+      const r = ens.getBoundingClientRect();
+      const run = ens.offsetHeight - H;
+      const p = run > 0 ? clamp(-r.top / run, 0, 1) : 0;
+
+      // 1. The card grows to the whole screen
+      const a = inOut(seg(p, 0, .36));
+      const l = lerp(card.l, 0, a), t = lerp(card.t, 0, a);
+      const rr = lerp(card.l + card.w, W, a), bb = lerp(card.t + card.h, H, a);
+      photo.style.clipPath = `inset(${t.toFixed(1)}px ${(W - rr).toFixed(1)}px ${(H - bb).toFixed(1)}px ${l.toFixed(1)}px round ${lerp(28, 0, a).toFixed(1)}px)`;
+
+      // 2. Then the camera goes into the neon
+      let s, x, y;
+      if (a < 1) {
+        s = lerp(s0, 1, a); x = lerp(card.l, t1.x, a); y = lerp(card.t, t1.y, a);
+      } else {
+        const z = inOut(seg(p, .36, .72));
+        const fx = t1.x + FX * iw, fy = t1.y + FY * ih;
+        s = lerp(1, zoom, z); x = fx - s * FX * iw; y = fy - s * FY * ih;
+      }
+      img.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) scale(${s.toFixed(4)})`;
+
+      // The neon is dim at first, lights up as the photo fills the screen, then the room darkens for the cards
+      nuit.style.opacity = (lerp(.5, .1, a) + .52 * out(seg(p, .6, .86))).toFixed(3);
+      halo.style.opacity = (lerp(.15, 1, out(seg(p, .26, .42))) * lerp(1, .7, seg(p, .72, 1))).toFixed(3);
+      if (p > .28 && !lit) { lit = true; halo.classList.remove('allume'); void halo.offsetWidth; halo.classList.add('allume'); }
+      if (p < .2) lit = false;
+
+      // The text steps aside as the photo grows
+      const k = out(seg(p, .02, .2));
+      intro.style.opacity = (1 - k).toFixed(3);
+      intro.style.transform = wide ? `translate(${(-k * 60).toFixed(1)}px, -50%)` : `translateY(${(-k * 48).toFixed(1)}px)`;
+      intro.style.visibility = k >= 1 ? 'hidden' : '';
+
+      // 3. The essentials rise on the zoom, one after the other
+      cartes.forEach((c, i) => {
+        const e = out(seg(p, .54 + i * .06, .78 + i * .06));
+        c.style.opacity = clamp(e * 1.6, 0, 1).toFixed(3);
+        c.style.transform = `translateY(${((1 - e) * H * .42).toFixed(1)}px) rotate(${((1 - e) * (i % 2 ? 5 : -5)).toFixed(2)}deg)`;
+      });
+
+      // The floating booking button steps back while the cards are on screen
+      const covers = near && p > .5 && r.bottom > H * .5;
+      if (covers !== sceneCovers) { sceneCovers = covers; updateFab(); }
+    }
+    const ask = () => { if (near && !raf) raf = requestAnimationFrame(draw); };
+    new IntersectionObserver(([en]) => {
+      near = en.isIntersecting;
+      if (!near && sceneCovers) { sceneCovers = false; updateFab(); }
+      ask();
+    }, { rootMargin: '100% 0px' }).observe(ens);
+    addEventListener('scroll', ask, { passive: true });
+    addEventListener('resize', measure);
+    measure();
   }
 
   /* ------------------------------------------------------------------

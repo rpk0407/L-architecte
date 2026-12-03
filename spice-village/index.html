@@ -154,7 +154,7 @@
 <!-- ============ HERO: six photos that take turns, like a story ============ -->
 <section class="hero" id="top" aria-labelledby="hero-title" data-hero>
   <div class="volets" data-volets aria-roledescription="carrousel" aria-label="Spice Village en six images">
-    <figure class="volet volet--pano est-vu" data-volet data-vers="#moments" data-duree="11000" style="--pos:50% 32%">
+    <figure class="volet volet--pano est-vu" data-volet data-vers="#moments" data-duree="11000" data-duree-large="8000" style="--pos:50% 32%">
       <img src="assets/img/groupe-table.webp" srcset="assets/img/groupe-table-sm.webp 800w, assets/img/groupe-table.webp 1600w" sizes="100vw" width="1600" height="900" alt="Une bande d’amis rit autour d’une table couverte de naan, de currys et de grillades, sous les cerisiers illuminés." fetchpriority="high">
       <figcaption><span class="plaque">La tablée</span><span class="volet__mot"><span class="volet__neon t-neon">On se retrouve</span> au Village&nbsp;?</span></figcaption>
     </figure>
@@ -197,6 +197,29 @@
   </div>
 </section>
 
+<!-- ============ L'ENSEIGNE: a scroll scene. The photo grows from a card to the whole screen,
+     the camera goes into the neon, the neon lights up and the essentials rise on that movement. ============ -->
+<section class="enseigne" id="enseigne" aria-labelledby="enseigne-title" data-enseigne>
+  <div class="enseigne__scene" data-ens-scene>
+    <figure class="enseigne__photo" data-ens-photo>
+      <img src="assets/img/neon-guirlande.webp" srcset="assets/img/neon-guirlande-sm.webp 800w, assets/img/neon-guirlande.webp 1220w" sizes="100vw" width="1220" height="1587" loading="lazy" decoding="async" alt="L’enseigne néon Spice Village, encadrée par la trompe de l’éléphant et une guirlande de fleurs.">
+      <span class="enseigne__nuit" aria-hidden="true" data-ens-nuit></span>
+      <span class="enseigne__halo" aria-hidden="true" data-ens-halo></span>
+    </figure>
+    <div class="enseigne__intro" data-ens-intro>
+      <p class="t-eyebrow">Bienvenue au Village</p>
+      <h2 class="enseigne__titre" id="enseigne-title">Entrez,<br><span class="t-accent">le néon s’allume.</span></h2>
+      <p class="enseigne__texte">Un buffet à volonté aux saveurs du monde, midi et soir à Cabriès. Descendez, on vous fait visiter.</p>
+    </div>
+    <ul class="enseigne__cartes" role="list" data-ens-cartes>
+      <li><strong>6&nbsp;j/7</strong><span>Midi et soir, du mardi au dimanche</span></li>
+      <li><strong>Fait maison</strong><span>Produits frais, cuisinés sur place</span></li>
+      <li><strong>À volonté</strong><span>Entrées, grillades, plats, naan, desserts</span></li>
+      <li><strong>Terrasse</strong><span>Wifi, climatisation, privatisation</span></li>
+    </ul>
+  </div>
+</section>
+
 <!-- Cuisines marquee -->
 <div class="marquee" aria-hidden="true">
   <div class="marquee__track">
@@ -219,12 +242,6 @@
       <figure class="frame grade vp vp--2" data-curtain><img src="assets/img/entree-fontaine-sm.webp" width="800" height="1263" loading="lazy" decoding="async" alt="L’entrée : une fontaine noire à étages entre des cerisiers en fleurs et des poteaux à cordon rouge."><div class="corners"></div></figure>
       <figure class="frame grade vp vp--3" data-curtain><img src="assets/img/naan-assiette-sm.webp" width="800" height="1259" loading="lazy" decoding="async" alt="Deux mains déchirent un naan doré dans une assiette Spice Village."></figure>
     </div>
-    <ul class="facts" role="list">
-      <li data-reveal><strong>6&nbsp;j/7</strong><span>Midi et soir, du mardi au dimanche</span></li>
-      <li data-reveal><strong>Fait maison</strong><span>Produits frais, cuisinés sur place</span></li>
-      <li data-reveal><strong>À volonté</strong><span>Entrées, grillades, plats, naan, desserts</span></li>
-      <li data-reveal><strong>Terrasse</strong><span>Wifi, climatisation, privatisation</span></li>
-    </ul>
   </div>
 </section>
 
