@@ -43,3 +43,8 @@ python3 -m http.server 4321
 ## Visuels Instagram
 
 Les fichiers `social/spice-village-*-4x5.jpg` (publication, 1080×1350) et `*-9x16.jpg` (story, 1080×1920) reprennent les affiches du site. Pour les modifier, éditez `social/template.html`, ouvrez-le via le serveur local avec `?ad=groupe&fmt=post` ou `&fmt=story`, puis refaites une capture.
+
+## Le parcours de réservation
+
+- `assets/css/convert.css` et `assets/js/convert.js` : réservation express (`#reserver` : service, convives, total, puis la feuille Zenchef préremplie), barre d'actions sur téléphone (Appeler, Itinéraire, Réserver), questions fréquentes (`#questions`, avec données `FAQPage`) et invitation finale (`#a-table`).
+- Le mouvement y est écrit d'abord en CSS : états pilotés par `:has()`, total qui défile avec `@property`, réponses qui s'ouvrent avec `::details-content`, animations liées au défilement avec `animation-timeline: view()` là où le navigateur les propose.

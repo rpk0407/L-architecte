@@ -38,7 +38,7 @@
   /* ------------------------------------------------------------------
      The neon thread: a rail of the sections (desktop), a line (phones)
      ------------------------------------------------------------------ */
-  const STOPS = [['top', 'Bienvenue'], ['enseigne', 'L’enseigne'], ['village', 'Le Village'], ['buffet', 'Le buffet'], ['moments', 'C’est vous'], ['menu', 'Les formules'], ['galerie', 'Le soir'], ['infos', 'Les horaires'], ['acces', 'Venir']]
+  const STOPS = [['top', 'Bienvenue'], ['enseigne', 'L’enseigne'], ['reserver', 'Réserver'], ['village', 'Le Village'], ['buffet', 'Le buffet'], ['moments', 'C’est vous'], ['menu', 'Les formules'], ['galerie', 'Le soir'], ['infos', 'Les horaires'], ['questions', 'Vos questions'], ['acces', 'Venir'], ['a-table', 'À table !']]
     .map(([id, label]) => ({ el: document.getElementById(id), id, label })).filter((s) => s.el);
   const rail = document.createElement('nav');
   rail.className = 'rail';
