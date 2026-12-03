@@ -19,6 +19,8 @@
 <link rel="preload" as="image" href="assets/img/groupe-table.webp" imagesrcset="assets/img/groupe-table-sm.webp 800w, assets/img/groupe-table.webp 1600w" imagesizes="100vw" fetchpriority="high">
 <link rel="stylesheet" href="assets/css/tokens.css">
 <link rel="stylesheet" href="assets/css/site.css">
+<link rel="stylesheet" href="assets/css/motion.css">
+<script>try{if(localStorage.getItem("sv-theme")!=="jour")document.documentElement.classList.add("nuit")}catch(e){document.documentElement.classList.add("nuit")}</script>
 <script>
   (function (d) {
     d.documentElement.classList.replace('no-js', 'js');
@@ -113,6 +115,7 @@
       <a href="#acces" data-nav>Accès/Contact</a>
     </nav>
     <a class="btn btn--gold btn--sm hdr__book" href="https://bookings.zenchef.com/results?rid=381308" target="_blank" rel="noopener" data-book>Réserver</a>
+    <button class="neon-switch" type="button" aria-pressed="true" aria-label="Lumière néon : passer du soir au jour" data-neon-switch><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg></button>
     <div class="lang" data-lang>
       <button class="lang__btn" type="button" aria-expanded="false" aria-controls="lang-list" aria-label="Langue : français">FR <svg width="14" height="14" aria-hidden="true"><use href="#i-chev"/></svg></button>
       <ul class="lang__list" id="lang-list" hidden>
@@ -144,6 +147,7 @@
     <a href="#acces">Accès/Contact</a>
   </nav>
   <div class="sheet__foot">
+    <button class="neon-switch" type="button" aria-pressed="true" data-neon-switch><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg><span data-neon-label>Éteindre le néon</span></button>
     <a class="btn btn--gold" href="https://bookings.zenchef.com/results?rid=381308" target="_blank" rel="noopener" data-book>Réserver une table</a>
     <a class="btn btn--light" href="tel:+33744229136"><svg aria-hidden="true"><use href="#i-phone"/></svg>07 44 22 91 36</a>
   </div>
@@ -678,5 +682,6 @@
 </a>
 
 <script src="assets/js/site.js" defer></script>
+<script src="assets/js/motion.js" defer></script>
 </body>
 </html>

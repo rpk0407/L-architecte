@@ -1,0 +1,110 @@
+/* Spice Village — the motion layer.
+   Everything here sits on top of site.css: the night theme, the neon rail, the drifting
+   lights, the pointer light, parallax, tilting cards, titles that rise word by word.
+   All of it steps aside with prefers-reduced-motion (see the end of the file). */
+
+/* ---------- Night: once the neon is on, the whole Village is in its evening light ----------
+   Inside cream sections the cream and green tokens swap, so every component follows. */
+html.nuit .surface-cream, html.nuit .surface-paper {
+  --cream-50: #14291f; --cream-100: #0d1d15; --cream-200: #1c382b; --cream-300: #2a4a3a;
+  --green-950: #fbf8ef; --green-900: #fbf8ef; --green-800: #f4eddb; --green-700: #e9e2c8; --green-600: #d9cca6;
+  --ink: #f4eddb; --ink-soft: #b7c4b6; --gold-700: #dcc08a;
+  --shadow-card: 0 1px 0 rgba(255,255,255,.05) inset, 0 30px 80px -30px rgba(0, 0, 0, .8);
+}
+/* dark blocks nested in a cream section keep their own colours */
+html.nuit .surface-cream :is(.surface-green, .surface-night), html.nuit .surface-cream .btn--gold {
+  --cream-50: #fbf8ef; --cream-100: #f4eddb; --cream-200: #e9e2c8; --cream-300: #d9cca6;
+  --green-950: #0b1812; --green-900: #0f2219; --green-800: #193328; --green-700: #224232; --green-600: #2e5641;
+  --ink: #13231b; --ink-soft: #3d4f45; --gold-700: #765e31;
+}
+html.nuit .surface-cream { background-image: radial-gradient(ellipse 90% 60% at 80% 0%, rgba(126, 238, 201, .07), transparent 60%), radial-gradient(ellipse 70% 50% at 0% 100%, rgba(196, 165, 101, .06), transparent 60%); }
+html.nuit .shead__eyebrow { color: var(--neon); text-shadow: 0 0 12px rgba(126, 238, 201, .55), 0 0 34px rgba(47, 185, 141, .35); }
+html.nuit .t-accent.gold, html.nuit .surface-cream .t-accent { text-shadow: 0 0 26px rgba(220, 192, 138, .35); }
+html.nuit .surface-cream .t-accent { color: var(--gold-300); }
+html.nuit .surface-cream .rule { opacity: .7; }
+
+/* The switch: a little neon tube in the header */
+.neon-switch {
+  flex: none; display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0; border-radius: 50%; cursor: pointer; pointer-events: auto;
+  background: rgba(11, 24, 18, .5); border: 1px solid rgba(236, 217, 174, .28); color: var(--cream-200);
+  transition: color .3s, border-color .3s, box-shadow .4s, background .3s;
+}
+.neon-switch svg { width: 20px; height: 20px; }
+.neon-switch[aria-pressed="true"] { color: var(--neon); border-color: rgba(126, 238, 201, .6); box-shadow: 0 0 0 1px rgba(126, 238, 201, .25), 0 0 22px rgba(126, 238, 201, .45), inset 0 0 12px rgba(126, 238, 201, .2); }
+.neon-switch:hover { color: var(--neon); }
+.sheet .neon-switch { width: auto; height: 52px; padding: 0 22px; gap: 12px; display: inline-flex; border-radius: 999px; font: 700 .8125rem/1 var(--font-text); letter-spacing: .16em; text-transform: uppercase; }
+@media (max-width: 899px) { .hdr .neon-switch { display: none; } }
+
+/* Day/night change: the new light opens like an iris from the switch */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-new(root) { animation: iris 1s cubic-bezier(.3, .7, .2, 1) both; }
+@keyframes iris { from { clip-path: circle(0 at var(--vx, 50%) var(--vy, 0%)); } to { clip-path: circle(150vmax at var(--vx, 50%) var(--vy, 0%)); } }
+
+/* ---------- The neon thread: where you are in the visit ---------- */
+.rail { position: fixed; left: 20px; top: 50%; z-index: 40; transform: translateY(-50%); display: none; opacity: 0; transition: opacity .6s; }
+.rail.is-on { opacity: 1; }
+.rail ol { position: relative; display: grid; gap: 22px; margin: 0; padding: 6px 0; list-style: none; }
+.rail ol::before, .rail__fil { content: ""; position: absolute; left: 5px; top: 0; bottom: 0; width: 2px; border-radius: 2px; }
+.rail ol::before { background: rgba(233, 226, 200, .18); }
+.rail__fil { background: var(--neon); box-shadow: 0 0 8px var(--neon), 0 0 22px rgba(47, 185, 141, .8); transform-origin: top; transform: scaleY(var(--p, 0)); }
+.rail a { position: relative; display: flex; align-items: center; gap: 14px; height: 12px; color: var(--cream-50); text-decoration: none; }
+.rail a::before { content: ""; flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--green-900); border: 2px solid rgba(233, 226, 200, .45); transition: background .3s, border-color .3s, box-shadow .3s, transform .4s var(--ease-out); }
+.rail a span { font: 400 1.5rem/1 var(--font-neon); white-space: nowrap; opacity: 0; transform: translateX(-8px) rotate(-3deg); transition: opacity .3s, transform .4s var(--ease-out); pointer-events: none;
+  color: #f1fff9; text-shadow: 0 0 8px rgba(126, 238, 201, .8), 0 0 24px rgba(47, 185, 141, .6), 0 2px 10px rgba(0, 0, 0, .8); }
+.rail a:hover span, .rail a:focus-visible span { opacity: 1; transform: rotate(-3deg); }
+.rail a[aria-current="true"]::before, .rail a:hover::before { background: var(--neon); border-color: #f1fff9; box-shadow: 0 0 10px var(--neon), 0 0 26px rgba(47, 185, 141, .9); transform: scale(1.25); }
+@media (min-width: 1100px) { .rail { display: block; } }
+html:not(.nuit) .rail ol::before { background: rgba(25, 51, 40, .25); }
+
+.fil-neon { position: fixed; left: 0; right: 0; top: 0; z-index: 70; height: 3px; background: var(--neon); box-shadow: 0 0 10px var(--neon), 0 0 24px rgba(47, 185, 141, .8); transform-origin: left; transform: scaleX(var(--p, 0)); pointer-events: none; }
+@media (min-width: 1100px) { .fil-neon { display: none; } }
+
+/* ---------- Lights: drifting bokeh and the glow that follows the pointer (night only) ---------- */
+.lueurs { position: fixed; inset: 0; z-index: 45; width: 100%; height: 100%; pointer-events: none; mix-blend-mode: screen; opacity: 0; transition: opacity 1.2s; }
+html.nuit .lueurs.is-on { opacity: .9; }
+.aura { position: fixed; left: 0; top: 0; z-index: 46; width: 560px; height: 560px; margin: -280px 0 0 -280px; border-radius: 50%; pointer-events: none; mix-blend-mode: screen; opacity: 0; transition: opacity .6s;
+  background: radial-gradient(circle, rgba(126, 238, 201, .2), rgba(126, 238, 201, .07) 38%, transparent 68%); will-change: transform; }
+html.nuit .aura.is-on { opacity: 1; }
+
+/* A ring that names what the pointer can do */
+.curseur { position: fixed; left: 0; top: 0; z-index: 130; pointer-events: none; will-change: transform; }
+.curseur i { display: grid; place-items: center; width: 92px; height: 92px; margin: -46px 0 0 -46px; border-radius: 50%; transform: scale(0); opacity: 0; transition: transform .45s var(--ease-out), opacity .3s;
+  background: rgba(11, 24, 18, .55); border: 1px solid rgba(126, 238, 201, .7); box-shadow: 0 0 24px rgba(126, 238, 201, .45), inset 0 0 18px rgba(126, 238, 201, .18); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  color: #f1fff9; font: 700 .6875rem/1 var(--font-text); letter-spacing: .18em; text-transform: uppercase; font-style: normal; }
+.curseur.is-on i { transform: scale(1); opacity: 1; }
+
+/* ---------- Titles rise word by word ---------- */
+.mw { display: inline-block; overflow: hidden; vertical-align: bottom; padding: .08em .04em .16em; margin: -.08em -.04em -.16em; }
+.mw > span { display: inline-block; transform: translateY(115%) rotate(5deg); transform-origin: left bottom; transition: transform 1.1s var(--ease-out); transition-delay: calc(var(--i, 0) * 55ms + .1s); }
+.is-lit .mw > span { transform: none; }
+
+/* A small neon sign above each section title: it flickers on when you arrive */
+.signe { display: block; width: max-content; max-width: 100%; margin: 0 0 14px -4px; font-size: clamp(2rem, 1.4rem + 2vw, 3.25rem); line-height: 1; transform: rotate(-4deg); transform-origin: left bottom; opacity: .12; }
+.shead--center .signe { margin-inline: auto; transform-origin: center; }
+.is-lit > .signe, .is-in > .signe { animation: neon-on 1.3s steps(1, end) .25s both; }
+html:not(.nuit) .surface-cream .signe { color: var(--neon-deep); text-shadow: none; }
+html:not(.nuit) .surface-cream .is-in > .signe { animation: none; opacity: 1; }
+
+/* ---------- Photos move inside their frames; cards lean towards the pointer ---------- */
+.px { scale: 1.14; will-change: translate; }
+.tilt { transform-style: preserve-3d; will-change: transform; }
+.glare { position: absolute; inset: 0; z-index: 4; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .4s;
+  background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(190, 255, 232, .28), rgba(126, 238, 201, .08) 30%, transparent 55%); mix-blend-mode: screen; }
+.tilt:hover > .glare { opacity: 1; }
+.magnet { will-change: translate; transition: translate .5s var(--ease-out); }
+
+/* Stations of the buffet and gallery photos light up as the pointer passes */
+html.nuit .station__media, html.nuit .g .frame, html.nuit .vp { transition: box-shadow .5s; }
+html.nuit .station:hover .station__media, html.nuit .g .frame:hover, html.nuit .vp:hover { box-shadow: 0 0 0 1px rgba(126, 238, 201, .5), 0 0 40px rgba(126, 238, 201, .28), var(--shadow-card); }
+
+@media (prefers-reduced-motion: reduce) {
+  .lueurs, .aura, .curseur { display: none; }
+  .mw > span { transform: none; transition: none; }
+  .signe { opacity: 1; animation: none !important; }
+  .px { scale: none; }
+  ::view-transition-new(root) { animation: none; }
+}
+
+/* chips keep their dark-surface look at night */
+html.nuit .surface-cream .chip { border-color: rgba(233, 226, 200, .22); color: #f4eddb; background: rgba(255, 255, 255, .05); }
+html.nuit .surface-cream .chip svg { color: #dcc08a; }
