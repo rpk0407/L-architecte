@@ -24,8 +24,7 @@ python3 -m http.server 4321
 
 ## Ce que fait la page
 
-- **Ouverture** : la photo de la tablée (l’affiche « On se retrouve au Village ? » de la planche) en plein écran. Une lumière chaude suit la souris, des pétales de cerisier tombent sur la photo, et le néon s’allume.
-- **Composer sa table** : le visiteur choisit le nombre de personnes et un service parmi les six prochains ouverts (« Ce soir », « Demain midi », « Sam. soir »…). Le bouton affiche le choix (« Réserver pour 4 · ce soir ») et le prix adulte du service, calculé d’après la carte et les jours fériés.
+- **Ouverture** : six photos se relaient en plein écran, comme une story : la tablée, entre amies, le four, le grill, le bar, le soir. Chaque photo arrive en volet avec un lent zoom et porte sa phrase. On choisit une photo avec les vignettes rondes, on peut la mettre en pause, et sur téléphone on passe à la suivante d’un geste. En bas, « Régalez-vous » en très grand, avec l’assiette Spice Village en guise de point, et une pastille qui donne le prix adulte du prochain service avec le bouton « Réserver une table ». C’est la même construction que l’ouverture du site Kashmir Village.
 - **Réservation** : tous les boutons « Réserver » ouvrent un panneau aux couleurs du restaurant avec la page de réservation Zenchef déjà remplie (`pax` = personnes, `day` = date). Au-delà de 10 personnes, le bouton propose d’appeler, comme le demande Zenchef.
 - **Statut en direct** : ouvert ou fermé, et dans combien de temps ouvre le prochain service. Le calcul se fait à l’heure de Paris, quel que soit le fuseau du visiteur.
 - **Le reste** : buffet en défilement horizontal, affiches des photos avec du monde, carte et formules, calculateur de table, galerie, famille Kashmir Village, horaires, accès et contact.
@@ -36,7 +35,7 @@ python3 -m http.server 4321
 1. **Formulaire de contact** : il lui faut une adresse d’envoi, à renseigner dans l’attribut `data-endpoint` du formulaire (`index.html`). Le service doit accepter un `POST` en JSON avec les champs `firstname`, `lastname`, `email`, `phone` et `message` (Formspree, une fonction serverless, etc.). Tant que l’attribut est vide, la fenêtre affiche le téléphone et le compte Instagram, sans faire semblant d’envoyer.
 2. **Domaine** : les adresses dans `<head>` (canonique, Open Graph) visent `https://www.spicevillage.fr/`.
 3. **Langues** : le sélecteur renvoie vers les versions traduites du site actuel.
-4. **Horaires et prix** : ils sont saisis à deux endroits, à mettre à jour ensemble. Dans le HTML pour l’affichage, et dans `site.js` (`HOURS`, `adultPrice`) pour le statut, le composeur et le calculateur.
+4. **Horaires et prix** : ils sont saisis à deux endroits, à mettre à jour ensemble. Dans le HTML pour l’affichage, et dans `site.js` (`HOURS`, `adultPrice`) pour le statut, le prix de l’ouverture et le calculateur.
 
 ## Visuels Instagram
 

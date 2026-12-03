@@ -190,190 +190,132 @@
   }
 
   /* ------------------------------------------------------------------
-     Hero composer: “Nous serons [2] · On vient [ce soir]”
+     Hero: six photos that take turns, like a story. They play on their
+     own; as soon as someone touches them, the visitor decides.
      ------------------------------------------------------------------ */
-  const comp = $('[data-composer]');
-  const state = { pax: 2, svc: null, list: [] };
-  if (comp) {
-    const paxOut = $('[data-pax]', comp);
-    const paxUnit = $('[data-pax-unit]', comp);
-    const minus = $('[data-pax-step="-1"]', comp);
-    const plus = $('[data-pax-step="1"]', comp);
-    const when = $('[data-when]', comp);
-    const cta = $('[data-composer-cta]', comp);
-    const ctaText = $('[data-cta-text]', comp);
-    const micro = $('[data-composer-micro]', comp);
-    const group = $('[data-composer-group]', comp);
+  const hero = $('[data-hero]');
+  const next = () => upcoming(1)[0];
 
-    function buildWhen() {
-      const prev = state.svc && `${state.svc.dd.iso}-${state.svc.dinner}`;
-      state.list = upcoming(6);
-      when.textContent = '';
-      state.list.forEach((s, i) => {
-        const id = `${s.dd.iso}-${s.dinner}`;
-        const label = document.createElement('label');
-        label.className = 'when__opt';
-        label.innerHTML = `<input type="radio" name="when" value="${i}"><span><b>${svcName(s)}</b><small>${svcDate(s)}</small></span>`;
-        const input = label.firstChild;
-        input.setAttribute('aria-label', `${svcName(s)}, ${svcLong(s)}`);
-        if ((prev && id === prev) || (!prev && i === 0)) { input.checked = true; state.svc = s; }
-        when.appendChild(label);
-      });
-      if (!when.querySelector('input:checked')) { when.querySelector('input').checked = true; state.svc = state.list[0]; }
-    }
+  // Price pill: the adult price of the next service, and when it is
+  function renderAccroche() {
+    const s = next();
+    if (!s) return;
+    const prix = $('[data-prix-now]'), quand = $('[data-quand]');
+    const txt = eur(adultPrice(s.dd, s.dinner));
+    if (prix && prix.textContent !== txt) { prix.textContent = txt; prix.classList.remove('roule'); void prix.offsetWidth; prix.classList.add('roule'); }
+    if (quand) quand.textContent = svcName(s, true);
+  }
+  renderAccroche();
+  setInterval(renderAccroche, 60000);
 
-    let lastCta = '';
-    function render(bump) {
-      const big = state.pax > MAX_ONLINE;
-      paxOut.textContent = state.pax;
-      paxUnit.textContent = state.pax > 1 ? 'personnes' : 'personne';
-      minus.disabled = state.pax <= 1;
-      plus.disabled = state.pax >= 20;
-      if (bump && !reduce) { paxOut.classList.remove('is-bump'); void paxOut.offsetWidth; paxOut.classList.add('is-bump'); }
-      const text = big ? 'Appeler le 07 44 22 91 36' : `Réserver pour ${state.pax} · ${svcName(state.svc, true)}`;
-      if (text !== lastCta) {
-        ctaText.textContent = text;
-        if (lastCta && !reduce) { ctaText.classList.remove('is-swap'); void ctaText.offsetWidth; ctaText.classList.add('is-swap'); }
-        lastCta = text;
+  if (hero) {
+    const volets = $$('[data-volet]', hero);
+    const fils = $$('[data-fil] i', hero);
+    const rail = $('[data-rail]', hero);
+    const mot = $('[data-mot]', hero);
+    const narrow = matchMedia('(max-width: 699px)');
+    const DUREE = 6000;
+    let cur = 0, timer = null, sortie = null, auto = !reduce, inView = true;
+
+    const thumbs = volets.map((v, i) => {
+      const img = $('img', v);
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('aria-label', `${$('.plaque', v).textContent} : ${img.alt}`);
+      b.innerHTML = `<img src="${img.getAttribute('src').replace('.webp', '-sm.webp')}" alt="" loading="lazy" decoding="async">`;
+      b.addEventListener('click', () => show(i, true));
+      rail.appendChild(b);
+      return b;
+    });
+    const ICON_PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>';
+    const ICON_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13l11-6.5z"/></svg>';
+    const pause = document.createElement('button');
+    pause.type = 'button';
+    pause.className = 'hero__pause';
+    rail.appendChild(pause);
+    const paintPause = () => {
+      pause.innerHTML = auto ? ICON_PAUSE : ICON_PLAY;
+      pause.setAttribute('aria-label', auto ? 'Mettre les images en pause' : 'Faire défiler les images');
+    };
+    paintPause();
+    pause.addEventListener('click', () => {
+      auto = !auto;
+      paintPause();
+      show(cur);
+    });
+
+    function show(i, byHand) {
+      if (byHand) { auto = false; paintPause(); }
+      const before = cur;
+      cur = (i + volets.length) % volets.length;
+      if (before !== cur) { // the photo we leave stays underneath while the new one wipes over it
+        volets.forEach((v) => v.classList.remove('sort'));
+        volets[before].classList.add('sort');
+        clearTimeout(sortie);
+        sortie = setTimeout(() => volets[before].classList.remove('sort'), 1300);
       }
-      micro.hidden = big;
-      group.hidden = !big;
-      micro.innerHTML = `Réservation gratuite en ligne · à volonté, <b>${eur(adultPrice(state.svc.dd, state.svc.dinner))}</b> par adulte ${svcName(state.svc, true)}`;
+      volets.forEach((v, k) => v.classList.toggle('est-vu', k === cur));
+      thumbs.forEach((b, k) => b.setAttribute('aria-current', String(k === cur)));
+      fils.forEach((f, k) => { f.classList.toggle('fait', k < cur); f.classList.remove('en-cours'); });
+      hero.classList.remove('joue');
+      void hero.offsetWidth; // restart the progress line
+      if (fils[cur]) fils[cur].classList.add('en-cours');
+      const duree = (narrow.matches && +volets[cur].dataset.duree) || DUREE;
+      hero.style.setProperty('--duree', `${duree}ms`);
+      clearTimeout(timer);
+      const play = auto && inView && !document.hidden;
+      hero.classList.toggle('joue', play);
+      if (play) timer = setTimeout(() => show(cur + 1), duree);
     }
 
-    $$('[data-pax-step]', comp).forEach((b) => b.addEventListener('click', () => {
-      state.pax = clamp(state.pax + Number(b.dataset.paxStep), 1, 20);
-      render(true);
+    // Tap or click: left third goes back, the rest goes forward
+    volets.forEach((v) => v.addEventListener('click', (e) => {
+      if (swiped) { swiped = false; return; }
+      const r = v.getBoundingClientRect();
+      show(cur + (e.clientX - r.left < r.width * 0.3 ? -1 : 1), true);
     }));
-    when.addEventListener('change', (e) => {
-      state.svc = state.list[Number(e.target.value)];
-      render();
+    let sx = null, swiped = false;
+    hero.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') sx = e.clientX; });
+    hero.addEventListener('pointerup', (e) => {
+      if (sx === null) return;
+      const dx = e.clientX - sx; sx = null;
+      if (Math.abs(dx) > 50) { swiped = true; show(cur + (dx < 0 ? 1 : -1), true); }
     });
-    comp.addEventListener('submit', (e) => {
+    rail.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp' && e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
       e.preventDefault();
-      if (state.pax > MAX_ONLINE) { location.href = `tel:${PHONE}`; return; }
-      openBooking({ pax: state.pax, svc: state.svc });
+      show(cur + (e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : -1), true);
+      thumbs[cur].focus();
     });
 
-    buildWhen();
-    render();
-    // Keep the choices honest if the page stays open across a service.
-    setInterval(() => { buildWhen(); render(); }, 5 * 60 * 1000);
-
-    // A slight magnetic pull on the main action
-    if (finePointer && !reduce) {
-      cta.addEventListener('pointermove', (e) => {
-        const r = cta.getBoundingClientRect();
-        cta.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * .06}px, ${(e.clientY - r.top - r.height / 2) * .18 - 2}px)`;
-      });
-      cta.addEventListener('pointerleave', () => { cta.style.transform = ''; });
+    // Pause when nobody is looking
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(([en]) => {
+        const was = inView;
+        inView = en.intersectionRatio > 0.35;
+        if (was !== inView && hero.classList.contains('is-in')) show(cur);
+      }, { threshold: [0, 0.35, 0.6] }).observe(hero);
     }
+    document.addEventListener('visibilitychange', () => { if (hero.classList.contains('is-in')) show(cur); });
+
+    // Entrance: after the neon intro on a first visit, straight away otherwise
+    const enter = () => {
+      hero.classList.add('is-in');
+      if (mot) mot.classList.add('est-pose');
+      show(0);
+    };
+    if (root.classList.contains('intro-on') && !reduce) setTimeout(enter, 2300); else requestAnimationFrame(enter);
   }
 
-  // Every other “Réserver” button opens the same sheet.
+  // Every “Réserver” button opens the booking sheet, set for the next service.
   $$('[data-book]').forEach((a) => a.addEventListener('click', (e) => {
     if (!canDialog || e.metaKey || e.ctrlKey || e.shiftKey) return;
     e.preventDefault();
-    let pax = state.pax;
-    if (a.dataset.book === 'calc') pax = calcPeople();
+    const pax = a.dataset.book === 'calc' ? calcPeople() : 2;
     closeSheetNav();
     if (pax > MAX_ONLINE) { location.href = `tel:${PHONE}`; return; }
-    openBooking({ pax, svc: state.svc });
+    openBooking({ pax, svc: next() });
   }));
-
-  /* ------------------------------------------------------------------
-     Hero: candle light, parallax, petals, scroll-out
-     ------------------------------------------------------------------ */
-  const hero = $('[data-hero]');
-  const stage = $('[data-hero-stage]');
-  if (stage && !reduce) {
-    const target = { x: .64, y: .38 }, cur = { x: .64, y: .38 };
-    let raf = 0;
-    const tick = () => {
-      cur.x += (target.x - cur.x) * .08;
-      cur.y += (target.y - cur.y) * .08;
-      stage.style.setProperty('--mx', `${(cur.x * 100).toFixed(2)}%`);
-      stage.style.setProperty('--my', `${(cur.y * 100).toFixed(2)}%`);
-      stage.style.setProperty('--px', `${((.5 - cur.x) * 22).toFixed(2)}px`);
-      stage.style.setProperty('--py', `${((.5 - cur.y) * 14).toFixed(2)}px`);
-      raf = Math.abs(target.x - cur.x) + Math.abs(target.y - cur.y) > .001 ? requestAnimationFrame(tick) : 0;
-    };
-    if (finePointer) {
-      stage.addEventListener('pointermove', (e) => {
-        const r = stage.getBoundingClientRect();
-        target.x = (e.clientX - r.left) / r.width;
-        target.y = (e.clientY - r.top) / r.height;
-        if (!raf) raf = requestAnimationFrame(tick);
-      });
-      stage.addEventListener('pointerleave', () => { target.x = .64; target.y = .38; if (!raf) raf = requestAnimationFrame(tick); });
-    }
-    let sraf = 0;
-    const onScroll = () => {
-      sraf = 0;
-      const p = clamp(window.scrollY / (hero.offsetHeight || 1), 0, 1);
-      stage.style.setProperty('--hp', p.toFixed(3));
-    };
-    addEventListener('scroll', () => { if (!sraf) sraf = requestAnimationFrame(onScroll); }, { passive: true });
-    onScroll();
-  }
-
-  // Cherry blossom petals drifting over the photo (the room's blossoms)
-  const canvas = $('[data-petals]');
-  if (canvas && !reduce && canvas.getContext) {
-    const ctx = canvas.getContext('2d');
-    const shape = new Path2D('M12 3.2Q13.6.6 16.2 1.4C23 5.6 22.6 16.8 12 25 1.4 16.8 1 5.6 7.8 1.4 10.4.6 12 3.2 12 3.2Z');
-    const grad = ctx.createLinearGradient(0, 0, 0, 26);
-    grad.addColorStop(0, '#fde3ec');
-    grad.addColorStop(1, '#f08db4');
-    let w = 0, h = 0, dpr = 1, running = false, wind = 0, lastX = null;
-    const count = innerWidth < 700 ? 9 : 16;
-    const petals = Array.from({ length: count }, () => spawn(true));
-    function spawn(initial) {
-      return {
-        x: Math.random(), y: initial ? Math.random() : -0.05,
-        s: 9 + Math.random() * 10, rot: Math.random() * 6.28, vr: (Math.random() - .5) * .02,
-        vy: .00045 + Math.random() * .0006, vx: .00008 + Math.random() * .0002,
-        ph: Math.random() * 6.28, a: .55 + Math.random() * .4,
-      };
-    }
-    function resize() {
-      const r = canvas.getBoundingClientRect();
-      dpr = Math.min(2, devicePixelRatio || 1);
-      w = r.width; h = r.height;
-      canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
-    }
-    function frameDraw(t) {
-      if (!running) return;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, w, h);
-      wind *= .96;
-      petals.forEach((p, i) => {
-        p.y += p.vy;
-        p.x += p.vx + Math.sin(t / 1400 + p.ph) * .0004 + wind * .00002;
-        p.rot += p.vr;
-        if (p.y > 1.05 || p.x > 1.08 || p.x < -.08) petals[i] = Object.assign(spawn(false), { x: Math.random() * .9 });
-        const flip = Math.cos(t / 900 + p.ph); // petals turning in the air
-        ctx.save();
-        ctx.translate(p.x * w, p.y * h);
-        ctx.rotate(p.rot);
-        ctx.scale((p.s / 24) * (.35 + .65 * Math.abs(flip)), p.s / 24);
-        ctx.translate(-12, -13);
-        ctx.globalAlpha = p.a;
-        ctx.fillStyle = grad;
-        ctx.fill(shape);
-        ctx.restore();
-      });
-      requestAnimationFrame(frameDraw);
-    }
-    resize();
-    addEventListener('resize', resize);
-    if (finePointer) stage.addEventListener('pointermove', (e) => { if (lastX !== null) wind = clamp(wind + (e.clientX - lastX) * .4, -40, 40); lastX = e.clientX; });
-    new IntersectionObserver(([en]) => {
-      const was = running;
-      running = en.isIntersecting && !document.hidden;
-      if (running && !was) requestAnimationFrame(frameDraw);
-    }).observe(canvas);
-  }
 
   /* ------------------------------------------------------------------
      Header, mobile sheet, language
