@@ -127,8 +127,15 @@
       const t = $('[data-status-text]', el);
       if (t) t.textContent = s.text;
     });
-    const dow = parisNow().dow;
-    $$('tr[data-day]').forEach((tr) => tr.classList.toggle('is-today', +tr.dataset.day === dow));
+    const now = parisNow();
+    $$('tr[data-day]').forEach((tr) => {
+      const today = +tr.dataset.day === now.dow;
+      tr.classList.toggle('is-today', today);
+      $$('td', tr).forEach((td, k) => {
+        const h = HOURS[now.dow][k];
+        td.classList.toggle('en-cours', today && !!h && now.min >= h[0] && now.min < h[1]);
+      });
+    });
   }
   renderStatus();
   setInterval(renderStatus, 30000);
@@ -200,9 +207,13 @@
   function renderAccroche() {
     const s = next();
     if (!s) return;
-    const prix = $('[data-prix-now]'), quand = $('[data-quand]');
+    const quand = $('[data-quand]');
     const txt = eur(adultPrice(s.dd, s.dinner));
-    if (prix && prix.textContent !== txt) { prix.textContent = txt; prix.classList.remove('roule'); void prix.offsetWidth; prix.classList.add('roule'); }
+    $$('[data-prix-now]').forEach((prix) => { // the hero's price pill and the phone bar
+      if (prix.textContent === txt) return;
+      prix.textContent = txt;
+      prix.classList.remove('roule'); void prix.offsetWidth; prix.classList.add('roule');
+    });
     if (quand) quand.textContent = svcName(s, true);
   }
   renderAccroche();
@@ -312,74 +323,261 @@
     if (!canDialog || e.metaKey || e.ctrlKey || e.shiftKey) return;
     e.preventDefault();
     const pax = a.dataset.book === 'calc' ? calcPeople() : 2;
-    closeSheetNav();
+    fermerIle();
     if (pax > MAX_ONLINE) { location.href = `tel:${PHONE}`; return; }
     openBooking({ pax, svc: next() });
   }));
 
   /* ------------------------------------------------------------------
-     Header, mobile sheet, language
+     L’île, as on the Kashmir Village site. The header says what the
+     Village is doing right now, and what you just did. It opens on the
+     day's card: where to go, the price of the service you pick, and the
+     three things people come for. A 2px line along its foot is the day.
      ------------------------------------------------------------------ */
   const hdr = $('[data-hdr]');
-  const onHdr = () => hdr.classList.toggle('is-scrolled', scrollY > 40);
-  addEventListener('scroll', onHdr, { passive: true });
-  onHdr();
+  const ileBouton = $('[data-ile-bouton]');
+  const ileTexte = $('[data-ile-texte]');
+  const voletIle = $('[data-ile-volet]');
+  const cadran = $('[data-cadran]');
+  const onglets = $('[data-onglets]');
+  const choix = $('[data-choix]');
+  const rejouer = (el, c) => { el.classList.remove(c); void el.offsetWidth; el.classList.add(c); };
+  const hh = (m) => (m % 60 ? hm(m) : `${m / 60}h`);
+  const fond = document.createElement('div');
+  fond.className = 'fond-ile';
+  document.body.appendChild(fond);
+  const voix = document.createElement('p'); // what the island announces, for screen readers too
+  voix.className = 'sr-only';
+  voix.setAttribute('aria-live', 'polite');
+  document.body.appendChild(voix);
+  let etatIle = '', annonce = null, minuterieIle = 0, soirChoisi = null;
 
-  const burger = $('[data-burger]');
-  const navSheet = $('[data-sheet]');
-  function closeSheetNav() {
-    if (!navSheet || navSheet.hidden) return;
-    navSheet.hidden = true;
-    navSheet.classList.remove('is-open');
-    burger.setAttribute('aria-expanded', 'false');
-    $('.sr-only', burger).textContent = 'Ouvrir le menu';
-    root.classList.remove('has-dialog');
+  // Short, for the island: “Ouvert jusqu’à 22h30”, “Ouvre à 19h”, “Ouvre demain à 12h”
+  function etatCourt() {
+    const now = parisNow();
+    const today = HOURS[now.dow];
+    for (const [o, c] of today) if (now.min >= o && now.min < c) return { state: 'open', text: `Ouvert jusqu’à ${hh(c)}` };
+    const later = today.find(([o]) => now.min < o);
+    if (later) return { state: 'soon', text: `Ouvre à ${hh(later[0])}` };
+    for (let k = 1; k < 8; k++) {
+      const h = HOURS[day(now, k).dow];
+      if (h.length) return { state: 'closed', text: `Ouvre ${k === 1 ? 'demain' : DOW_FULL[day(now, k).dow]} à ${hh(h[0][0])}` };
+    }
+    return { state: 'closed', text: 'Fermé' };
   }
-  if (burger && navSheet) {
-    burger.addEventListener('click', () => {
-      if (!navSheet.hidden) { closeSheetNav(); return; }
-      navSheet.hidden = false;
-      navSheet.classList.add('is-open');
-      burger.setAttribute('aria-expanded', 'true');
-      $('.sr-only', burger).textContent = 'Fermer le menu';
-      root.classList.add('has-dialog');
+  function ecrireIle() {
+    const t = annonce || etatIle;
+    if (ileTexte && t && ileTexte.textContent !== t) { ileTexte.textContent = t; rejouer(ileTexte, 'change'); }
+  }
+  // A few words in the island (“Adresse copiée”), then back to the time of day
+  function annoncer(t, ms = 2800) {
+    annonce = t;
+    voix.textContent = t;
+    ecrireIle();
+    clearTimeout(minuterieIle);
+    minuterieIle = setTimeout(() => { annonce = null; ecrireIle(); }, ms);
+  }
+
+  // Digits that roll to their new value, one after the other, like a counter
+  const BANDE = '<i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i>';
+  function rouler(cible, apres) {
+    const avant = cible.dataset.v || cible.textContent;
+    cible.dataset.v = apres;
+    if (reduce || !avant || avant === apres) { cible.textContent = apres; return; }
+    const n = Math.max(avant.length, apres.length);
+    const a = avant.padStart(n, '\0'), b = apres.padStart(n, '\0');
+    const vu = document.createElement('span');
+    vu.setAttribute('aria-hidden', 'true');
+    const bandes = [];
+    [...b].forEach((c, i) => {
+      if (c === '\0') return;
+      if (!/\d/.test(c)) { vu.append(c); return; }
+      const cas = document.createElement('span');
+      cas.className = 'rouleau__case';
+      const bande = document.createElement('span');
+      bande.className = 'rouleau__bande';
+      bande.innerHTML = BANDE;
+      bande.style.setProperty('--v', /\d/.test(a[i]) ? a[i] : 0);
+      bande.style.transitionDelay = `${(n - i) * 40}ms`;
+      cas.appendChild(bande);
+      vu.appendChild(cas);
+      bandes.push([bande, c]);
     });
-    $$('a', navSheet).forEach((a) => a.addEventListener('click', closeSheetNav));
-    addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheetNav(); });
-    matchMedia('(min-width: 900px)').addEventListener('change', closeSheetNav);
+    const sr = document.createElement('span');
+    sr.className = 'sr-only';
+    sr.textContent = apres;
+    cible.replaceChildren(vu, sr);
+    // Abril Fatface has no tabular figures: each window takes the width of the digit leaving it,
+    // then eases to the width of the digit arriving, so the settled price keeps its natural spacing
+    const larg = chasses(cible);
+    bandes.forEach(([bande, c]) => { bande.parentNode.style.width = `${larg[bande.style.getPropertyValue('--v')]}em`; });
+    void cible.offsetWidth;
+    bandes.forEach(([bande, c]) => {
+      bande.style.setProperty('--v', c);
+      bande.parentNode.style.transitionDelay = bande.style.transitionDelay;
+      bande.parentNode.style.width = `${larg[c]}em`;
+    });
+  }
+  // the width of each digit, in em, in the font of the element the digits roll in
+  function chasses(el) {
+    const m = document.createElement('span');
+    m.setAttribute('aria-hidden', 'true');
+    m.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap';
+    el.appendChild(m);
+    const fs = parseFloat(getComputedStyle(m).fontSize) || 16;
+    const larg = {};
+    for (let d = 0; d < 10; d++) { m.textContent = String(d); larg[d] = +(m.getBoundingClientRect().width / fs).toFixed(4); }
+    m.remove();
+    return larg;
+  }
+
+  // Le cadran: from 11h to midnight, today's services in gold, a dot for the time it is in Cabriès
+  function peindreCadran(now) {
+    if (!cadran) return;
+    const d0 = 660, d1 = 1440, h = HOURS[now.dow];
+    const pc = (m) => `${(clamp((m - d0) / (d1 - d0), 0, 1) * 100).toFixed(2)}%`;
+    if (cadran.dataset.jour !== String(now.dow)) {
+      cadran.dataset.jour = now.dow;
+      cadran.replaceChildren();
+      h.forEach(([o, c]) => {
+        const i = document.createElement('i');
+        i.style.left = pc(o);
+        i.style.width = `calc(${pc(c)} - ${pc(o)})`;
+        cadran.appendChild(i);
+      });
+      cadran.appendChild(document.createElement('b'));
+    }
+    $$('i', cadran).forEach((i, k) => i.classList.toggle('en-cours', now.min >= h[k][0] && now.min < h[k][1]));
+    const point = $('b', cadran);
+    point.style.left = pc(now.min);
+    point.hidden = now.min < d0;
+  }
+
+  // The day's card: today while a service is still to come, otherwise the next day the Village opens
+  function jourFiche() {
+    const now = parisNow();
+    for (let k = 0; k < 8; k++) {
+      const dd = day(now, k), h = HOURS[dd.dow];
+      if (h.length && !(k === 0 && now.min >= h[h.length - 1][1])) return { dd, k, h, now };
+    }
+    return null;
+  }
+  function peindreFiche() {
+    const f = choix && jourFiche();
+    if (!f) return;
+    const { dd, k, h, now } = f;
+    const soir = soirChoisi !== null ? soirChoisi : k === 0 && now.min >= h[0][1];
+    const [o, c] = h[soir ? 1 : 0];
+    const date = `${DOW_FULL[dd.dow]} ${dd.d} ${MONTHS_FULL[dd.m - 1]}`;
+    const jour = $('[data-fiche-jour]');
+    jour.textContent = k === 0 ? 'Aujourd’hui' : k === 1 ? 'Demain' : cap(DOW_FULL[dd.dow]);
+    const sm = document.createElement('small');
+    sm.textContent = k > 1 ? `${dd.d} ${MONTHS_FULL[dd.m - 1]}` : date;
+    jour.appendChild(sm);
+    $('[data-fiche-etat]').textContent = status().text;
+    choix.classList.toggle('est-soir', soir);
+    $$('button', choix).forEach((x) => x.setAttribute('aria-pressed', String((x.dataset.ficheSvc === '1') === soir)));
+    rouler($('[data-fiche-prix]'), eur(adultPrice(dd, soir)));
+    $('[data-fiche-heures]').textContent = `${hh(o)}\u00a0–\u00a0${hh(c)}`;
+  }
+  if (choix) choix.addEventListener('click', (e) => {
+    const x = e.target.closest('button');
+    if (!x) return;
+    const soir = x.dataset.ficheSvc === '1';
+    if (soir === choix.classList.contains('est-soir')) return;
+    soirChoisi = soir;
+    peindreFiche();
+    annoncer(soir ? 'Tarif du soir' : 'Tarif du midi');
+  });
+
+  function majIle() {
+    const s = etatCourt();
+    if (ileBouton) {
+      ileBouton.classList.toggle('pill--closed', s.state === 'closed');
+      ileBouton.classList.toggle('pill--soon', s.state === 'soon');
+    }
+    etatIle = s.text;
+    ecrireIle();
+    peindreCadran(parisNow());
+    peindreFiche();
+  }
+
+  function ouvrirIle(oui) {
+    if (!hdr || !ileBouton || !voletIle) return;
+    hdr.classList.toggle('est-ouverte', oui);
+    fond.classList.toggle('est-la', oui);
+    ileBouton.setAttribute('aria-expanded', String(oui));
+    voletIle.inert = !oui;
+    if (oui) { peindreFiche(); setLang(false); }
+    updateFab(); // the booking bar steps aside while the card is open
+  }
+  function fermerIle() { if (hdr && hdr.classList.contains('est-ouverte')) ouvrirIle(false); }
+  if (ileBouton && voletIle) {
+    ileBouton.addEventListener('click', () => ouvrirIle(!hdr.classList.contains('est-ouverte')));
+    fond.addEventListener('click', () => ouvrirIle(false));
+    voletIle.addEventListener('click', (e) => { if (e.target.closest('a')) ouvrirIle(false); });
+    addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || !hdr.classList.contains('est-ouverte')) return;
+      const dedans = voletIle.contains(document.activeElement);
+      ouvrirIle(false);
+      if (dedans) ileBouton.focus();
+    });
   }
 
   const lang = $('[data-lang]');
+  function setLang(open) {
+    if (!lang) return;
+    $('button', lang).setAttribute('aria-expanded', String(open));
+    $('ul', lang).hidden = !open;
+  }
   if (lang) {
     const btn = $('button', lang), list = $('ul', lang);
-    const set = (open) => { btn.setAttribute('aria-expanded', String(open)); list.hidden = !open; };
-    btn.addEventListener('click', () => set(list.hidden));
-    document.addEventListener('click', (e) => { if (!lang.contains(e.target)) set(false); });
-    lang.addEventListener('keydown', (e) => { if (e.key === 'Escape') { set(false); btn.focus(); } });
+    btn.addEventListener('click', () => { if (list.hidden) fermerIle(); setLang(list.hidden); });
+    document.addEventListener('click', (e) => { if (!lang.contains(e.target)) setLang(false); });
+    lang.addEventListener('keydown', (e) => { if (e.key === 'Escape') { setLang(false); btn.focus(); } });
   }
 
-  // Current section in the nav
-  const navLinks = $$('[data-nav]');
-  if (navLinks.length && 'IntersectionObserver' in window) {
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((en) => {
-        const link = navLinks.find((a) => a.getAttribute('href') === `#${en.target.id}`);
-        if (link) link.setAttribute('aria-current', en.isIntersecting ? 'true' : 'false');
-      });
-    }, { rootMargin: '-45% 0px -50% 0px' });
-    navLinks.forEach((a) => { const s = $(a.getAttribute('href')); if (s) io.observe(s); });
+  // Where you are in the page: the lowest section whose top has passed under the island lights up
+  const navLiens = $$('[data-nav]');
+  const rubriques = [...new Set(navLiens.map((x) => x.hash))].map((h) => $(h)).filter(Boolean);
+  const finOuverture = $('[data-enseigne]') || hero;
+  let actives = null, enAttente = false;
+  function surDefilement() {
+    enAttente = false;
+    if (!hdr) return;
+    hdr.classList.toggle('is-scrolled', scrollY > 40);
+    // on phones the sections come as chips under the name, once the opening scene is behind you
+    if (finOuverture) hdr.classList.toggle('a-passe', finOuverture.getBoundingClientRect().bottom < 140);
+    const seuil = innerWidth < 900 ? 170 : 140;
+    const hauts = rubriques.map((r) => r.getBoundingClientRect().top);
+    let haut = -Infinity;
+    hauts.forEach((t) => { if (t <= seuil && t > haut) haut = t; });
+    const ici = rubriques.filter((_, i) => hauts[i] === haut).map((r) => `#${r.id}`);
+    const cle = ici.join();
+    if (cle === actives) return;
+    actives = cle;
+    navLiens.forEach((x) => x.setAttribute('aria-current', String(ici.includes(x.hash))));
+    const o = onglets && $('a[aria-current="true"]', onglets);
+    if (o && onglets.scrollWidth > onglets.clientWidth) onglets.scrollTo({ left: o.offsetLeft - 16, behavior: reduce ? 'auto' : 'smooth' });
   }
+  addEventListener('scroll', () => { if (!enAttente) { enAttente = true; requestAnimationFrame(surDefilement); } }, { passive: true });
+  addEventListener('resize', surDefilement);
+  surDefilement();
+  majIle();
+  setInterval(majIle, 30000);
 
   /* ------------------------------------------------------------------
      Floating “Réserver une table”
      ------------------------------------------------------------------ */
   const fab = $('[data-fab]');
+  const barre = $('[data-barre]'); // the same button, as a bar, on phones
   let heroVisible = true, footerVisible = false, sceneCovers = false;
   function updateFab() {
-    if (!fab) return;
-    fab.classList.toggle('is-on', !heroVisible && !footerVisible && !sceneCovers && !$$('dialog[open]').length);
+    const on = !heroVisible && !footerVisible && !sceneCovers && !$$('dialog[open]').length && !(hdr && hdr.classList.contains('est-ouverte'));
+    if (fab) fab.classList.toggle('is-on', on);
+    if (barre) barre.classList.toggle('is-on', on);
   }
-  if (fab && 'IntersectionObserver' in window) {
+  if ((fab || barre) && 'IntersectionObserver' in window) {
     new IntersectionObserver(([en]) => { heroVisible = en.isIntersecting; updateFab(); }, { rootMargin: '0px 0px -35% 0px' }).observe(hero);
     const ftr = $('.ftr');
     if (ftr) new IntersectionObserver(([en]) => { footerVisible = en.isIntersecting; updateFab(); }).observe(ftr);
@@ -534,53 +732,269 @@
   }
 
   /* ------------------------------------------------------------------
-     Le buffet: pinned horizontal travel on desktop, swipe on phones
+     Le buffet: la table tournante, as on the Kashmir Village site. One
+     plate per stop. Drag it, click a plate, use the arrows, the tabs or
+     the keyboard; the plate in front is the stop you read about below.
      ------------------------------------------------------------------ */
-  const pin = $('[data-pin]');
-  if (pin) {
-    const track = $('[data-pin-track]', pin);
-    const viewport = $('[data-pin-viewport]', pin);
-    const idx = $('[data-pin-index]', pin);
-    const bar = $('[data-pin-bar]', pin);
-    const n = track.children.length;
-    const wide = matchMedia('(min-width: 1024px)');
-    let maxX = 0, pinned = false;
-    const meter = (p) => {
-      idx.textContent = String(Math.min(n, Math.floor(p * (n - 1) + 1.5) || 1)).padStart(2, '0');
-      bar.style.setProperty('--bp', ((p * (n - 1) + 1) / n).toFixed(3));
-    };
-    function layout() {
-      pinned = wide.matches && !reduce;
-      pin.classList.toggle('is-pinned', pinned);
-      track.style.transform = '';
-      if (pinned) {
-        maxX = Math.max(0, track.scrollWidth - innerWidth);
-        pin.style.height = `${innerHeight + maxX}px`;
+  const plateau = $('[data-plateau]');
+  const escales = $$('[data-escales] .escale');
+  if (plateau && escales.length) {
+    const zone = $('[data-assiettes]', plateau);
+    const tablist = $('[data-escales-onglets]');
+    const etiquette = $('[data-plateau-tag]', plateau);
+    const cercle = $('.plateau__cercle', plateau);
+    const N = escales.length, PAS = 360 / N, DEPART = 1; // the table opens on the grill
+    let angle = -DEPART * PAS, vitesse = 0, cible = angle, tire = false, enMarche = false, devant = -1, aBouge = false;
+    const ongletsTable = [];
+    const assiettes = escales.map((esc, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'assiette';
+      b.tabIndex = -1;
+      b.setAttribute('aria-hidden', 'true');
+      if (esc.dataset.photo) {
+        b.style.setProperty('--pos', esc.dataset.pos || '50% 50%');
+        b.style.setProperty('--zoom', esc.dataset.zoom || '1');
+        b.innerHTML = `<img src="${esc.dataset.photo}" alt="" draggable="false" decoding="async">`;
       } else {
-        pin.style.height = '';
+        b.classList.add('assiette--mot');
+        b.innerHTML = '<img class="assiette__sceau" src="assets/img/logo-monogram-ink.webp" alt="" draggable="false"><b></b><small></small>';
+        $('b', b).textContent = esc.dataset.mot || '';
+        $('small', b).textContent = esc.dataset.sous || '';
       }
-      onPin();
+      b.addEventListener('click', () => { if (!aBouge) aller(i); });
+      zone.appendChild(b);
+      const t = document.createElement('button');
+      t.type = 'button';
+      t.id = `onglet-${esc.id}`;
+      t.setAttribute('role', 'tab');
+      t.setAttribute('aria-controls', esc.id);
+      t.textContent = esc.dataset.onglet;
+      t.addEventListener('click', () => aller(i));
+      t.addEventListener('keydown', (e) => {
+        const k = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: N - 1 }[e.key];
+        if (k === undefined) return;
+        e.preventDefault();
+        aller(k);
+        ongletsTable[(k + N) % N].focus();
+      });
+      tablist.appendChild(t);
+      ongletsTable.push(t);
+      esc.setAttribute('role', 'tabpanel');
+      esc.setAttribute('aria-labelledby', t.id);
+      esc.tabIndex = 0;
+      esc.addEventListener('keydown', (e) => {
+        const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+        if (d && e.target === esc) { e.preventDefault(); aller(devant + d); escales[(devant + N) % N].focus(); }
+      });
+      return b;
+    });
+    const norme = (x) => ((x + 180) % 360 + 360) % 360 - 180;
+    function placer() {
+      const rayon = cercle.offsetWidth / 2;
+      assiettes.forEach((b, i) => {
+        const phi = norme(i * PAS + angle), rad = (phi * Math.PI) / 180, pres = Math.max(0, Math.cos(rad));
+        const x = rayon * Math.sin(rad), y = rayon * (1 - Math.cos(rad)), sc = 0.46 + 0.54 * Math.pow(pres, 2.4);
+        b.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) scale(${sc.toFixed(3)}) rotate(${(phi * 0.9).toFixed(2)}deg)`;
+        b.style.zIndex = String(Math.round(pres * 10));
+        b.style.filter = `brightness(${(0.5 + 0.5 * Math.pow(pres, 5)).toFixed(3)})`;
+        b.style.visibility = Math.abs(phi) > 118 ? 'hidden' : 'visible';
+      });
     }
-    function onPin() {
-      if (!pinned) return;
-      const r = pin.getBoundingClientRect();
-      const span = pin.offsetHeight - innerHeight;
-      const p = span > 0 ? clamp(-r.top / span, 0, 1) : 0;
-      track.style.transform = `translate3d(${(-p * maxX).toFixed(1)}px, 0, 0)`;
-      meter(p);
+    function tic() {
+      if (!tire) { // a spring: it overshoots a little and settles, like a lazy Susan let go
+        const ecart = cible - angle;
+        vitesse += ecart * 0.085;
+        vitesse *= 0.72;
+        angle += vitesse;
+        if (Math.abs(ecart) < 0.02 && Math.abs(vitesse) < 0.02) { angle = cible; vitesse = 0; enMarche = false; }
+      }
+      placer();
+      const i = ((Math.round(-angle / PAS) % N) + N) % N;
+      if (i !== devant) montrer(i);
+      if (enMarche || tire) requestAnimationFrame(tic);
     }
-    let praf = 0;
-    addEventListener('scroll', () => { if (!praf) praf = requestAnimationFrame(() => { praf = 0; onPin(); }); }, { passive: true });
-    addEventListener('resize', layout);
-    wide.addEventListener('change', layout);
-    viewport.addEventListener('scroll', () => {
-      if (pinned) return;
-      const m = viewport.scrollWidth - viewport.clientWidth;
-      meter(m > 0 ? viewport.scrollLeft / m : 0);
-    }, { passive: true });
-    layout();
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
+    const lancer = () => { if (!enMarche) { enMarche = true; requestAnimationFrame(tic); } };
+    function aller(i) {
+      i = ((i % N) + N) % N;
+      cible = angle + norme(-i * PAS - angle);
+      if (reduce) { angle = cible; placer(); montrer(i); return; }
+      lancer();
+    }
+    function montrer(i) {
+      devant = i;
+      const esc = escales[i];
+      escales.forEach((x, k) => { x.hidden = k !== i; });
+      ongletsTable.forEach((t, k) => { t.setAttribute('aria-selected', String(k === i)); t.tabIndex = k === i ? 0 : -1; });
+      assiettes.forEach((b, k) => b.classList.toggle('est-devant', k === i));
+      etiquette.textContent = esc.dataset.tag || '';
+      etiquette.hidden = !esc.dataset.tag;
+      rejouer(esc, 'change');
+      rejouer(etiquette, 'change');
+      const t = ongletsTable[i];
+      if (tablist.scrollWidth > tablist.clientWidth) tablist.scrollTo({ left: t.offsetLeft - tablist.offsetLeft - 20, behavior: reduce ? 'auto' : 'smooth' });
+    }
+    $$('[data-tourner]', plateau).forEach((b) => b.addEventListener('click', () => aller(devant + +b.dataset.tourner)));
+    // Pull it: one plate's width moves it one stop; a quick flick keeps it turning
+    let x0 = 0, a0 = 0, xDernier = 0, tDernier = 0;
+    plateau.addEventListener('pointerdown', (e) => {
+      if (e.button > 0 || e.target.closest('.plateau__fleche')) return;
+      tire = true; aBouge = false; x0 = xDernier = e.clientX; a0 = angle; tDernier = e.timeStamp; vitesse = 0;
+      plateau.classList.add('se-tire');
+      lancer();
+    });
+    addEventListener('pointermove', (e) => {
+      if (!tire) return;
+      const dx = e.clientX - x0, taille = assiettes[0].offsetWidth || 300, rayon = cercle.offsetWidth / 2;
+      if (Math.abs(dx) > 6) aBouge = true;
+      angle = a0 + (dx / (taille * 0.8)) * PAS;
+      vitesse = ((e.clientX - xDernier) / rayon) * 57.3 * (16 / Math.max(1, e.timeStamp - tDernier));
+      xDernier = e.clientX; tDernier = e.timeStamp;
+    });
+    const lacher = () => {
+      if (!tire) return;
+      tire = false;
+      plateau.classList.remove('se-tire');
+      let pas = Math.round((angle + vitesse * 6) / PAS);
+      const depart = Math.round(a0 / PAS), dx = xDernier - x0;
+      if (pas === depart && Math.abs(dx) > 50) pas += Math.sign(dx); // a clear gesture always turns at least one stop
+      cible = pas * PAS;
+      lancer();
+      setTimeout(() => { aBouge = false; }, 60);
+    };
+    addEventListener('pointerup', lacher);
+    addEventListener('pointercancel', lacher);
+    // Two fingers sideways on a trackpad turn the table; up and down still scrolls the page
+    let repos = 0;
+    plateau.addEventListener('wheel', (e) => {
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+      e.preventDefault();
+      tire = true;
+      angle -= (e.deltaX / ((assiettes[0].offsetWidth || 300) * 0.9)) * PAS;
+      lancer();
+      clearTimeout(repos);
+      repos = setTimeout(() => { tire = false; cible = Math.round(angle / PAS) * PAS; lancer(); }, 110);
+    }, { passive: false });
+    addEventListener('resize', placer);
+    placer();
+    montrer(DEPART);
+    // The first time it comes into view, the table makes a third of a turn and stops
+    if (!reduce && 'IntersectionObserver' in window) {
+      new IntersectionObserver(([en], o) => {
+        if (!en.isIntersecting) return;
+        angle = cible + PAS * 1.6;
+        lancer();
+        o.disconnect();
+      }, { threshold: 0.35 }).observe(plateau);
+    }
   }
+
+  /* ------------------------------------------------------------------
+     Les bannières (Kashmir Village): the photo opens like a curtain,
+     settles in a slow zoom and drifts a little as you scroll
+     ------------------------------------------------------------------ */
+  const bannieres = $$('[data-banniere]');
+  if (bannieres.length) {
+    if (reduce) {
+      bannieres.forEach((x) => x.classList.add('est-vu'));
+    } else {
+      let braf = 0;
+      const deriver = () => {
+        braf = 0;
+        const H = innerHeight;
+        bannieres.forEach((x) => {
+          const r = x.getBoundingClientRect();
+          if (r.bottom < -80 || r.top > H + 80) return;
+          // a closed curtain hides the banner from IntersectionObserver, so it opens from here,
+          // once a good part of it is on screen
+          if (!x.classList.contains('est-vu') && Math.min(r.bottom, H) - Math.max(r.top, 0) > Math.min(r.height, H) * 0.28) x.classList.add('est-vu');
+          x.style.setProperty('--d', clamp((r.top + r.height / 2 - H / 2) / H, -1, 1).toFixed(3));
+        });
+      };
+      addEventListener('scroll', () => { if (!braf) braf = requestAnimationFrame(deriver); }, { passive: true });
+      deriver();
+    }
+  }
+
+  /* ------------------------------------------------------------------
+     Les repères count up, la devise lights up word by word, Revenez.
+     fills the width and lands with its plate (Kashmir Village)
+     ------------------------------------------------------------------ */
+  const compteurs = $$('[data-compter]');
+  compteurs.forEach((x) => { x.dataset.cible = (x.textContent.match(/\d/g) || []).join(''); });
+  const compter = (x) => {
+    const cible = +x.dataset.cible;
+    if (!cible) return;
+    const t0 = performance.now(), d = 1400;
+    const pas = (t) => {
+      const k = clamp((t - t0) / d, 0, 1);
+      x.textContent = Math.round(cible * (1 - Math.pow(1 - k, 3))).toLocaleString('fr-FR');
+      if (k < 1) requestAnimationFrame(pas);
+    };
+    requestAnimationFrame(pas);
+  };
+  if (compteurs.length && !reduce && 'IntersectionObserver' in window) {
+    compteurs.forEach((x) => { x.textContent = '0'; });
+    const ioC = new IntersectionObserver((es) => es.forEach((en) => {
+      if (!en.isIntersecting) return;
+      compter(en.target);
+      ioC.unobserve(en.target);
+    }), { threshold: 0.6 });
+    compteurs.forEach((x) => ioC.observe(x));
+  }
+
+  const devise = $('[data-devise]');
+  if (devise && !reduce) {
+    const mots = $$('a', devise);
+    let draf = 0;
+    const allumer = () => {
+      draf = 0;
+      const H = innerHeight, r = devise.getBoundingClientRect();
+      if (r.bottom < -40 || r.top > H + 40) return;
+      const avance = clamp((H * 0.88 - r.top) / (H * 0.5), 0, 1);
+      mots.forEach((m, i) => m.classList.toggle('allume', avance >= (i + 1) / (mots.length + 0.5)));
+    };
+    addEventListener('scroll', () => { if (!draf) draf = requestAnimationFrame(allumer); }, { passive: true });
+    allumer();
+  } else if (devise) $$('a', devise).forEach((m) => m.classList.add('allume'));
+
+  // The word takes all the room it is given: measured at a known size, then scaled to the width
+  const verbes = $$('[data-verbe]');
+  function ajuster() {
+    verbes.forEach((v) => {
+      const mot = $('.verbe__mot', v);
+      const dispo = v.clientWidth;
+      v.style.fontSize = '100px';
+      const large = mot.getBoundingClientRect().width;
+      v.style.fontSize = '';
+      if (large > 0) v.style.setProperty('--corps', `${Math.floor((dispo / large) * 100 * 0.985)}px`);
+    });
+  }
+  if (verbes.length) {
+    ajuster();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(ajuster);
+    let rz = 0;
+    addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(ajuster, 120); });
+    if (reduce || !('IntersectionObserver' in window)) verbes.forEach((v) => v.classList.add('est-pose'));
+    else {
+      const ioV = new IntersectionObserver((es) => es.forEach((en) => {
+        if (!en.isIntersecting) return;
+        en.target.classList.add('est-pose');
+        ioV.unobserve(en.target);
+      }), { threshold: 0.2 });
+      verbes.forEach((v) => ioV.observe(v));
+    }
+  }
+
+  // The address copies in one gesture; the island says it is done
+  $$('[data-copier]').forEach((b) => b.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(b.dataset.copier);
+      annoncer('Adresse copiée');
+    } catch (e) {
+      annoncer('Rue Albert Manoukian, Cabriès');
+    }
+  }));
 
   /* ------------------------------------------------------------------
      Le soir: a spotlight you move over the neon elephant
@@ -635,7 +1049,7 @@
         minus.disabled = counts[k] <= 0;
         plus.disabled = counts[k] >= 30;
       });
-      total.textContent = eur(sum);
+      rouler(total, eur(sum)); // the digits roll to the new total
       const parts = Object.keys(counts).filter((k) => counts[k]).map((k) => `${counts[k]} ${NAMES[k][counts[k] > 1 ? 1 : 0]}`);
       detail.textContent = parts.length ? parts.join(' · ') : 'Ajoutez des convives';
       note.hidden = calcPeople() <= MAX_ONLINE;

@@ -101,19 +101,28 @@
 
 <a class="skip" href="#main">Aller au contenu principal</a>
 
-<!-- ============ HEADER ============ -->
+<!-- ============ HEADER: l’île, as on the Kashmir Village site. The name, the sections, the live
+     status of the Village and Réserver. The status opens the day's card; a thin line along the
+     bottom is the day itself, its two services in gold and a dot for the time in Cabriès. ============ -->
 <header class="hdr" data-hdr>
-  <div class="hdr__in container">
-    <a class="hdr__brand" href="#top" aria-label="Spice Village, retour à l’accueil">
-      <img src="assets/img/logo-monogram.webp" width="452" height="493" alt="">
-      <img class="hdr__word" src="assets/img/logo-wordmark.webp" width="1044" height="405" alt="Spice Village">
-    </a>
-    <nav class="hdr__nav" aria-label="Navigation principale">
-      <a href="#menu" data-nav>Menu</a>
-      <a href="#acces" data-nav>Accès/Contact</a>
-    </nav>
-    <a class="btn btn--gold btn--sm hdr__book" href="https://bookings.zenchef.com/results?rid=381308" target="_blank" rel="noopener" data-book>Réserver</a>
-    <div class="lang" data-lang>
+  <div class="hdr__in container" data-ile>
+    <div class="hdr__barre">
+      <a class="hdr__brand" href="#top" aria-label="Spice Village, retour à l’accueil">
+        <img src="assets/img/logo-monogram.webp" width="452" height="493" alt="">
+        <img class="hdr__word" src="assets/img/logo-wordmark.webp" width="1044" height="405" alt="Spice Village">
+      </a>
+      <nav class="hdr__nav" aria-label="Navigation principale">
+        <a href="#buffet" data-nav>Le buffet</a>
+        <a href="#menu" data-nav>Formules</a>
+        <a href="#galerie" data-nav>Galerie</a>
+        <a href="#infos" data-nav>Horaires</a>
+        <a href="#acces" data-nav>Accès</a>
+      </nav>
+      <button class="ile__etat" type="button" aria-expanded="false" aria-controls="ile-volet" data-ile-bouton>
+        <i class="pill__dot" aria-hidden="true"></i><span class="ile__texte" data-ile-texte>Buffet à volonté</span><span class="sr-only">, la journée au Village</span><i class="ile__signe" aria-hidden="true"></i>
+      </button>
+      <a class="btn btn--gold btn--sm hdr__book" href="https://bookings.zenchef.com/results?rid=381308" target="_blank" rel="noopener" data-book>Réserver</a>
+      <div class="lang" data-lang>
       <button class="lang__btn" type="button" aria-expanded="false" aria-controls="lang-list" aria-label="Langue : français">FR <svg width="14" height="14" aria-hidden="true"><use href="#i-chev"/></svg></button>
       <ul class="lang__list" id="lang-list" hidden>
         <li><a href="https://www.spicevillage.fr/en/" lang="en" hreflang="en">English</a></li>
@@ -129,25 +138,41 @@
         <li><a href="https://www.spicevillage.fr/el/" lang="el" hreflang="el">Ελληνικά</a></li>
       </ul>
     </div>
-    <button class="hdr__burger" type="button" aria-expanded="false" aria-controls="sheet" data-burger><span class="sr-only">Ouvrir le menu</span><svg aria-hidden="true"><use href="#i-menu"/></svg></button>
+    </div>
+    <div class="cadran" data-cadran aria-hidden="true"></div>
+    <!-- On phones, the sections sit under the name once the opening is behind you -->
+    <nav class="onglets" aria-label="Les rubriques" data-onglets><a href="#buffet" data-nav>Buffet</a><a href="#moments" data-nav>Le Village</a><a href="#menu" data-nav>Formules</a><a href="#galerie" data-nav>Galerie</a><a href="#infos" data-nav>Horaires</a><a href="#acces" data-nav>Accès</a></nav>
+    <div class="ile__volet" id="ile-volet" data-ile-volet inert>
+      <div class="ile__dedans"><div class="ile__grille">
+        <nav class="plan" aria-label="Aller à">
+          <a href="#buffet" data-nav style="--i:0"><b>Le buffet</b><span>Six escales, à volonté</span></a>
+          <a href="#moments" data-nav style="--i:1"><b>Le Village</b><span>Les tablées, le bar</span></a>
+          <a href="#menu" data-nav style="--i:2"><b>Les formules</b><span>Midi, soir, enfants</span></a>
+          <a href="#galerie" data-nav style="--i:3"><b>Galerie</b><span>Le soir, la salle</span></a>
+          <a href="#infos" data-nav style="--i:4"><b>Horaires</b><span>Du mardi au dimanche</span></a>
+          <a href="#acces" data-nav style="--i:5"><b>Accès</b><span>Cabriès, itinéraire, téléphone</span></a>
+        </nav>
+        <div class="ile__jour">
+          <dl class="fiche">
+            <div><dt data-fiche-jour>Aujourd’hui</dt><dd data-fiche-etat>Du mardi au dimanche</dd></div>
+            <div>
+              <dt><span class="choix" role="group" aria-label="Choisir le service" data-choix><button type="button" aria-pressed="true" data-fiche-svc="0">Midi</button><button type="button" aria-pressed="false" data-fiche-svc="1">Soir</button></span></dt>
+              <dd><b data-fiche-prix>18,90&nbsp;€</b><small>par adulte · <span data-fiche-heures>12h&nbsp;–&nbsp;14h30</span></small></dd>
+            </div>
+            <div><dt>Enfants<small>de 3 à 9 ans</small></dt><dd><b>12,90&nbsp;€</b><small>gratuit avant 3 ans</small></dd></div>
+          </dl>
+          <div class="ile__actions">
+            <a class="btn btn--gold" href="https://bookings.zenchef.com/results?rid=381308" target="_blank" rel="noopener" data-book>Réserver une table</a>
+            <a class="btn btn--light" href="tel:+33744229136"><svg aria-hidden="true"><use href="#i-phone"/></svg>Appeler</a>
+            <a class="btn btn--light" href="https://www.google.com/maps/dir/?api=1&amp;destination=Spice+Village+Rue+Albert+Manoukian++13480+Cabri%C3%A8s+fr" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-pin"/></svg>Itinéraire</a>
+          </div>
+          <p class="ile__langues"><span>Langue</span><a href="https://www.spicevillage.fr/en/" lang="en" hreflang="en">English</a><a href="https://www.spicevillage.fr/es/" lang="es" hreflang="es">Español</a><a href="https://www.spicevillage.fr/it/" lang="it" hreflang="it">Italiano</a><a href="https://www.spicevillage.fr/de/" lang="de" hreflang="de">Deutsch</a><a href="https://www.spicevillage.fr/pt/" lang="pt" hreflang="pt">Português</a><a href="https://www.spicevillage.fr/ru/" lang="ru" hreflang="ru">Русский</a><a href="https://www.spicevillage.fr/cs/" lang="cs" hreflang="cs">Čeština</a><a href="https://www.spicevillage.fr/ja/" lang="ja" hreflang="ja">日本語</a><a href="https://www.spicevillage.fr/zh/" lang="zh" hreflang="zh">中文</a><a href="https://www.spicevillage.fr/nl/" lang="nl" hreflang="nl">Nederlands</a><a href="https://www.spicevillage.fr/el/" lang="el" hreflang="el">Ελληνικά</a></p>
+        </div>
+        </div>
+      </div>
+    </div>
   </div>
 </header>
-
-<!-- Mobile sheet -->
-<div class="sheet" id="sheet" data-sheet hidden>
-  <nav class="sheet__nav" aria-label="Menu mobile">
-    <a href="#buffet">Le buffet</a>
-    <a href="#menu">Menu &amp; formules</a>
-    <a href="#moments">Le Village, c’est vous</a>
-    <a href="#galerie">Galerie</a>
-    <a href="#infos">Infos &amp; horaires</a>
-    <a href="#acces">Accès/Contact</a>
-  </nav>
-  <div class="sheet__foot">
-    <a class="btn btn--gold" href="https://bookings.zenchef.com/results?rid=381308" target="_blank" rel="noopener" data-book>Réserver une table</a>
-    <a class="btn btn--light" href="tel:+33744229136"><svg aria-hidden="true"><use href="#i-phone"/></svg>07 44 22 91 36</a>
-  </div>
-</div>
 
 <main id="main">
 
@@ -220,11 +245,12 @@
   </div>
 </section>
 
-<!-- Cuisines marquee -->
+<!-- Le ruban, as on the Kashmir Village site: a gold band that passes slowly, Spice Village plates for punctuation.
+     It stops under the pointer, and the plates turn. -->
 <div class="marquee" aria-hidden="true">
   <div class="marquee__track">
-    <span>Indienne</span><i></i><span>Pakistanaise</span><i></i><span>Libanaise</span><i></i><span>Orientale</span><i></i><span>Grillades</span><i></i><span>Naan</span><i></i><span>Sushi</span><i></i><span>Fait maison</span><i></i><span>Produits frais</span><i></i>
-    <span>Indienne</span><i></i><span>Pakistanaise</span><i></i><span>Libanaise</span><i></i><span>Orientale</span><i></i><span>Grillades</span><i></i><span>Naan</span><i></i><span>Sushi</span><i></i><span>Fait maison</span><i></i><span>Produits frais</span><i></i>
+    <span>Indienne</span><i class="marquee__plat"><img src="assets/img/rond-curry.webp" width="120" height="120" alt="" loading="lazy" decoding="async"></i><span>Pakistanaise</span><i class="marquee__plat"><img src="assets/img/rond-grill.webp" width="120" height="120" alt="" loading="lazy" decoding="async"></i><span>Libanaise</span><i class="marquee__plat"><img src="assets/img/rond-cocktail.webp" width="120" height="120" alt="" loading="lazy" decoding="async"></i><span>Orientale</span><i class="marquee__plat"><img src="assets/img/rond-tikka.webp" width="120" height="120" alt="" loading="lazy" decoding="async"></i><span>Grillades</span><i class="marquee__plat"><img src="assets/img/rond-assiette.webp" width="120" height="120" alt="" loading="lazy" decoding="async"></i><span>Naan</span><i class="marquee__plat"><img src="assets/img/rond-naan.webp" width="120" height="120" alt="" loading="lazy" decoding="async"></i><span>Sushi</span><i class="marquee__plat"><img src="assets/img/rond-sushi.webp" width="120" height="120" alt="" loading="lazy" decoding="async"></i><span>Fait maison</span><i class="marquee__plat"><img src="assets/img/rond-four.webp" width="120" height="120" alt="" loading="lazy" decoding="async"></i><span>Produits frais</span><i class="marquee__plat"><img src="assets/img/rond-dessert.webp" width="120" height="120" alt="" loading="lazy" decoding="async"></i>
+    <span>Indienne</span><i class="marquee__plat"><img src="assets/img/rond-curry.webp" width="120" height="120" alt="" loading="lazy" decoding="async"></i><span>Pakistanaise</span><i class="marquee__plat"><img src="assets/img/rond-grill.webp" width="120" height="120" alt="" loading="lazy" decoding="async"></i><span>Libanaise</span><i class="marquee__plat"><img src="assets/img/rond-cocktail.webp" width="120" height="120" alt="" loading="lazy" decoding="async"></i><span>Orientale</span><i class="marquee__plat"><img src="assets/img/rond-tikka.webp" width="120" height="120" alt="" loading="lazy" decoding="async"></i><span>Grillades</span><i class="marquee__plat"><img src="assets/img/rond-assiette.webp" width="120" height="120" alt="" loading="lazy" decoding="async"></i><span>Naan</span><i class="marquee__plat"><img src="assets/img/rond-naan.webp" width="120" height="120" alt="" loading="lazy" decoding="async"></i><span>Sushi</span><i class="marquee__plat"><img src="assets/img/rond-sushi.webp" width="120" height="120" alt="" loading="lazy" decoding="async"></i><span>Fait maison</span><i class="marquee__plat"><img src="assets/img/rond-four.webp" width="120" height="120" alt="" loading="lazy" decoding="async"></i><span>Produits frais</span><i class="marquee__plat"><img src="assets/img/rond-dessert.webp" width="120" height="120" alt="" loading="lazy" decoding="async"></i>
   </div>
 </div>
 
@@ -246,74 +272,91 @@
 </section>
 
 <!-- ============ LE BUFFET (new) ============ -->
-<section class="buffet surface-green grain" id="buffet" aria-labelledby="buffet-title" data-pin>
-  <div class="buffet__sticky">
-    <div class="container buffet__head">
-      <header class="shead" data-reveal>
-        <p class="t-eyebrow shead__eyebrow">Le buffet</p>
-        <h2 class="t-h2" id="buffet-title">Un tour du monde, <span class="t-accent gold">à volonté</span></h2>
-        <p class="t-lead shead__lead">Six escales, autant d’allers-retours que vous voulez. Le buffet change au fil des jours&nbsp;: voici ce qui vous attend.</p>
-      </header>
-      <div class="buffet__meter" aria-hidden="true"><span class="buffet__count"><b data-pin-index>01</b> / 06</span><span class="buffet__bar"><i data-pin-bar></i></span></div>
-    </div>
-    <div class="buffet__viewport" data-pin-viewport tabindex="0" aria-label="Les six escales du buffet, faites défiler">
-      <ol class="buffet__track" data-pin-track role="list">
-        <li class="station station--type">
-          <div class="station__media station__media--tile pattern-tile-gold"><span class="t-accent">Entrées<br>froides &amp; chaudes</span></div>
-          <div class="station__body">
-            <span class="station__num" aria-hidden="true">01</span>
-            <h3 class="t-h3">Les entrées</h3>
-            <p>Salades fraîches, mezze d’inspiration libanaise et orientale, bouchées chaudes&nbsp;: de quoi ouvrir l’appétit sans se presser.</p>
-            <ul class="tags" role="list"><li>Froides</li><li>Chaudes</li><li>Libanaises</li></ul>
-          </div>
-        </li>
-        <li class="station">
-          <figure class="station__media frame grade"><img src="assets/img/grill-brochettes-sm.webp" width="800" height="1057" loading="lazy" decoding="async" alt="Brochettes de viande hachée et de poulet mariné qui grillent sur la grille."></figure>
-          <div class="station__body">
-            <span class="station__num" aria-hidden="true">02</span>
-            <h3 class="t-h3">Les grillades</h3>
-            <p>Brochettes marinées, kebabs et poulet tikka saisis sur le grill, servis fumants tout au long du service.</p>
-            <ul class="tags" role="list"><li>Grill</li><li>Tikka</li><li>Kebab</li></ul>
-          </div>
-        </li>
-        <li class="station">
-          <figure class="station__media frame grade"><img src="assets/img/butter-chicken-sm.webp" width="800" height="1235" loading="lazy" decoding="async" alt="Poulet en sauce crémeuse à la tomate et aux épices."></figure>
-          <div class="station__body">
-            <span class="station__num" aria-hidden="true">03</span>
-            <h3 class="t-h3">Les plats chauds</h3>
-            <p>Currys, sauces mijotées et recettes de tradition indienne et pakistanaise, à saucer avec un naan tout chaud.</p>
-            <ul class="tags" role="list"><li>Indien</li><li>Pakistanais</li><li>Mijoté</li></ul>
-          </div>
-        </li>
-        <li class="station">
-          <figure class="station__media frame grade"><img src="assets/img/naan-tandoor-sm.webp" width="800" height="968" loading="lazy" decoding="async" alt="Un cuisinier sort du four un naan doré, tenu par deux crochets."><div class="corners"></div></figure>
-          <div class="station__body">
-            <span class="station__num" aria-hidden="true">04</span>
-            <h3 class="t-h3">Le naan</h3>
-            <p>Le pain indien, sorti du four, à déchirer à pleines mains et à tremper dans toutes les sauces.</p>
-            <ul class="tags" role="list"><li>Pain indien</li><li>Fait maison</li></ul>
-          </div>
-        </li>
-        <li class="station">
-          <figure class="station__media frame grade"><img src="assets/img/sushi-avocat-sm.webp" width="800" height="1062" loading="lazy" decoding="async" alt="Makis à l’avocat nappés de sauce et parsemés de sésame noir et blanc."></figure>
-          <div class="station__body">
-            <span class="station__num" aria-hidden="true">05</span>
-            <h3 class="t-h3">Sushi &amp; makis</h3>
-            <p>Une escale japonaise&nbsp;: makis, california et rouleaux à l’avocat, pour varier les plaisirs entre deux currys.</p>
-            <ul class="tags" role="list"><li>Japonais</li><li>Frais</li></ul>
-          </div>
-        </li>
-        <li class="station">
-          <figure class="station__media frame grade"><img src="assets/img/desserts-fruits-sm.webp" width="800" height="1050" loading="lazy" decoding="async" alt="Tartelettes au chocolat, tarte aux poires, ananas et pastèque."></figure>
-          <div class="station__body">
-            <span class="station__num" aria-hidden="true">06</span>
-            <h3 class="t-h3">Les desserts</h3>
-            <p>Tartelettes, pâtisseries et fruits frais&nbsp;: il reste toujours une petite place pour finir en douceur.</p>
-            <ul class="tags" role="list"><li>Pâtisseries</li><li>Fruits frais</li></ul>
-          </div>
-        </li>
-      </ol>
-    </div>
+<section class="buffet surface-green grain" id="buffet" aria-labelledby="buffet-title">
+  <!-- La table tournante, as on the Kashmir Village site: one plate per stop of the buffet.
+       Drag it, click a plate, use the arrows or the keyboard. Without script, the six stops are listed. -->
+  <div class="container buffet__head">
+    <header class="shead" data-reveal>
+      <p class="t-eyebrow shead__eyebrow">Le buffet</p>
+      <h2 class="t-h2" id="buffet-title">Un tour du monde, <span class="t-accent gold">à volonté</span></h2>
+      <p class="t-lead shead__lead">Six escales, autant d’allers-retours que vous voulez. Le buffet change au fil des jours&nbsp;: faites tourner la table pour voir ce qui vous attend.</p>
+    </header>
+  </div>
+  <div class="container escales__onglets" role="tablist" aria-label="Les six escales du buffet" data-escales-onglets></div>
+  <div class="plateau" data-plateau>
+    <div class="plateau__cercle" aria-hidden="true"></div>
+    <div class="plateau__assiettes" data-assiettes></div>
+    <span class="plateau__tag" data-plateau-tag aria-hidden="true"></span>
+    <button class="plateau__fleche plateau__fleche--g" type="button" data-tourner="-1" aria-label="Escale précédente"><svg aria-hidden="true"><use href="#i-prev"/></svg></button>
+    <button class="plateau__fleche plateau__fleche--d" type="button" data-tourner="1" aria-label="Escale suivante"><svg aria-hidden="true"><use href="#i-next"/></svg></button>
+  </div>
+  <div class="container escales" data-escales>
+      <article class="escale" id="escale-entrees" data-onglet="Les entrées" data-tag="Pour commencer" data-mot="Entrées" data-sous="froides &amp; chaudes">
+        <div class="escale__tete">
+          <p class="escale__rang">01 / 06</p>
+          <h3 class="escale__titre">Les entrées</h3>
+          <p class="escale__phrase">Salades fraîches, mezze d’inspiration libanaise et orientale, bouchées chaudes&nbsp;: de quoi ouvrir l’appétit sans se presser.</p>
+        </div>
+        <div class="escale__carte">
+          <ul class="plats" role="list"><li><span>Salades fraîches</span><i></i><em>à volonté</em></li><li><span>Mezze libanais et orientaux</span><i></i><em>à volonté</em></li><li><span>Bouchées chaudes</span><i></i><em>à volonté</em></li></ul>
+          <p class="escale__compris">Compris dans le prix du buffet.</p>
+        </div>
+      </article>
+      <article class="escale" id="escale-grillades" data-onglet="Les grillades" data-tag="Sur le grill" data-photo="assets/img/chef-assiette-sm.webp" data-pos="52% 47%" data-zoom="1.32">
+        <div class="escale__tete">
+          <p class="escale__rang">02 / 06</p>
+          <h3 class="escale__titre">Les grillades</h3>
+          <p class="escale__phrase">Brochettes marinées, kebabs et poulet tikka saisis sur le grill, servis fumants tout au long du service.</p>
+        </div>
+        <div class="escale__carte">
+          <ul class="plats" role="list"><li><span>Brochettes marinées</span><i></i><em>à volonté</em></li><li><span>Kebabs</span><i></i><em>à volonté</em></li><li><span>Poulet tikka</span><i></i><em>à volonté</em></li></ul>
+          <p class="escale__compris">Compris dans le prix du buffet.</p>
+        </div>
+      </article>
+      <article class="escale" id="escale-plats" data-onglet="Les plats chauds" data-tag="Mijotés" data-photo="assets/img/butter-chicken-sm.webp" data-pos="50% 52%" data-zoom="1">
+        <div class="escale__tete">
+          <p class="escale__rang">03 / 06</p>
+          <h3 class="escale__titre">Les plats chauds</h3>
+          <p class="escale__phrase">Currys, sauces mijotées et recettes de tradition indienne et pakistanaise, à saucer avec un naan tout chaud.</p>
+        </div>
+        <div class="escale__carte">
+          <ul class="plats" role="list"><li><span>Currys</span><i></i><em>à volonté</em></li><li><span>Sauces mijotées</span><i></i><em>à volonté</em></li><li><span>Recettes indiennes et pakistanaises</span><i></i><em>à volonté</em></li></ul>
+          <p class="escale__compris">Compris dans le prix du buffet.</p>
+        </div>
+      </article>
+      <article class="escale" id="escale-naan" data-onglet="Le naan" data-tag="Sorti du four" data-photo="assets/img/naan-assiette-sm.webp" data-pos="60% 52%" data-zoom="1.08">
+        <div class="escale__tete">
+          <p class="escale__rang">04 / 06</p>
+          <h3 class="escale__titre">Le naan</h3>
+          <p class="escale__phrase">Le pain indien, sorti du four, à déchirer à pleines mains et à tremper dans toutes les sauces.</p>
+        </div>
+        <div class="escale__carte">
+          <ul class="plats" role="list"><li><span>Le naan</span><i></i><em>sorti du four</em></li><li><span>À déchirer</span><i></i><em>à pleines mains</em></li><li><span>À tremper</span><i></i><em>dans toutes les sauces</em></li></ul>
+          <p class="escale__compris">Compris dans le prix du buffet.</p>
+        </div>
+      </article>
+      <article class="escale" id="escale-sushi" data-onglet="Sushi &amp; makis" data-tag="Escale japonaise" data-photo="assets/img/sushi-assiette-sm.webp" data-pos="52% 42%" data-zoom="1.3">
+        <div class="escale__tete">
+          <p class="escale__rang">05 / 06</p>
+          <h3 class="escale__titre">Sushi &amp; makis</h3>
+          <p class="escale__phrase">Une escale japonaise&nbsp;: makis, california et rouleaux à l’avocat, pour varier les plaisirs entre deux currys.</p>
+        </div>
+        <div class="escale__carte">
+          <ul class="plats" role="list"><li><span>Makis</span><i></i><em>à volonté</em></li><li><span>California</span><i></i><em>à volonté</em></li><li><span>Rouleaux à l’avocat</span><i></i><em>à volonté</em></li></ul>
+          <p class="escale__compris">Compris dans le prix du buffet.</p>
+        </div>
+      </article>
+      <article class="escale" id="escale-desserts" data-onglet="Les desserts" data-tag="Fruits frais" data-photo="assets/img/desserts-fruits-sm.webp" data-pos="52% 52%" data-zoom="1.1">
+        <div class="escale__tete">
+          <p class="escale__rang">06 / 06</p>
+          <h3 class="escale__titre">Les desserts</h3>
+          <p class="escale__phrase">Tartelettes, pâtisseries et fruits frais&nbsp;: il reste toujours une petite place pour finir en douceur.</p>
+        </div>
+        <div class="escale__carte">
+          <ul class="plats" role="list"><li><span>Tartelettes</span><i></i><em>à volonté</em></li><li><span>Pâtisseries</span><i></i><em>à volonté</em></li><li><span>Fruits frais</span><i></i><em>à volonté</em></li></ul>
+          <p class="escale__compris">Compris dans le prix du buffet.</p>
+        </div>
+      </article>
   </div>
 </section>
 
@@ -326,33 +369,44 @@
       <p class="t-lead shead__lead">Des tablées qui rient fort, des assiettes qu’on se passe, des verres qui trinquent. Identifiez-nous&nbsp;: <a href="https://www.instagram.com/spicevillage13480/" target="_blank" rel="noopener">@spicevillage13480</a>.</p>
     </header>
     <div class="ads">
-      <article class="ad ad--7 grade" data-reveal>
+      <article class="ad ad--7 grade" data-banniere>
         <img src="assets/img/amies-partage.webp" srcset="assets/img/amies-partage-sm.webp 800w, assets/img/amies-partage.webp 1420w" sizes="(max-width: 900px) 100vw, 720px" width="1420" height="1056" loading="lazy" decoding="async" alt="Deux amies sur une banquette verte : l’une fait goûter une bouchée à l’autre, sous des fleurs suspendues." style="object-position: 40% center">
         <div class="ad__brand" aria-hidden="true"><img src="assets/img/logo-monogram.webp" alt=""><img src="assets/img/logo-wordmark.webp" alt=""></div>
         <div class="ad__badge"><a class="handle" href="https://www.instagram.com/spicevillage13480/" target="_blank" rel="noopener">@spicevillage13480</a></div>
         <div class="ad__copy"><span class="t-eyebrow">Entre amies</span><h3>Ici, tout se partage.</h3><span class="t-accent">même la dernière bouchée.</span></div>
         <div class="corners"></div>
+        <i class="banniere__fil" aria-hidden="true"></i>
       </article>
-      <article class="ad ad--5 grade" data-reveal>
+      <article class="ad ad--5 grade banniere--droite" data-banniere>
         <img src="assets/img/cocktails-trinque-sm.webp" width="800" height="1064" loading="lazy" decoding="async" alt="Deux mains trinquent avec un mojito à la fraise et un cocktail à la mangue." style="object-position: center 35%">
         <div class="ad__brand" aria-hidden="true"><img src="assets/img/logo-monogram.webp" alt=""><img src="assets/img/logo-wordmark.webp" alt=""></div>
         <div class="ad__badge" aria-hidden="true"><div class="stamp"><svg class="stamp__ring" viewBox="0 0 148 148"><text><textPath href="#circ" textLength="362" lengthAdjust="spacing">Trinquez au Village · Spice Village ·</textPath></text></svg><img src="assets/img/logo-monogram.webp" alt=""></div></div>
         <div class="ad__copy"><span class="t-eyebrow">Le bar du Village</span><h3>Santé&nbsp;!</h3><span class="t-accent">à vos retrouvailles.</span></div>
         <div class="corners"></div>
+        <i class="banniere__fil" aria-hidden="true"></i>
       </article>
-      <article class="ad ad--5 grade" data-reveal>
+      <article class="ad ad--5 grade" data-banniere>
         <img src="assets/img/naan-tandoor-sm.webp" width="800" height="968" loading="lazy" decoding="async" alt="Un cuisinier présente un naan tout juste sorti du four." style="object-position: 60% center">
         <div class="ad__brand" aria-hidden="true"><img src="assets/img/logo-monogram.webp" alt=""><img src="assets/img/logo-wordmark.webp" alt=""></div>
         <div class="ad__copy"><span class="t-eyebrow">Fait maison</span><h3>Chaud devant,</h3><span class="t-accent">le naan sort du four.</span></div>
         <div class="corners"></div>
+        <i class="banniere__fil" aria-hidden="true"></i>
       </article>
-      <article class="ad ad--7 grade" data-reveal>
+      <article class="ad ad--7 grade banniere--droite" data-banniere>
         <img src="assets/img/brochette-erable.webp" srcset="assets/img/brochette-erable-sm.webp 800w, assets/img/brochette-erable.webp 1220w" sizes="(max-width: 900px) 100vw, 720px" width="1220" height="1602" loading="lazy" decoding="async" alt="Une main tient une brochette de poulet tikka sous des feuilles d’érable rouges." style="object-position: center 40%">
         <div class="ad__brand" aria-hidden="true"><img src="assets/img/logo-monogram.webp" alt=""><img src="assets/img/logo-wordmark.webp" alt=""></div>
         <div class="ad__copy"><span class="t-eyebrow">Buffet à volonté</span><h3>À volonté. Vraiment.</h3><span class="t-accent">resservez-vous autant que vous voulez.</span></div>
         <div class="corners"></div>
+        <i class="banniere__fil" aria-hidden="true"></i>
       </article>
     </div>
+    <!-- Les repères, as on the Kashmir Village site: four facts, the numbers count up when they come into view -->
+    <ul class="reperes" role="list" aria-label="Spice Village en quatre repères">
+      <li><span class="reperes__titre">À volonté</span><b><span data-compter>6</span>&nbsp;escales</b><span class="reperes__note">Des entrées aux desserts</span></li>
+      <li><span class="reperes__titre">Les cuisines</span><b><span data-compter>4</span>&nbsp;cuisines</b><span class="reperes__note">Indienne, pakistanaise, libanaise, orientale</span></li>
+      <li><span class="reperes__titre">Ouvert</span><b><span data-compter>6</span>&nbsp;jours sur&nbsp;7</b><span class="reperes__note">Du mardi au dimanche, midi et soir</span></li>
+      <li><a href="#menu"><span class="reperes__titre">Le midi, dès</span><b><span data-compter>18</span>,90&nbsp;€</b><span class="reperes__note">par adulte, en semaine · les formules&nbsp;<span class="fleche" aria-hidden="true">→</span></span></a></li>
+    </ul>
   </div>
 </section>
 
@@ -437,7 +491,7 @@
 
 <!-- ============ LE SOIR + GALERIE (new) ============ -->
 <section class="night surface-night" id="galerie" aria-labelledby="night-title">
-  <div class="spot" data-spot>
+  <div class="spot" data-spot data-banniere>
     <img class="spot__img" src="assets/img/elephant-neon.webp" width="1220" height="664" loading="lazy" decoding="async" alt="Dans la pénombre, l’éléphant sculpté de l’entrée tient l’enseigne lumineuse Spice Village.">
     <div class="spot__veil" aria-hidden="true"></div>
     <div class="spot__copy container">
@@ -445,6 +499,7 @@
       <h2 class="t-h1" id="night-title">Le Village s’illumine</h2>
       <p class="t-lead">Du mardi au dimanche, dès 19h00 en semaine et 18h30 le week-end, jusqu’à 23h00 le samedi.</p>
     </div>
+    <i class="banniere__fil" aria-hidden="true"></i>
   </div>
 
   <div class="container gallery-wrap">
@@ -466,6 +521,8 @@
       <li class="g"><button type="button" class="frame grade" data-full="assets/img/buffet-sushi.webp"><img src="assets/img/buffet-sushi-sm.webp" width="800" height="970" loading="lazy" decoding="async" alt="Plateaux de makis et de california au buffet." style="object-position: center 70%"></button></li>
       <li class="g"><button type="button" class="frame grade" data-full="assets/img/grill-brochettes.webp"><img src="assets/img/grill-brochettes-sm.webp" width="800" height="1057" loading="lazy" decoding="async" alt="Brochettes sur le grill, la fumée s’élève."></button></li>
     </ul>
+    <!-- La devise, as on the Kashmir Village site: the words light up one after the other as you scroll -->
+    <p class="devise" data-devise><a href="#village">Entrez.</a> <a href="#buffet">Composez.</a> <a href="#menu">Resservez-vous.</a> <a href="#moments">Trinquez.</a> <a href="#acces">Revenez.</a></p>
   </div>
 </section>
 
@@ -546,6 +603,7 @@
         <a class="access__line" href="https://www.google.com/maps/dir/?api=1&amp;destination=Spice+Village+Rue+Albert+Manoukian++13480+Cabri%C3%A8s+fr" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-pin"/></svg><span>Rue Albert Manoukian<br>13480 Cabriès</span></a>
         <a class="access__line" href="tel:+33744229136"><svg aria-hidden="true"><use href="#i-phone"/></svg><span>07 44 22 91 36</span></a>
       </address>
+      <button class="access__copier" type="button" data-copier="Spice Village, Rue Albert Manoukian, 13480 Cabriès"><svg aria-hidden="true"><use href="#i-doc"/></svg>Copier l’adresse</button>
       <div class="access__ctas">
         <a class="btn btn--gold" href="https://www.google.com/maps/dir/?api=1&amp;destination=Spice+Village+Rue+Albert+Manoukian++13480+Cabri%C3%A8s+fr" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-pin"/></svg>Itinéraire</a>
         <a class="btn btn--light" href="tel:+33744229136"><svg aria-hidden="true"><use href="#i-phone"/></svg>Appeler</a>
@@ -581,6 +639,14 @@
     </div>
   </div>
 </section>
+
+<!-- Revenez. As on the Kashmir Village site: the word fills the width, its full stop is a Spice Village plate.
+     It books a table. -->
+<div class="revenez surface-cream">
+  <div class="container">
+    <p class="verbe" data-verbe><a href="https://bookings.zenchef.com/results?rid=381308" target="_blank" rel="noopener" data-book aria-label="Revenez. Réserver une table" title="Réserver une table"><span class="verbe__mot">Revenez<i class="point" aria-hidden="true"></i></span></a></p>
+  </div>
+</div>
 
 </main>
 
@@ -676,6 +742,11 @@
 <a class="fab" href="https://bookings.zenchef.com/results?rid=381308" target="_blank" rel="noopener" data-book data-fab>
   <img src="assets/img/logo-monogram.webp" alt="" width="452" height="493"><span>Réserver une table</span>
 </a>
+<!-- Phones: the booking bar, as on the Kashmir Village site. Call, book, and the price of the next service. -->
+<div class="barre" data-barre>
+  <a class="barre__tel" href="tel:+33744229136" aria-label="Appeler Spice Village"><svg aria-hidden="true"><use href="#i-phone"/></svg></a>
+  <a class="barre__btn" href="https://bookings.zenchef.com/results?rid=381308" target="_blank" rel="noopener" data-book>Réserver une table <span class="barre__prix"><b data-prix-now>18,90&nbsp;€</b><span class="sr-only"> par adulte</span></span></a>
+</div>
 
 <script src="assets/js/site.js" defer></script>
 </body>
