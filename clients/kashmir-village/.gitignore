@@ -1,0 +1,4 @@
+# Photos telles que reçues (captures d'écran de téléphone comprises) : elles restent hors du dépôt.
+# Seules les versions nettoyées et recadrées pour la page sont versionnées, dans site/img/.
+sources/
+__pycache__/

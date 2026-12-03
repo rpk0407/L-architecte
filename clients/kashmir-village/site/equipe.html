@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="fr" data-service="midi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Le Passe — l’écran de l’équipe · Kashmir Village (aperçu)</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0B0E0C">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/equipe.css">
+</head>
+<body class="equipe">
+
+<header class="eq-tete">
+  <a class="eq-nom" href="index.html" aria-label="Retour au site Kashmir Village"><span class="logo" aria-hidden="true"></span></a>
+  <div class="eq-titre">
+    <p class="surtitre">Aperçu · l’écran de l’équipe</p>
+    <h1>Le Passe</h1>
+  </div>
+  <nav class="eq-onglets" role="tablist" aria-label="Les écrans">
+    <button type="button" role="tab" data-onglet="service" aria-selected="true">Le service</button>
+    <button type="button" role="tab" data-onglet="tarifs" aria-selected="false">Les tarifs</button>
+    <button type="button" role="tab" data-onglet="messages" aria-selected="false">Les messages</button>
+  </nav>
+</header>
+
+<main class="eq-corps">
+
+  <!-- ═════════ Le service : qui arrive, quand, combien ═════════ -->
+  <section data-vue="service" aria-label="Le service">
+    <div class="eq-barre">
+      <div class="eq-date">
+        <button class="rond" type="button" data-jour="-1" aria-label="Jour précédent">←</button>
+        <p><b data-date>—</b><span data-tarif>—</span></p>
+        <button class="rond" type="button" data-jour="1" aria-label="Jour suivant">→</button>
+      </div>
+      <span class="choix" role="group" aria-label="Choisir le service">
+        <button type="button" data-service-btn="midi" aria-pressed="true">Midi</button><button type="button" data-service-btn="soir" aria-pressed="false">Soir</button>
+      </span>
+      <button class="btn btn--plein" type="button" data-ajouter>+ Ajouter une table</button>
+    </div>
+
+    <ul class="eq-chiffres" data-chiffres></ul>
+
+    <form class="eq-ajout" data-ajout hidden>
+      <h2>Une table de plus</h2>
+      <label><span>Nom</span><input name="nom" required autocomplete="off"></label>
+      <label><span>Téléphone</span><input name="tel" type="tel" inputmode="tel" autocomplete="off"></label>
+      <label><span>Heure</span><select name="heure" data-heures></select></label>
+      <label><span>Adultes</span><input name="adultes" type="number" min="1" max="60" value="2" required></label>
+      <label><span>Enfants</span><input name="enfants" type="number" min="0" max="40" value="0"></label>
+      <label><span>Venue par</span><select name="source"><option value="téléphone">Téléphone</option><option value="sur place">Sur place, sans réserver</option></select></label>
+      <div class="eq-ajout__fin"><button class="btn btn--plein" type="submit">Noter la table</button><button class="btn btn--sombre-filet" type="button" data-annuler>Annuler</button></div>
+    </form>
+
+    <div class="eq-bloc">
+      <div class="eq-bloc__tete">
+        <h2>Les arrivées, quart d’heure par quart d’heure</h2>
+        <button class="btn btn--sombre-filet" type="button" data-fermer-service aria-pressed="false">Fermer tout le service en ligne</button>
+      </div>
+      <p class="eq-aide">Touchez un créneau pour le fermer aux réservations en ligne, ou le rouvrir. Le site le prend en compte tout de suite.</p>
+      <div class="eq-creneaux" data-creneaux></div>
+    </div>
+
+    <div class="eq-bloc">
+      <div class="eq-bloc__tete"><h2>Les tables attendues</h2><p class="eq-aide" data-compte-liste></p></div>
+      <ol class="eq-liste" data-liste></ol>
+    </div>
+  </section>
+
+  <!-- ═════════ Les tarifs : le patron les règle, le site suit ═════════ -->
+  <section data-vue="tarifs" aria-label="Les tarifs" hidden>
+    <form class="eq-tarifs" data-tarifs>
+      <div class="eq-bloc">
+        <div class="eq-bloc__tete"><h2>Les prix par adulte</h2></div>
+        <table class="eq-grille">
+          <thead><tr><td></td><th>En semaine</th><th>Week-end, fériés, vacances</th></tr></thead>
+          <tbody>
+            <tr><th>Midi</th><td><input name="semaine.midi" type="number" step="0.1" min="0" inputmode="decimal" aria-label="Semaine, midi"> €</td><td><input name="weekend.midi" type="number" step="0.1" min="0" inputmode="decimal" aria-label="Week-end, midi"> €</td></tr>
+            <tr><th>Soir</th><td><input name="semaine.soir" type="number" step="0.1" min="0" inputmode="decimal" aria-label="Semaine, soir"> €</td><td><input name="weekend.soir" type="number" step="0.1" min="0" inputmode="decimal" aria-label="Week-end, soir"> €</td></tr>
+          </tbody>
+        </table>
+        <div class="eq-champs">
+          <label><span>Enfant</span><span><input name="enfant" type="number" step="0.1" min="0" inputmode="decimal"> €</span></label>
+          <label><span>Naan supplémentaire <small>le premier est compris</small></span><span><input name="naanSup" type="number" step="0.1" min="0" inputmode="decimal" placeholder="—"> €</span></label>
+        </div>
+      </div>
+
+      <div class="eq-bloc">
+        <div class="eq-bloc__tete"><h2>Quand le tarif week-end s’applique</h2></div>
+        <div class="eq-coches">
+          <label><input type="checkbox" checked disabled> Samedi et dimanche, midi et soir</label>
+          <label><input type="checkbox" name="vendrediSoir"> Le vendredi soir</label>
+          <label><input type="checkbox" name="feries"> Les jours fériés</label>
+          <label><input type="checkbox" name="veilles"> Les veilles de jours fériés, le soir</label>
+        </div>
+        <h3>Les vacances au tarif week-end</h3>
+        <ul class="eq-vacances" data-vacances></ul>
+        <div class="eq-vac-ajout">
+          <label><span>Nom</span><input data-vac="nom" placeholder="Vacances d’hiver"></label>
+          <label><span>Du</span><input data-vac="du" type="date"></label>
+          <label><span>Au</span><input data-vac="au" type="date"></label>
+          <button class="btn btn--sombre-filet" type="button" data-vac-ajouter>Ajouter la période</button>
+        </div>
+      </div>
+
+      <div class="eq-tarifs__fin">
+        <button class="btn btn--plein btn--grand" type="submit">Enregistrer les tarifs</button>
+        <button class="btn btn--sombre-filet" type="button" data-origine>Revenir aux tarifs d’origine</button>
+        <p class="eq-aide" data-tarifs-etat aria-live="polite"></p>
+      </div>
+    </form>
+    <div class="eq-bloc">
+      <div class="eq-bloc__tete"><h2>Ce que le site affichera, les quatorze prochains jours</h2></div>
+      <div class="eq-quinzaine" data-eq-quinzaine></div>
+    </div>
+  </section>
+
+  <!-- ═════════ Les messages : ce que le client reçoit, sans que personne ne décroche ═════════ -->
+  <section data-vue="messages" aria-label="Les messages" hidden>
+    <p class="eq-aide eq-aide--large">Quatre messages partent tout seuls, au bon moment. Ils sont écrits ici avec la prochaine table du carnet. Dans cet aperçu, aucun n’est envoyé.</p>
+    <div class="eq-messages" data-messages></div>
+  </section>
+
+</main>
+
+<p class="eq-note">Aperçu de démonstration. Les réservations, les créneaux fermés et les tarifs restent dans ce navigateur : rien n’est envoyé au restaurant ni aux clients. <button type="button" data-vider>Effacer les données de l’aperçu</button></p>
+
+<script src="js/data.js"></script>
+<script src="js/tarifs.js"></script>
+<script src="js/equipe.js"></script>
+</body>
+</html>
