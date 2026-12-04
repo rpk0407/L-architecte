@@ -145,3 +145,33 @@ collection. One peak (6), a quiet short section before it (5).
   available (no bigger originals); radios flagged under 24 px sit in 44 px labels.
 - No-JS: ruler and calculator hidden, all prices, hours and booking link present.
 - Strip check: CV 0.68 (1440) / 0.64 (360); squeeze before the release on both.
+
+## 7. Rework after the owner's review ("a still website")
+Bar: the previous version (story opening, neon scroll scene, turning buffet, ribbon, curtains, live island,
+rolling digits). Same governing sentence; now felt, not read.
+
+What moves, and what each motion answers:
+- Opening: five photographs relay each other (crossfade + slow drift), brass progress threads, pause button;
+  the price sheet slides over them and they step back (scroll).
+- Le prix suit l'heure: drag the SV medallion along a ruler painted as the sky of the day (keyboard slider too).
+  The price rolls, the window turns from the cherry trees to the lit sign, the matching row of the price table
+  lights, the button becomes "Réserver ce soir / samedi midi", the calculator follows. Monday: closed state.
+- Buffet: the page holds and the six stops pass sideways; photos slide in their frames; the plates on the
+  brass rail turn and mark the stop (click to go). Phone and reduced motion: native swipe.
+- Salle: photos open like a lifted curtain and float at their own depth; cherry petals fall with the scroll.
+- Seuil: the ground turns papier, gold, olive, vert; the entrance floor slides under you.
+- Le soir (peak): the elephant comes from a framed card to full screen, the camera goes into the sign,
+  a neon clock runs to today's opening hour, and at that hour the sign flickers on (first time) then the
+  evening facts rise. A soft neon halo follows the pointer once lit.
+- Island: the price of the service you are reading about (midi in the buffet, soir at the sign, your choice
+  on the ruler/table) rolls; Réserver books that service. A thread shows today's services and now.
+- Votre table: total rolls; ruler and table share one choice.
+
+Brand system: monogram (island, ruler hand, booking loader, footer logo), the striped floor (entrées card,
+threshold, footer), the sign's script (Régalez-vous, Resservez-vous, the clock), cherry blossom (bullets,
+petals), brass (buttons with a sheen, rail, rules), Playfair italic for the second half of titles.
+
+Checks: 4x CPU throttle scroll, median 16.7 ms per frame, no frame > 50 ms (headless Chromium, 360 and 1440);
+CLS 0 to 0.004 after reserving the ticket lines and fixing the pill width; focus 12/12; 320 px no sideways
+scroll; reduced motion: no moving animation, page laid out flat; no-JS: all content, ruler/table hidden.
+Contrast of new pairs: velours/papier 6.8, laiton-d on threshold gold 4.85, neon/vert 9.7.
