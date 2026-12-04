@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Spice Village · visuels Instagram</title>
+<!--
+  Instagram versions of the "Le Village, c'est vous" ads.
+  Open template.html?ad=groupe&fmt=post (1080×1350) or &fmt=story (1080×1920).
+  The export script renders every ad in both formats.
+-->
+<link rel="stylesheet" href="../assets/css/tokens.css">
+<style>
+  html, body { margin: 0; background: #000; }
+  * { box-sizing: border-box; }
+  .canvas { position: relative; width: 1080px; height: 1350px; overflow: hidden; isolation: isolate; color: var(--cream-50); font-family: var(--font-text); }
+  .story .canvas { height: 1920px; }
+
+  /* ---------- Full-bleed: the site's ad template, at Instagram size ---------- */
+  .bleed > .photo { position: absolute; inset: 0; z-index: -3; }
+  .bleed > .photo img { width: 100%; height: 100%; object-fit: cover; }
+  .bleed::after {
+    content: ""; position: absolute; inset: 0; z-index: -1;
+    background:
+      linear-gradient(180deg, rgba(15,34,25,.62) 0%, rgba(15,34,25,0) 22%),
+      linear-gradient(0deg, rgba(15,34,25,.96) 0%, rgba(15,34,25,.7) 30%, rgba(15,34,25,0) 58%);
+  }
+  .grade-layer { position: absolute; inset: 0; z-index: -2; background: linear-gradient(180deg, rgba(196,165,101,.10), rgba(25,51,40,.14)); mix-blend-mode: soft-light; }
+  .frame-line { position: absolute; inset: 30px; border-radius: 48px; border: 2px solid rgba(236,217,174,.5); pointer-events: none; z-index: 3; }
+
+  .brand { position: absolute; left: 84px; top: 84px; display: flex; align-items: center; gap: 20px; z-index: 2; }
+  .brand img:first-child { width: 62px; }
+  .brand img:nth-child(2) { width: 190px; }
+  .badge { position: absolute; right: 84px; top: 80px; z-index: 2; }
+  .story .brand { top: 210px; }
+  .story .badge { top: 200px; }
+
+  .handle { display: inline-block; padding: 18px 26px; border-radius: 999px; background: rgba(15,34,25,.55); border: 1.5px solid rgba(236,217,174,.3); font: 700 22px/1 var(--font-text); letter-spacing: .06em; color: var(--cream-100); }
+  .stamp { width: 200px; }
+  .stamp__ring text { font-size: 10.5px; }
+
+  .copy { position: absolute; left: 84px; right: 84px; bottom: 96px; z-index: 2; }
+  .story .copy { bottom: 330px; }
+  .eyebrow { display: block; margin-bottom: 26px; font: 700 22px/1 var(--font-text); letter-spacing: .3em; text-transform: uppercase; color: var(--gold-300); }
+  .h { margin: 0; font: 400 124px/.98 var(--font-display); text-wrap: balance; }
+  .accent { display: block; margin-top: 18px; font: italic 400 54px/1.15 var(--font-accent); color: var(--gold-300); }
+  .neon { display: block; font: 400 128px/.9 var(--font-neon); transform: rotate(-5deg); transform-origin: left bottom; margin: 0 0 8px -6px; }
+  .cta { display: inline-flex; align-items: center; gap: 16px; margin-top: 44px; padding: 0 40px; height: 84px; border-radius: 999px; background: var(--gold-500); color: var(--green-900); font: 700 22px/1 var(--font-text); letter-spacing: .2em; text-transform: uppercase; box-shadow: 0 24px 50px -24px rgba(0,0,0,.6); }
+  .cta svg { width: 26px; height: 26px; }
+  .foot { position: absolute; left: 84px; right: 84px; bottom: 58px; z-index: 2; display: flex; justify-content: space-between; font: 700 18px/1 var(--font-text); letter-spacing: .26em; text-transform: uppercase; color: var(--cream-200); opacity: .85; }
+  .story .foot { bottom: 250px; }
+
+  /* ---------- Framed: landscape photos, set in a soft frame on green ---------- */
+  .framed { background: var(--green-900); display: flex; flex-direction: column; padding: 84px; }
+  .story .framed { padding: 200px 84px 250px; }
+  .framed::before { content: ""; position: absolute; inset: 0; z-index: -2; background-image: var(--grain); opacity: .08; mix-blend-mode: overlay; }
+  .framed::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 26px; z-index: -1; background: var(--tile-gold) 0 0 / 64px 64px; opacity: .35; }
+  .framed .brand { position: static; justify-content: space-between; }
+  .framed .brand .handle { margin-left: auto; }
+  .framed .picwrap { position: relative; flex: none; margin-top: 56px; }
+  .framed .pic { position: relative; border-radius: 44px; overflow: hidden; isolation: isolate; box-shadow: 0 50px 90px -50px rgba(0,0,0,.8); }
+  .framed .pic img { width: 100%; height: 100%; object-fit: cover; }
+  .framed .pic .grade-layer { z-index: 1; }
+  .framed .pic::after { content: ""; position: absolute; inset: 20px; border-radius: 26px; border: 2px solid rgba(236,217,174,.55); z-index: 2; }
+  .framed .copy { position: static; margin-top: auto; padding-top: 28px; }
+  .post .framed .h { font-size: 112px; }
+  .post .framed .row { margin-top: 32px; }
+  .framed .row { display: flex; align-items: center; justify-content: space-between; gap: 30px; margin-top: 40px; }
+  .framed .row .cta { margin-top: 0; }
+  .framed .row small { font: 700 18px/1.5 var(--font-text); letter-spacing: .24em; text-transform: uppercase; color: var(--cream-200); text-align: right; }
+  .sticker-wrap { position: absolute; z-index: 4; right: -24px; bottom: -70px; }
+  .sticker { width: 230px; }
+  .sticker small { font-size: 15px; }
+  .sticker strong { font-size: 56px; }
+  .sticker em { font-size: 24px; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+  <path id="circ" d="M74 74m-58 0a58 58 0 1 1 116 0a58 58 0 1 1-116 0"/>
+</svg>
+<div id="app"></div>
+<script>
+  const ADS = {
+    groupe: { layout: 'framed', img: 'groupe-table.webp', pos: { post: '60% 30%', story: '62% 30%' },
+      neon: 'On se retrouve', h: 'au Village&nbsp;?', sticker: true },
+    amies: { layout: 'framed', img: 'amies-partage.webp', pos: { post: '40% 50%', story: '42% 50%' },
+      eyebrow: 'Entre amies', h: 'Ici, tout se partage.', accent: 'même la dernière bouchée.' },
+    sante: { layout: 'bleed', img: 'cocktails-trinque.webp', pos: { post: 'center 35%', story: 'center 40%' }, stamp: true,
+      eyebrow: 'Le bar du Village', h: 'Santé&nbsp;!', accent: 'à vos retrouvailles.' },
+    naan: { layout: 'bleed', img: 'naan-tandoor.webp', pos: { post: '60% center', story: '62% center' },
+      eyebrow: 'Fait maison', h: 'Chaud devant,', accent: 'le naan sort du four.' },
+    volonte: { layout: 'bleed', img: 'brochette-erable.webp', pos: { post: 'center 40%', story: 'center 40%' },
+      eyebrow: 'Buffet à volonté', h: 'À volonté. Vraiment.', accent: 'resservez-vous autant que vous voulez.' },
+  };
+  const q = new URLSearchParams(location.search);
+  const ad = ADS[q.get('ad') || 'groupe'];
+  const fmt = q.get('fmt') === 'story' ? 'story' : 'post';
+  document.body.className = fmt;
+  const A = '../assets/img/';
+  const brand = `<div class="brand"><img src="${A}logo-monogram.webp" alt=""><img src="${A}logo-wordmark.webp" alt="">${ad.layout === 'framed' ? '<span class="handle">@spicevillage13480</span>' : ''}</div>`;
+  const copy = `<div class="copy">
+      ${ad.neon ? `<span class="neon t-neon">${ad.neon}</span>` : ''}
+      ${ad.eyebrow ? `<span class="eyebrow">${ad.eyebrow}</span>` : ''}
+      <h1 class="h">${ad.h}</h1>
+      ${ad.accent ? `<span class="accent">${ad.accent}</span>` : ''}
+      ${ad.layout === 'framed'
+        ? `<div class="row"><span class="cta">Réserver une table<svg><use href="#i-arrow"/></svg></span><small>Buffet à volonté<br>Cabriès</small></div>`
+        : `<span class="cta">Réserver une table<svg><use href="#i-arrow"/></svg></span>`}
+    </div>`;
+  const stamp = `<div class="stamp"><svg class="stamp__ring" viewBox="0 0 148 148"><text><textPath href="#circ" textLength="362" lengthAdjust="spacing">Trinquez au Village · Spice Village ·</textPath></text></svg><img src="${A}logo-monogram.webp" alt=""></div>`;
+  let html;
+  if (ad.layout === 'bleed') {
+    html = `<div class="canvas bleed">
+      <div class="photo"><img src="${A}${ad.img}" style="object-position:${ad.pos[fmt]}" alt=""></div>
+      <div class="grade-layer"></div>
+      ${brand}
+      ${ad.stamp ? `<div class="badge">${stamp}</div>` : ''}
+      ${copy}
+      <div class="foot"><span>spicevillage.fr</span><span>Cabriès</span></div>
+      <div class="frame-line"></div>
+    </div>`;
+  } else {
+    const ph = fmt === 'story' ? 900 : 540;
+    html = `<div class="canvas framed">
+      ${brand}
+      <div class="picwrap">
+        <div class="pic" style="height:${ph}px"><img src="${A}${ad.img}" style="object-position:${ad.pos[fmt]}" alt=""><div class="grade-layer"></div></div>
+        ${ad.sticker ? `<div class="sticker-wrap"><span class="sticker"><span class="sticker__in"><small>À volonté</small><em>dès</em><strong>18,90&nbsp;€</strong><small>midi en semaine</small></span></span></div>` : ''}
+      </div>
+      ${copy}
+    </div>`;
+  }
+  document.getElementById('app').innerHTML = html;
+</script>
+</body>
+</html>

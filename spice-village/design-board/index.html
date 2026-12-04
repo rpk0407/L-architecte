@@ -1,0 +1,629 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spice Village — Planche de tendances & système graphique</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../assets/img/favicon-64.png">
+<link rel="stylesheet" href="../assets/css/tokens.css">
+<style>
+  * { box-sizing: border-box; }
+  html { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+  body { margin: 0; background: var(--green-950); color: var(--cream-200); font-family: var(--font-text); }
+  img { display: block; max-width: 100%; }
+  .board { width: 1440px; margin: 0 auto; }
+  .board { padding: 14px 0; }
+  .panel { padding: 96px 82px; position: relative; overflow: hidden; margin: 0 14px; border-radius: var(--radius-xl); }
+  .panel.surface-green, .panel.surface-night { box-shadow: inset 0 1px 0 rgba(236,217,174,.06); }
+  .panel + .panel { margin-top: 14px; }
+  .surface-night.panel { background: var(--green-900); }
+  .surface-paper.panel { background: var(--cream-100); }
+  .p-head { display: grid; grid-template-columns: 220px 1fr; gap: 48px; align-items: end; margin-bottom: 56px; }
+  .p-num { font: 400 7rem/0.8 var(--font-display); color: transparent; -webkit-text-stroke: 1px var(--gold-500); }
+  .surface-cream .p-num, .surface-paper .p-num { -webkit-text-stroke-color: var(--gold-700); }
+  .p-title { margin: 0; font-size: 3.5rem; text-wrap: balance; }
+  .p-title .t-eyebrow { display: block; color: var(--gold-500); margin-bottom: 14px; }
+  .surface-cream .p-title .t-eyebrow, .surface-paper .p-title .t-eyebrow { color: var(--gold-700); }
+  .p-desc { max-width: 640px; margin: 16px 0 0; opacity: .8; }
+  .cap { font: 700 .6875rem/1.4 var(--font-text); letter-spacing: .2em; text-transform: uppercase; color: var(--gold-300); }
+  .surface-cream .cap, .surface-paper .cap { color: var(--gold-700); }
+  .note { font-size: .875rem; line-height: 1.55; opacity: .75; margin: 6px 0 0; }
+
+  /* 00 cover */
+  .cover { min-height: 900px; display: grid; grid-template-columns: 1.15fr .85fr; gap: 64px; align-items: center; padding-top: 72px; padding-bottom: 72px; }
+  .cover__meta { display: flex; gap: 28px; color: var(--gold-300); margin-bottom: 44px; }
+  .cover h1 { margin: 0 0 32px; color: var(--cream-50); }
+  .cover h1 .t-accent { color: var(--gold-300); }
+  .cover p.t-lead { max-width: 560px; margin: 0 0 48px; color: var(--cream-200); }
+  .pillars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .pillar { border: 1px solid rgba(236,217,174,.18); border-radius: var(--radius-md); padding: 22px 20px 24px; background: rgba(255,255,255,.025); }
+  .pillar b { display: block; font: 400 1.5rem/1.1 var(--font-display); color: var(--cream-50); margin: 10px 0 8px; }
+  .pillar p { margin: 0; font-size: .9rem; line-height: 1.55; opacity: .78; }
+  .pillar i { display: block; width: 28px; height: 28px; border-radius: 50%; }
+  .cover__art { position: relative; height: 760px; }
+  .cover__photo { position: absolute; right: 0; top: 96px; width: 430px; height: 640px; box-shadow: var(--shadow-lift); }
+  
+  .cover__logo { position: absolute; left: -40px; bottom: 40px; width: 250px; padding: 34px 32px; background: var(--green-800); border: 1px solid rgba(196,165,101,.35); border-radius: var(--radius-lg); box-shadow: var(--shadow-lift); }
+  .cover__neon { position: absolute; right: 30px; top: -6px; font-size: 4rem; transform: rotate(-6deg); }
+  .cover__tile { position: absolute; left: 0; right: 0; bottom: 0; height: 22px; opacity: .35; background-size: 36px 36px; -webkit-mask: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent); mask: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent); }
+  .petal { position: absolute; width: 22px; height: 24px; background: var(--petal) center/contain no-repeat; filter: drop-shadow(0 6px 8px rgba(0,0,0,.25)); }
+
+  /* 01 moodboard */
+  .mood { display: grid; grid-template-columns: repeat(12, 1fr); grid-auto-rows: 120px; gap: 14px; }
+  .mood figure { margin: 0; position: relative; border-radius: var(--radius-lg); overflow: hidden; }
+  .mood img { width: 100%; height: 100%; object-fit: cover; }
+  .mood figcaption { z-index: 2; position: absolute; left: 16px; bottom: 16px; padding: 7px 11px; border-radius: 999px; background: rgba(11,24,18,.72); backdrop-filter: blur(6px); }
+
+  /* 02 logo */
+  .logos { display: grid; grid-template-columns: 1.1fr 1.1fr .8fr; gap: 20px; }
+  .logo-tile { border-radius: var(--radius-lg); display: grid; place-items: center; position: relative; min-height: 460px; padding: 48px; }
+  .logo-tile .cap { position: absolute; left: 24px; top: 22px; }
+  .logo-tile img.full { width: 230px; }
+  .logo-stack { display: grid; gap: 20px; }
+  .logo-stack .logo-tile { min-height: 220px; }
+  .lockup-h { display: flex; align-items: center; gap: 14px; }
+  .lockup-h img:first-child { width: 46px; }
+  .lockup-h img:last-child { width: 150px; }
+  .favs { display: flex; gap: 14px; align-items: end; }
+  .favs img { border-radius: 22%; }
+  .clear { position: relative; padding: 34px; border: 1px dashed rgba(196,165,101,.6); border-radius: var(--radius-md); }
+  .clear::before { content: "x"; position: absolute; top: 6px; left: 50%; transform: translateX(-50%); font: italic .75rem var(--font-accent); color: var(--gold-500); }
+
+  /* 03 colours */
+  .swatches { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; }
+  .sw { border-radius: var(--radius-md); overflow: hidden; border: 1px solid rgba(25,51,40,.12); background: var(--cream-50); }
+  .sw__c { height: 150px; position: relative; margin: 8px 8px 0; border-radius: calc(var(--radius-md) - 6px); }
+  .sw__c span { position: absolute; right: 12px; top: 12px; font: 700 .6875rem/1 var(--font-text); letter-spacing: .1em; padding: 7px 10px; border-radius: 999px; background: rgba(255,255,255,.75); color: var(--ink); }
+  .sw__t { padding: 14px 16px 16px; color: var(--ink); }
+  .sw__t b { display: block; font: 400 1.25rem/1.1 var(--font-display); }
+  .sw__t code { font: 700 .75rem/1 ui-monospace, monospace; color: var(--gold-700); letter-spacing: .04em; }
+  .sw__t p { margin: 6px 0 0; font-size: .8125rem; line-height: 1.45; color: var(--ink-soft); }
+  .ratio { display: flex; height: 54px; border-radius: 999px; overflow: hidden; margin-top: 28px; box-shadow: inset 0 0 0 1px rgba(25,51,40,.12); }
+  .ratio div { display: grid; place-items: center; font: 700 .6875rem/1 var(--font-text); letter-spacing: .16em; text-transform: uppercase; }
+
+  /* 04 type */
+  .types { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .type { border: 1px solid rgba(236,217,174,.16); border-radius: var(--radius-lg); padding: 30px 32px 32px; position: relative; overflow: hidden; }
+  .type .cap { display: flex; justify-content: space-between; }
+  .type .big { margin: 22px 0 14px; color: var(--cream-50); }
+  .type p { margin: 0; opacity: .78; font-size: .9375rem; line-height: 1.6; }
+  .glyphs { font-size: 1.15rem; letter-spacing: .06em; opacity: .9 !important; margin-top: 14px !important; }
+  .scale { margin-top: 20px; border-top: 1px solid rgba(236,217,174,.16); }
+  .scale div { display: grid; grid-template-columns: 170px 1fr; align-items: baseline; padding: 18px 0; border-bottom: 1px solid rgba(236,217,174,.1); }
+
+  /* 05 patterns */
+  .patterns { display: grid; grid-template-columns: repeat(6, 1fr); gap: 20px; }
+  .pat { border-radius: var(--radius-xl); overflow: hidden; position: relative; min-height: 300px; }
+  .pat__label { position: absolute; left: 24px; bottom: 22px; right: 24px; text-align: left; z-index: 1; }
+  .pat__label b { display: block; font: 400 1.6rem/1.1 var(--font-display); margin: 6px 0 4px; }
+  .pat__label p { margin: 0; font-size: .875rem; line-height: 1.5; opacity: .85; max-width: 380px; }
+  .pat--tile { grid-column: span 3; background-color: var(--green-800); background-size: 72px 72px; min-height: 340px; }
+  .pat--tile-ink { grid-column: span 3; background-color: var(--cream-100); background-size: 72px 72px; color: var(--ink); min-height: 340px; }
+  .pat--tile::before, .pat--tile-ink::before { content: ""; position: absolute; inset: 0; }
+  .pat--tile::before { background: linear-gradient(180deg, rgba(11,24,18,0) 10%, rgba(11,24,18,.96) 62%); }
+  .pat--tile-ink::before { background: linear-gradient(180deg, rgba(244,237,219,0) 10%, rgba(244,237,219,.98) 62%); }
+  .pat--frame { grid-column: span 4; background: var(--cream-100); color: var(--ink); display: flex; gap: 18px; align-items: end; padding: 32px 32px 168px; min-height: 480px; }
+  .pat--tile-ink .cap, .pat--frame .cap, .pat--rules .cap { color: var(--gold-700); }
+  .pat--rules > .pat__label { text-align: left; }
+  .pat--frame figure { margin: 0; flex: 1; height: 290px; }
+  .pat--frame figure:nth-child(2) { height: 330px; }
+  .pat--frame .frame { --frame-r: var(--radius-md); }
+  .pat--frame .corners { --corner-inset: 10px; }
+  .pat--petals { grid-column: span 2; background: radial-gradient(120% 90% at 30% 10%, #2a4a39, var(--green-900)); }
+  .pat--neon { grid-column: span 3; background: var(--green-950); }
+  .pat--neon img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .35; filter: saturate(1.2); -webkit-mask: radial-gradient(circle at 70% 40%, #000 0, transparent 60%); mask: radial-gradient(circle at 70% 40%, #000 0, transparent 60%); }
+  .pat--neon .t-neon { position: absolute; left: 32px; top: 42px; font-size: 5rem; line-height: 1; animation: flicker 5s infinite; }
+  .pat--rope { grid-column: span 3; background: var(--green-800); display: grid; place-items: center; padding-bottom: 80px; }
+  .pat--rope svg { width: 420px; height: auto; }
+  .pat--grain { grid-column: span 2; background: var(--green-800); }
+  .pat--grain::after { opacity: .22 !important; }
+  .pat--grain .half { position: absolute; inset: 0 50% 0 0; background: var(--green-800); z-index: 0; border-right: 1px dashed rgba(236,217,174,.35); }
+  .pat--rules { grid-column: span 4; background: var(--cream-50); color: var(--ink); display: grid; grid-template-columns: repeat(3, 1fr); align-items: center; padding: 40px 32px 120px; }
+  .pat--rules > div { text-align: center; }
+  .pat--rules h4 { margin: 0; font: 400 1.6rem/1 var(--font-display); color: var(--green-800); }
+  @keyframes flicker { 0%, 18%, 22%, 25%, 53%, 57%, 100% { opacity: 1; } 20%, 24%, 55% { opacity: .35; } }
+
+  /* 06 components */
+  .comps { display: grid; grid-template-columns: repeat(12, 1fr); gap: 20px; }
+  .comp { border-radius: var(--radius-lg); padding: 28px; position: relative; }
+  .comp > .cap { display: block; margin-bottom: 22px; }
+  .c-header { grid-column: span 12; padding: 0; overflow: hidden; }
+  .c-header .bar { display: flex; align-items: center; gap: 36px; padding: 18px 32px; border-radius: var(--radius-lg) var(--radius-lg) 0 0; background: rgba(25,51,40,.82); backdrop-filter: blur(14px); border-bottom: 1px solid rgba(236,217,174,.14); }
+  .c-header .bar nav { display: flex; gap: 32px; margin-left: auto; }
+  .c-header .bar nav a { color: var(--cream-100); text-decoration: none; font: 700 .75rem/1 var(--font-text); letter-spacing: .2em; text-transform: uppercase; position: relative; }
+  .c-header .bar nav a::after { content: ""; position: absolute; left: 0; right: 0; bottom: -8px; height: 1px; background: var(--gold-500); transform: scaleX(0); transform-origin: left; }
+  .c-header .bar nav a.on::after { transform: scaleX(1); }
+  .lang { display: inline-flex; align-items: center; gap: 6px; padding: 10px 12px; border: 1px solid rgba(236,217,174,.25); border-radius: 999px; font: 700 .75rem/1 var(--font-text); letter-spacing: .14em; color: var(--cream-100); }
+  .c-header .stage { height: 120px; background: url("../assets/img/salle-cerisiers.webp") center 40%/cover; position: relative; }
+  .c-header .stage::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(11,24,18,.5), rgba(11,24,18,.1)); }
+  .c-buttons { grid-column: span 7; background: var(--green-800); color: var(--cream-200); }
+  .c-buttons .cap, .c-stamps .cap, .c-hours .cap, .c-status .cap { color: var(--gold-300); }
+  .c-buttons .row { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+  .c-buttons .row + .row { margin-top: 18px; padding-top: 18px; border-top: 1px dashed rgba(236,217,174,.15); }
+  .c-status { grid-column: span 5; color: var(--cream-100); background: url("../assets/img/entree-fontaine-sm.webp") center 60%/cover; min-height: 260px; display: flex; flex-direction: column; justify-content: space-between; }
+  .c-status::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(180deg, rgba(11,24,18,.65), rgba(11,24,18,.15)); }
+  .c-status > * { position: relative; }
+  .c-status .pills { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+  .c-chips { grid-column: span 6; background: var(--cream-100); color: var(--ink); }
+  .c-chips .chips { display: flex; flex-wrap: wrap; gap: 10px; }
+  .c-price { grid-column: span 6; background: var(--cream-50); color: var(--ink); border: 1px solid rgba(25,51,40,.1); }
+  .price-row { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 16px; padding: 14px 0; border-bottom: 1px solid rgba(25,51,40,.12); }
+  .price-row b { font: 400 1.35rem/1.2 var(--font-display); color: var(--green-800); }
+  .price-row span { font-size: .875rem; color: var(--ink-soft); display: block; margin-top: 2px; }
+  .price-row strong { font: 400 1.75rem/1 var(--font-display); color: var(--green-800); }
+  .price-row strong sup { font: 700 .75rem/1 var(--font-text); vertical-align: top; margin-left: 2px; color: var(--gold-700); }
+  .c-stamps { grid-column: span 5; background: var(--green-900); color: var(--cream-200); display: flex; gap: 28px; align-items: center; justify-content: center; }
+  .c-station { grid-column: span 7; background: var(--cream-100); color: var(--ink); display: grid; grid-template-columns: 220px 1fr; gap: 28px; align-items: end; }
+  .c-station figure { --frame-r: var(--radius-md); margin: 0; height: 300px; }
+  .c-station .num { font: 400 5.5rem/0.8 var(--font-display); color: transparent; -webkit-text-stroke: 1px var(--gold-700); }
+  .c-station h4 { font: 400 2.1rem/1.05 var(--font-display); color: var(--green-800); margin: 14px 0 10px; }
+  .c-station p { margin: 0 0 16px; color: var(--ink-soft); line-height: 1.6; }
+  .c-hours { grid-column: span 12; background: var(--green-800); color: var(--cream-200); display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
+  .hrow { display: grid; grid-template-columns: 130px 1fr auto; align-items: center; padding: 15px 0; border-bottom: 1px solid rgba(236,217,174,.12); font-size: .95rem; }
+  .hrow.today { background: linear-gradient(90deg, rgba(196,165,101,.18), transparent); margin: 0 -16px; padding: 15px 16px; border-radius: 16px; border-bottom-color: transparent; }
+  .hrow.today b::after { content: "Aujourd’hui"; margin-left: 10px; font: 700 .625rem/1 var(--font-text); letter-spacing: .18em; text-transform: uppercase; color: var(--gold-300); vertical-align: middle; }
+  .hrow i { font-style: normal; opacity: .55; }
+  .hrow span { text-align: right; font-variant-numeric: tabular-nums; }
+
+  /* 07 branded people photos — one template for all */
+  .ads { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 20px; }
+  .ad { --frame-r: var(--radius-lg); position: relative; overflow: hidden; border-radius: var(--radius-lg); isolation: isolate; color: var(--cream-50); height: 620px; }
+  .ad > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
+  .ad::after { content: ""; position: absolute; inset: 0; z-index: -1;
+    background:
+      linear-gradient(180deg, rgba(15,34,25,.55) 0%, rgba(15,34,25,0) 24%),
+      linear-gradient(0deg, rgba(15,34,25,.94) 0%, rgba(15,34,25,.62) 30%, rgba(15,34,25,0) 58%); }
+  .ad__brand { position: absolute; left: 40px; top: 36px; display: flex; align-items: center; gap: 12px; z-index: 2; }
+  .ad__brand img:first-child { width: 34px; }
+  .ad__brand img:last-child { width: 104px; }
+  .ad__copy { position: absolute; left: 40px; right: 40px; bottom: 40px; z-index: 2; }
+  .ad__copy .t-eyebrow { color: var(--gold-300); display: block; margin-bottom: 14px; }
+  .ad__copy h3 { margin: 0; font: 400 3.6rem/1 var(--font-display); color: var(--cream-50); text-wrap: balance; }
+  .ad__copy .t-accent { display: block; margin-top: 10px; font-size: 1.6rem; line-height: 1.2; color: var(--gold-300); }
+  .ad__badge { position: absolute; right: 36px; top: 30px; z-index: 2; }
+  .ad .stamp { width: 116px; }
+  .ad .handle { padding: 11px 16px; border-radius: 999px; background: rgba(15,34,25,.5); border: 1px solid rgba(236,217,174,.25); backdrop-filter: blur(8px); font: 700 .75rem/1 var(--font-text); letter-spacing: .08em; color: var(--cream-100); }
+  .ad--wide { grid-column: span 12; height: 600px; }
+  .ad--wide > img { object-position: center 30%; }
+  .ad--wide::after { background:
+      linear-gradient(90deg, rgba(15,34,25,.9) 0%, rgba(15,34,25,.55) 36%, rgba(15,34,25,0) 60%),
+      linear-gradient(0deg, rgba(15,34,25,.6) 0%, rgba(15,34,25,0) 40%); }
+  .ad--wide .ad__copy { left: 64px; right: auto; bottom: auto; top: 50%; transform: translateY(-50%); max-width: 520px; }
+  .ad--wide .ad__brand { left: 64px; top: 48px; }
+  .ad--wide .t-neon { display: block; font-size: 5rem; line-height: .9; transform: rotate(-5deg); transform-origin: left; margin: 0 0 6px -4px; }
+  .ad--wide h3 { font-size: 5.6rem; }
+  .ad--wide p { margin: 20px 0 28px; max-width: 380px; font-size: 1.0625rem; line-height: 1.6; color: var(--cream-200); }
+  .ad--wide .ad__badge { top: auto; bottom: 52px; right: 64px; }
+  .ad--7 { grid-column: span 7; }
+  .ad--5 { grid-column: span 5; }
+  .ads-note { grid-column: span 12; display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 22px 28px; border-radius: var(--radius-lg); border: 1px solid rgba(236,217,174,.14); }
+  .ads-note p { margin: 0; font-size: .95rem; line-height: 1.55; opacity: .8; max-width: 760px; }
+  .formats { display: flex; gap: 10px; align-items: end; }
+  .fmt { border: 1px solid rgba(236,217,174,.35); border-radius: 10px; display: grid; place-items: center; font: 700 .625rem/1 var(--font-text); letter-spacing: .12em; color: var(--gold-300); }
+
+  /* 08 architecture */
+  .arch-map { display: grid; grid-template-columns: 1fr 120px 1.35fr; gap: 0; align-items: start; }
+  .col h3 { margin: 0 0 20px; }
+  .blk { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 20px; border-radius: 999px; margin-bottom: 8px; font-size: .95rem; border: 1px solid rgba(25,51,40,.14); background: rgba(255,255,255,.55); color: var(--ink); }
+  .blk small { font: 700 .625rem/1 var(--font-text); letter-spacing: .18em; text-transform: uppercase; color: var(--ink-soft); opacity: .7; }
+  .blk.new { background: var(--green-800); color: var(--cream-100); border-color: var(--green-800); }
+  .blk.new small { color: var(--gold-300); opacity: 1; }
+  .blk.kept { box-shadow: inset 4px 0 0 var(--gold-500); }
+  .arrow { display: grid; place-items: center; height: 100%; color: var(--gold-700); font: 400 3rem/1 var(--font-display); }
+
+  /* 09 motion */
+  .motions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+  .mo { border: 1px solid rgba(236,217,174,.16); border-radius: var(--radius-lg); padding: 26px 28px 28px; background: rgba(255,255,255,.02); }
+  .mo .demo { height: 150px; border-radius: var(--radius-md); margin-bottom: 20px; position: relative; overflow: hidden; background: var(--green-800); }
+  .mo b { font: 400 1.5rem/1.1 var(--font-display); color: var(--cream-50); display: block; margin-bottom: 8px; }
+  .mo p { margin: 0; font-size: .9rem; line-height: 1.55; opacity: .78; }
+  .mo .spec { margin-top: 14px; font: 700 .6875rem/1.5 var(--font-text); letter-spacing: .14em; text-transform: uppercase; color: var(--gold-300); }
+  .demo--neon { display: grid; place-items: center; background: var(--green-950) !important; }
+  .demo--neon span { font-size: 3.2rem; animation: flicker 3.2s infinite; }
+  .demo--reveal { display: flex; gap: 10px; align-items: center; justify-content: center; }
+  .demo--reveal div { width: 76px; border-radius: 16px; background: url("../assets/img/salle-banquettes-sm.webp") center/cover; animation: rise 3s var(--ease-out) infinite; }
+  .demo--reveal div:nth-child(2) { animation-delay: .25s; background-image: url("../assets/img/butter-chicken-sm.webp"); }
+  .demo--reveal div:nth-child(3) { animation-delay: .5s; background-image: url("../assets/img/sushi-avocat-sm.webp"); }
+  @keyframes rise { 0% { clip-path: inset(100% 0 0 0); height: 120px; } 40%, 100% { clip-path: inset(0 0 0 0); height: 120px; } }
+  .demo--track { display: flex; gap: 10px; align-items: center; padding-left: 16px; }
+  .demo--track div { flex: none; width: 92px; height: 112px; border-radius: 18px; background: center/cover; animation: slide 6s var(--ease-in-out) infinite alternate; }
+  @keyframes slide { to { transform: translateX(-210px); } }
+  .demo--spot { background: var(--green-950) !important; }
+  .demo--spot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; -webkit-mask: radial-gradient(circle 70px at var(--x, 30%) 50%, #000 40%, transparent 100%); mask: radial-gradient(circle 70px at var(--x, 30%) 50%, #000 40%, transparent 100%); animation: spot 5s var(--ease-in-out) infinite alternate; }
+  @property --x { syntax: "<percentage>"; inherits: false; initial-value: 30%; }
+  @keyframes spot { to { --x: 75%; } }
+  .demo--count { display: grid; place-items: center; background: var(--cream-100) !important; color: var(--green-800); font: 400 3.4rem/1 var(--font-display); }
+  .demo--count small { display: block; font: 700 .625rem/1 var(--font-text); letter-spacing: .2em; text-transform: uppercase; color: var(--gold-700); text-align: center; margin-top: 8px; }
+  .demo--petals .petal { animation: fall 5s linear infinite; top: -30px; }
+  @keyframes fall { to { transform: translateY(200px) rotate(260deg) translateX(30px); } }
+
+  .foot-board { padding: 40px 96px; display: flex; justify-content: space-between; align-items: center; color: var(--cream-300); font-size: .8125rem; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-wifi" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M2.5 9a14 14 0 0 1 19 0M5.8 12.4a9.2 9.2 0 0 1 12.4 0M9.2 15.8a4.4 4.4 0 0 1 5.6 0"/><circle cx="12" cy="19" r="1.3" fill="currentColor"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></g></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 20V9l8-5 8 5v11"/><path d="M9 20v-6h6v6"/></g></symbol>
+  <symbol id="i-snow" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 2.5v19M3.8 7.2l16.4 9.6M3.8 16.8l16.4-9.6M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5"/></g></symbol>
+  <symbol id="i-card" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2.5" y="5.5" width="19" height="13" rx="2.5"/><path d="M2.5 10h19M6 15h4"/></g></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M5 3.5h3.2l1.6 4.2-2 1.4a11 11 0 0 0 5.1 5.1l1.4-2 4.2 1.6V17a3 3 0 0 1-3 3A15.5 15.5 0 0 1 2 6.5a3 3 0 0 1 3-3Z"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 21s7-6.1 7-11.5a7 7 0 1 0-14 0C5 14.9 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></g></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="rope" viewBox="0 0 220 54">
+    <defs>
+      <linearGradient id="brass" x1="0" x2="1"><stop offset="0" stop-color="#8f7440"/><stop offset=".45" stop-color="#ecd9ae"/><stop offset="1" stop-color="#a88a4c"/></linearGradient>
+      <linearGradient id="vel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a8495b"/><stop offset="1" stop-color="#6e2234"/></linearGradient>
+    </defs>
+    <path d="M22 16C70 52 150 52 198 16" fill="none" stroke="url(#vel)" stroke-width="5" stroke-linecap="round"/>
+    <path d="M22 16C70 52 150 52 198 16" fill="none" stroke="#f3d9e1" stroke-opacity=".25" stroke-width="1" stroke-dasharray="2 4"/>
+    <g fill="url(#brass)"><circle cx="16" cy="7" r="6"/><rect x="13" y="12" width="6" height="34" rx="2"/><ellipse cx="16" cy="49" rx="13" ry="4"/><circle cx="204" cy="7" r="6"/><rect x="201" y="12" width="6" height="34" rx="2"/><ellipse cx="204" cy="49" rx="13" ry="4"/></g>
+  </symbol>
+</svg>
+
+<main class="board">
+
+  <!-- 00 COVER -->
+  <section class="panel surface-green grain cover">
+    <div>
+      <div class="cover__meta t-eyebrow"><span>Refonte spicevillage.fr</span><span>Direction artistique</span><span>Décembre 2026</span></div>
+      <h1 class="t-display">Le Village<br>sous les <span class="t-accent">cerisiers</span></h1>
+      <p class="t-lead">Même logo, mêmes photos, même plan de site. On garde l’ADN Spice Village (le vert profond, la crème, le laiton) et on fait entrer la salle dans l’écran&nbsp;: ses cerisiers, son enseigne néon, son carrelage, ses poteaux dorés. Et surtout, ses invités.</p>
+      <div class="pillars">
+        <div class="pillar"><i style="background: var(--blossom-400)"></i><b>Le Jardin</b><p>Cerisiers, glycine, roses blanches&nbsp;: la douceur du midi, les fonds clairs, les pétales.</p></div>
+        <div class="pillar"><i style="background: var(--neon); box-shadow: 0 0 12px rgba(126,238,201,.5)"></i><b>Le Néon</b><p>L’éléphant et son enseigne&nbsp;: le Village le soir, les sections sombres, les lueurs.</p></div>
+        <div class="pillar"><i style="background: linear-gradient(135deg, var(--gold-200), var(--gold-700))"></i><b>Le Laiton</b><p>Poteaux dorés, cordon rouge, marbre&nbsp;: l’accueil comme une avant-première.</p></div>
+      </div>
+    </div>
+    <div class="cover__art">
+      <div class="cover__photo frame grade"><img src="../assets/img/entree-fontaine.webp" alt=""><div class="corners"></div></div>
+      <div class="cover__logo"><img src="../assets/img/logo.webp" alt="Logo Spice Village"></div>
+      <span class="cover__neon t-neon">Spice Village</span>
+      <span class="petal" style="left: 40px; top: 60px; transform: rotate(30deg)"></span>
+      <span class="petal" style="left: 120px; top: 190px; transform: rotate(-40deg) scale(.7)"></span>
+      <span class="petal" style="left: 300px; top: 640px; transform: rotate(80deg) scale(.85)"></span>
+      <span class="petal" style="right: 470px; top: 380px; transform: rotate(140deg) scale(.6)"></span>
+    </div>
+    <div class="cover__tile pattern-tile-gold"></div>
+  </section>
+
+  <!-- 01 MOODBOARD -->
+  <section class="panel surface-night">
+    <div class="p-head">
+      <div class="p-num">01</div>
+      <h2 class="p-title t-h2"><span class="t-eyebrow">Planche de tendances</span>Ce qu’on voit en entrant</h2>
+    </div>
+    <div class="mood">
+      <figure class="grade" style="grid-column: span 5; grid-row: span 3"><img src="../assets/img/salle-cerisiers.webp" alt=""><figcaption class="cap">Le Jardin</figcaption></figure>
+      <figure class="grade" style="grid-column: span 4; grid-row: span 3"><img src="../assets/img/groupe-table.webp" alt="" style="object-position: 60% center"><figcaption class="cap">Le partage</figcaption></figure>
+      <figure class="grade" style="grid-column: span 3; grid-row: span 3"><img src="../assets/img/neon-guirlande-sm.webp" alt=""><figcaption class="cap">Le Néon</figcaption></figure>
+      <figure class="grade" style="grid-column: span 3; grid-row: span 3"><img src="../assets/img/naan-tandoor-sm.webp" alt=""><figcaption class="cap">Le tandoor</figcaption></figure>
+      <figure class="grade" style="grid-column: span 3; grid-row: span 3"><img src="../assets/img/grill-brochettes-sm.webp" alt=""><figcaption class="cap">Le grill</figcaption></figure>
+      <figure class="grade" style="grid-column: span 3; grid-row: span 3"><img src="../assets/img/elephant-neon.webp" alt="" style="object-position: 35% center"><figcaption class="cap">Le Laiton</figcaption></figure>
+      <figure class="grade" style="grid-column: span 3; grid-row: span 3"><img src="../assets/img/cocktails-trinque-sm.webp" alt=""><figcaption class="cap">Le bar</figcaption></figure>
+    </div>
+  </section>
+
+  <!-- 02 LOGO -->
+  <section class="panel surface-cream">
+    <div class="p-head">
+      <div class="p-num">02</div>
+      <div>
+        <h2 class="p-title t-h2"><span class="t-eyebrow">Logo</span>Le logo officiel, détouré</h2>
+        <p class="p-desc t-body">Extrait du fichier d’origine et rendu transparent, sans le redessiner. Deux versions&nbsp;: crème et or sur fond vert, vert et laiton sur fond clair. Le monogramme seul sert pour l’en-tête, l’icône et les tampons.</p>
+      </div>
+    </div>
+    <div class="logos">
+      <div class="logo-tile surface-green grain"><span class="cap">Sur vert · principal</span><div class="clear"><img class="full" src="../assets/img/logo.webp" alt="Logo crème et or"></div></div>
+      <div class="logo-tile" style="background: var(--cream-50); border: 1px solid rgba(25,51,40,.1)"><span class="cap">Sur crème</span><img class="full" src="../assets/img/logo-ink.webp" alt="Logo vert et laiton"></div>
+      <div class="logo-stack">
+        <div class="logo-tile surface-green"><span class="cap">En-tête</span><div class="lockup-h"><img src="../assets/img/logo-monogram.webp" alt=""><img src="../assets/img/logo-wordmark.webp" alt=""></div></div>
+        <div class="logo-tile" style="background: var(--cream-50); border: 1px solid rgba(25,51,40,.1)"><span class="cap">Icônes</span><div class="favs"><img src="../assets/img/icon-512.png" width="96" alt=""><img src="../assets/img/apple-touch-icon.png" width="64" alt=""><img src="../assets/img/favicon-64.png" width="32" alt=""></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 COLOURS -->
+  <section class="panel surface-paper">
+    <div class="p-head">
+      <div class="p-num">03</div>
+      <div>
+        <h2 class="p-title t-h2"><span class="t-eyebrow">Couleurs</span>Venues du logo et de la salle</h2>
+        <p class="p-desc t-body">Trois couleurs font tout le site&nbsp;: le vert, la crème et le laiton du logo. Le rose des cerisiers et le vert néon de l’enseigne sont adoucis et ne dépassent jamais 4&nbsp;% d’une page.</p>
+      </div>
+    </div>
+    <div class="swatches">
+      <div class="sw"><div class="sw__c" style="background: var(--green-800)"><span>AA · 10.5 / crème</span></div><div class="sw__t"><b>Vert Village</b><code>#193328</code><p>Fonds, titres. Le vert du logo et du site actuel.</p></div></div>
+      <div class="sw"><div class="sw__c" style="background: var(--green-950)"></div><div class="sw__t"><b>Nuit</b><code>#0B1812</code><p>Sections du soir, néon, galerie.</p></div></div>
+      <div class="sw"><div class="sw__c" style="background: var(--cream-200)"></div><div class="sw__t"><b>Crème</b><code>#E9E2C8</code><p>Texte sur vert, logotype.</p></div></div>
+      <div class="sw"><div class="sw__c" style="background: var(--cream-100)"></div><div class="sw__t"><b>Papier</b><code>#F4EDDB</code><p>Fonds clairs, la carte des formules.</p></div></div>
+      <div class="sw"><div class="sw__c" style="background: linear-gradient(135deg, var(--gold-200), var(--gold-500) 55%, var(--gold-700))"><span>AA · 5.8 / vert</span></div><div class="sw__t"><b>Laiton</b><code>#C4A565</code><p>Monogramme, bouton Réserver, filets.</p></div></div>
+      <div class="sw"><div class="sw__c" style="background: var(--gold-300)"></div><div class="sw__t"><b>Laiton clair</b><code>#DCC08A</code><p>Survols, petits textes sur vert.</p></div></div>
+      <div class="sw"><div class="sw__c" style="background: var(--blossom-400)"></div><div class="sw__t"><b>Cerisier</b><code>#E6B4C4</code><p>Pétales, adoucis. Par touches.</p></div></div>
+      <div class="sw"><div class="sw__c" style="background: var(--green-950); display: grid; place-items: center"><em class="t-neon" style="font-style: normal; font-size: 2.6rem">néon</em></div><div class="sw__t"><b>Néon</b><code>#7EEEC9</code><p>Lueurs, statut «&nbsp;ouvert&nbsp;».</p></div></div>
+      <div class="sw"><div class="sw__c" style="background: var(--velvet)"></div><div class="sw__t"><b>Velours</b><code>#8E2F43</code><p>Le cordon, adouci. Rare, jamais en fond.</p></div></div>
+      <div class="sw"><div class="sw__c" style="background: var(--ink)"></div><div class="sw__t"><b>Encre</b><code>#13231B</code><p>Texte sur fond clair.</p></div></div>
+    </div>
+    <div class="ratio">
+      <div style="flex: 56; background: var(--green-800); color: var(--cream-200)">Vert 56</div>
+      <div style="flex: 28; background: var(--cream-100); color: var(--green-800)">Crème 28</div>
+      <div style="flex: 12; background: var(--gold-500); color: var(--green-900)">Laiton 12</div>
+      <div style="flex: 4; background: linear-gradient(90deg, var(--blossom-400), var(--neon))"></div>
+    </div>
+  </section>
+
+  <!-- 04 TYPE -->
+  <section class="panel surface-green grain">
+    <div class="p-head">
+      <div class="p-num">04</div>
+      <div>
+        <h2 class="p-title t-h2"><span class="t-eyebrow">Typographie</span>Les deux polices du site, plus deux</h2>
+        <p class="p-desc t-body">Abril Fatface et Lato sont celles du site actuel. On ajoute une italique pour les mots qui chantent, et une écriture néon inspirée de l’enseigne, qui ne sert que de signature.</p>
+      </div>
+    </div>
+    <div class="types">
+      <div class="type"><div class="cap"><span>Titres · Abril Fatface</span><span>déjà sur le site</span></div><div class="big t-display" style="font-size: 4.9rem">Spice Village</div><p>Titres de section, prix, chiffres. Toujours en casse normale, jamais en capitales.</p><p class="glyphs" style="font-family: var(--font-display)">Aa Ée Çç 18,90 € 01 02 03</p></div>
+      <div class="type"><div class="cap"><span>Accent · Playfair Display italique</span><span>nouveau</span></div><div class="big t-accent" style="font-size: 5.2rem; line-height: 1">à volonté</div><p>Un ou deux mots par titre, en or ou en rose. Sous-titres et citations.</p><p class="glyphs t-accent">Régalez-vous, resservez-vous.</p></div>
+      <div class="type"><div class="cap"><span>Texte · Lato</span><span>déjà sur le site</span></div><div class="big" style="font: 300 2.6rem/1.2 var(--font-text)">Composez votre assiette selon vos envies.</div><p>Paragraphes en 300 et 400, boutons et surtitres en 700, capitales espacées de 0,2 em.</p><p class="glyphs t-eyebrow" style="color: var(--gold-300)">Réserver · Accès/Contact · Menu</p></div>
+      <div class="type" style="background: var(--green-950)"><div class="cap"><span>Signature · Yellowtail</span><span>nouveau</span></div><div class="big t-neon" style="font-size: 6rem; line-height: 1.1; color: #effff9">Spice Village</div><p>Inspirée de l’enseigne lumineuse sous l’éléphant. Trois ou quatre mots maximum, toujours avec la lueur.</p></div>
+    </div>
+    <div class="scale">
+      <div><span class="cap">Display · 136 px</span><span class="t-display" style="font-size: 4.25rem">Spice Village</span></div>
+      <div><span class="cap">H2 · 64 px</span><span class="t-h2">Un tour du monde, <span class="t-accent gold">à volonté</span></span></div>
+      <div><span class="cap">H3 · 34 px</span><span class="t-h3">Grillades &amp; tandoor</span></div>
+      <div><span class="cap">Lead · 24 px</span><span class="t-lead">Inspirations indiennes, pakistanaises, libanaises et orientales.</span></div>
+      <div><span class="cap">Corps · 17 px</span><span class="t-body">Composez votre assiette selon vos envies, laissez-vous surprendre par de nouvelles découvertes gourmandes.</span></div>
+      <div><span class="cap">Surtitre · 12 px</span><span class="t-eyebrow" style="color: var(--gold-300)">Buffet à volonté · Cabriès</span></div>
+    </div>
+  </section>
+
+  <!-- 05 PATTERNS -->
+  <section class="panel surface-night">
+    <div class="p-head">
+      <div class="p-num">05</div>
+      <div>
+        <h2 class="p-title t-h2"><span class="t-eyebrow">Motifs</span>Sept motifs, tous pris dans la salle</h2>
+        <p class="p-desc t-body">Aucun motif décoratif «&nbsp;indien&nbsp;» générique. Chaque élément graphique vient d’un détail que les clients voient en vrai.</p>
+      </div>
+    </div>
+    <div class="patterns">
+      <div class="pat pat--tile pattern-tile-gold" style="background-size: 72px 72px"><div class="pat__label"><span class="cap">Motif 1</span><b>Le carrelage</b><p>Le sol rayé de la salle&nbsp;: des carreaux à rayures qui changent de sens un sur deux. Bandeaux, pied de page, fond du menu.</p></div></div>
+      <div class="pat pat--tile-ink pattern-tile-ink" style="background-size: 72px 72px"><div class="pat__label"><span class="cap">Motif 1 · sur papier</span><b>Le carrelage, version claire</b><p>À 6&nbsp;% d’opacité derrière la carte des formules et les cartes d’infos.</p></div></div>
+      <div class="pat pat--frame">
+        <figure class="frame"><img src="../assets/img/salle-banquettes-sm.webp" alt=""></figure>
+        <figure class="frame"><img src="../assets/img/naan-tandoor-sm.webp" alt=""><div class="corners"></div></figure>
+        <figure class="frame"><img src="../assets/img/butter-chicken-sm.webp" alt=""></figure>
+        <div class="pat__label"><span class="cap">Motif 2</span><b>Le cadre doux</b><p>Des photos aux coins arrondis, sans angle vif. Sur les photos mises en avant, un fin filet de laiton suit l’arrondi, comme les poteaux de l’entrée.</p></div>
+      </div>
+      <div class="pat pat--petals">
+        <span class="petal" style="left: 40px; top: 40px; transform: rotate(20deg) scale(1.4)"></span>
+        <span class="petal" style="left: 150px; top: 90px; transform: rotate(-50deg)"></span>
+        <span class="petal" style="left: 90px; top: 170px; transform: rotate(110deg) scale(.8)"></span>
+        <span class="petal" style="left: 230px; top: 30px; transform: rotate(200deg) scale(1.1)"></span>
+        <span class="petal" style="left: 260px; top: 200px; transform: rotate(70deg) scale(.7)"></span>
+        <span class="petal" style="left: 30px; top: 250px; transform: rotate(-120deg) scale(.9)"></span>
+        <div class="pat__label"><span class="cap">Motif 3</span><b>Les pétales</b><p>Les cerisiers de la salle. Ils tombent lentement sur l’accueil et la galerie.</p></div>
+      </div>
+      <div class="pat pat--neon"><img src="../assets/img/elephant-neon.webp" alt=""><span class="t-neon">Le soir</span><div class="pat__label"><span class="cap">Motif 4</span><b>La lueur néon</b><p>Le vert menthe de l’enseigne. Pour les titres de nuit et le point «&nbsp;ouvert&nbsp;».</p></div></div>
+      <div class="pat pat--rope"><svg viewBox="0 0 220 54" aria-hidden="true"><use href="#rope"/></svg><div class="pat__label"><span class="cap">Motif 5</span><b>Le cordon de velours</b><p>Les poteaux dorés de l’entrée. Il annonce le bouton Réserver&nbsp;: on vous ouvre le cordon.</p></div></div>
+      <div class="pat pat--grain grain"><div class="half"></div><div class="pat__label" style="z-index: 1"><span class="cap">Motif 6</span><b>Le grain</b><p>La texture imprimée du logo, à 7&nbsp;% sur les aplats verts. À gauche sans, à droite avec (exagéré).</p></div></div>
+      <div class="pat pat--rules">
+        <div><h4>Infos pratiques</h4><hr class="rule rule--gold"></div>
+        <div><h4>Horaires</h4><hr class="rule rule--diamond"></div>
+        <div><h4>Accès</h4><svg class="rope" viewBox="0 0 220 54" style="width: 120px; margin-top: 16px"><use href="#rope"/></svg></div>
+        <div class="pat__label" style="grid-column: 1 / -1"><span class="cap">Motif 7</span><b>Le filet doré</b><p>Le petit trait sous chaque titre du site actuel, conservé. En or, avec un losange pour les sections clés.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 06 COMPONENTS -->
+  <section class="panel surface-paper">
+    <div class="p-head">
+      <div class="p-num">06</div>
+      <div>
+        <h2 class="p-title t-h2"><span class="t-eyebrow">Composants</span>Les pièces du site</h2>
+        <p class="p-desc t-body">Mêmes usages que le site actuel (bouton Réserver partout, horaires, infos pratiques), avec des détails en plus&nbsp;: statut en direct, jour du jour surligné, tampon tournant, pastille prix.</p>
+      </div>
+    </div>
+    <div class="comps">
+      <div class="comp c-header">
+        <div class="stage"></div>
+        <div class="bar" style="position: absolute; left: 0; right: 0; top: 0">
+          <div class="lockup-h"><img src="../assets/img/logo-monogram.webp" alt="" style="width: 38px"><img src="../assets/img/logo-wordmark.webp" alt="" style="width: 124px"></div>
+          <nav><a class="on">Menu</a><a>Accès/Contact</a></nav>
+          <a class="btn btn--gold btn--sm">Réserver</a>
+          <span class="lang">FR <svg width="14" height="14"><use href="#i-chev"/></svg></span>
+        </div>
+      </div>
+      <div class="comp c-buttons">
+        <span class="cap">Boutons</span>
+        <div class="row"><a class="btn btn--gold">Réserver une table</a><a class="btn btn--light">Réserver</a><a class="btn btn--light btn--sm"><svg><use href="#i-pin"/></svg>Itinéraire</a></div>
+        <div class="row"><a class="btn btn--light btn--sm"><svg><use href="#i-phone"/></svg>07 44 22 91 36</a><a class="btn btn--sm" style="color: var(--gold-300); border-color: transparent; padding-left: 0">Découvrir le buffet <svg><use href="#i-arrow"/></svg></a></div>
+        <div class="row" style="background: var(--cream-100); margin: 18px -28px -28px; padding: 22px 28px 28px; border-radius: 0 0 var(--radius-lg) var(--radius-lg); border-top: 0"><a class="btn btn--green">Réserver</a><a class="btn btn--outline">S’abonner</a><a class="btn btn--outline btn--sm">Voir la carte (PDF)</a></div>
+      </div>
+      <div class="comp c-status" style="border-radius: var(--radius-lg)">
+        <span class="cap">Statut en direct (heure de Paris)</span>
+        <div class="pills">
+          <span class="pill"><span class="pill__dot"></span>Ouvert · jusqu’à 22h30</span>
+          <span class="pill pill--closed"><span class="pill__dot"></span>Fermé · ouvre mardi à 12h00</span>
+          <span class="pill"><span class="pill__dot" style="background: var(--gold-300); animation: none"></span>Ouvre ce soir à 19h00</span>
+        </div>
+      </div>
+      <div class="comp c-chips">
+        <span class="cap">Services &amp; paiements</span>
+        <div class="chips">
+          <span class="chip"><svg><use href="#i-wifi"/></svg>Wifi</span>
+          <span class="chip"><svg><use href="#i-sun"/></svg>Terrasse</span>
+          <span class="chip"><svg><use href="#i-key"/></svg>Privatisation</span>
+          <span class="chip"><svg><use href="#i-snow"/></svg>Climatisation</span>
+          <span class="chip"><svg><use href="#i-card"/></svg>Carte bancaire</span>
+          <span class="chip"><svg><use href="#i-card"/></svg>Apple Pay</span>
+          <span class="chip"><svg><use href="#i-card"/></svg>Amex</span>
+          <span class="chip"><svg><use href="#i-card"/></svg>Sans contact</span>
+          <span class="chip"><svg><use href="#i-card"/></svg>Espèces</span>
+        </div>
+      </div>
+      <div class="comp c-price">
+        <span class="cap">Ligne de prix (carte des formules)</span>
+        <div class="price-row"><div><b>Midi en semaine</b><span>du mardi au vendredi</span></div><strong>18,90<sup>€</sup></strong></div>
+        <div class="price-row"><div><b>Soir en week-end</b><span>du vendredi au dimanche, jours fériés et veilles</span></div><strong>26,90<sup>€</sup></strong></div>
+        <div class="price-row" style="border: 0"><div><b>Moins de 3 ans</b></div><strong style="font-size: 1.3rem; color: var(--gold-700)">Gratuit</strong></div>
+      </div>
+      <div class="comp c-stamps">
+        <div class="stamp">
+          <svg class="stamp__ring" viewBox="0 0 148 148"><defs><path id="circ" d="M74 74m-58 0a58 58 0 1 1 116 0a58 58 0 1 1-116 0"/></defs><text><textPath href="#circ" textLength="362" lengthAdjust="spacing">Buffet à volonté · Cuisines du monde · Fait maison ·</textPath></text></svg>
+          <img src="../assets/img/logo-monogram.webp" alt="">
+        </div>
+        <div class="sticker"><div class="sticker__in"><small>À volonté</small><em>dès</em><strong>18,90&nbsp;€</strong><small>midi en semaine</small></div></div>
+      </div>
+      <div class="comp c-station">
+        <figure class="frame"><img src="../assets/img/naan-tandoor-sm.webp" alt=""><div class="corners" style="--corner-inset: 12px"></div></figure>
+        <div>
+          <div class="num">04</div>
+          <h4>Le naan</h4>
+          <p>Le pain indien, sorti du four tandoor, à déchirer à pleines mains et à tremper dans les sauces.</p>
+          <span class="chip">Pain indien</span> <span class="chip">Fait maison</span>
+        </div>
+      </div>
+      <div class="comp c-hours">
+        <div>
+          <span class="cap">Horaires · le jour même surligné</span>
+          <div class="hrow"><b>Lundi</b><i></i><span style="opacity: .6">Fermé</span></div>
+          <div class="hrow today"><b>Mercredi</b><i></i><span>12h00 – 14h30 · 19h00 – 22h30</span></div>
+          <div class="hrow"><b>Samedi</b><i></i><span>12h00 – 15h00 · 18h30 – 23h00</span></div>
+        </div>
+        <div style="align-self: center">
+          <span class="cap">Section en deux colonnes (motif du site actuel)</span>
+          <p class="note" style="font-size: .95rem; max-width: 460px">On garde le duo «&nbsp;Infos pratiques | Horaires&nbsp;» et le duo «&nbsp;Nous contacter | Newsletter&nbsp;» du site actuel&nbsp;: une carte claire bordée de vert à côté d’un aplat vert, réunies dans un même cadre.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 07 BRANDED PEOPLE PHOTOS -->
+  <section class="panel surface-night">
+    <div class="p-head">
+      <div class="p-num">07</div>
+      <div>
+        <h2 class="p-title t-h2"><span class="t-eyebrow">Les photos avec du monde</span>Le Village, <span class="t-accent gold">c’est vous</span></h2>
+        <p class="p-desc t-body">Une seule mise en page pour toutes les photos où l’on voit des gens&nbsp;: le même voile vert en bas, le logo au même endroit, un titre en Abril, une ligne en italique dorée, et le filet de laiton qui suit l’arrondi. L’écriture néon n’apparaît qu’une fois, sur la grande photo.</p>
+      </div>
+    </div>
+    <div class="ads">
+      <article class="ad ad--wide grade">
+        <img src="../assets/img/groupe-table.webp" alt="">
+        <div class="ad__brand"><img src="../assets/img/logo-monogram.webp" alt=""><img src="../assets/img/logo-wordmark.webp" alt=""></div>
+        <div class="ad__copy">
+          <span class="t-neon">On se retrouve</span>
+          <h3>au Village&nbsp;?</h3>
+          <p>Un buffet à volonté qui se partage à six comme à deux, du mardi au dimanche, midi et soir.</p>
+          <a class="btn btn--gold">Réserver une table</a>
+        </div>
+        <div class="ad__badge"><div class="sticker"><div class="sticker__in"><small>À volonté</small><em>dès</em><strong>18,90&nbsp;€</strong><small>midi en semaine</small></div></div></div>
+        <div class="corners"></div>
+      </article>
+
+      <article class="ad ad--7 grade">
+        <img src="../assets/img/amies-partage.webp" alt="" style="object-position: 40% center">
+        <div class="ad__brand"><img src="../assets/img/logo-monogram.webp" alt=""><img src="../assets/img/logo-wordmark.webp" alt=""></div>
+        <div class="ad__badge"><span class="handle">@spicevillage13480</span></div>
+        <div class="ad__copy"><span class="t-eyebrow">Entre amies</span><h3>Ici, tout se partage.</h3><span class="t-accent">même la dernière bouchée.</span></div>
+        <div class="corners"></div>
+      </article>
+
+      <article class="ad ad--5 grade">
+        <img src="../assets/img/cocktails-trinque.webp" alt="" style="object-position: center 35%">
+        <div class="ad__brand"><img src="../assets/img/logo-monogram.webp" alt=""><img src="../assets/img/logo-wordmark.webp" alt=""></div>
+        <div class="ad__badge"><div class="stamp"><svg class="stamp__ring" viewBox="0 0 148 148"><text><textPath href="#circ" textLength="362" lengthAdjust="spacing">Trinquez au Village · Spice Village ·</textPath></text></svg><img src="../assets/img/logo-monogram.webp" alt=""></div></div>
+        <div class="ad__copy"><span class="t-eyebrow">Le bar du Village</span><h3>Santé&nbsp;!</h3><span class="t-accent">à vos retrouvailles.</span></div>
+        <div class="corners"></div>
+      </article>
+
+      <article class="ad ad--5 grade">
+        <img src="../assets/img/naan-tandoor.webp" alt="" style="object-position: 60% center">
+        <div class="ad__brand"><img src="../assets/img/logo-monogram.webp" alt=""><img src="../assets/img/logo-wordmark.webp" alt=""></div>
+        <div class="ad__copy"><span class="t-eyebrow">Fait maison</span><h3>Chaud devant,</h3><span class="t-accent">le naan sort du tandoor.</span></div>
+        <div class="corners"></div>
+      </article>
+
+      <article class="ad ad--7 grade">
+        <img src="../assets/img/brochette-erable.webp" alt="" style="object-position: center 40%">
+        <div class="ad__brand"><img src="../assets/img/logo-monogram.webp" alt=""><img src="../assets/img/logo-wordmark.webp" alt=""></div>
+        <div class="ad__copy"><span class="t-eyebrow">Buffet à volonté</span><h3>À volonté. Vraiment.</h3><span class="t-accent">resservez-vous autant que vous voulez.</span></div>
+        <div class="corners"></div>
+      </article>
+
+      <div class="ads-note">
+        <p>Mêmes compositions exportées pour Instagram. Sur le site, les phrases restent du vrai texte, lisible par Google et par les lecteurs d’écran.</p>
+        <div class="formats"><div class="fmt" style="width: 44px; height: 55px">4:5</div><div class="fmt" style="width: 36px; height: 64px">9:16</div><div class="fmt" style="width: 52px; height: 52px">1:1</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 08 ARCHITECTURE -->
+  <section class="panel surface-cream">
+    <div class="p-head">
+      <div class="p-num">08</div>
+      <div>
+        <h2 class="p-title t-h2"><span class="t-eyebrow">Architecture</span>Le même plan, enrichi</h2>
+        <p class="p-desc t-body">Tous les blocs du site actuel restent, dans le même ordre et avec les mêmes informations. Les nouveaux blocs s’insèrent entre l’accueil et les infos pratiques, sans changer le menu de navigation.</p>
+      </div>
+    </div>
+    <div class="arch-map">
+      <div class="col">
+        <h3 class="t-h3" style="color: var(--green-800)">Aujourd’hui</h3>
+        <div class="blk kept">En-tête : Menu · Accès/Contact · Réserver · FR <small>gardé</small></div>
+        <div class="blk kept">Accueil : Spice Village, Buffet à volonté | Cabriès <small>gardé</small></div>
+        <div class="blk kept">Spice Village : le texte de présentation <small>gardé</small></div>
+        <div class="blk kept">Infos pratiques | Horaires <small>gardé</small></div>
+        <div class="blk kept">Accès/Contact <small>gardé</small></div>
+        <div class="blk kept">Nous contacter | Newsletter <small>gardé</small></div>
+        <div class="blk kept">Pied de page · bouton «&nbsp;Réserver une table&nbsp;» <small>gardé</small></div>
+      </div>
+      <div class="arrow">→</div>
+      <div class="col">
+        <h3 class="t-h3" style="color: var(--green-800)">Demain</h3>
+        <div class="blk kept">En-tête : mêmes liens, logo officiel, fond qui se densifie au défilement</div>
+        <div class="blk kept">Accueil : la fontaine, les pétales, statut ouvert/fermé en direct</div>
+        <div class="blk kept">Spice Village : texte d’origine qui s’allume mot à mot</div>
+        <div class="blk new">Le buffet : six escales (entrées, grillades, plats, naan, sushi, desserts) <small>nouveau</small></div>
+        <div class="blk new">Le Village, c’est vous : photos avec du monde signées <small>nouveau</small></div>
+        <div class="blk new">Menu &amp; formules : la carte PDF en vrai texte + calcul de la table <small>nouveau</small></div>
+        <div class="blk new">Le Village le soir · galerie <small>nouveau</small></div>
+        <div class="blk new">La famille : Kashmir Village, La Valentine <small>nouveau</small></div>
+        <div class="blk kept">Infos pratiques | Horaires (jour du jour surligné)</div>
+        <div class="blk kept">Accès/Contact + plan + groupes de plus de 10</div>
+        <div class="blk kept">Nous contacter | Newsletter</div>
+        <div class="blk kept">Pied de page + bouton Réserver flottant (Zenchef)</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 09 MOTION -->
+  <section class="panel surface-night">
+    <div class="p-head">
+      <div class="p-num">09</div>
+      <div>
+        <h2 class="p-title t-h2"><span class="t-eyebrow">Mouvement</span>L’immersion, sans fatigue</h2>
+        <p class="p-desc t-body">Six effets, chacun tiré de la salle. Tous coupés si le téléphone demande moins d’animations, et aucun ne cache une information.</p>
+      </div>
+    </div>
+    <div class="motions">
+      <div class="mo"><div class="demo demo--neon"><span class="t-neon">Spice Village</span></div><b>L’enseigne s’allume</b><p>À la première visite, l’enseigne néon grésille puis s’allume, et l’accueil apparaît. Une fois par session, touchez pour passer.</p><div class="spec">1,6 s · 1 fois par visite</div></div>
+      <div class="mo"><div class="demo demo--petals"><span class="petal" style="left: 30%"></span><span class="petal" style="left: 60%; animation-delay: -2s"></span><span class="petal" style="left: 80%; animation-delay: -3.5s"></span><span class="petal" style="left: 12%; animation-delay: -1s"></span></div><b>Les pétales</b><p>Quelques pétales tombent sur l’accueil. Ils s’arrêtent hors de l’écran et quand l’onglet est caché.</p><div class="spec">Canvas · 14 à 26 pétales</div></div>
+      <div class="mo"><div class="demo demo--reveal"><div></div><div></div><div></div></div><b>Le rideau</b><p>Les photos se découvrent de bas en haut, comme un rideau qu’on lève, en arrivant à l’écran.</p><div class="spec">0,9 s · décalées de 80 ms</div></div>
+      <div class="mo"><div class="demo demo--track"><div style="background-image: url(../assets/img/grill-brochettes-sm.webp)"></div><div style="background-image: url(../assets/img/butter-chicken-sm.webp)"></div><div style="background-image: url(../assets/img/naan-tandoor-sm.webp)"></div><div style="background-image: url(../assets/img/sushi-avocat-sm.webp)"></div><div style="background-image: url(../assets/img/desserts-fruits-sm.webp)"></div></div><b>Le tour du buffet</b><p>Sur ordinateur, le buffet défile de côté pendant qu’on descend. Sur téléphone, on le fait glisser au doigt.</p><div class="spec">Section épinglée · défilement natif</div></div>
+      <div class="mo"><div class="demo demo--spot"><img src="../assets/img/elephant-neon.webp" alt=""></div><b>Le projecteur</b><p>Le soir, la salle est dans le noir&nbsp;: un halo suit le curseur et révèle l’éléphant et son enseigne.</p><div class="spec">Masque radial · suit le doigt ou la souris</div></div>
+      <div class="mo"><div class="demo demo--count"><div>107,60&nbsp;€<small>4 adultes · samedi soir</small></div></div><b>Le compteur</b><p>Dans «&nbsp;Menu &amp; formules&nbsp;», on choisit le service et le nombre de convives&nbsp;: le total se met à jour.</p><div class="spec">Prix de la carte en vigueur</div></div>
+    </div>
+  </section>
+
+  <footer class="foot-board surface-night">
+    <span>Spice Village · Rue Albert Manoukian, 13480 Cabriès · 07 44 22 91 36</span>
+    <span class="t-eyebrow" style="color: var(--gold-300)">Planche de tendances · v1</span>
+  </footer>
+</main>
+</body>
+</html>
