@@ -145,6 +145,7 @@
     let s = null;
     if (a.hasAttribute('data-book-soir')) s = nextOf(true);
     else if (a.hasAttribute('data-book-pastille')) s = pastilleService();
+    else if (a.hasAttribute('data-book-fiche')) { s = ficheService(); ouvrirIle(false); }
     else if (a.hasAttribute('data-book-next')) s = upcoming(1)[0];
     if (s) return openBooking({ iso: s.dd.iso, resume: resumeDe(s) });
     openBooking({});
@@ -167,7 +168,19 @@
   const ligneDe = (dd, soir) => `${soir ? 'soir' : 'midi'}-${adultPrice(dd, soir) > (soir ? 25.9 : 18.9) ? 'we' : 'sem'}`;
 
   /* ---------- The island: the price of the hour you are reading about ---------- */
-  const pastille = $('[data-pastille]');
+  let pastille = $('[data-pastille]');
+  const volet = $('[data-ile-volet]');
+  if (pastille && volet) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = pastille.className;
+    b.setAttribute('data-pastille', '');
+    b.setAttribute('aria-expanded', 'false');
+    b.setAttribute('aria-controls', 'ile-volet');
+    b.innerHTML = `${pastille.innerHTML}<i class="ile__signe" aria-hidden="true"></i>`;
+    pastille.replaceWith(b);
+    pastille = b;
+  }
   let contexte = 'next';
   function pastilleService() {
     if (contexte === 'midi') return nextOf(false);
@@ -184,9 +197,9 @@
     if (!s) return;
     $('[data-pastille-quand]', pastille).textContent = cap(quand(s));
     roule($('[data-pastille-prix]', pastille), eur(adultPrice(s.dd, s.soir)));
-    pastille.setAttribute('aria-label', `${cap(quand(s))} : ${eur(adultPrice(s.dd, s.soir))} par adulte. Voir les prix`);
+    pastille.setAttribute('aria-label', `${cap(quand(s))} : ${eur(adultPrice(s.dd, s.soir))} par adulte. ${pastille.tagName === 'BUTTON' ? 'La journée au Village' : 'Voir les prix'}`);
   }
-  const navLinks = $$('.ile__nav a');
+  const navLinks = $$('.ile__nav a, .ile__onglets a, .plan a');
   if ('IntersectionObserver' in window) {
     const io = new IntersectionObserver((ents) => {
       ents.forEach((e) => {
@@ -194,11 +207,104 @@
         const c = e.target.dataset.service || 'next';
         if (c !== contexte) { contexte = c; renderPastille(); }
         const id = e.target.id;
-        navLinks.forEach((a) => a.classList.toggle('est-ici', id && a.getAttribute('href') === `#${id}`));
+        if (id) {
+          navLinks.forEach((a) => {
+            const ici = a.getAttribute('href') === `#${id}`;
+            a.classList.toggle('est-ici', ici);
+            if (ici) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+          });
+          const o = $(`.ile__onglets a[href="#${id}"]`);
+          if (o && onglets && onglets.scrollWidth > onglets.clientWidth) onglets.scrollTo({ left: o.offsetLeft - 12, behavior: motion ? 'smooth' : 'auto' });
+        }
       });
     }, { rootMargin: '-50% 0px -50% 0px' });
     [$('[data-ouverture]'), ...$$('[data-service]')].forEach((el) => el && io.observe(el));
   }
+
+  /* ---------- L’île, as on the Kashmir Village site: the bar tightens as you scroll, the sections
+     come down under it once the opening is behind you, and the price opens the day's card ---------- */
+  const ile = $('[data-ile]'), onglets = $('[data-onglets]');
+  const fond = document.createElement('div');
+  fond.className = 'fond-ile';
+  fond.setAttribute('aria-hidden', 'true');
+  document.body.append(fond);
+  let soirFiche = null;
+  // the day's card: today while a service is still to come, otherwise the next day the Village opens
+  function jourFiche() {
+    const now = parisNow();
+    for (let k = 0; k < 8; k++) {
+      const dd = day(now, k), h = HOURS[dd.dow];
+      if (h.length && !(k === 0 && now.min >= h[h.length - 1][1])) return { dd, k, h, now };
+    }
+    return null;
+  }
+  function ficheService() {
+    const f = jourFiche();
+    if (!f) return upcoming(1)[0];
+    const soir = soirFiche !== null ? soirFiche : f.k === 0 && f.now.min >= f.h[0][1];
+    const s = { dd: f.dd, k: f.k, soir, h: f.h[soir ? 1 : 0] };
+    return bookable(s.k, s.h, f.now) ? s : nextOf(soir);
+  }
+  function peindreFiche() {
+    const f = volet && jourFiche();
+    if (!f) return;
+    const { dd, k, h, now } = f;
+    const soir = soirFiche !== null ? soirFiche : k === 0 && now.min >= h[0][1];
+    const [o, c] = h[soir ? 1 : 0];
+    $('[data-fiche-jour]', volet).textContent = k === 0 ? 'Aujourd’hui' : k === 1 ? 'Demain' : cap(JOUR[dd.dow]);
+    $('[data-fiche-date]', volet).textContent = dateLongue(dd);
+    const e = etatDuJour(now), et = $('[data-fiche-etat]', volet);
+    et.dataset.etat = e.etat;
+    $('span', et).textContent = e.txt;
+    $$('[data-fiche-svc]', volet).forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.ficheSvc === 'soir') === soir)));
+    $('[data-bascule]', volet).classList.toggle('est-soir', soir);
+    roule($('[data-fiche-prix]', volet), eur(adultPrice(dd, soir)));
+    $('[data-fiche-heures]', volet).textContent = `${hm(o)} – ${hm(c)}`;
+    const s = ficheService();
+    // the service shown is over: the button books the next one, and says its price when it differs
+    const autre = s && (s.dd.iso !== dd.iso || s.soir !== soir) && adultPrice(s.dd, s.soir) !== adultPrice(dd, soir);
+    $('[data-fiche-btn]', volet).textContent = s ? `Réserver ${quand(s)}${autre ? `, ${eur(adultPrice(s.dd, s.soir))}` : ''}` : 'Réserver une table';
+    $$('.semaine li', volet).forEach((li) => li.classList.toggle('aujourdhui', li.dataset.jours.split(' ').includes(String(now.dow))));
+  }
+  function ouvrirIle(oui) {
+    if (!ile || !volet || pastille.tagName !== 'BUTTON') return;
+    if (oui === ile.classList.contains('est-ouverte')) return;
+    ile.classList.toggle('est-ouverte', oui);
+    fond.classList.toggle('est-la', oui);
+    pastille.setAttribute('aria-expanded', String(oui));
+    volet.inert = !oui;
+    if (oui) peindreFiche();
+  }
+  if (volet && pastille && pastille.tagName === 'BUTTON') {
+    pastille.addEventListener('click', () => ouvrirIle(!ile.classList.contains('est-ouverte')));
+    fond.addEventListener('click', () => ouvrirIle(false));
+    volet.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-fiche-svc]');
+      if (b) { soirFiche = b.dataset.ficheSvc === 'soir'; peindreFiche(); return; }
+      if (e.target.closest('a[href^="#"]')) ouvrirIle(false);
+    });
+    addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || !ile.classList.contains('est-ouverte')) return;
+      const dedans = ile.contains(document.activeElement);
+      ouvrirIle(false);
+      if (dedans) pastille.focus();
+    });
+  }
+  // the bar tightens once you scroll; the sections come down once the prices have covered the opening
+  const tarifs = $('#tarifs');
+  let ileTick = false;
+  function surDefilement() {
+    ileTick = false;
+    if (!ile) return;
+    ile.classList.toggle('est-defile', scrollY > 40);
+    const passe = !!tarifs && tarifs.getBoundingClientRect().top < 140;
+    if (passe !== ile.classList.contains('a-passe')) {
+      ile.classList.toggle('a-passe', passe);
+      root.classList.toggle('ile-onglets', passe);
+    }
+  }
+  addEventListener('scroll', () => { if (!ileTick) { ileTick = true; requestAnimationFrame(surDefilement); } }, { passive: true });
+  surDefilement();
 
   /* ---------- Live state: the opening's ticket, the thread of the day under the island ---------- */
   function etatDuJour(now) {
@@ -259,6 +365,7 @@
     const sb = $('[data-soir-btn]'), sn = nextOf(true);
     if (sb && sn) sb.textContent = `Réserver ${quand(sn)}`;
     renderPastille();
+    if (ile && ile.classList.contains('est-ouverte')) peindreFiche();
   }
 
   /* ---------- 1. Opening: the table holds, two photographs follow ---------- */
@@ -629,7 +736,10 @@
       // the evening panel takes its place; the sign moves to the middle of what is left
       let dx = 0, dy = 0;
       if (t > 0) {
-        if (petit()) dy = Math.min(0, (vh - texte.offsetHeight) / 2 - 0.56 * vh) * t;
+        if (petit()) {
+          const haut = ile ? ile.getBoundingClientRect().bottom : 0; // keep the sign clear of the island
+          dy = Math.min(0, (haut + vh - texte.offsetHeight) / 2 - 0.56 * vh) * t;
+        }
         else dx = Math.min(0, (innerWidth - texte.offsetWidth) / 2 - 0.51 * innerWidth) * t;
       }
       pres.style.transform = `translate3d(${dx.toFixed(1)}px,${dy.toFixed(1)}px,0) scale(${(1 + z * (petit() ? 0.16 : 0.04)).toFixed(4)})`;

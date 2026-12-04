@@ -182,3 +182,9 @@ Contrast of new pairs: velours/papier 6.8, laiton-d on threshold gold 4.85, neon
 2. Relay: brochette-erable and elephant-neon removed. Three photos remain: the table, the naan and the cherry trees.
 3. Price: the ruler and the neon window are gone. In their place: 7 day chips, a large Midi/Soir switch (aria-pressed), a rolling price, the date and service hours, and a Réserver button that follows the choice. The panel turns evening green for Soir. Monday shows "Fermé" and a "Voir mardi" button. The plain tables stay below, with the chosen row highlighted. The choice is synced both ways with the calculator.
 4. Evening: no clock and no elephant approach. The sign grows to full screen, zooms slightly, lights with a single flicker, then a solid panel slides in (from the right on desktop, from below on phone) while the sign shifts so it stays whole. About 1.5 screens of scrolling. The threshold is shortened.
+
+## 9. Round 4: the island, as on the previous version (Kashmir Village behaviour)
+
+- The bar tightens past 40 px of scroll. Once the prices have covered the opening, the section chips come down under it (below 1100 px; .45 s, as before), and the current section is highlighted. The pinned buffet makes room for them.
+- With JS, the price pill becomes a button. It unfolds the day's card inside the bar (.5 s, staggered rise): status, Midi/Soir switch with rolling price and hours, children's price, the week's hours, then Réserver, Appeler and Itinéraire. A link, the backdrop or Escape closes it, and focus returns to the pill.
+- Reduced motion: no sliding (global switch). No-JS: the header stays as it was, a plain link.

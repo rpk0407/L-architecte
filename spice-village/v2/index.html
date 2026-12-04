@@ -76,6 +76,43 @@
     <a class="btn btn--laiton ile__book" href="https://bookings.zenchef.com/results?rid=381308&amp;lang=fr" target="_blank" rel="noopener" data-book data-book-pastille>Réserver</a>
   </div>
   <div class="ile__fil" data-fil aria-hidden="true"><i data-fil-midi></i><i data-fil-soir></i><b data-fil-now></b></div>
+  <!-- Once the opening is behind you, the sections come down under the bar (narrow screens) -->
+  <nav class="ile__onglets" aria-label="Rubriques" data-onglets>
+    <a href="#tarifs">Prix</a><a href="#buffet">Le buffet</a><a href="#salle">La salle</a><a href="#soir">Le soir</a><a href="#infos">Horaires</a>
+  </nav>
+  <!-- The day's card: it unfolds from the bar when you tap the price -->
+  <div class="ile__volet" id="ile-volet" data-ile-volet inert>
+    <div class="ile__dedans"><div class="ile__grille">
+      <nav class="plan" aria-label="Aller à">
+        <a href="#tarifs" style="--i:0"><b>Les prix</b><span>Midi, soir, enfants</span></a>
+        <a href="#buffet" style="--i:1"><b>Le buffet</b><span>Six escales, à volonté</span></a>
+        <a href="#salle" style="--i:2"><b>La salle</b><span>Cerisiers et velours vert</span></a>
+        <a href="#soir" style="--i:3"><b>Le soir</b><span>L’enseigne allumée</span></a>
+        <a href="#infos" style="--i:4"><b>Horaires</b><span>Adresse, votre table</span></a>
+      </nav>
+      <div class="ile__jour">
+        <dl class="fiche">
+          <div><dt><span data-fiche-jour>Aujourd’hui</span><small data-fiche-date></small></dt><dd class="fiche__etat" data-fiche-etat><i class="point" aria-hidden="true"></i><span>Du mardi au dimanche</span></dd></div>
+          <div>
+            <dt><span class="bascule" role="group" aria-label="Le service" data-bascule><button type="button" aria-pressed="true" data-fiche-svc="midi">Midi</button><button type="button" aria-pressed="false" data-fiche-svc="soir">Soir</button></span></dt>
+            <dd><b class="roule" data-fiche-prix>18,90&nbsp;€</b><small>par adulte</small><small data-fiche-heures>12&nbsp;h – 14&nbsp;h&nbsp;30</small></dd>
+          </div>
+          <div><dt>Enfants<small>de 3 à 9&nbsp;ans</small></dt><dd><b>12,90&nbsp;€</b><small>gratuit avant 3&nbsp;ans</small></dd></div>
+        </dl>
+        <ul class="semaine" aria-label="Horaires de la semaine">
+          <li data-jours="2 3 4 5"><span>Mardi au vendredi</span><span>12&nbsp;h – 14&nbsp;h&nbsp;30</span><span>19&nbsp;h – 22&nbsp;h&nbsp;30</span></li>
+          <li data-jours="6"><span>Samedi</span><span>12&nbsp;h – 15&nbsp;h</span><span>18&nbsp;h&nbsp;30 – 23&nbsp;h</span></li>
+          <li data-jours="0"><span>Dimanche</span><span>12&nbsp;h – 15&nbsp;h</span><span>18&nbsp;h&nbsp;30 – 22&nbsp;h&nbsp;30</span></li>
+          <li data-jours="1"><span>Lundi</span><span class="semaine__ferme">la salle se repose</span></li>
+        </ul>
+        <div class="ile__actions">
+          <a class="btn btn--laiton" href="https://bookings.zenchef.com/results?rid=381308&amp;lang=fr" target="_blank" rel="noopener" data-book data-book-fiche><span data-fiche-btn>Réserver une table</span><svg aria-hidden="true"><use href="#fleche"/></svg></a>
+          <a class="btn btn--ligne" href="tel:+33744229136">Appeler</a>
+          <a class="btn btn--ligne" href="https://www.google.com/maps/dir/?api=1&amp;destination=Spice+Village+Rue+Albert+Manoukian+13480+Cabri%C3%A8s" target="_blank" rel="noopener">Itinéraire</a>
+        </div>
+      </div>
+    </div></div>
+  </div>
 </header>
 
 <main id="haut">
