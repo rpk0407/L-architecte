@@ -175,3 +175,10 @@ Checks: 4x CPU throttle scroll, median 16.7 ms per frame, no frame > 50 ms (head
 CLS 0 to 0.004 after reserving the ticket lines and fixing the pill width; focus 12/12; 320 px no sideways
 scroll; reduced motion: no moving animation, page laid out flat; no-JS: all content, ruler/table hidden.
 Contrast of new pairs: velours/papier 6.8, laiton-d on threshold gold 4.85, neon/vert 9.7.
+
+## 8. Round 3 (owner's second review)
+
+1. Opening: the table photograph now owns the screen, with no veil over it. Name, open/closed state, next price and Réserver sit in a compact band underneath. On a phone the camera pans along the whole table. The first photo holds for 13 s.
+2. Relay: brochette-erable and elephant-neon removed. Three photos remain: the table, the naan and the cherry trees.
+3. Price: the ruler and the neon window are gone. In their place: 7 day chips, a large Midi/Soir switch (aria-pressed), a rolling price, the date and service hours, and a Réserver button that follows the choice. The panel turns evening green for Soir. Monday shows "Fermé" and a "Voir mardi" button. The plain tables stay below, with the chosen row highlighted. The choice is synced both ways with the calculator.
+4. Evening: no clock and no elephant approach. The sign grows to full screen, zooms slightly, lights with a single flicker, then a solid panel slides in (from the right on desktop, from below on phone) while the sign shifts so it stays whole. About 1.5 screens of scrolling. The threshold is shortened.

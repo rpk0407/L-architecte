@@ -150,28 +150,18 @@
     openBooking({});
   }));
 
-  /* ---------- Shared choice: the day and hour you are looking at (ruler and table agree) ---------- */
+  /* ---------- Shared choice: a day and a service (the price panel and the table agree) ---------- */
   const R0 = 11 * 60, R1 = 23.5 * 60;
-  const choix = { k: 0, min: 750 };
+  const choix = { k: 0, soir: false };
   (function initChoix() {
-    const now = parisNow(), s = upcoming(1)[0];
-    if (!s) return;
-    choix.k = s.k;
-    choix.min = (s.k === 0 && now.min >= s.h[0]) ? Math.max(now.min, s.h[0]) : s.h[0] + 30;
+    const s = upcoming(1)[0];
+    if (s) { choix.k = s.k; choix.soir = s.soir; }
   })();
-  // what the choice means: a service, or a gap between them
-  function lire(k, min) {
+  function lire(k, soir) {
     const now = parisNow(), dd = day(now, k), hrs = HOURS[dd.dow];
     if (!hrs.length) return { dd, k, ferme: true };
-    let i = hrs.findIndex(([o, c]) => min >= o && min <= c);
-    let gap = null;
-    if (i < 0) {
-      if (min < hrs[0][0]) { i = 0; gap = 'avant'; }
-      else if (min > hrs[1][1]) { i = 1; gap = 'apres'; }
-      else { i = 1; gap = 'entre'; }
-    }
-    const h = hrs[i], soir = i === 1;
-    return { dd, k, soir, h, gap, prix: adultPrice(dd, soir), libre: bookable(k, h, now) };
+    const h = hrs[soir ? 1 : 0];
+    return { dd, k, soir, h, prix: adultPrice(dd, soir), libre: bookable(k, h, now) };
   }
   const nomJour = (k, dd) => (k === 0 ? 'aujourd’hui' : k === 1 ? 'demain' : dateLongue(dd));
   const ligneDe = (dd, soir) => `${soir ? 'soir' : 'midi'}-${adultPrice(dd, soir) > (soir ? 25.9 : 18.9) ? 'we' : 'sem'}`;
@@ -182,8 +172,8 @@
   function pastilleService() {
     if (contexte === 'midi') return nextOf(false);
     if (contexte === 'soir') return nextOf(true);
-    if (contexte === 'cadran' || contexte === 'calcul') {
-      const l = lire(choix.k, choix.min);
+    if (contexte === 'choix' || contexte === 'calcul') {
+      const l = lire(choix.k, choix.soir);
       if (!l.ferme && l.libre) return { dd: l.dd, k: l.k, soir: l.soir, h: l.h };
     }
     return upcoming(1)[0];
@@ -235,7 +225,7 @@
           p.textContent = '';
           const q = document.createElement('span'); q.dataset.q = '';
           const r = document.createElement('span'); r.className = 'roule';
-          p.append(q, r, ' par adulte, tout le buffet.');
+          p.append(q, r, ' par adulte.');
         }
         p.querySelector('[data-q]').textContent = `${cap(quand(next))}${NB}:`;
         roule(p.querySelector('.roule'), eur(adultPrice(next.dd, next.soir)));
@@ -271,7 +261,7 @@
     renderPastille();
   }
 
-  /* ---------- 1. Opening: five photographs relay each other ---------- */
+  /* ---------- 1. Opening: the table holds, two photographs follow ---------- */
   const ouverture = $('[data-ouverture]');
   const vues = $$('[data-vue]');
   const relais = $('[data-relais]');
@@ -285,6 +275,7 @@
       b.setAttribute('aria-label', `Photo ${i + 1} sur ${vues.length} : ${v.querySelector('figcaption').textContent}`);
       b.setAttribute('aria-pressed', String(i === 0));
       b.innerHTML = '<i><b></b></i>';
+      if (v.dataset.duree) b.style.setProperty('--duree', v.dataset.duree);
       b.addEventListener('click', () => montre(i));
       b.querySelector('b').addEventListener('animationend', () => montre((vueCourante + 1) % vues.length));
       fils.append(b);
@@ -319,137 +310,85 @@
     }
   }
 
-  /* ---------- 2. Signature 1: the ruler. Drag the medallion; price, light and booking answer ---------- */
-  const cadran = $('[data-cadran]');
-  let calcSync = null;
-  if (cadran) {
-    cadran.hidden = false;
-    const regle = $('[data-regle]', cadran), piste = $('.regle__piste', regle), curseur = $('[data-curseur]', regle);
-    const bulle = $('[data-bulle]', regle), services = $('[data-regle-services]', regle), mark = $('[data-regle-maintenant]', regle);
-    const fenetre = $('[data-fenetre]'), nuitImg = fenetre && $('.fenetre__nuit', fenetre), mot = fenetre && $('[data-fenetre-mot]', fenetre);
-    const bouton = $('[data-c-book]', cadran), note = $('[data-c-note]', cadran);
-    let jourRendu = -1;
-    if (nuitImg) nuitImg.loading = 'eager';
-
+  /* ---------- 2. The price: tap a day, tap Midi or Soir; the price turns, Réserver follows ---------- */
+  const panneau = $('[data-choix]');
+  let calcSync = null, rendreChoix = null;
+  if (panneau) {
+    panneau.hidden = false;
+    const boxJ = $('[data-c-jours]', panneau), svcs = $$('[data-svc]', panneau);
+    const bouton = $('[data-c-book]', panneau), note = $('[data-c-note]', panneau);
+    let versMardi = false;
     function renderJours() {
-      const now = parisNow(), box = $('[data-c-jours]', cadran);
-      box.innerHTML = '';
+      const now = parisNow();
+      boxJ.innerHTML = '';
       for (let k = 0; k < 7; k++) {
-        const dd = day(now, k), b = document.createElement('button');
+        const dd = day(now, k), ferme = !HOURS[dd.dow].length, b = document.createElement('button');
         b.type = 'button';
+        b.className = `jour${ferme ? ' jour--ferme' : ''}`;
         b.setAttribute('aria-pressed', String(k === choix.k));
-        b.textContent = k === 0 ? 'Aujourd’hui' : k === 1 ? 'Demain' : `${JOUR_C[dd.dow]} ${dd.d}`;
-        b.setAttribute('aria-label', `${k === 0 ? 'Aujourd’hui, ' : k === 1 ? 'Demain, ' : ''}${dateLongue(dd)}${HOURS[dd.dow].length ? '' : ', fermé'}`);
-        if (!HOURS[dd.dow].length) { const f = document.createElement('span'); f.className = 'ferme'; f.textContent = `${NB}· fermé`; b.append(f); }
-        b.addEventListener('click', () => { choix.k = k; renderJours(); render(true); });
-        box.append(b);
+        const nom = k === 0 ? 'Auj.' : k === 1 ? 'Dem.' : cap(JOUR_C[dd.dow]);
+        const d = ferme ? 'Fermé' : String(dd.d);
+        b.innerHTML = `<span class="jour__nom">${nom}</span><span class="jour__d">${d}</span>`;
+        b.setAttribute('aria-label', `${k === 0 ? 'Aujourd’hui, ' : k === 1 ? 'Demain, ' : ''}${dateLongue(dd)}${ferme ? ', fermé' : ''}`);
+        b.addEventListener('click', () => {
+          choix.k = k;
+          // the service you kept is over that day: offer the evening
+          const l0 = lire(k, choix.soir);
+          if (!l0.ferme && !l0.libre && !choix.soir && lire(k, true).libre) choix.soir = true;
+          render(true);
+        });
+        boxJ.append(b);
       }
-    }
-    function renderBandes(dd, now) {
-      services.innerHTML = '';
-      HOURS[dd.dow].forEach((h, i) => {
-        const s = document.createElement('span');
-        s.className = `service service--${i ? 'soir' : 'midi'}`;
-        if (!bookable(choix.k, h, now)) s.classList.add('service--passe');
-        s.style.setProperty('--g', posPct(h[0]));
-        s.style.setProperty('--w', `calc(${posPct(h[1])} - ${posPct(h[0])})`);
-        s.innerHTML = `<small>${i ? 'Soir' : 'Midi'}</small>${eur(adultPrice(dd, i === 1))}`;
-        services.append(s);
-      });
-    }
-    function placeCurseur() {
-      const w = piste.getBoundingClientRect().width;
-      curseur.style.transform = `translate3d(${((choix.min - R0) / (R1 - R0)) * w}px,0,0)`;
     }
     function render(parLaMain) {
-      const now = parisNow(), l = lire(choix.k, choix.min), dd = l.dd;
-      if (jourRendu !== choix.k || parLaMain === 'tout') { renderBandes(dd, now); jourRendu = choix.k; }
-      placeCurseur();
-      bulle.textContent = hm(choix.min);
-      const nj = nomJour(choix.k, dd);
-      $$('.service', services).forEach((s, i) => s.classList.toggle('est-choisi', !l.ferme && !l.gap && (i === 1) === l.soir));
-      // the light of the hour: the window turns from the cherry trees to the sign
-      const f = clamp((choix.min - 17 * 60) / (150));
-      if (nuitImg) nuitImg.style.opacity = String(l.ferme ? 0 : f);
-      if (mot) mot.textContent = l.ferme ? `${cap(JOUR[dd.dow])}, la salle se repose` : f > 0.5 ? 'Le soir, l’enseigne allumée' : 'Midi, sous les cerisiers';
-      regle.classList.toggle('est-nuit', f > 0.5);
-      let quandTxt, heures, valeur;
+      const l = lire(choix.k, choix.soir), dd = l.dd, nj = nomJour(choix.k, dd);
+      $$('button', boxJ).forEach((b, k) => b.setAttribute('aria-pressed', String(k === choix.k)));
+      const hrs = HOURS[dd.dow];
+      svcs.forEach((b) => {
+        const soir = b.dataset.svc === 'soir', h = hrs[soir ? 1 : 0];
+        b.setAttribute('aria-pressed', String(!l.ferme && soir === choix.soir));
+        b.disabled = !!l.ferme;
+        $('[data-svc-h]', b).textContent = h ? `${hm(h[0])} – ${hm(h[1])}` : 'Fermé';
+      });
+      panneau.classList.toggle('est-soir', !l.ferme && choix.soir);
+      panneau.classList.toggle('est-ferme', !!l.ferme);
       $$('.prix tr[data-ligne]').forEach((tr) => tr.classList.remove('est-choisie'));
+      const lecture = $('[data-c-quand]', panneau);
+      versMardi = !!l.ferme;
       if (l.ferme) {
-        const mardi = day(dd, 1);
-        quandTxt = `${cap(nj)}, la salle se repose`;
-        heures = `Le buffet rouvre mardi à midi, ${eur(adultPrice(mardi, false))}.`;
-        roule($('[data-c-prix]', cadran), eur(adultPrice(mardi, false)));
-        valeur = `${hm(choix.min)}, ${nj} : fermé`;
-        bouton.disabled = true;
-        bouton.firstChild.textContent = 'Fermé ce jour-là';
-        note.textContent = 'Choisissez un autre jour.';
+        roule($('[data-c-prix]', panneau), 'Fermé');
+        lecture.textContent = `${cap(nj)}, la salle se repose. Mardi midi${NB}: ${eur(adultPrice(day(dd, 1), false))}.`;
+        bouton.disabled = false;
+        bouton.firstChild.textContent = 'Voir mardi';
+        note.textContent = '';
       } else {
-        const service = l.soir ? 'le soir' : 'à midi';
-        quandTxt = `${cap(nj)}, ${service}`;
-        heures = `Service de ${hm(l.h[0])} à ${hm(l.h[1])}`;
-        if (l.gap === 'avant') heures = `Le buffet ouvre à ${hm(l.h[0])}, jusqu’à ${hm(l.h[1])}`;
-        if (l.gap === 'entre') heures = `Entre deux services. Le soir commence à ${hm(l.h[0])}`;
-        if (l.gap === 'apres') heures = `Le service du soir s’est terminé à ${hm(l.h[1])}`;
-        roule($('[data-c-prix]', cadran), eur(l.prix));
+        roule($('[data-c-prix]', panneau), eur(l.prix));
+        lecture.textContent = `${cap(nj)}${choix.k > 1 ? '' : `, ${dateLongue(dd)}`}, ${l.soir ? 'le soir' : 'le midi'}${NB}: service de ${hm(l.h[0])} à ${hm(l.h[1])}.`;
         const tr = $(`.prix tr[data-ligne="${ligneDe(dd, l.soir)}"]`);
         if (tr) tr.classList.add('est-choisie');
-        valeur = `${hm(choix.min)}, ${nj} ${l.soir ? 'soir' : 'midi'} : ${eur(l.prix)} par adulte`;
-        const q = quand({ k: choix.k, dd, soir: l.soir });
         bouton.disabled = !l.libre;
-        bouton.firstChild.textContent = l.libre ? `Réserver ${q}` : 'Plus réservable en ligne';
-        note.textContent = l.libre ? `${eur(l.prix)} par adulte, tout le buffet.` : 'Ce service ferme dans moins d’une heure ou il est passé. Choisissez demain ou un autre jour.';
+        bouton.firstChild.textContent = l.libre ? `Réserver ${quand({ k: choix.k, dd, soir: l.soir })}` : 'Plus réservable en ligne';
+        note.textContent = l.libre ? '' : 'Ce service est passé ou ferme dans moins d’une heure.';
       }
-      $('[data-c-quand]', cadran).textContent = quandTxt;
-      $('[data-c-heures]', cadran).textContent = heures;
-      curseur.setAttribute('aria-valuenow', String(choix.min));
-      curseur.setAttribute('aria-valuetext', valeur);
-      // now, on today's ruler
-      if (choix.k === 0 && now.min >= R0 && now.min <= R1) {
-        mark.hidden = false;
-        mark.style.setProperty('--x', posPct(now.min));
-        mark.classList.toggle('a-droite', now.min > R1 - 120);
-      } else mark.hidden = true;
-      if (parLaMain && calcSync) calcSync(choix.k, l.soir);
-      if (contexte === 'cadran') renderPastille();
+      if (parLaMain && calcSync) calcSync(choix.k, choix.soir);
+      if (contexte === 'choix') renderPastille();
     }
+    svcs.forEach((b) => b.addEventListener('click', () => { choix.soir = b.dataset.svc === 'soir'; render(true); }));
     bouton.addEventListener('click', () => {
-      const l = lire(choix.k, choix.min);
+      if (versMardi) {
+        const now = parisNow();
+        for (let k = choix.k + 1; k < 7; k++) if (HOURS[day(now, k).dow].length) { choix.k = k; choix.soir = false; break; }
+        render(true);
+        bouton.focus({ preventScroll: true });
+        return;
+      }
+      const l = lire(choix.k, choix.soir);
       if (l.ferme || !l.libre) return;
       openBooking({ iso: l.dd.iso, resume: resumeDe({ dd: l.dd, k: l.k, soir: l.soir }) });
     });
-    // the hand
-    const minDe = (x) => {
-      const r = piste.getBoundingClientRect();
-      return Math.round((R0 + clamp((x - r.left) / r.width) * (R1 - R0)) / 5) * 5;
-    };
-    let glisse = false;
-    regle.addEventListener('pointerdown', (e) => {
-      if (e.button !== 0) return;
-      glisse = true;
-      regle.classList.add('glisse');
-      regle.setPointerCapture(e.pointerId);
-      choix.min = minDe(e.clientX);
-      render(true);
-      curseur.focus({ preventScroll: true });
-    });
-    regle.addEventListener('pointermove', (e) => { if (!glisse) return; const m = minDe(e.clientX); if (m !== choix.min) { choix.min = m; render(true); } });
-    const fin = () => { glisse = false; regle.classList.remove('glisse'); };
-    regle.addEventListener('pointerup', fin);
-    regle.addEventListener('pointercancel', fin);
-    curseur.addEventListener('keydown', (e) => {
-      const pas = { ArrowLeft: -15, ArrowDown: -15, ArrowRight: 15, ArrowUp: 15, PageDown: -60, PageUp: 60 }[e.key];
-      if (pas) choix.min = clamp(choix.min + pas, R0, R1);
-      else if (e.key === 'Home') choix.min = R0;
-      else if (e.key === 'End') choix.min = R1;
-      else return;
-      e.preventDefault();
-      render(true);
-    });
-    addEventListener('resize', placeCurseur, { passive: true });
     renderJours();
     render();
-    cadran.rendre = () => { renderJours(); render('tout'); };
+    rendreChoix = () => { renderJours(); render(); };
   }
 
   /* ---------- 7. Your table ---------- */
@@ -471,9 +410,8 @@
       if (!HOURS[dd.dow].length) o.disabled = true;
       sel.append(o);
     }
-    const l0 = lire(choix.k, choix.min);
     sel.value = String(choix.k);
-    radios.forEach((r) => { r.checked = (r.value === 'soir') === !!l0.soir; });
+    radios.forEach((r) => { r.checked = (r.value === 'soir') === choix.soir; });
     const pax = () => table.adult + table.teen + table.kid + table.baby;
     function render() {
       const now = parisNow(), k = +sel.value, dd = day(now, k), hrs = HOURS[dd.dow];
@@ -517,14 +455,13 @@
       try { sessionStorage.setItem('sv2-table', JSON.stringify({ ...table })); } catch (e) { /* ignore */ }
       return { k, soir };
     }
-    // the table tells the ruler, the ruler tells the table
+    // the table tells the price panel, the panel tells the table
     function versRegle() {
       const { k, soir } = render();
       if (k < 7) {
-        const h = HOURS[day(parisNow(), k).dow][soir ? 1 : 0];
         choix.k = k;
-        if (h) choix.min = h[0] + 30;
-        if (cadran && cadran.rendre) cadran.rendre();
+        choix.soir = !!soir;
+        if (rendreChoix) rendreChoix();
       }
       if (contexte === 'calcul') renderPastille();
     }
@@ -602,9 +539,8 @@
     scene(ouverture, () => {
       const t = carte.getBoundingClientRect().top;
       const c = clamp(1 - t / vh);
-      ouvScene.style.transform = `scale(${1 - 0.07 * c}) translate3d(0,${-c * 4}%,0)`;
-      ouvTexte.style.opacity = String(1 - clamp(c * 1.6));
-      ouvTexte.style.transform = `translate3d(0,${-c * 70}px,0)`;
+      ouvScene.style.transform = `scale(${1 - 0.06 * c}) translate3d(0,${-c * 3}%,0)`;
+      ouvTexte.style.opacity = String(1 - clamp(c * 1.4));
     });
 
     // buffet: the stops pass, each photograph slides inside its frame, the plates turn
@@ -673,30 +609,31 @@
       sol.style.transform = `translate3d(${(-q * 192 * 2) % 192}px,0,0)`;
     });
 
-    // the evening: walk up to the elephant, into the sign; at the hour, it lights
+    // the evening: the sign grows to fill the screen, you enter the neon, it lights, the evening rises
     const soir = $('[data-soir]');
-    const cadre = $('[data-soir-cadre]'), large = $('[data-soir-large]'), pres = $('[data-soir-pres]');
-    const voile = $('.soir__voile', soir), texte = $('[data-soir-texte]'), horloge = $('[data-horloge]');
-    const now = parisNow(), sv = (HOURS[now.dow][1] || HOURS[2][1]);
-    const heureAllumage = sv[0], depart = heureAllumage - 45;
+    const cadre = $('[data-soir-cadre]'), pres = $('[data-soir-pres]');
+    const voile = $('.soir__voile', soir), texte = $('[data-soir-texte]');
     let allume = false, dejaVu = false;
     try { dejaVu = sessionStorage.getItem('sv2-enseigne') === '1'; } catch (e) { /* ignore */ }
     const petit = () => innerWidth < 700;
-    let derniereMinute = -1;
+    $$('img', pres).forEach((i) => { i.loading = 'eager'; });
     scene(soir, (r) => {
       const total = soir.offsetHeight - vh;
-      const p = clamp(-r.top / (total || 1));
-      const a = ease(clamp(p / 0.3));
-      const s0 = petit() ? 0.74 : 0.56;
-      cadre.style.transform = `scale(${lerp(s0, 1.04, a).toFixed(4)})`;
-      const b = ease(clamp((p - 0.3) / 0.26));
-      large.style.transform = `scale(${(1 + b * 1.1).toFixed(4)})`;
-      large.style.opacity = String(1 - clamp((p - 0.44) / 0.12));
-      pres.style.opacity = String(clamp((p - 0.4) / 0.14));
-      pres.style.transform = `scale(${(1.28 - 0.28 * b).toFixed(4)})`;
-      const m = Math.round(lerp(depart, heureAllumage, clamp((p - 0.06) / 0.52)) / 5) * 5;
-      if (m !== derniereMinute) { derniereMinute = m; horloge.textContent = hm(m); }
-      const on = p >= 0.585;
+      // begins before the section pins, so the growth is under way as it arrives
+      const p = clamp((vh * 0.6 - r.top) / (total + vh * 0.6 || 1));
+      const a = ease(clamp(p / 0.42));
+      cadre.style.transform = `scale(${lerp(petit() ? 0.86 : 0.72, 1, a).toFixed(4)})`;
+      cadre.style.borderRadius = `${((1 - a) * 28).toFixed(1)}px`;
+      const z = ease(clamp((p - 0.3) / 0.3));
+      const t = ease(clamp((p - 0.6) / 0.22));
+      // the evening panel takes its place; the sign moves to the middle of what is left
+      let dx = 0, dy = 0;
+      if (t > 0) {
+        if (petit()) dy = Math.min(0, (vh - texte.offsetHeight) / 2 - 0.56 * vh) * t;
+        else dx = Math.min(0, (innerWidth - texte.offsetWidth) / 2 - 0.51 * innerWidth) * t;
+      }
+      pres.style.transform = `translate3d(${dx.toFixed(1)}px,${dy.toFixed(1)}px,0) scale(${(1 + z * (petit() ? 0.16 : 0.04)).toFixed(4)})`;
+      const on = p >= 0.44;
       if (on !== allume) {
         allume = on;
         soir.classList.toggle('est-allume', on);
@@ -707,12 +644,9 @@
           try { sessionStorage.setItem('sv2-enseigne', '1'); } catch (e) { /* ignore */ }
         }
       }
-      voile.style.opacity = String(clamp((p - 0.66) / 0.12));
-      const t = ease(clamp((p - 0.69) / 0.11));
-      texte.style.opacity = String(t);
-      texte.style.transform = `translate3d(0,${((1 - t) * 48).toFixed(1)}px,0)`;
+      voile.style.opacity = String(t);
+      texte.style.setProperty('--t', t.toFixed(4));
       texte.style.visibility = t > 0.01 ? 'visible' : 'hidden';
-      horloge.style.opacity = String(1 - clamp((p - 0.86) / 0.1) * 0.6);
     });
     texte.addEventListener('focusin', () => texte.classList.add('est-force'));
     texte.addEventListener('focusout', () => texte.classList.remove('est-force'));
