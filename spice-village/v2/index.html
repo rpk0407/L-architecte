@@ -2,17 +2,24 @@
 <html lang="fr" class="no-js">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Spice Village, buffet à volonté à Cabriès</title>
-<meta name="description" content="Buffet à volonté à Cabriès, rue Albert Manoukian. Midi dès 18,90&nbsp;€, soir dès 25,90&nbsp;€. Du mardi au dimanche. Réservation en ligne.">
+<meta name="description" content="Buffet à volonté à Cabriès, rue Albert Manoukian. Midi dès 18,90 €, soir dès 25,90 €. Du mardi au dimanche. Réservation en ligne.">
 <meta name="theme-color" content="#193328">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../assets/img/favicon-64.png" sizes="64x64" type="image/png">
 <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
 <link rel="preload" href="../assets/fonts/abril-fatface-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../assets/fonts/lato-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/yellowtail-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" as="image" href="../assets/img/groupe-table.webp" imagesrcset="../assets/img/groupe-table-sm.webp 800w, ../assets/img/groupe-table.webp 1600w" imagesizes="(max-width: 699px) 180vw, 100vw" fetchpriority="high">
 <link rel="stylesheet" href="assets/site.css">
-<script>document.documentElement.classList.replace('no-js','js');</script>
+<script>
+  (function (d) {
+    d.classList.replace('no-js', 'js');
+    try { if (!matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('motion'); } catch (e) {}
+  })(document.documentElement);
+</script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -36,215 +43,312 @@
 </script>
 </head>
 <body>
+<svg width="0" height="0" class="visually-hidden" aria-hidden="true" focusable="false">
+  <!-- the cherry blossom of the room: five petals, a brass heart -->
+  <symbol id="fleur" viewBox="0 0 24 24">
+    <g fill="currentColor"><path d="M12 2.2c1.9 1.6 2.4 4 1.1 6.2-.4.7-.7.9-1.1.9s-.7-.2-1.1-.9C9.6 6.2 10.1 3.8 12 2.2Z"/><path d="M12 2.2c1.9 1.6 2.4 4 1.1 6.2-.4.7-.7.9-1.1.9s-.7-.2-1.1-.9C9.6 6.2 10.1 3.8 12 2.2Z" transform="rotate(72 12 12)"/><path d="M12 2.2c1.9 1.6 2.4 4 1.1 6.2-.4.7-.7.9-1.1.9s-.7-.2-1.1-.9C9.6 6.2 10.1 3.8 12 2.2Z" transform="rotate(144 12 12)"/><path d="M12 2.2c1.9 1.6 2.4 4 1.1 6.2-.4.7-.7.9-1.1.9s-.7-.2-1.1-.9C9.6 6.2 10.1 3.8 12 2.2Z" transform="rotate(216 12 12)"/><path d="M12 2.2c1.9 1.6 2.4 4 1.1 6.2-.4.7-.7.9-1.1.9s-.7-.2-1.1-.9C9.6 6.2 10.1 3.8 12 2.2Z" transform="rotate(288 12 12)"/></g>
+    <circle cx="12" cy="12" r="2.1" fill="#C4A565"/>
+  </symbol>
+  <symbol id="petale" viewBox="0 0 20 24"><path d="M10 1c5 4 8 9 6.5 14.5C15.3 20 12.8 23 10 23s-5.3-3-6.5-7.5C2 10 5 5 10 1Z" fill="currentColor"/><path d="M10 6v12" stroke="#fff" stroke-opacity=".35" stroke-width="1" fill="none"/></symbol>
+  <symbol id="fleche" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+</svg>
+
 <a class="skip" href="#tarifs">Aller aux prix</a>
 
-<!-- Servant: identity, the five rooms, one door handle. -->
-<header class="bar">
-  <a class="bar__id" href="#haut" aria-label="Spice Village, haut de page">
-    <img src="../assets/img/logo-monogram-ink.webp" width="452" height="493" alt="">
-    <span>Spice Village</span>
-  </a>
-  <nav class="bar__nav" aria-label="Sections">
-    <ul>
-      <li><a href="#tarifs">Prix</a></li>
-      <li><a href="#buffet">Le buffet</a></li>
-      <li><a href="#salle">La salle</a></li>
-      <li><a href="#soir">Le soir</a></li>
-      <li><a href="#infos">Horaires et accès</a></li>
-    </ul>
-  </nav>
-  <a class="btn btn--ink bar__book" href="https://bookings.zenchef.com/results?rid=381308&amp;lang=fr" target="_blank" rel="noopener" data-book>Réserver</a>
+<!-- The island: the house's name, the rooms, the price of the hour you are reading about, Réserver. -->
+<header class="ile" data-ile>
+  <div class="ile__in">
+    <a class="ile__id" href="#haut" aria-label="Spice Village, haut de page">
+      <img class="ile__mono" src="../assets/img/logo-monogram.webp" width="452" height="493" alt="">
+      <img class="ile__mot" src="../assets/img/logo-wordmark.webp" width="1044" height="405" alt="">
+    </a>
+    <nav class="ile__nav" aria-label="Sections">
+      <a href="#tarifs">Prix</a>
+      <a href="#buffet">Le buffet</a>
+      <a href="#salle">La salle</a>
+      <a href="#soir">Le soir</a>
+      <a href="#infos">Horaires</a>
+    </nav>
+    <a class="pastille" href="#tarifs" data-pastille>
+      <span class="pastille__quand" data-pastille-quand>Midi dès</span>
+      <span class="pastille__prix roule" data-pastille-prix>18,90&nbsp;€</span>
+    </a>
+    <a class="btn btn--laiton ile__book" href="https://bookings.zenchef.com/results?rid=381308&amp;lang=fr" target="_blank" rel="noopener" data-book data-book-pastille>Réserver</a>
+  </div>
+  <div class="ile__fil" data-fil aria-hidden="true"><i data-fil-midi></i><i data-fil-soir></i><b data-fil-now></b></div>
 </header>
 
 <main id="haut">
 
-<!-- 1. Arrival. One focal (the table of five), one fact line, one action. -->
-<section class="arrivee" aria-labelledby="titre">
-  <figure class="arrivee__photo">
-    <picture>
-      <source media="(max-width: 699px)" srcset="../assets/img/groupe-table-sm.webp 800w, ../assets/img/groupe-table.webp 1600w" sizes="180vw">
-      <img src="../assets/img/groupe-table.webp" width="1600" height="900" fetchpriority="high"
-           alt="Cinq amis rient autour d’une table de marbre chargée de naans, de currys et d’un plateau de grillades, sous les cerisiers éclairés.">
-    </picture>
-  </figure>
-  <div class="arrivee__panneau">
-    <h1 id="titre"><span class="l1">Buffet à volonté</span> <span class="nb">à Cabriès</span></h1>
-    <p class="fait" data-status>
-      <span class="fait__etat" data-status-text>Du mardi au dimanche, midi et soir.</span>
-      <span class="fait__prix" data-prochain>Midi dès 18,90&nbsp;€, soir dès 25,90&nbsp;€ par adulte.</span>
-    </p>
-    <p class="arrivee__actions">
-      <a class="btn btn--ink" href="https://bookings.zenchef.com/results?rid=381308&amp;lang=fr" target="_blank" rel="noopener" data-book data-book-next>Réserver une table</a>
-      <a class="lien" href="#tarifs">Tous les prix</a>
-    </p>
+<div class="couche">
+<!-- 1. Opening. The day in five photographs that relay each other; the name, the live state, the price, one action. -->
+<section class="ouverture" aria-labelledby="titre" data-ouverture>
+  <div class="ouverture__scene" data-ouv-scene>
+    <figure class="vue est-active" data-vue style="--pos:50% 40%;--pos-m:56% 50%">
+      <picture>
+        <source media="(max-width: 699px)" srcset="../assets/img/groupe-table-sm.webp 800w, ../assets/img/groupe-table.webp 1600w" sizes="180vw">
+        <img src="../assets/img/groupe-table.webp" width="1600" height="900" fetchpriority="high"
+             alt="Cinq amis rient autour d’une table de marbre chargée de naans, de currys et d’un plateau de grillades, sous les cerisiers éclairés.">
+      </picture>
+      <figcaption class="plaque">La tablée</figcaption>
+    </figure>
+    <figure class="vue" data-vue style="--pos:50% 40%;--pos-m:58% 50%">
+      <img src="../assets/img/naan-tandoor.webp" srcset="../assets/img/naan-tandoor-sm.webp 800w, ../assets/img/naan-tandoor.webp 1220w" sizes="100vw" width="1220" height="1476" loading="lazy" decoding="async"
+           alt="Un cuisinier tient au bout d’un crochet un naan doré qui sort du four.">
+      <figcaption class="plaque">Le naan sort du four</figcaption>
+    </figure>
+    <figure class="vue" data-vue style="--pos:50% 55%;--pos-m:30% 50%">
+      <img src="../assets/img/salle-cerisiers.webp" srcset="../assets/img/salle-cerisiers-sm.webp 800w, ../assets/img/salle-cerisiers.webp 1030w" sizes="100vw" width="1030" height="811" loading="lazy" decoding="async"
+           alt="Cerisiers en fleurs au-dessus des tables rondes en marbre et des fauteuils de velours vert.">
+      <figcaption class="plaque">Sous les cerisiers</figcaption>
+    </figure>
+    <figure class="vue" data-vue style="--pos:50% 30%;--pos-m:55% 50%">
+      <img src="../assets/img/brochette-erable.webp" srcset="../assets/img/brochette-erable-sm.webp 800w, ../assets/img/brochette-erable.webp 1220w" sizes="100vw" width="1220" height="1602" loading="lazy" decoding="async"
+           alt="Une main tient une brochette de poulet tikka sous des feuilles d’érable rouges.">
+      <figcaption class="plaque">Le grill</figcaption>
+    </figure>
+    <figure class="vue vue--nuit" data-vue style="--pos:44% 50%;--pos-m:40% 50%">
+      <img src="../assets/img/elephant-neon.webp" srcset="../assets/img/elephant-neon-sm.webp 800w, ../assets/img/elephant-neon.webp 1220w" sizes="(max-width: 699px) 260vw, 100vw" width="1220" height="664" loading="lazy" decoding="async"
+           alt="Dans la pénombre de l’entrée, l’éléphant sculpté tient l’enseigne lumineuse Spice Village.">
+      <figcaption class="plaque">Le soir, l’enseigne</figcaption>
+    </figure>
   </div>
-</section>
+  <div class="ouverture__voile" aria-hidden="true"></div>
 
-<!-- 2. The day. Signature 1: the ruler. Plain route: the table under it. -->
-<section class="jour" id="tarifs" aria-labelledby="t-jour">
-  <div class="jour__tete">
-    <h2 id="t-jour">Le prix suit l’heure</h2>
-    <p class="chapo">Un seul prix par personne pour tout le buffet. Il change avec le service&nbsp;: midi ou soir, semaine ou week-end.</p>
-  </div>
-
-  <div class="regle" data-regle hidden>
-    <div class="regle__jours" role="group" aria-label="Choisir un jour" data-regle-jours></div>
-    <div class="regle__piste" data-regle-piste>
-      <ol class="regle__heures" aria-hidden="true">
-        <li style="--h:12">12&nbsp;h</li><li style="--h:15">15&nbsp;h</li><li style="--h:18">18&nbsp;h</li><li style="--h:21">21&nbsp;h</li><li style="--h:23">23&nbsp;h</li>
-      </ol>
-      <div class="regle__services" data-regle-services></div>
-      <div class="regle__maintenant" data-regle-maintenant hidden><span></span></div>
-    </div>
-    <p class="regle__lecture" data-regle-lecture aria-live="polite"></p>
-  </div>
-
-  <div class="tarifs">
-    <table class="prix">
-      <caption>Adultes, 13&nbsp;ans et plus</caption>
-      <tbody>
-        <tr><th scope="row">Midi, du mardi au vendredi <small>hors jours fériés</small></th><td>18,90&nbsp;€</td></tr>
-        <tr><th scope="row">Midi, samedi, dimanche <small>et jours fériés</small></th><td>23,90&nbsp;€</td></tr>
-        <tr><th scope="row">Soir, du mardi au jeudi <small>hors jours fériés et leurs veilles</small></th><td>25,90&nbsp;€</td></tr>
-        <tr><th scope="row">Soir, du vendredi au dimanche <small>jours fériés et veilles de jours fériés</small></th><td>26,90&nbsp;€</td></tr>
-      </tbody>
-    </table>
-    <table class="prix">
-      <caption>Les jeunes, midi et soir</caption>
-      <tbody>
-        <tr><th scope="row">De 10 à 12&nbsp;ans</th><td>18,90&nbsp;€</td></tr>
-        <tr><th scope="row">De 3 à 9&nbsp;ans</th><td>12,90&nbsp;€</td></tr>
-        <tr><th scope="row">Moins de 3&nbsp;ans</th><td>gratuit</td></tr>
-      </tbody>
-    </table>
-    <div class="tarifs__note">
-      <p>Prix service compris, à régler sur place. Boissons en plus.</p>
-      <p>Tout se mange sur place&nbsp;: ce qui est emporté est facturé, comme le gaspillage abusif.</p>
-      <p><a class="lien" href="https://userdocs.zenchef.com/381308/5Z1kQfRJRtPO1mVSjvqVDnz70QRLEdEiBlBOSVEu.pdf" target="_blank" rel="noopener">La carte en PDF</a></p>
+  <div class="ouverture__texte" data-ouv-texte>
+    <p class="neon ouverture__neon" aria-hidden="true">Régalez-vous</p>
+    <h1 id="titre"><span class="h1__a">Buffet à volonté</span> <span class="h1__b">à Cabriès</span></h1>
+    <div class="ticket" data-status>
+      <p class="ticket__etat"><i class="point" aria-hidden="true"></i><span data-status-text>Du mardi au dimanche, midi et soir.</span></p>
+      <p class="ticket__prix" data-prochain>Midi dès 18,90&nbsp;€, soir dès 25,90&nbsp;€ par adulte.</p>
+      <p class="ticket__actions">
+        <a class="btn btn--laiton" href="https://bookings.zenchef.com/results?rid=381308&amp;lang=fr" target="_blank" rel="noopener" data-book data-book-next>Réserver une table<svg aria-hidden="true"><use href="#fleche"/></svg></a>
+        <a class="lien lien--clair" href="#tarifs">Tous les prix</a>
+      </p>
     </div>
   </div>
-</section>
 
-<!-- 3. The buffet. A collection: six families, hands coming back. -->
-<section class="buffet" id="buffet" aria-labelledby="t-buffet">
-  <div class="buffet__tete">
-    <h2 id="t-buffet">Retournez-y autant que vous voulez</h2>
-    <p class="chapo">Six familles de plats, toutes comprises dans le prix. Cuisines indienne, pakistanaise, libanaise et orientale, plus un buffet de sushi.</p>
+  <div class="relais" data-relais hidden>
+    <div class="relais__fils" role="group" aria-label="Choisir une photo" data-relais-fils></div>
+    <button class="relais__pause" type="button" data-relais-pause aria-pressed="false" aria-label="Mettre en pause le défilement des photos"><span aria-hidden="true"></span></button>
   </div>
-  <ol class="plats">
-    <li class="plat plat--texte">
-      <h3>Les entrées</h3>
-      <p>Salades fraîches, mezze d’inspiration libanaise et orientale, bouchées chaudes.</p>
-    </li>
-    <li class="plat plat--grill">
-      <figure>
-        <img src="../assets/img/brochette-erable-sm.webp" srcset="../assets/img/brochette-erable-sm.webp 800w, ../assets/img/brochette-erable.webp 1220w" sizes="(min-width: 1000px) 40vw, 90vw" width="800" height="1050" loading="lazy"
-             alt="Une main tient une brochette de poulet tikka sous des feuilles d’érable rouges.">
-      </figure>
-      <h3>Les grillades</h3>
-      <p>Brochettes marinées, kebabs et poulet tikka, sortis du grill pendant tout le service.</p>
-    </li>
-    <li class="plat plat--chaud">
-      <figure>
-        <img src="../assets/img/butter-chicken-sm.webp" srcset="../assets/img/butter-chicken-sm.webp 800w, ../assets/img/butter-chicken.webp 1030w" sizes="(min-width: 1000px) 34vw, 90vw" width="800" height="1235" loading="lazy"
-             alt="Morceaux de poulet dans une sauce orangée, de près.">
-      </figure>
-      <h3>Les plats chauds</h3>
-      <p>Currys, sauces mijotées, recettes indiennes et pakistanaises.</p>
-    </li>
-    <li class="plat plat--naan">
-      <figure>
-        <img src="../assets/img/naan-tandoor-sm.webp" srcset="../assets/img/naan-tandoor-sm.webp 800w, ../assets/img/naan-tandoor.webp 1220w" sizes="(min-width: 1000px) 56vw, 160vw" width="800" height="968" loading="lazy"
-             alt="Un cuisinier tient au bout d’un crochet un naan doré qui sort du four.">
-      </figure>
-      <h3>Le naan</h3>
-      <p>Il sort du four pendant le service. À déchirer, à tremper dans les sauces.</p>
-    </li>
-    <li class="plat plat--sushi">
-      <figure>
-        <img src="../assets/img/buffet-sushi-sm.webp" srcset="../assets/img/buffet-sushi-sm.webp 800w, ../assets/img/buffet-sushi.webp 1220w" sizes="(min-width: 1000px) 40vw, 90vw" width="800" height="970" loading="lazy"
-             alt="Une main se sert sur un plateau d’ardoise couvert de makis et de california.">
-      </figure>
-      <h3>Sushi et makis</h3>
-      <p>Makis, california, rouleaux à l’avocat.</p>
-    </li>
-    <li class="plat plat--dessert">
-      <figure>
-        <img src="../assets/img/desserts-fruits-sm.webp" srcset="../assets/img/desserts-fruits-sm.webp 800w, ../assets/img/desserts-fruits.webp 1220w" sizes="(min-width: 1000px) 34vw, 90vw" width="800" height="1050" loading="lazy"
-             alt="Une main prend une tartelette au chocolat à côté d’une assiette d’ananas et de pastèque.">
-      </figure>
-      <h3>Les desserts</h3>
-      <p>Tartelettes, pâtisseries, fruits frais.</p>
-    </li>
-  </ol>
 </section>
 
-<!-- 4. The room by day. -->
-<section class="salle" id="salle" aria-labelledby="t-salle">
-  <figure class="salle__grande">
-    <img src="../assets/img/amies-partage-sm.webp" srcset="../assets/img/amies-partage-sm.webp 800w, ../assets/img/amies-partage.webp 1420w" sizes="(min-width: 1000px) 70vw, 160vw" width="1420" height="1056" loading="lazy"
-         alt="Sur une banquette de cuir vert, une amie fait goûter une bouchée à l’autre, sous des fleurs suspendues.">
-  </figure>
-  <div class="salle__texte">
-    <h2 id="t-salle">Cerisiers en fleurs et velours vert</h2>
+<!-- 2. The price follows the hour. Signature 1: drag the medallion along the day; the price, the window's light
+     and the booking answer. The plain price table stays underneath. -->
+<section class="carte" id="tarifs" aria-labelledby="t-prix" data-service="cadran">
+  <div class="carte__in">
+    <div class="carte__tete">
+      <p class="surtitre"><svg class="fleur" aria-hidden="true"><use href="#fleur"/></svg>Un seul prix, tout le buffet</p>
+      <h2 id="t-prix" class="t-geant">Le prix suit <em>l’heure</em></h2>
+      <p class="chapo">Midi ou soir, semaine ou week-end&nbsp;: un prix par personne, toutes les escales du buffet comprises.<span class="js-seul"> Faites glisser le médaillon sur la journée.</span></p>
+    </div>
+
+    <figure class="fenetre" data-fenetre aria-hidden="true">
+      <img class="fenetre__jour" src="../assets/img/salle-cerisiers-sm.webp" srcset="../assets/img/salle-cerisiers-sm.webp 800w, ../assets/img/salle-cerisiers.webp 1030w" sizes="(min-width: 1000px) 40vw, 100vw" width="1030" height="811" loading="lazy" decoding="async" alt="">
+      <img class="fenetre__nuit" src="../assets/img/neon-guirlande-sm.webp" srcset="../assets/img/neon-guirlande-sm.webp 800w, ../assets/img/neon-guirlande.webp 1220w" sizes="(min-width: 1000px) 40vw, 100vw" width="800" height="1041" loading="lazy" decoding="async" alt="">
+      <figcaption class="plaque plaque--fenetre"><span data-fenetre-mot>Midi, sous les cerisiers</span></figcaption>
+    </figure>
+
+    <div class="cadran" data-cadran hidden>
+      <p class="cadran__quand" data-c-quand>Aujourd’hui, à midi</p>
+      <p class="cadran__prix"><span class="roule" data-c-prix>18,90&nbsp;€</span><small>par adulte</small></p>
+      <p class="cadran__heures" data-c-heures aria-live="polite">12&nbsp;h – 14&nbsp;h&nbsp;30</p>
+      <div class="cadran__jours" role="group" aria-label="Choisir le jour" data-c-jours></div>
+      <div class="regle" data-regle>
+        <div class="regle__piste">
+          <div class="regle__services" data-regle-services></div>
+          <span class="regle__maintenant" data-regle-maintenant hidden><span>maintenant</span></span>
+        </div>
+        <ol class="regle__heures" aria-hidden="true">
+          <li style="--h:12">12&nbsp;h</li><li style="--h:15">15&nbsp;h</li><li style="--h:18">18&nbsp;h</li><li style="--h:21">21&nbsp;h</li>
+        </ol>
+        <div class="regle__curseur" role="slider" tabindex="0" aria-label="Heure de votre venue" aria-valuemin="660" aria-valuemax="1410" aria-valuenow="750" aria-valuetext="12 h 30" data-curseur>
+          <span class="regle__bulle" data-bulle>12&nbsp;h&nbsp;30</span>
+          <img src="../assets/img/logo-monogram.webp" width="452" height="493" alt="">
+        </div>
+      </div>
+      <p class="cadran__action">
+        <button type="button" class="btn btn--encre" data-c-book>Réserver aujourd’hui midi<svg aria-hidden="true"><use href="#fleche"/></svg></button>
+        <span class="cadran__note" data-c-note></span>
+      </p>
+    </div>
+
+    <div class="tarifs">
+      <table class="prix">
+        <caption>Adultes, 13&nbsp;ans et plus</caption>
+        <tbody>
+          <tr data-ligne="midi-sem"><th scope="row">Midi, du mardi au vendredi <small>hors jours fériés</small></th><td>18,90&nbsp;€</td></tr>
+          <tr data-ligne="midi-we"><th scope="row">Midi, samedi, dimanche <small>et jours fériés</small></th><td>23,90&nbsp;€</td></tr>
+          <tr data-ligne="soir-sem"><th scope="row">Soir, du mardi au jeudi <small>hors jours fériés et leurs veilles</small></th><td>25,90&nbsp;€</td></tr>
+          <tr data-ligne="soir-we"><th scope="row">Soir, du vendredi au dimanche <small>jours fériés et veilles de jours fériés</small></th><td>26,90&nbsp;€</td></tr>
+        </tbody>
+      </table>
+      <table class="prix">
+        <caption>Les jeunes, midi et soir</caption>
+        <tbody>
+          <tr><th scope="row">De 10 à 12&nbsp;ans</th><td>18,90&nbsp;€</td></tr>
+          <tr><th scope="row">De 3 à 9&nbsp;ans</th><td>12,90&nbsp;€</td></tr>
+          <tr><th scope="row">Moins de 3&nbsp;ans</th><td>gratuit</td></tr>
+        </tbody>
+      </table>
+      <div class="tarifs__note">
+        <p>Prix service compris, à régler sur place. Boissons en plus.</p>
+        <p>Tout se mange sur place&nbsp;: ce qui est emporté est facturé, comme le gaspillage abusif.</p>
+        <p><a class="lien" href="https://userdocs.zenchef.com/381308/5Z1kQfRJRtPO1mVSjvqVDnz70QRLEdEiBlBOSVEu.pdf" target="_blank" rel="noopener">La carte en PDF</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+</div>
+
+<!-- 3. The buffet. You walk along it: the page holds still and the six stops pass, the plates on the brass rail turn. -->
+<section class="buffet" id="buffet" aria-labelledby="t-buffet" data-service="midi" data-buffet>
+  <div class="buffet__epingle" data-buffet-epingle>
+    <ol class="escales" data-escales tabindex="0" aria-label="Les six escales du buffet">
+      <li class="escale escale--titre">
+        <p class="surtitre"><svg class="fleur" aria-hidden="true"><use href="#fleur"/></svg>Six escales, à volonté</p>
+        <h2 id="t-buffet" class="t-1">Retournez-y <em>autant que vous voulez</em></h2>
+        <p class="chapo">Cuisines indienne, pakistanaise, libanaise et orientale, plus un buffet de sushi. Tout est compris dans le prix.</p>
+        <p class="escale__glisser js-seul" aria-hidden="true">Descendez, le buffet défile<svg><use href="#fleche"/></svg></p>
+      </li>
+      <li class="escale escale--carton" id="entrees">
+        <div class="escale__image carton">
+          <span class="carton__sol" aria-hidden="true"></span>
+          <ul class="carton__liste">
+            <li><svg class="fleur" aria-hidden="true"><use href="#fleur"/></svg>Salades fraîches</li>
+            <li><svg class="fleur" aria-hidden="true"><use href="#fleur"/></svg>Mezze libanais et orientaux</li>
+            <li><svg class="fleur" aria-hidden="true"><use href="#fleur"/></svg>Bouchées chaudes</li>
+          </ul>
+        </div>
+        <span class="escale__no" aria-hidden="true">01</span>
+        <h3>Les entrées</h3>
+        <p>Froides et chaudes, d’inspiration libanaise et orientale.</p>
+      </li>
+      <li class="escale">
+        <figure class="escale__image"><img src="../assets/img/grill-brochettes-sm.webp" srcset="../assets/img/grill-brochettes-sm.webp 800w, ../assets/img/grill-brochettes.webp 1220w" sizes="(min-width: 900px) 40vw, 100vw" width="800" height="1057" loading="lazy" decoding="async"
+             alt="Brochettes de viande hachée et de poulet mariné sur la grille, la fumée s’élève."></figure>
+        <span class="escale__no" aria-hidden="true">02</span>
+        <h3>Les grillades</h3>
+        <p>Brochettes marinées, kebabs et poulet tikka, sortis du grill pendant tout le service.</p>
+      </li>
+      <li class="escale">
+        <figure class="escale__image"><img src="../assets/img/butter-chicken-sm.webp" srcset="../assets/img/butter-chicken-sm.webp 800w, ../assets/img/butter-chicken.webp 1030w" sizes="(min-width: 900px) 40vw, 100vw" width="800" height="1235" loading="lazy" decoding="async"
+             alt="Morceaux de poulet dans une sauce orangée, de près."></figure>
+        <span class="escale__no" aria-hidden="true">03</span>
+        <h3>Les plats chauds</h3>
+        <p>Currys, sauces mijotées, recettes indiennes et pakistanaises.</p>
+      </li>
+      <li class="escale">
+        <figure class="escale__image"><img src="../assets/img/naan-tandoor-sm.webp" srcset="../assets/img/naan-tandoor-sm.webp 800w, ../assets/img/naan-tandoor.webp 1220w" sizes="(min-width: 900px) 40vw, 100vw" width="800" height="968" loading="lazy" decoding="async" style="--pos:60% 40%"
+             alt="Un cuisinier tient au bout d’un crochet un naan doré qui sort du four."></figure>
+        <span class="escale__no" aria-hidden="true">04</span>
+        <h3>Le naan</h3>
+        <p>Il sort du four pendant le service. À déchirer, à tremper dans les sauces.</p>
+      </li>
+      <li class="escale">
+        <figure class="escale__image"><img src="../assets/img/buffet-sushi-sm.webp" srcset="../assets/img/buffet-sushi-sm.webp 800w, ../assets/img/buffet-sushi.webp 1220w" sizes="(min-width: 900px) 40vw, 100vw" width="800" height="970" loading="lazy" decoding="async"
+             alt="Une main se sert sur un plateau d’ardoise couvert de makis et de california."></figure>
+        <span class="escale__no" aria-hidden="true">05</span>
+        <h3>Sushi et makis</h3>
+        <p>Makis, california, rouleaux à l’avocat.</p>
+      </li>
+      <li class="escale">
+        <figure class="escale__image"><img src="../assets/img/desserts-fruits-sm.webp" srcset="../assets/img/desserts-fruits-sm.webp 800w, ../assets/img/desserts-fruits.webp 1220w" sizes="(min-width: 900px) 40vw, 100vw" width="800" height="1050" loading="lazy" decoding="async"
+             alt="Une main prend une tartelette au chocolat à côté d’une assiette d’ananas et de pastèque."></figure>
+        <span class="escale__no" aria-hidden="true">06</span>
+        <h3>Les desserts</h3>
+        <p>Tartelettes, pâtisseries, fruits frais.</p>
+      </li>
+      <li class="escale escale--fin">
+        <p class="neon neon--jour" aria-hidden="true">Resservez-vous</p>
+        <p class="escale__fin">Les six escales, autant de fois que vous voulez, pour un seul prix&nbsp;: <strong data-prix-midi>18,90&nbsp;€</strong> le midi en semaine.</p>
+        <p><a class="lien" href="#tarifs">Tous les prix</a></p>
+      </li>
+    </ol>
+    <div class="rail" data-rail hidden>
+      <div class="rail__ligne" aria-hidden="true"><i data-rail-avance></i></div>
+      <button type="button" class="assiette" data-assiette="1" aria-label="Les entrées"><img src="../assets/img/point-assiette.webp" width="320" height="320" alt=""></button>
+      <button type="button" class="assiette" data-assiette="2" aria-label="Les grillades"><img src="../assets/img/rond-grill.webp" width="120" height="120" alt=""></button>
+      <button type="button" class="assiette" data-assiette="3" aria-label="Les plats chauds"><img src="../assets/img/rond-curry.webp" width="120" height="120" alt=""></button>
+      <button type="button" class="assiette" data-assiette="4" aria-label="Le naan"><img src="../assets/img/rond-four.webp" width="120" height="120" alt=""></button>
+      <button type="button" class="assiette" data-assiette="5" aria-label="Sushi et makis"><img src="../assets/img/rond-sushi.webp" width="120" height="120" alt=""></button>
+      <button type="button" class="assiette" data-assiette="6" aria-label="Les desserts"><img src="../assets/img/rond-dessert.webp" width="120" height="120" alt=""></button>
+    </div>
+  </div>
+</section>
+
+<div class="apres-midi" data-apres-midi>
+<!-- 4. The room, by day. Photos open like curtains and drift at their own depth; the cherry trees let petals go. -->
+<section class="salle" id="salle" aria-labelledby="t-salle" data-service="midi">
+  <div class="salle__tete monte">
+    <p class="surtitre"><svg class="fleur" aria-hidden="true"><use href="#fleur"/></svg>La salle</p>
+    <h2 id="t-salle" class="t-1">Cerisiers en fleurs <em>et velours vert</em></h2>
     <p>Des cerisiers roses, un mur de roses blanches, des banquettes moutarde et des fauteuils de velours vert autour de tables de marbre cerclées de laiton. À l’entrée, une fontaine noire à étages.</p>
     <ul class="services" aria-label="Sur place">
-      <li>Terrasse</li><li>Climatisation</li><li>Wifi</li><li>Privatisation</li>
+      <li><svg class="fleur" aria-hidden="true"><use href="#fleur"/></svg>Terrasse</li><li><svg class="fleur" aria-hidden="true"><use href="#fleur"/></svg>Climatisation</li><li><svg class="fleur" aria-hidden="true"><use href="#fleur"/></svg>Wifi</li><li><svg class="fleur" aria-hidden="true"><use href="#fleur"/></svg>Privatisation</li>
     </ul>
     <p class="petit">Un anniversaire, toute la salle&nbsp;? Appelez le <a class="lien" href="tel:+33744229136">07&nbsp;44&nbsp;22&nbsp;91&nbsp;36</a>.</p>
   </div>
-  <figure class="salle__a">
-    <img src="../assets/img/salle-cerisiers-sm.webp" srcset="../assets/img/salle-cerisiers-sm.webp 800w, ../assets/img/salle-cerisiers.webp 1030w" sizes="(min-width: 1000px) 34vw, 100vw" width="1030" height="811" loading="lazy"
-         alt="Cerisiers en fleurs au-dessus des tables rondes en marbre et des fauteuils verts.">
+  <figure class="cliche cliche--a" data-rideau data-profondeur="-0.06">
+    <img src="../assets/img/amies-partage-sm.webp" srcset="../assets/img/amies-partage-sm.webp 800w, ../assets/img/amies-partage.webp 1420w" sizes="(min-width: 900px) 60vw, 160vw" width="1420" height="1056" loading="lazy" decoding="async"
+         alt="Sur une banquette de cuir vert, une amie fait goûter une bouchée à l’autre, sous des fleurs suspendues.">
   </figure>
-  <figure class="salle__b">
-    <img src="../assets/img/salle-banquettes-sm.webp" srcset="../assets/img/salle-banquettes-sm.webp 800w, ../assets/img/salle-banquettes.webp 1030w" sizes="(min-width: 1000px) 30vw, 90vw" width="800" height="1261" loading="lazy"
+  <figure class="cliche cliche--b" data-rideau data-profondeur="0.08">
+    <img src="../assets/img/entree-fontaine-sm.webp" srcset="../assets/img/entree-fontaine-sm.webp 800w, ../assets/img/entree-fontaine.webp 1030w" sizes="(min-width: 900px) 26vw, 60vw" width="800" height="1263" loading="lazy" decoding="async"
+         alt="L’entrée : une fontaine noire à étages entre des cerisiers en fleurs et des poteaux de laiton à cordon rouge, sur le carrelage rayé.">
+  </figure>
+  <figure class="cliche cliche--c" data-rideau data-profondeur="0.14">
+    <img src="../assets/img/salle-banquettes-sm.webp" srcset="../assets/img/salle-banquettes-sm.webp 800w, ../assets/img/salle-banquettes.webp 1030w" sizes="(min-width: 900px) 24vw, 60vw" width="800" height="1261" loading="lazy" decoding="async"
          alt="Banquettes moutarde, fauteuils de velours vert et arbre aux roses blanches, sur le carrelage noir et blanc.">
   </figure>
 </section>
 
-<!-- 5. Quiet passage. Signature 3: the floor, crossed once, from day to evening. -->
-<div class="seuil" aria-labelledby="t-seuil">
-  <p class="seuil__texte" id="t-seuil">À l’entrée, un éléphant tient l’enseigne. Elle s’allume <span data-allumage>à 19&nbsp;h, à 18&nbsp;h&nbsp;30 le week-end</span>.</p>
-  <svg class="sol" aria-hidden="true" focusable="false" preserveAspectRatio="none">
-    <defs>
-      <clipPath id="tuile-g"><rect width="24" height="24"/></clipPath>
-      <clipPath id="tuile-d"><rect x="24" width="24" height="24"/></clipPath>
-      <pattern id="carreau" width="48" height="24" patternUnits="userSpaceOnUse">
-        <rect width="48" height="24" fill="#F4EDDB"/>
-        <g stroke="#13231B" stroke-width="3.4" fill="none" stroke-linecap="square">
-          <path clip-path="url(#tuile-g)" d="M-24 24 L0 0 M-16 24 L8 0 M-8 24 L16 0 M0 24 L24 0 M8 24 L32 0 M16 24 L40 0"/>
-          <path clip-path="url(#tuile-d)" d="M24 0 L48 24 M16 0 L40 24 M32 0 L56 24 M40 0 L64 24 M8 0 L32 24 M0 0 L24 24"/>
-        </g>
-      </pattern>
-    </defs>
-    <rect width="100%" height="100%" fill="url(#carreau)"/>
-  </svg>
+<!-- 5. The threshold. The afternoon goes gold, then green; the floor of the entrance passes under you. -->
+<div class="seuil" data-seuil data-service="soir">
+  <p class="seuil__texte monte">À l’entrée, un éléphant tient l’enseigne. Elle s’allume <span data-allumage>à 19&nbsp;h, à 18&nbsp;h&nbsp;30 le week-end</span>.</p>
+  <div class="seuil__sol" aria-hidden="true"><span data-sol></span></div>
+</div>
+<div class="petales" aria-hidden="true" data-petales></div>
 </div>
 
-<!-- 6. Evening. The peak. Signature 2: the sign lights. -->
-<section class="soir" id="soir" aria-labelledby="t-soir">
-  <figure class="enseigne" data-enseigne>
-    <img class="enseigne__eteinte" src="../assets/img/neon-guirlande-sm.webp" srcset="../assets/img/neon-guirlande-sm.webp 800w, ../assets/img/neon-guirlande.webp 1220w" sizes="(min-width: 1000px) 60vw, 160vw" width="800" height="1041" loading="lazy" alt="">
-    <img class="enseigne__allumee" src="../assets/img/neon-guirlande-sm.webp" srcset="../assets/img/neon-guirlande-sm.webp 800w, ../assets/img/neon-guirlande.webp 1220w" sizes="(min-width: 1000px) 60vw, 160vw" width="800" height="1041" loading="lazy"
-         alt="L’enseigne néon verte «&nbsp;Spice Village&nbsp;», tenue par l’éléphant sculpté de l’entrée, à côté d’une guirlande de fleurs blanches.">
-  </figure>
-  <div class="soir__texte">
-    <h2 id="t-soir">Le soir</h2>
-    <p class="soir__lead">Du mardi au dimanche. Service à partir de 19&nbsp;h en semaine, de 18&nbsp;h&nbsp;30 le samedi et le dimanche, jusqu’à 23&nbsp;h le samedi.</p>
-    <dl class="soir__prix">
-      <div><dt>Du mardi au jeudi</dt><dd>25,90&nbsp;€</dd></div>
-      <div><dt>Du vendredi au dimanche</dt><dd>26,90&nbsp;€</dd></div>
-    </dl>
-    <p class="petit">Par adulte. Jours fériés et leurs veilles au prix du week-end.</p>
-    <p><a class="btn btn--laiton" href="https://bookings.zenchef.com/results?rid=381308&amp;lang=fr" target="_blank" rel="noopener" data-book data-book-soir>Réserver un soir</a></p>
+<!-- 6. The evening, the peak. Signature 2: you walk up to the elephant, into the sign, and at the hour it lights. -->
+<section class="soir" id="soir" aria-labelledby="t-soir" data-service="soir" data-soir>
+  <div class="soir__scene" data-soir-scene>
+    <div class="soir__cadre" data-soir-cadre>
+      <div class="soir__large" data-soir-large>
+        <img class="eteint" src="../assets/img/elephant-neon-sm.webp" srcset="../assets/img/elephant-neon-sm.webp 800w, ../assets/img/elephant-neon.webp 1220w" sizes="(max-width: 699px) 260vw, 100vw" width="1220" height="664" loading="lazy" decoding="async" alt="">
+        <img class="allume" src="../assets/img/elephant-neon-sm.webp" srcset="../assets/img/elephant-neon-sm.webp 800w, ../assets/img/elephant-neon.webp 1220w" sizes="(max-width: 699px) 260vw, 100vw" width="1220" height="664" loading="lazy" decoding="async" alt="">
+      </div>
+      <div class="soir__pres" data-soir-pres>
+        <img class="eteint" src="../assets/img/neon-guirlande-sm.webp" srcset="../assets/img/neon-guirlande-sm.webp 800w, ../assets/img/neon-guirlande.webp 1220w" sizes="100vw" width="800" height="1041" loading="lazy" decoding="async" alt="">
+        <img class="allume" src="../assets/img/neon-guirlande-sm.webp" srcset="../assets/img/neon-guirlande-sm.webp 800w, ../assets/img/neon-guirlande.webp 1220w" sizes="100vw" width="800" height="1041" loading="lazy" decoding="async"
+             alt="L’enseigne néon verte « Spice Village », tenue par la trompe de l’éléphant sculpté de l’entrée, à côté d’une guirlande de fleurs blanches.">
+      </div>
+      <span class="soir__voile" aria-hidden="true"></span>
+      <span class="soir__projecteur" aria-hidden="true" data-projecteur></span>
+    </div>
+    <p class="soir__horloge neon" aria-hidden="true" data-horloge>19&nbsp;h</p>
+    <div class="soir__texte" data-soir-texte>
+      <h2 id="t-soir" class="t-0">Le soir</h2>
+      <p class="soir__lead">Du mardi au dimanche. Service à partir de 19&nbsp;h en semaine, de 18&nbsp;h&nbsp;30 le samedi et le dimanche, jusqu’à 23&nbsp;h le samedi.</p>
+      <dl class="soir__prix">
+        <div><dt>Du mardi au jeudi</dt><dd>25,90&nbsp;€</dd></div>
+        <div><dt>Du vendredi au dimanche</dt><dd>26,90&nbsp;€</dd></div>
+      </dl>
+      <p class="petit">Par adulte. Jours fériés et leurs veilles au prix du week-end.</p>
+      <p><a class="btn btn--laiton" href="https://bookings.zenchef.com/results?rid=381308&amp;lang=fr" target="_blank" rel="noopener" data-book data-book-soir><span data-soir-btn>Réserver un soir</span><svg aria-hidden="true"><use href="#fleche"/></svg></a></p>
+    </div>
   </div>
 </section>
 
-<!-- 7. The ending: your table, then the practical facts. -->
-<section class="table" id="infos" aria-labelledby="t-table">
+<!-- 7. Your table: how many, which day, which service; the bill rolls into place. Then the practical facts. -->
+<section class="table" id="infos" aria-labelledby="t-table" data-service="calcul">
+  <div class="table__tete monte">
+    <p class="surtitre surtitre--nuit"><svg class="fleur" aria-hidden="true"><use href="#fleur"/></svg>Réserver</p>
+    <h2 id="t-table" class="t-1">Votre table</h2>
+  </div>
   <div class="calcul" data-calcul hidden>
-    <h2 id="t-table">Votre table</h2>
     <form class="calcul__form" data-calcul-form>
       <fieldset class="calcul__qui">
         <legend>Vous serez</legend>
@@ -263,7 +367,7 @@
         </fieldset>
       </div>
       <div class="calcul__total">
-        <p class="calcul__somme"><span data-calcul-somme>37,80&nbsp;€</span></p>
+        <p class="calcul__somme"><span class="roule" data-calcul-somme>37,80&nbsp;€</span></p>
         <p class="petit" data-calcul-detail>2 adultes à 18,90&nbsp;€. À régler sur place, boissons en plus.</p>
         <p data-calcul-alerte class="calcul__alerte" hidden></p>
         <button type="submit" class="btn btn--laiton" data-calcul-go>Réserver cette table</button>
@@ -271,10 +375,10 @@
     </form>
   </div>
 
-  <noscript><h2 class="table__titre-nojs">Votre table</h2></noscript>
+  <noscript><p class="table__nojs"><a class="btn btn--laiton" href="https://bookings.zenchef.com/results?rid=381308&amp;lang=fr" target="_blank" rel="noopener">Réserver une table</a></p></noscript>
 
   <div class="infos">
-    <div class="infos__bloc">
+    <div class="infos__bloc monte">
       <h3>Horaires</h3>
       <table class="horaires">
         <caption class="visually-hidden">Horaires d’ouverture</caption>
@@ -289,7 +393,7 @@
         </tbody>
       </table>
     </div>
-    <div class="infos__bloc">
+    <div class="infos__bloc monte">
       <h3>Adresse</h3>
       <address>Spice Village<br>Rue Albert Manoukian<br>13480&nbsp;Cabriès</address>
       <p class="infos__actions">
@@ -298,23 +402,24 @@
       </p>
       <p class="petit">En ligne jusqu’à 10&nbsp;personnes. Au-delà, réservez par téléphone.</p>
     </div>
-    <div class="infos__bloc">
+    <div class="infos__bloc monte">
       <h3>Paiement</h3>
       <p class="petit">Carte bancaire, American Express, Mastercard, sans contact, Apple Pay, espèces.</p>
       <h3>La famille</h3>
       <p class="petit">Spice Village est de la famille de Kashmir Village, buffet à volonté au 252 route des Trois Lucs, 13011&nbsp;Marseille (La Valentine).</p>
-      <p class="petit"><a class="lien" href="https://www.instagram.com/spicevillage13480/" target="_blank" rel="noopener">@spicevillage13480 sur Instagram</a></p>
+      <p class="petit"><a class="lien lien--clair" href="https://www.instagram.com/spicevillage13480/" target="_blank" rel="noopener">@spicevillage13480 sur Instagram</a></p>
     </div>
   </div>
-
-  <p class="fin">Lundi, la salle se repose. Mardi midi, le naan ressort du four.</p>
 </section>
 </main>
 
+<!-- 8. The way out: the floor of the entrance once more, the last line, the monogram. -->
 <footer class="pied">
-  <img src="../assets/img/logo-monogram.webp" width="452" height="493" alt="" class="pied__mono">
-  <p>© 2026 Spice Village. Réservation en ligne avec Zenchef.</p>
-  <ul>
+  <div class="pied__sol" aria-hidden="true"></div>
+  <p class="pied__fin monte">Lundi, la salle se repose. <em>Mardi midi, le naan ressort du four.</em></p>
+  <img src="../assets/img/logo.webp" width="1044" height="1261" alt="Spice Village, buffet à volonté" class="pied__logo" loading="lazy" decoding="async">
+  <p class="pied__legal">© 2026 Spice Village. Réservation en ligne avec Zenchef.</p>
+  <ul class="pied__liens">
     <li><a href="https://www.spicevillage.fr/mentions-legales/">Mentions légales</a></li>
     <li><a href="https://bookings.zenchef.com/gtc?rid=381308&amp;host=www.spicevillage.fr">CGU</a></li>
     <li><a href="https://www.spicevillage.fr/politique-de-confidentialite/">Données personnelles</a></li>
@@ -322,15 +427,9 @@
   </ul>
 </footer>
 
-<!-- Phone servant bar: the three jobs, one thumb away. -->
-<nav class="pouce" aria-label="Raccourcis" data-pouce>
-  <a href="#tarifs" class="pouce__prix"><span data-pouce-quand>Prix</span><strong data-pouce-prix>dès 18,90&nbsp;€</strong></a>
-  <a href="#infos" class="pouce__infos">Horaires et accès</a>
-  <a class="btn btn--ink pouce__book" href="https://bookings.zenchef.com/results?rid=381308&amp;lang=fr" target="_blank" rel="noopener" data-book data-book-next>Réserver</a>
-</nav>
-
 <dialog class="resa" aria-labelledby="resa-titre" data-resa>
   <div class="resa__tete">
+    <img src="../assets/img/logo-monogram.webp" width="452" height="493" alt="" class="resa__mono">
     <div>
       <h2 id="resa-titre">Réserver une table</h2>
       <p class="petit" data-resa-resume>Spice Village, Cabriès</p>
@@ -339,7 +438,7 @@
   </div>
   <div class="resa__cadre">
     <iframe title="Réservation Spice Village sur Zenchef" data-resa-frame></iframe>
-    <p class="resa__attente" data-resa-attente>Chargement de la réservation…</p>
+    <div class="resa__attente" data-resa-attente><span class="resa__anneau" aria-hidden="true"><img src="../assets/img/logo-monogram.webp" width="452" height="493" alt=""></span><p>Chargement de la réservation…</p></div>
   </div>
   <p class="resa__pied petit">Plus de 10&nbsp;personnes&nbsp;: <a class="lien" href="tel:+33744229136">07&nbsp;44&nbsp;22&nbsp;91&nbsp;36</a>. <a class="lien" data-resa-onglet href="https://bookings.zenchef.com/results?rid=381308&amp;lang=fr" target="_blank" rel="noopener">Ouvrir dans un onglet</a></p>
 </dialog>

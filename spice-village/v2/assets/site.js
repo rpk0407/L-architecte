@@ -1,16 +1,20 @@
-/* Spice Village v2. No dependencies. Content works without this file; it adds the hour. */
+/* Spice Village v2. No dependencies. Content works without this file; it adds the hour and the life.
+   Every motion answers the scroll, the hand or the clock in Cabriès. */
 (() => {
   'use strict';
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const NB = ' '; // the faces have no U+202F, so a consistent no-break space
+  const root = document.documentElement;
+  const motion = root.classList.contains('motion');
+  const NB = ' '; // the faces have no U+202F: a consistent no-break space
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  const lerp = (a, b, t) => a + (b - a) * t;
 
   const BOOK_URL = 'https://bookings.zenchef.com/results?rid=381308&lang=fr';
   const MAX_ONLINE = 10;
 
   /* ---------- Time in Cabriès, hours and prices (from the printed menu) ---------- */
-  // minutes since midnight per weekday (0 = Sunday); lunch first, then dinner
   const HOURS = {
     0: [[720, 900], [1110, 1350]],
     1: [],
@@ -25,7 +29,6 @@
   const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
   const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
   const hm = (m) => { const h = Math.floor(m / 60) % 24, mm = m % 60; return `${h}${NB}h${mm ? NB + String(mm).padStart(2, '0') : ''}`; };
-  const hmExact = (m) => `${Math.floor(m / 60)}${NB}h${NB}${String(m % 60).padStart(2, '0')}`;
   const dur = (m) => (m < 60 ? `${m}${NB}min` : `${Math.floor(m / 60)}${NB}h${m % 60 ? NB + String(m % 60).padStart(2, '0') : ''}`);
   const eur = (n) => (n === 0 ? 'gratuit' : `${n.toFixed(2).replace('.', ',')}${NB}€`);
 
@@ -61,8 +64,7 @@
     return (dd.dow === 5 || dd.dow === 6 || dd.dow === 0 || hol || veille) ? 26.90 : 25.90;
   }
   const PRIX_JEUNES = { teen: 18.90, kid: 12.90, baby: 0 };
-  // a service can be booked online until an hour before it closes
-  const bookable = (k, h, now) => k > 0 || now.min <= h[1] - 60;
+  const bookable = (k, h, now) => k > 0 || now.min <= h[1] - 60; // online until an hour before closing
   function upcoming(n) {
     const now = parisNow(), out = [];
     for (let k = 0; k < 14 && out.length < n; k++) {
@@ -79,14 +81,49 @@
   };
   const dateLongue = (dd) => `${JOUR[dd.dow]} ${dd.d === 1 ? '1er' : dd.d} ${MOIS[dd.m - 1]}`;
 
-  /* ---------- Booking dialog (Zenchef page prefilled with pax and day) ---------- */
+  /* ---------- Rolling figures: each digit is a strip that turns to its place ---------- */
+  function roule(el, txt) {
+    if (!el || el.dataset.val === txt) return;
+    const prev = el.dataset.val;
+    el.dataset.val = txt;
+    const forme = (s) => s.replace(/\d/g, '0');
+    let r = el.querySelector('.roule__r'), sr = el.querySelector('.visually-hidden');
+    if (!r || !prev || forme(prev) !== forme(txt)) {
+      el.textContent = '';
+      sr = document.createElement('span'); sr.className = 'visually-hidden';
+      r = document.createElement('span'); r.className = 'roule__r'; r.setAttribute('aria-hidden', 'true');
+      let i = 0;
+      for (const ch of txt) {
+        const c = document.createElement('span');
+        c.className = 'c';
+        if (/\d/.test(ch)) {
+          const strip = document.createElement('span');
+          strip.style.setProperty('--d', motion && prev ? '0' : ch);
+          strip.style.setProperty('--i', String(i++));
+          for (let n = 0; n < 10; n++) { const s = document.createElement('span'); s.textContent = String(n); strip.append(s); }
+          c.append(strip);
+        } else { c.textContent = ch; c.classList.add('c--t'); if (ch === NB || ch === ' ') c.classList.add('c--esp'); }
+        r.append(c);
+      }
+      el.append(sr, r);
+      if (motion && prev) requestAnimationFrame(() => requestAnimationFrame(() => setDigits(r, txt)));
+    } else setDigits(r, txt);
+    sr.textContent = txt;
+  }
+  function setDigits(r, txt) {
+    const strips = r.querySelectorAll('.c > span');
+    let j = 0;
+    for (const ch of txt) if (/\d/.test(ch)) { if (strips[j]) strips[j].style.setProperty('--d', ch); j++; }
+  }
+
+  /* ---------- Booking dialog (Zenchef page prefilled with party size and day) ---------- */
   const resa = $('[data-resa]');
   const frame = resa && $('[data-resa-frame]', resa);
   const attente = resa && $('[data-resa-attente]', resa);
   const canDialog = typeof HTMLDialogElement === 'function' && resa && typeof resa.showModal === 'function';
   let opener = null;
   if (frame) frame.addEventListener('load', () => { if (frame.getAttribute('src')) attente.hidden = true; });
-  function bookUrl(pax, iso) { return BOOK_URL + (pax ? `&pax=${pax}` : '') + (iso ? `&day=${iso}` : ''); }
+  const bookUrl = (pax, iso) => BOOK_URL + (pax ? `&pax=${pax}` : '') + (iso ? `&day=${iso}` : '');
   function openBooking({ pax, iso, resume }) {
     const url = bookUrl(pax, iso);
     if (!canDialog) { window.open(url, '_blank', 'noopener'); return; }
@@ -96,26 +133,85 @@
     $('[data-resa-resume]', resa).textContent = resume || 'Spice Village, Cabriès';
     resa.showModal();
   }
+  const resumeDe = (s) => `${cap(quand(s))}, ${dateLongue(s.dd)}, ${eur(adultPrice(s.dd, s.soir))} par adulte`;
   if (canDialog) {
     resa.addEventListener('click', (e) => { if (e.target === resa) resa.close(); });
     $('[data-fermer]', resa).addEventListener('click', () => resa.close());
-    resa.addEventListener('close', () => { if (opener && opener.focus) opener.focus(); });
+    resa.addEventListener('close', () => { if (opener && opener.focus) opener.focus({ preventScroll: true }); });
   }
+  const nextOf = (soir) => upcoming(16).find((x) => x.soir === soir);
   $$('[data-book]').forEach((a) => a.addEventListener('click', (e) => {
     e.preventDefault();
-    if (a.hasAttribute('data-book-soir')) {
-      const s = upcoming(6).find((x) => x.soir);
-      if (s) return openBooking({ iso: s.dd.iso, resume: `${cap(quand(s))}, ${eur(adultPrice(s.dd, true))} par adulte` });
-    }
-    if (a.hasAttribute('data-book-next')) {
-      const s = upcoming(1)[0];
-      if (s) return openBooking({ iso: s.dd.iso, resume: `${cap(quand(s))}, ${eur(adultPrice(s.dd, s.soir))} par adulte` });
-    }
+    let s = null;
+    if (a.hasAttribute('data-book-soir')) s = nextOf(true);
+    else if (a.hasAttribute('data-book-pastille')) s = pastilleService();
+    else if (a.hasAttribute('data-book-next')) s = upcoming(1)[0];
+    if (s) return openBooking({ iso: s.dd.iso, resume: resumeDe(s) });
     openBooking({});
   }));
 
-  /* ---------- Live status and the next price ---------- */
-  function status(now) {
+  /* ---------- Shared choice: the day and hour you are looking at (ruler and table agree) ---------- */
+  const R0 = 11 * 60, R1 = 23.5 * 60;
+  const choix = { k: 0, min: 750 };
+  (function initChoix() {
+    const now = parisNow(), s = upcoming(1)[0];
+    if (!s) return;
+    choix.k = s.k;
+    choix.min = (s.k === 0 && now.min >= s.h[0]) ? Math.max(now.min, s.h[0]) : s.h[0] + 30;
+  })();
+  // what the choice means: a service, or a gap between them
+  function lire(k, min) {
+    const now = parisNow(), dd = day(now, k), hrs = HOURS[dd.dow];
+    if (!hrs.length) return { dd, k, ferme: true };
+    let i = hrs.findIndex(([o, c]) => min >= o && min <= c);
+    let gap = null;
+    if (i < 0) {
+      if (min < hrs[0][0]) { i = 0; gap = 'avant'; }
+      else if (min > hrs[1][1]) { i = 1; gap = 'apres'; }
+      else { i = 1; gap = 'entre'; }
+    }
+    const h = hrs[i], soir = i === 1;
+    return { dd, k, soir, h, gap, prix: adultPrice(dd, soir), libre: bookable(k, h, now) };
+  }
+  const nomJour = (k, dd) => (k === 0 ? 'aujourd’hui' : k === 1 ? 'demain' : dateLongue(dd));
+  const ligneDe = (dd, soir) => `${soir ? 'soir' : 'midi'}-${adultPrice(dd, soir) > (soir ? 25.9 : 18.9) ? 'we' : 'sem'}`;
+
+  /* ---------- The island: the price of the hour you are reading about ---------- */
+  const pastille = $('[data-pastille]');
+  let contexte = 'next';
+  function pastilleService() {
+    if (contexte === 'midi') return nextOf(false);
+    if (contexte === 'soir') return nextOf(true);
+    if (contexte === 'cadran' || contexte === 'calcul') {
+      const l = lire(choix.k, choix.min);
+      if (!l.ferme && l.libre) return { dd: l.dd, k: l.k, soir: l.soir, h: l.h };
+    }
+    return upcoming(1)[0];
+  }
+  function renderPastille() {
+    if (!pastille) return;
+    const s = pastilleService();
+    if (!s) return;
+    $('[data-pastille-quand]', pastille).textContent = cap(quand(s));
+    roule($('[data-pastille-prix]', pastille), eur(adultPrice(s.dd, s.soir)));
+    pastille.setAttribute('aria-label', `${cap(quand(s))} : ${eur(adultPrice(s.dd, s.soir))} par adulte. Voir les prix`);
+  }
+  const navLinks = $$('.ile__nav a');
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((ents) => {
+      ents.forEach((e) => {
+        if (!e.isIntersecting) return;
+        const c = e.target.dataset.service || 'next';
+        if (c !== contexte) { contexte = c; renderPastille(); }
+        const id = e.target.id;
+        navLinks.forEach((a) => a.classList.toggle('est-ici', id && a.getAttribute('href') === `#${id}`));
+      });
+    }, { rootMargin: '-50% 0px -50% 0px' });
+    [$('[data-ouverture]'), ...$$('[data-service]')].forEach((el) => el && io.observe(el));
+  }
+
+  /* ---------- Live state: the opening's ticket, the thread of the day under the island ---------- */
+  function etatDuJour(now) {
     const today = HOURS[now.dow];
     for (const [o, c] of today) if (now.min >= o && now.min < c) return { etat: 'ouvert', txt: `Ouvert, jusqu’à ${hm(c)}` };
     const next = today.find(([o]) => now.min < o);
@@ -126,138 +222,245 @@
     }
     return { etat: 'ferme', txt: 'Fermé' };
   }
-  function renderStatus() {
-    const now = parisNow(), s = status(now), next = upcoming(1)[0];
-    const fait = $('[data-status]');
-    if (fait) {
-      fait.dataset.etat = s.etat;
-      $('[data-status-text]', fait).textContent = s.txt + '.';
+  const posPct = (m) => `${((m - R0) / (R1 - R0)) * 100}%`;
+  function renderEtat() {
+    const now = parisNow(), s = etatDuJour(now), next = upcoming(1)[0];
+    const t = $('[data-status]');
+    if (t) {
+      t.dataset.etat = s.etat;
+      $('[data-status-text]', t).textContent = s.txt + '.';
       if (next) {
-        const p = $('[data-prochain]', fait);
-        p.innerHTML = '';
-        p.append(`${cap(quand(next))}${NB}: `);
-        const b = document.createElement('span'); b.className = 'prix-chiffre'; b.textContent = eur(adultPrice(next.dd, next.soir));
-        p.append(b, ' par adulte, tout le buffet.');
+        const p = $('[data-prochain]', t);
+        if (!p.querySelector('.roule')) {
+          p.textContent = '';
+          const q = document.createElement('span'); q.dataset.q = '';
+          const r = document.createElement('span'); r.className = 'roule';
+          p.append(q, r, ' par adulte, tout le buffet.');
+        }
+        p.querySelector('[data-q]').textContent = `${cap(quand(next))}${NB}:`;
+        roule(p.querySelector('.roule'), eur(adultPrice(next.dd, next.soir)));
       }
     }
-    if (next) {
-      const q = $('[data-pouce-quand]'), pr = $('[data-pouce-prix]');
-      if (q) q.textContent = cap(quand(next));
-      if (pr) pr.textContent = eur(adultPrice(next.dd, next.soir));
+    const fil = $('[data-fil]');
+    if (fil) {
+      const h = HOURS[now.dow];
+      fil.hidden = !h.length;
+      if (h.length) {
+        [$('[data-fil-midi]', fil), $('[data-fil-soir]', fil)].forEach((el, i) => {
+          el.style.setProperty('--g', posPct(h[i][0]));
+          el.style.setProperty('--w', `calc(${posPct(h[i][1])} - ${posPct(h[i][0])})`);
+        });
+        const b = $('[data-fil-now]', fil);
+        b.hidden = now.min < R0 || now.min > R1;
+        b.style.setProperty('--x', posPct(clamp(now.min, R0, R1)));
+      }
     }
     $$('.horaires tr[data-jour]').forEach((tr) => tr.classList.toggle('aujourdhui', +tr.dataset.jour === now.dow));
-    renderSeuil(now);
+    const al = $('[data-allumage]');
+    if (al) {
+      const sv = HOURS[now.dow][1];
+      if (!sv) al.textContent = `mardi à 19${NB}h. Le lundi, elle reste éteinte`;
+      else if (now.min >= sv[0] && now.min < sv[1]) al.textContent = `à ${hm(sv[0])}. En ce moment, elle brille`;
+      else if (now.min < sv[0]) al.textContent = `ce soir à ${hm(sv[0])}`;
+      else { const d2 = HOURS[day(now, 1).dow][1]; al.textContent = d2 ? `demain à ${hm(d2[0])}` : `mardi à 19${NB}h`; }
+    }
+    const pm = $('[data-prix-midi]');
+    if (pm) pm.textContent = eur(18.90);
+    const sb = $('[data-soir-btn]'), sn = nextOf(true);
+    if (sb && sn) sb.textContent = `Réserver ${quand(sn)}`;
+    renderPastille();
   }
 
-  /* ---------- Signature 1: the ruler of the day ---------- */
-  const regle = $('[data-regle]');
-  const R0 = 11 * 60, R1 = 23.5 * 60;
-  const pos = (m) => `${((m - R0) / (R1 - R0)) * 100}%`;
-  let jourChoisi = 0;
-  function renderJours() {
-    const now = parisNow(), box = $('[data-regle-jours]', regle);
-    box.innerHTML = '';
-    for (let k = 0; k < 7; k++) {
-      const dd = day(now, k), b = document.createElement('button');
+  /* ---------- 1. Opening: five photographs relay each other ---------- */
+  const ouverture = $('[data-ouverture]');
+  const vues = $$('[data-vue]');
+  const relais = $('[data-relais]');
+  let vueCourante = 0;
+  if (relais && vues.length > 1) {
+    relais.hidden = false;
+    const fils = $('[data-relais-fils]', relais), pause = $('[data-relais-pause]', relais);
+    const boutons = vues.map((v, i) => {
+      const b = document.createElement('button');
       b.type = 'button';
-      b.setAttribute('aria-pressed', String(k === jourChoisi));
-      const nom = k === 0 ? 'Aujourd’hui' : k === 1 ? 'Demain' : `${JOUR_C[dd.dow]} ${dd.d}`;
-      b.textContent = nom;
-      b.setAttribute('aria-label', `${k === 0 ? 'Aujourd’hui, ' : k === 1 ? 'Demain, ' : ''}${dateLongue(dd)}${HOURS[dd.dow].length ? '' : ', fermé'}`);
-      if (!HOURS[dd.dow].length) { const f = document.createElement('span'); f.className = 'ferme'; f.textContent = `${NB}(fermé)`; b.append(f); }
-      b.addEventListener('click', () => { jourChoisi = k; renderJours(); renderRegle(); });
-      box.append(b);
-    }
-  }
-  function renderRegle() {
-    const now = parisNow(), dd = day(now, jourChoisi), hrs = HOURS[dd.dow];
-    const box = $('[data-regle-services]', regle), lecture = $('[data-regle-lecture]', regle), mark = $('[data-regle-maintenant]', regle);
-    box.innerHTML = '';
-    const nomJour = jourChoisi === 0 ? 'Aujourd’hui' : jourChoisi === 1 ? 'Demain' : cap(dateLongue(dd));
-    if (!hrs.length) {
-      const v = document.createElement('p'); v.className = 'regle__vide';
-      const mardi = day(dd, 1);
-      v.textContent = `Lundi, la salle se repose. Mardi midi${NB}: ${eur(adultPrice(mardi, false))}.`;
-      box.append(v);
-      lecture.textContent = `${nomJour}, fermé. Le buffet rouvre le mardi à midi.`;
-    } else {
-      const parts = [];
-      hrs.forEach((h, i) => {
-        const soir = i === 1, prix = adultPrice(dd, soir), passe = !bookable(jourChoisi, h, now);
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'service' + (passe ? ' service--passe' : '');
-        b.style.setProperty('--g', pos(h[0]));
-        b.style.setProperty('--w', `calc(${pos(h[1])} - ${pos(h[0])})`);
-        b.innerHTML = `<span class="service__h"><span class="service__nom">${soir ? 'Soir' : 'Midi'}, </span>${hm(h[0])}–${hm(h[1])}</span><strong>${eur(prix)}</strong>`;
-        const qui = `${nomJour.toLowerCase().startsWith('aujourd') ? 'aujourd’hui' : nomJour.toLowerCase()} ${soir ? 'soir' : 'midi'}`;
-        if (passe) {
-          b.disabled = true;
-          b.setAttribute('aria-label', `${cap(qui)}, ${hm(h[0])} à ${hm(h[1])}, ${eur(prix)} : plus réservable en ligne`);
-        } else {
-          b.setAttribute('aria-label', `Réserver ${qui}, ${hm(h[0])} à ${hm(h[1])}, ${eur(prix)} par adulte`);
-          b.addEventListener('click', () => openBooking({ iso: dd.iso, resume: `${cap(dateLongue(dd))}, ${soir ? 'le soir' : 'le midi'}, ${eur(prix)} par adulte` }));
-        }
-        box.append(b);
-        parts.push(`${soir ? 'le soir' : 'à midi'} <strong>${eur(prix)}</strong>`);
+      b.setAttribute('aria-label', `Photo ${i + 1} sur ${vues.length} : ${v.querySelector('figcaption').textContent}`);
+      b.setAttribute('aria-pressed', String(i === 0));
+      b.innerHTML = '<i><b></b></i>';
+      b.addEventListener('click', () => montre(i));
+      b.querySelector('b').addEventListener('animationend', () => montre((vueCourante + 1) % vues.length));
+      fils.append(b);
+      return b;
+    });
+    function charge(i) { const img = vues[i] && vues[i].querySelector('img'); if (img && img.loading === 'lazy') img.loading = 'eager'; }
+    function montre(i) {
+      charge(i); charge((i + 1) % vues.length);
+      vues[vueCourante].classList.remove('est-active');
+      vueCourante = i;
+      vues[i].classList.add('est-active');
+      boutons.forEach((b, j) => {
+        b.setAttribute('aria-pressed', String(j === i));
+        b.classList.toggle('est-passe', j < i);
+        const fill = b.querySelector('b');
+        fill.style.animation = 'none'; void fill.offsetWidth; fill.style.animation = '';
       });
-      const rang = isHoliday(dd) ? ' (jour férié)' : isHoliday(day(dd, 1)) ? ' (veille de jour férié, le soir)' : '';
-      lecture.innerHTML = `${nomJour}${rang}${NB}: ${parts.join(', ')} par adulte. Touchez un service pour le réserver.`;
-      const libres = hrs.filter((h) => bookable(jourChoisi, h, now));
-      if (jourChoisi === 0 && !libres.length) lecture.innerHTML = `Aujourd’hui, les services sont passés ou complets en ligne. ${parts.join(', ')}. Choisissez demain ou un autre jour.`;
     }
-    if (jourChoisi === 0 && now.min >= R0 && now.min <= R1) {
-      mark.hidden = false;
-      mark.style.setProperty('--x', pos(now.min));
-      mark.classList.toggle('a-droite', now.min > R1 - 150);
-      mark.querySelector('span').textContent = `${hmExact(now.min)} à Cabriès`;
-    } else mark.hidden = true;
-  }
-  if (regle) { regle.hidden = false; renderJours(); renderRegle(); }
-
-  /* ---------- Threshold line and Signature 2: the sign lights ---------- */
-  function soirDe(dd) { const h = HOURS[dd.dow]; return h.length ? h[1] : null; }
-  function renderSeuil(now) {
-    const el = $('[data-allumage]');
-    if (!el) return;
-    const s = soirDe(now);
-    if (!s) el.textContent = `le mardi à 19${NB}h. Le lundi, elle reste éteinte`;
-    else if (now.min >= s[0] && now.min < s[1]) el.textContent = `à ${hm(s[0])}. En ce moment, elle est allumée`;
-    else if (now.min < s[0]) el.textContent = `ce soir à ${hm(s[0])}`;
-    else {
-      const dem = day(now, 1), s2 = soirDe(dem);
-      el.textContent = s2 ? `demain à ${hm(s2[0])}` : `mardi à 19${NB}h`;
-    }
-  }
-  const enseigne = $('[data-enseigne]');
-  if (enseigne) {
-    const now = parisNow(), s = soirDe(now);
-    const dejaSoir = s && now.min >= s[0] - 30 && now.min < s[1];
-    let vu = false;
-    try { vu = sessionStorage.getItem('sv2-enseigne') === '1'; } catch (e) { /* private mode */ }
-    if (reduce || dejaSoir || vu || !('IntersectionObserver' in window)) {
-      enseigne.classList.add('est-allumee');
-    } else {
-      const io = new IntersectionObserver((ents) => {
-        if (!ents.some((e) => e.isIntersecting)) return;
-        io.disconnect();
-        setTimeout(() => {
-          enseigne.classList.add('s-allume');
-          try { sessionStorage.setItem('sv2-enseigne', '1'); } catch (e) { /* ignore */ }
-        }, 300);
-      }, { threshold: 0.45 });
-      io.observe(enseigne);
+    window.addEventListener('load', () => charge(1));
+    if (motion) {
+      pause.addEventListener('click', () => {
+        const p = pause.getAttribute('aria-pressed') !== 'true';
+        pause.setAttribute('aria-pressed', String(p));
+        pause.setAttribute('aria-label', p ? 'Reprendre le défilement des photos' : 'Mettre en pause le défilement des photos');
+        relais.classList.toggle('est-arrete', p);
+        ouverture.classList.toggle('est-arrete', p);
+      });
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(([e]) => relais.classList.toggle('hors-vue', !e.isIntersecting), { threshold: 0.2 }).observe(ouverture);
+      }
+      document.addEventListener('visibilitychange', () => relais.classList.toggle('hors-vue', document.hidden));
     }
   }
 
-  /* ---------- The table calculator ---------- */
+  /* ---------- 2. Signature 1: the ruler. Drag the medallion; price, light and booking answer ---------- */
+  const cadran = $('[data-cadran]');
+  let calcSync = null;
+  if (cadran) {
+    cadran.hidden = false;
+    const regle = $('[data-regle]', cadran), piste = $('.regle__piste', regle), curseur = $('[data-curseur]', regle);
+    const bulle = $('[data-bulle]', regle), services = $('[data-regle-services]', regle), mark = $('[data-regle-maintenant]', regle);
+    const fenetre = $('[data-fenetre]'), nuitImg = fenetre && $('.fenetre__nuit', fenetre), mot = fenetre && $('[data-fenetre-mot]', fenetre);
+    const bouton = $('[data-c-book]', cadran), note = $('[data-c-note]', cadran);
+    let jourRendu = -1;
+    if (nuitImg) nuitImg.loading = 'eager';
+
+    function renderJours() {
+      const now = parisNow(), box = $('[data-c-jours]', cadran);
+      box.innerHTML = '';
+      for (let k = 0; k < 7; k++) {
+        const dd = day(now, k), b = document.createElement('button');
+        b.type = 'button';
+        b.setAttribute('aria-pressed', String(k === choix.k));
+        b.textContent = k === 0 ? 'Aujourd’hui' : k === 1 ? 'Demain' : `${JOUR_C[dd.dow]} ${dd.d}`;
+        b.setAttribute('aria-label', `${k === 0 ? 'Aujourd’hui, ' : k === 1 ? 'Demain, ' : ''}${dateLongue(dd)}${HOURS[dd.dow].length ? '' : ', fermé'}`);
+        if (!HOURS[dd.dow].length) { const f = document.createElement('span'); f.className = 'ferme'; f.textContent = `${NB}· fermé`; b.append(f); }
+        b.addEventListener('click', () => { choix.k = k; renderJours(); render(true); });
+        box.append(b);
+      }
+    }
+    function renderBandes(dd, now) {
+      services.innerHTML = '';
+      HOURS[dd.dow].forEach((h, i) => {
+        const s = document.createElement('span');
+        s.className = `service service--${i ? 'soir' : 'midi'}`;
+        if (!bookable(choix.k, h, now)) s.classList.add('service--passe');
+        s.style.setProperty('--g', posPct(h[0]));
+        s.style.setProperty('--w', `calc(${posPct(h[1])} - ${posPct(h[0])})`);
+        s.innerHTML = `<small>${i ? 'Soir' : 'Midi'}</small>${eur(adultPrice(dd, i === 1))}`;
+        services.append(s);
+      });
+    }
+    function placeCurseur() {
+      const w = piste.getBoundingClientRect().width;
+      curseur.style.transform = `translate3d(${((choix.min - R0) / (R1 - R0)) * w}px,0,0)`;
+    }
+    function render(parLaMain) {
+      const now = parisNow(), l = lire(choix.k, choix.min), dd = l.dd;
+      if (jourRendu !== choix.k || parLaMain === 'tout') { renderBandes(dd, now); jourRendu = choix.k; }
+      placeCurseur();
+      bulle.textContent = hm(choix.min);
+      const nj = nomJour(choix.k, dd);
+      $$('.service', services).forEach((s, i) => s.classList.toggle('est-choisi', !l.ferme && !l.gap && (i === 1) === l.soir));
+      // the light of the hour: the window turns from the cherry trees to the sign
+      const f = clamp((choix.min - 17 * 60) / (150));
+      if (nuitImg) nuitImg.style.opacity = String(l.ferme ? 0 : f);
+      if (mot) mot.textContent = l.ferme ? `${cap(JOUR[dd.dow])}, la salle se repose` : f > 0.5 ? 'Le soir, l’enseigne allumée' : 'Midi, sous les cerisiers';
+      regle.classList.toggle('est-nuit', f > 0.5);
+      let quandTxt, heures, valeur;
+      $$('.prix tr[data-ligne]').forEach((tr) => tr.classList.remove('est-choisie'));
+      if (l.ferme) {
+        const mardi = day(dd, 1);
+        quandTxt = `${cap(nj)}, la salle se repose`;
+        heures = `Le buffet rouvre mardi à midi, ${eur(adultPrice(mardi, false))}.`;
+        roule($('[data-c-prix]', cadran), eur(adultPrice(mardi, false)));
+        valeur = `${hm(choix.min)}, ${nj} : fermé`;
+        bouton.disabled = true;
+        bouton.firstChild.textContent = 'Fermé ce jour-là';
+        note.textContent = 'Choisissez un autre jour.';
+      } else {
+        const service = l.soir ? 'le soir' : 'à midi';
+        quandTxt = `${cap(nj)}, ${service}`;
+        heures = `Service de ${hm(l.h[0])} à ${hm(l.h[1])}`;
+        if (l.gap === 'avant') heures = `Le buffet ouvre à ${hm(l.h[0])}, jusqu’à ${hm(l.h[1])}`;
+        if (l.gap === 'entre') heures = `Entre deux services. Le soir commence à ${hm(l.h[0])}`;
+        if (l.gap === 'apres') heures = `Le service du soir s’est terminé à ${hm(l.h[1])}`;
+        roule($('[data-c-prix]', cadran), eur(l.prix));
+        const tr = $(`.prix tr[data-ligne="${ligneDe(dd, l.soir)}"]`);
+        if (tr) tr.classList.add('est-choisie');
+        valeur = `${hm(choix.min)}, ${nj} ${l.soir ? 'soir' : 'midi'} : ${eur(l.prix)} par adulte`;
+        const q = quand({ k: choix.k, dd, soir: l.soir });
+        bouton.disabled = !l.libre;
+        bouton.firstChild.textContent = l.libre ? `Réserver ${q}` : 'Plus réservable en ligne';
+        note.textContent = l.libre ? `${eur(l.prix)} par adulte, tout le buffet.` : 'Ce service ferme dans moins d’une heure ou il est passé. Choisissez demain ou un autre jour.';
+      }
+      $('[data-c-quand]', cadran).textContent = quandTxt;
+      $('[data-c-heures]', cadran).textContent = heures;
+      curseur.setAttribute('aria-valuenow', String(choix.min));
+      curseur.setAttribute('aria-valuetext', valeur);
+      // now, on today's ruler
+      if (choix.k === 0 && now.min >= R0 && now.min <= R1) {
+        mark.hidden = false;
+        mark.style.setProperty('--x', posPct(now.min));
+        mark.classList.toggle('a-droite', now.min > R1 - 120);
+      } else mark.hidden = true;
+      if (parLaMain && calcSync) calcSync(choix.k, l.soir);
+      if (contexte === 'cadran') renderPastille();
+    }
+    bouton.addEventListener('click', () => {
+      const l = lire(choix.k, choix.min);
+      if (l.ferme || !l.libre) return;
+      openBooking({ iso: l.dd.iso, resume: resumeDe({ dd: l.dd, k: l.k, soir: l.soir }) });
+    });
+    // the hand
+    const minDe = (x) => {
+      const r = piste.getBoundingClientRect();
+      return Math.round((R0 + clamp((x - r.left) / r.width) * (R1 - R0)) / 5) * 5;
+    };
+    let glisse = false;
+    regle.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      glisse = true;
+      regle.classList.add('glisse');
+      regle.setPointerCapture(e.pointerId);
+      choix.min = minDe(e.clientX);
+      render(true);
+      curseur.focus({ preventScroll: true });
+    });
+    regle.addEventListener('pointermove', (e) => { if (!glisse) return; const m = minDe(e.clientX); if (m !== choix.min) { choix.min = m; render(true); } });
+    const fin = () => { glisse = false; regle.classList.remove('glisse'); };
+    regle.addEventListener('pointerup', fin);
+    regle.addEventListener('pointercancel', fin);
+    curseur.addEventListener('keydown', (e) => {
+      const pas = { ArrowLeft: -15, ArrowDown: -15, ArrowRight: 15, ArrowUp: 15, PageDown: -60, PageUp: 60 }[e.key];
+      if (pas) choix.min = clamp(choix.min + pas, R0, R1);
+      else if (e.key === 'Home') choix.min = R0;
+      else if (e.key === 'End') choix.min = R1;
+      else return;
+      e.preventDefault();
+      render(true);
+    });
+    addEventListener('resize', placeCurseur, { passive: true });
+    renderJours();
+    render();
+    cadran.rendre = () => { renderJours(); render('tout'); };
+  }
+
+  /* ---------- 7. Your table ---------- */
   const calc = $('[data-calcul]');
   if (calc) {
     calc.hidden = false;
     const table = { adult: 2, teen: 0, kid: 0, baby: 0 };
     let saved = null;
-    try { saved = JSON.parse(sessionStorage.getItem('sv2-table') || 'null'); } catch (e) { /* ignore */ }
+    try { saved = JSON.parse(sessionStorage.getItem('sv2-table') || 'null'); } catch (e) { /* private mode */ }
     if (saved && typeof saved === 'object') Object.keys(table).forEach((k) => { if (Number.isInteger(saved[k])) table[k] = Math.max(0, Math.min(20, saved[k])); });
+    if (table.adult < 1) table.adult = 1;
     const sel = $('[data-calcul-jour]', calc), radios = $$('input[name="service"]', calc);
     const now0 = parisNow();
     for (let k = 0; k < 14; k++) {
@@ -268,12 +471,9 @@
       if (!HOURS[dd.dow].length) o.disabled = true;
       sel.append(o);
     }
-    const first = upcoming(1)[0];
-    if (first) { sel.value = String(first.k); radios.forEach((r) => { r.checked = (r.value === 'soir') === first.soir; }); }
-    if (saved && Number.isInteger(saved.k) && sel.options[saved.k] && !sel.options[saved.k].disabled) {
-      sel.value = String(saved.k);
-      radios.forEach((r) => { r.checked = (r.value === 'soir') === !!saved.soir; });
-    }
+    const l0 = lire(choix.k, choix.min);
+    sel.value = String(choix.k);
+    radios.forEach((r) => { r.checked = (r.value === 'soir') === !!l0.soir; });
     const pax = () => table.adult + table.teen + table.kid + table.baby;
     function render() {
       const now = parisNow(), k = +sel.value, dd = day(now, k), hrs = HOURS[dd.dow];
@@ -295,7 +495,7 @@
         $('[data-moins]', row).disabled = table[key] === 0 || (key === 'adult' && table.adult === 1);
         $('[data-plus]', row).disabled = pax() >= 20;
       });
-      $('[data-calcul-somme]', calc).textContent = eur(total).replace('gratuit', `0,00${NB}€`);
+      roule($('[data-calcul-somme]', calc), eur(total).replace('gratuit', `0,00${NB}€`));
       const lignes = [];
       if (table.adult) lignes.push(`${table.adult} adulte${table.adult > 1 ? 's' : ''} à ${eur(pa)}`);
       if (table.teen) lignes.push(`${table.teen} de 10 à 12${NB}ans à ${eur(PRIX_JEUNES.teen)}`);
@@ -308,18 +508,39 @@
         go.disabled = true;
       } else if (pax() > MAX_ONLINE) {
         alerte.hidden = false;
-        alerte.innerHTML = `À ${pax()}, la réservation se fait par téléphone&nbsp;: <a class="lien" href="tel:+33744229136">07&nbsp;44&nbsp;22&nbsp;91&nbsp;36</a>.`;
+        alerte.innerHTML = `À ${pax()}, la réservation se fait par téléphone&nbsp;: <a class="lien lien--clair" href="tel:+33744229136">07&nbsp;44&nbsp;22&nbsp;91&nbsp;36</a>.`;
         go.disabled = false; go.textContent = 'Appeler le restaurant';
-      } else { alerte.hidden = true; go.disabled = false; go.textContent = 'Réserver cette table'; }
-      try { sessionStorage.setItem('sv2-table', JSON.stringify({ ...table, k, soir })); } catch (e) { /* ignore */ }
+      } else {
+        alerte.hidden = true; go.disabled = false;
+        go.textContent = `Réserver pour ${pax()}, ${quand({ k, dd, soir })}`;
+      }
+      try { sessionStorage.setItem('sv2-table', JSON.stringify({ ...table })); } catch (e) { /* ignore */ }
+      return { k, soir };
     }
+    // the table tells the ruler, the ruler tells the table
+    function versRegle() {
+      const { k, soir } = render();
+      if (k < 7) {
+        const h = HOURS[day(parisNow(), k).dow][soir ? 1 : 0];
+        choix.k = k;
+        if (h) choix.min = h[0] + 30;
+        if (cadran && cadran.rendre) cadran.rendre();
+      }
+      if (contexte === 'calcul') renderPastille();
+    }
+    calcSync = (k, soir) => {
+      if (k >= 14 || !sel.options[k] || sel.options[k].disabled) return;
+      sel.value = String(k);
+      radios.forEach((r) => { r.checked = (r.value === 'soir') === !!soir; });
+      render();
+    };
     $$('.pas', calc).forEach((row) => {
       const key = row.dataset.pas;
       $('[data-plus]', row).addEventListener('click', () => { if (pax() < 20) { table[key]++; render(); } });
       $('[data-moins]', row).addEventListener('click', () => { if (table[key] > (key === 'adult' ? 1 : 0)) { table[key]--; render(); } });
     });
-    sel.addEventListener('change', render);
-    radios.forEach((r) => r.addEventListener('change', render));
+    sel.addEventListener('change', versRegle);
+    radios.forEach((r) => r.addEventListener('change', versRegle));
     $('[data-calcul-form]', calc).addEventListener('submit', (e) => {
       e.preventDefault();
       if (pax() > MAX_ONLINE) { window.location.href = 'tel:+33744229136'; return; }
@@ -329,16 +550,219 @@
     render();
   }
 
-  renderStatus();
-  setInterval(() => { renderStatus(); if (regle) renderRegle(); }, 30000);
-
-  /* ---------- Phone bar: hidden while the arrival's own button is on screen ---------- */
-  const pouce = $('[data-pouce]'), heroBtn = $('.arrivee__actions');
-  if (pouce && heroBtn && 'IntersectionObserver' in window) {
-    new IntersectionObserver(([e]) => {
-      const cache = e.isIntersecting || e.boundingClientRect.top > 0;
-      pouce.classList.toggle('est-cache', cache);
-      pouce.inert = cache;
-    }).observe(heroBtn);
+  /* ---------- 3. The buffet: a walk along it, the plates turn on the rail ---------- */
+  const buffet = $('[data-buffet]');
+  const escales = buffet && $('[data-escales]', buffet);
+  const rail = buffet && $('[data-rail]', buffet);
+  const stations = escales ? $$(':scope > li', escales) : [];
+  const assiettes = rail ? $$('[data-assiette]', rail) : [];
+  let mesureBuffet = null;
+  function mesurer() {
+    if (!escales) return;
+    mesureBuffet = {
+      vw: innerWidth,
+      max: Math.max(0, (stations[stations.length - 1].offsetLeft + stations[stations.length - 1].offsetWidth + parseFloat(getComputedStyle(escales).paddingRight)) - innerWidth),
+      centres: stations.map((li) => li.offsetLeft + li.offsetWidth / 2),
+      imgs: stations.map((li) => li.querySelector('.escale__image img')),
+    };
+    if (motion) buffet.style.height = `${mesureBuffet.max + innerHeight}px`;
   }
+  function railActif(cx) {
+    let best = 1, d = Infinity;
+    for (let i = 1; i <= 6; i++) { const dd = Math.abs(mesureBuffet.centres[i] - cx); if (dd < d) { d = dd; best = i; } }
+    assiettes.forEach((a) => a.classList.toggle('est-la', +a.dataset.assiette === best));
+  }
+  if (rail && escales) {
+    rail.hidden = false;
+    assiettes.forEach((a) => a.addEventListener('click', () => {
+      const i = +a.dataset.assiette;
+      if (!mesureBuffet) mesurer();
+      if (motion) {
+        const total = buffet.offsetHeight - innerHeight;
+        const x = clamp((mesureBuffet.centres[i] - innerWidth / 2) / (mesureBuffet.max || 1));
+        const top = buffet.getBoundingClientRect().top + scrollY;
+        scrollTo({ top: top + x * total, behavior: 'smooth' });
+      } else {
+        escales.scrollTo({ left: stations[i].offsetLeft - parseFloat(getComputedStyle(escales).paddingLeft), behavior: 'auto' });
+      }
+    }));
+    if (!motion) {
+      escales.addEventListener('scroll', () => { if (!mesureBuffet) mesurer(); railActif(escales.scrollLeft + innerWidth / 2); }, { passive: true });
+    }
+  }
+
+  /* ---------- Scroll scenes: one frame loop, only for what is on screen ---------- */
+  const scenes = [];
+  function scene(el, update) { if (el) scenes.push({ el, update, on: true }); }
+  let vh = innerHeight;
+
+  if (motion) {
+    // opening: the sheet of prices slides over the photographs; they step back
+    const carte = $('#tarifs'), ouvScene = $('[data-ouv-scene]'), ouvTexte = $('[data-ouv-texte]');
+    scene(ouverture, () => {
+      const t = carte.getBoundingClientRect().top;
+      const c = clamp(1 - t / vh);
+      ouvScene.style.transform = `scale(${1 - 0.07 * c}) translate3d(0,${-c * 4}%,0)`;
+      ouvTexte.style.opacity = String(1 - clamp(c * 1.6));
+      ouvTexte.style.transform = `translate3d(0,${-c * 70}px,0)`;
+    });
+
+    // buffet: the stops pass, each photograph slides inside its frame, the plates turn
+    scene(buffet, (r) => {
+      if (!mesureBuffet) mesurer();
+      const total = buffet.offsetHeight - vh;
+      const p = clamp(-r.top / (total || 1));
+      const tx = -p * mesureBuffet.max;
+      escales.style.transform = `translate3d(${tx}px,0,0)`;
+      const vw = mesureBuffet.vw;
+      mesureBuffet.imgs.forEach((img, i) => {
+        if (!img) return;
+        const off = (mesureBuffet.centres[i] + tx - vw / 2) / vw;
+        if (off > -1.2 && off < 1.2) img.style.transform = `scale(1.14) translate3d(${(-off * 6).toFixed(2)}%,0,0)`;
+      });
+      rail.style.setProperty('--tour', `${(p * 540).toFixed(1)}deg`);
+      rail.style.setProperty('--avance', p.toFixed(3));
+      railActif(vw / 2 - tx);
+    });
+    // keyboard: a focused stop is brought on screen by scrolling the page, not the frame
+    if (escales) escales.addEventListener('focusin', (e) => {
+      const li = e.target.closest('.escales > li');
+      $('[data-buffet-epingle]').scrollLeft = 0;
+      if (!li || !mesureBuffet) return;
+      const i = stations.indexOf(li);
+      const x = clamp((mesureBuffet.centres[i] - innerWidth / 2) / (mesureBuffet.max || 1));
+      const top = buffet.getBoundingClientRect().top + scrollY;
+      scrollTo({ top: top + x * (buffet.offsetHeight - innerHeight), behavior: 'auto' });
+    });
+
+    // the room: each photograph floats at its own depth
+    const salle = $('#salle'), cliches = $$('[data-profondeur]');
+    let cl = null;
+    const mesurerCliches = () => { cl = cliches.map((el) => ({ el, d: parseFloat(el.dataset.profondeur), c: el.offsetTop + el.offsetHeight / 2 })); };
+    scene(salle, (r) => {
+      if (!cl) mesurerCliches();
+      cl.forEach(({ el, d, c }) => {
+        const off = r.top + c - vh / 2;
+        el.style.transform = `translate3d(0,${(off * d).toFixed(1)}px,0)`;
+      });
+    });
+
+    // petals let go as the afternoon passes, and the floor of the entrance slides under you
+    const am = $('[data-apres-midi]'), boite = $('[data-petales]');
+    const P = [[6, 4, 16, .9, 40], [18, 10, 12, 1.25, -60], [31, 2, 20, .7, 80], [44, 14, 14, 1.1, -30], [58, 6, 18, .85, 50], [71, 12, 12, 1.3, -80],
+      [84, 3, 22, .75, 30], [93, 16, 14, 1.15, -50], [12, 30, 13, 1.0, 70], [38, 26, 17, .8, -40], [64, 32, 15, 1.2, 60], [88, 28, 12, .95, -70]];
+    const petales = P.map(([x, y, s, v, rot]) => {
+      const sp = document.createElement('span');
+      sp.className = 'petale';
+      sp.style.width = `${s}px`; sp.style.height = `${s * 1.2}px`;
+      sp.innerHTML = '<svg><use href="#petale"/></svg>';
+      boite.append(sp);
+      return { sp, x, y, v, rot };
+    });
+    const sol = $('[data-sol]'), seuil = $('[data-seuil]');
+    scene(am, (r) => {
+      const H = r.height, W = am.offsetWidth;
+      const p = clamp((vh - r.top) / (H + vh));
+      petales.forEach(({ sp, x, y, v, rot }, i) => {
+        const yy = (y / 100) * H + p * H * 0.62 * v;
+        const xx = (x / 100) * W + Math.sin(p * 9 + i) * 34;
+        sp.style.transform = `translate3d(${xx.toFixed(1)}px,${yy.toFixed(1)}px,0) rotate(${(p * rot * 6 + i * 30).toFixed(1)}deg)`;
+      });
+      const rs = seuil.getBoundingClientRect();
+      const q = clamp((vh - rs.top) / (rs.height + vh));
+      sol.style.transform = `translate3d(${(-q * 192 * 2) % 192}px,0,0)`;
+    });
+
+    // the evening: walk up to the elephant, into the sign; at the hour, it lights
+    const soir = $('[data-soir]');
+    const cadre = $('[data-soir-cadre]'), large = $('[data-soir-large]'), pres = $('[data-soir-pres]');
+    const voile = $('.soir__voile', soir), texte = $('[data-soir-texte]'), horloge = $('[data-horloge]');
+    const now = parisNow(), sv = (HOURS[now.dow][1] || HOURS[2][1]);
+    const heureAllumage = sv[0], depart = heureAllumage - 45;
+    let allume = false, dejaVu = false;
+    try { dejaVu = sessionStorage.getItem('sv2-enseigne') === '1'; } catch (e) { /* ignore */ }
+    const petit = () => innerWidth < 700;
+    let derniereMinute = -1;
+    scene(soir, (r) => {
+      const total = soir.offsetHeight - vh;
+      const p = clamp(-r.top / (total || 1));
+      const a = ease(clamp(p / 0.3));
+      const s0 = petit() ? 0.74 : 0.56;
+      cadre.style.transform = `scale(${lerp(s0, 1.04, a).toFixed(4)})`;
+      const b = ease(clamp((p - 0.3) / 0.26));
+      large.style.transform = `scale(${(1 + b * 1.1).toFixed(4)})`;
+      large.style.opacity = String(1 - clamp((p - 0.44) / 0.12));
+      pres.style.opacity = String(clamp((p - 0.4) / 0.14));
+      pres.style.transform = `scale(${(1.28 - 0.28 * b).toFixed(4)})`;
+      const m = Math.round(lerp(depart, heureAllumage, clamp((p - 0.06) / 0.52)) / 5) * 5;
+      if (m !== derniereMinute) { derniereMinute = m; horloge.textContent = hm(m); }
+      const on = p >= 0.585;
+      if (on !== allume) {
+        allume = on;
+        soir.classList.toggle('est-allume', on);
+        if (on && !dejaVu) {
+          dejaVu = true;
+          soir.classList.add('s-allume');
+          setTimeout(() => soir.classList.remove('s-allume'), 1400);
+          try { sessionStorage.setItem('sv2-enseigne', '1'); } catch (e) { /* ignore */ }
+        }
+      }
+      voile.style.opacity = String(clamp((p - 0.66) / 0.12));
+      const t = ease(clamp((p - 0.69) / 0.11));
+      texte.style.opacity = String(t);
+      texte.style.transform = `translate3d(0,${((1 - t) * 48).toFixed(1)}px,0)`;
+      texte.style.visibility = t > 0.01 ? 'visible' : 'hidden';
+      horloge.style.opacity = String(1 - clamp((p - 0.86) / 0.1) * 0.6);
+    });
+    texte.addEventListener('focusin', () => texte.classList.add('est-force'));
+    texte.addEventListener('focusout', () => texte.classList.remove('est-force'));
+    // the visitor's light: a halo follows the hand once the sign is on
+    const proj = $('[data-projecteur]');
+    if (matchMedia('(pointer: fine)').matches) {
+      let px = 0, py = 0, ptick = false;
+      soir.addEventListener('pointermove', (e) => {
+        px = e.clientX; py = e.clientY;
+        proj.classList.add('est-actif');
+        if (!ptick) { ptick = true; requestAnimationFrame(() => { ptick = false; proj.style.transform = `translate3d(${px}px,${py}px,0)`; }); }
+      });
+      soir.addEventListener('pointerleave', () => proj.classList.remove('est-actif'));
+    }
+
+    // one loop
+    let tick = false;
+    const frame = () => {
+      tick = false;
+      for (const s of scenes) if (s.on) s.update(s.el.getBoundingClientRect());
+    };
+    const demande = () => { if (!tick) { tick = true; requestAnimationFrame(frame); } };
+    addEventListener('scroll', demande, { passive: true });
+    addEventListener('resize', () => { vh = innerHeight; mesureBuffet = null; cl = null; mesurer(); demande(); }, { passive: true });
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver((ents) => ents.forEach((e) => {
+        const s = scenes.find((x) => x.el === e.target);
+        if (s) s.on = e.isIntersecting;
+        if (e.isIntersecting) demande();
+      }), { rootMargin: '20% 0px 20% 0px' });
+      scenes.forEach((s) => io.observe(s.el));
+    }
+    window.addEventListener('load', () => { mesureBuffet = null; cl = null; mesurer(); demande(); });
+    mesurer();
+    frame();
+
+    // curtains open and titles rise, once
+    if ('IntersectionObserver' in window) {
+      const vu = new IntersectionObserver((ents) => ents.forEach((e) => {
+        if (!e.isIntersecting) return;
+        e.target.classList.add('est-vue');
+        vu.unobserve(e.target);
+      }), { threshold: 0.04 });
+      $$('[data-rideau], .monte').forEach((el) => vu.observe(el));
+    } else $$('[data-rideau], .monte').forEach((el) => el.classList.add('est-vue'));
+  } else if (rail && escales) {
+    mesurer();
+    railActif(innerWidth / 2);
+  }
+
+  renderEtat();
+  setInterval(() => { renderEtat(); }, 30000);
 })();
