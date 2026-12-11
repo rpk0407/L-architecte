@@ -30,6 +30,8 @@ export function readConfig(env = process.env) {
     blobAccess: env.LX_BLOB_ACCESS === 'public' ? 'public' : 'private',
     // encrypts the nightly backups (core/backup.js); kept out of the data so a leaked backup stays unreadable
     backupKey: env.BACKUP_KEY || '',
+    // the salon's Google rating and latest reviews on the site (lib/google-reviews.js): Places API (New), read server side
+    googlePlacesKey: env.GOOGLE_PLACES_KEY || '',
     dataFile: env.LX_DATA_FILE || '',
     stripe: env.STRIPE_SECRET_KEY ? { secretKey: env.STRIPE_SECRET_KEY, webhookSecret: env.STRIPE_WEBHOOK_SECRET || '' } : null,
     // every SMS route whose credentials are there (Réglages › Messages › Canal d'envoi tests each one); SMS_PROVIDER picks

@@ -35,6 +35,7 @@ import { effectiveMode } from '../messaging/hand.js';
 import { formuleOfAppt, rankOf, payState, endOf, onSite, packCover } from '../domain/formule.js';
 import { accountsOn } from '../settings/accounts.js';
 import { payView, settleSelfPay } from './routes-selfpay.js';
+import { googleReviews, placeIdOf } from '../lib/google-reviews.js';
 
 /** The demo, for real: both the configuration and the journal say so (a demo journal opened in production is not one). */
 export const isDemo = (r) => r.rt.cfg.mode === 'demo' && r.s.mode === 'demo';
@@ -270,6 +271,15 @@ export function publicRoutes(app) {
       channel: salonWhatsapp(s.settings.messages) && effectiveMode(s, r.rt) !== 'sms' ? 'whatsapp' : 'sms',
       reminder: { on: s.settings.messages.reminder !== false, hour: s.settings.messages.reminderHour ?? 18 }, payments: { provider: r.rt.pay.name, live }, mode: s.mode, today: L.day, now: r.now
     }, 200, { 'cache-control': 'public, max-age=0, s-maxage=20, stale-while-revalidate=60' });
+  });
+
+  // « La preuve »: the salon's Google rating and its latest good reviews, read from Google (lib/google-reviews.js).
+  // live: false without the key or before Google's first answer: the site then keeps its own figures and quotes
+  app.get('/api/public/reviews', async (r) => {
+    const d = await googleReviews({ key: r.rt.cfg.googlePlacesKey, placeId: placeIdOf(r.s.settings.shop), now: Date.now(), fetchImpl: r.rt.fetch || fetch });
+    return d
+      ? json({ live: true, ...d }, 200, { 'cache-control': 'public, max-age=0, s-maxage=21600, stale-while-revalidate=86400' })
+      : json({ live: false }, 200, { 'cache-control': 'public, max-age=0, s-maxage=300' });
   });
 
   // a barber's photo for the site: only the image, only for one the site lists who shows it (sitePhoto), 404 otherwise.

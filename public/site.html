@@ -671,6 +671,7 @@ position:relative;font:400 17px/1.5 var(--f-sans);color:var(--os);background:var
 .pv-q figcaption{display:flex;align-items:center;gap:12px;margin-top:22px}
 .pv-q figcaption>span:last-child{display:flex;flex-direction:column;gap:5px;font:600 15px/1 var(--f-sans)}
 .pv-q figcaption small{font:500 13px/1 var(--f-sans);color:var(--cendre)}
+.pv-src{color:inherit;text-decoration:underline;text-decoration-color:rgba(236,232,224,.3);text-underline-offset:3px}
 .pv-av{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--os);color:var(--encre);font:400 20px/1 var(--f-serif)}
 .pv-solid{position:relative;padding:clamp(120px,14vw,170px) 0 clamp(120px,17vw,200px);background:linear-gradient(180deg,rgba(15,14,13,0),var(--encre) 80px)}
 .pv-k{font:600 12.5px/1 var(--f-sans);letter-spacing:.1em;text-transform:uppercase;color:var(--cendre)}
@@ -1383,9 +1384,10 @@ html{scroll-behavior:auto}
 </div>
 <div class="pv-body">
 <div class="wrap pv-qs">
-<figure class="pv-q" data-rv><blockquote>« Ce n’est pas une simple coupe, c’est une réelle <em>construction au millimètre</em>. »</blockquote><figcaption><span class="pv-av" aria-hidden="true">M</span><span>Maï<small>Avis Google · févr. 2026</small></span></figcaption></figure>
+<sc-if value="{{rvLive}}" hint-placeholder-val="{{ false }}"><sc-for list="{{quotes}}" as="q" hint-placeholder-count="3"><figure class="pv-q" data-rv><blockquote>« {{q.text}} »</blockquote><figcaption><span class="pv-av" aria-hidden="true">{{q.ini}}</span><span>{{q.name}}<small><a class="pv-src" href="{{q.url}}" target="_blank" rel="noopener" aria-label="{{q.label}}">{{q.src}}</a></small></span></figcaption></figure></sc-for></sc-if>
+<sc-if value="{{rvOwn}}" hint-placeholder-val="{{ true }}"><figure class="pv-q" data-rv><blockquote>« Ce n’est pas une simple coupe, c’est une réelle <em>construction au millimètre</em>. »</blockquote><figcaption><span class="pv-av" aria-hidden="true">M</span><span>Maï<small>Avis Google · févr. 2026</small></span></figcaption></figure>
 <figure class="pv-q" data-rv><blockquote>« …accueil chaleureux… très bonne ambiance <em>amicale, convivial, et familiale</em>… je suis vraiment très satisfait. »</blockquote><figcaption><span class="pv-av" aria-hidden="true">E</span><span>Elias R.<small>Avis Google · mars 2026</small></span></figcaption></figure>
-<figure class="pv-q" data-rv><blockquote>« Très sympa et <em>très à l’écoute</em>. »</blockquote><figcaption><span class="pv-av" aria-hidden="true">C</span><span>Un client<small>Avis Google · mars 2026</small></span></figcaption></figure>
+<figure class="pv-q" data-rv><blockquote>« Très sympa et <em>très à l’écoute</em>. »</blockquote><figcaption><span class="pv-av" aria-hidden="true">C</span><span>Un client<small>Avis Google · mars 2026</small></span></figcaption></figure></sc-if>
 </div>
 <div class="pv-solid">
 <div class="wrap">
@@ -2390,6 +2392,13 @@ function igUrl(x) {
   return /^[\w.]{1,30}$/.test(h) ? 'https://www.instagram.com/' + h + '/' : '';
 }
 function igHandle(u) { const m = /instagram\.com\/([^/?#]+)/i.exec(u || ''); return m ? '@' + m[1] : 'Instagram'; }
+/* a review as long as a quote can be on the page: cut at a word, the rest on Google */
+function shortQuote(t) {
+  const x = String(t || '').replace(/\s+/g, ' ').trim();
+  if (x.length <= 140) return x;
+  const c = x.slice(0, 140), sp = c.lastIndexOf(' ');
+  return (sp > 80 ? c.slice(0, sp) : c).replace(/[\s,;:.!?…-]+$/, '') + '…';
+}
 function ratingText(r) { return typeof r === 'number' ? r.toFixed(1).replace('.', ',') : ''; }
 
 /* the menu by category, in the catalogue's order once the salon answers; FORMULAS, TABS and SVC_GROUPS until then */
@@ -2686,7 +2695,9 @@ class Component extends DCLogic {
       tab: 0, hf: null,
       sheet: false, bk: this.bkEmpty(), fFirst: '', fLast: '', fPhone: '', fEmail: '', fNote: '', fSms: true, fMkt: false, fPay: 'salon', forgot: false, icsUrl: '', holdNow: 0, storeV: 0,
       // the subscribe sheet (PAY-04): { plan, step: 'form'|'already', busy, err } while open; abNow: the express request, never ticked for him
-      ab: null, abNow: false
+      ab: null, abNow: false,
+      // « La preuve » as Google has it now (GET /api/public/reviews): null until it answers, and for good without it
+      grv: null
     };
     this._par = 0; this._intro = 0;
     this._rm = false;
@@ -2752,6 +2763,16 @@ class Component extends DCLogic {
     this._t3 = setTimeout(() => this.setupReveal(), 60);
     this.bkInit();
     this.acctInit();
+    this.reviewsInit();
+  }
+
+  /* « La preuve »: the salon's rating and its latest good reviews, read from Google by the salon's server. Without an answer
+     (no key, Google away), the site keeps its own figures and the three quotes written here */
+  reviewsInit() {
+    fetch('/api/public/reviews', { headers: { accept: 'application/json' }, credentials: 'same-origin' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => { if (this._mounted && j && j.live && j.rating > 0 && j.count > 0) this.setState({ grv: j }, () => this.measure(false)); })
+      .catch(() => { /* the site's own figures stay */ });
   }
 
   /* the client space (AC-03a): opened by the salon? this phone signed in? for « Mon espace » and the done step */
@@ -3337,8 +3358,16 @@ class Component extends DCLogic {
 
     /* the site's own words (fixed), with the salon's prices, hours and Instagram */
     const sal = LXE.salon();
-    const rv = REVIEWS;
+    const rv = s.grv || REVIEWS;
     const rate = ratingText(rv.rating), nrev = rv.count || 0;
+    /* Google's latest good reviews, each with its author and its link on Google; none: the three quotes written here */
+    const quotes = s.grv && Array.isArray(s.grv.reviews) ? s.grv.reviews.filter((q) => q && q.name && q.text).map((q) => {
+      const d = new Date(q.at), when = isNaN(d) ? '' : MONTHS_SH[d.getMonth()] + ' ' + d.getFullYear();
+      return {
+        text: shortQuote(q.text), name: q.name, ini: q.name.trim().charAt(0).toUpperCase(), url: q.url || s.grv.url || mapsOf(),
+        src: 'Avis Google' + (when ? ' · ' + when : ''), label: 'Lire l’avis de ' + q.name + ' sur Google'
+      };
+    }) : [];
     const ig = igNow();
     const cuts = WORK.map((w, i) => {
       const k = w.service && LXE.serviceOf(w.service) ? w.service : null;
@@ -3477,7 +3506,8 @@ class Component extends DCLogic {
       meAria: s.acct && s.acct.signedIn && s.acct.first ? 'Mon espace, connecté : ' + s.acct.first : 'Mon espace',
       espaceUrl: '/moi?garder=' + encodeURIComponent((s.bk.result && s.bk.result.token) || ''),
 
-      mapsUrl: mapsOf()
+      mapsUrl: mapsOf(),
+      quotes: quotes, rvLive: quotes.length > 0, rvOwn: !quotes.length
     }, bv, this.abVals(),
     // a salon that writes by e-mail: the code of the space comes by e-mail, and the page says so
     mailFirst() ? { espaceText: s.acct && s.acct.loyalty && s.acct.loyalty.on ? 'Ton prochain rendez-vous, tes reçus et ta carte fidélité. Un code par e-mail, pas de mot de passe.' : 'Ton prochain rendez-vous et tes reçus. Un code par e-mail, pas de mot de passe.' } : null);

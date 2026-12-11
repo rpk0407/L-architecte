@@ -58,6 +58,7 @@ Une variable changée ne compte qu’après un redéploiement.
 | `WHATSAPP_TOKEN` et `WHATSAPP_PHONE_ID` (`WHATSAPP_SENDER`) | Pas de WhatsApp automatique : tout part par SMS. |
 | `PUBLIC_URL=https://barberlarchitecte.com` | Les liens des SMS et le retour du paiement pointent sur l’adresse provisoire de Vercel. Sans `https://` ou avec un chemin : avertissement, liens faux. À poser à la bascule. |
 | `LX_INDEX=1` | Google n’indexe pas le site. À poser à la bascule. |
+| `GOOGLE_PLACES_KEY` : clé Google Cloud limitée à « Places API (New) » | « La preuve » garde la note et les trois avis écrits dans la page. Avec elle, la note, le nombre d’avis et les derniers bons avis viennent de Google, relus deux fois par jour au plus (bien en dessous des appels gratuits du mois). |
 
 ## IONOS : la boîte mail et le domaine
 
