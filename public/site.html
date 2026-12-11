@@ -671,6 +671,12 @@ position:relative;font:400 17px/1.5 var(--f-sans);color:var(--os);background:var
 .pv-q figcaption{display:flex;align-items:center;gap:12px;margin-top:22px}
 .pv-q figcaption>span:last-child{display:flex;flex-direction:column;gap:5px;font:600 15px/1 var(--f-sans)}
 .pv-q figcaption small{font:500 13px/1 var(--f-sans);color:var(--cendre)}
+.pv-ask{display:flex;flex-direction:column;align-items:flex-start;gap:14px;background:radial-gradient(120% 90% at 100% 0%,rgba(235,70,57,.28),transparent 60%),rgba(34,31,28,.82)}
+.pv-ask-k{font:600 12.5px/1 var(--f-sans);letter-spacing:.1em;text-transform:uppercase;color:var(--cendre)}
+.pv-ask-t{font:400 clamp(30px,8vw,48px)/1.06 var(--f-serif);letter-spacing:-.01em;text-wrap:pretty}
+.pv-ask-b{margin-top:8px}
+.pv-ask-b svg{flex:none;width:18px;height:18px}
+.pv-ask-n{font:500 13px/1.4 var(--f-sans);color:var(--cendre)}
 .pv-src{color:inherit;text-decoration:underline;text-decoration-color:rgba(236,232,224,.3);text-underline-offset:3px}
 .pv-av{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--os);color:var(--encre);font:400 20px/1 var(--f-serif)}
 .pv-solid{position:relative;padding:clamp(120px,14vw,170px) 0 clamp(120px,17vw,200px);background:linear-gradient(180deg,rgba(15,14,13,0),var(--encre) 80px)}
@@ -1388,6 +1394,7 @@ html{scroll-behavior:auto}
 <sc-if value="{{rvOwn}}" hint-placeholder-val="{{ true }}"><figure class="pv-q" data-rv><blockquote>« Ce n’est pas une simple coupe, c’est une réelle <em>construction au millimètre</em>. »</blockquote><figcaption><span class="pv-av" aria-hidden="true">M</span><span>Maï<small>Avis Google · févr. 2026</small></span></figcaption></figure>
 <figure class="pv-q" data-rv><blockquote>« …accueil chaleureux… très bonne ambiance <em>amicale, convivial, et familiale</em>… je suis vraiment très satisfait. »</blockquote><figcaption><span class="pv-av" aria-hidden="true">E</span><span>Elias R.<small>Avis Google · mars 2026</small></span></figcaption></figure>
 <figure class="pv-q" data-rv><blockquote>« Très sympa et <em>très à l’écoute</em>. »</blockquote><figcaption><span class="pv-av" aria-hidden="true">C</span><span>Un client<small>Avis Google · mars 2026</small></span></figcaption></figure></sc-if>
+<div class="pv-q pv-ask" data-rv><p class="pv-ask-k">À ton tour</p><p class="pv-ask-t">Passé au salon&nbsp;? Ton avis aide le prochain client à choisir.</p><a class="btn pv-ask-b" href="{{reviewUrl}}" target="_blank" rel="noopener">Écrire mon avis<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></a><p class="pv-ask-n">Ça ouvre Google, sur la fiche du salon. Il faut un compte Google.</p></div>
 </div>
 <div class="pv-solid">
 <div class="wrap">
@@ -3460,6 +3467,8 @@ class Component extends DCLogic {
       hasRating: !!rate && nrev > 0, rateShort: rate + ' · ' + nrev + ' avis Google', rateNum: rate || '—', rateCount: nrev + ' avis Google',
       rateVh: 'Note Google : ' + rate + ' sur 5, sur ' + nrev + ' avis.', rateRead: nrev ? 'Lire les ' + nrev + ' avis sur Google' : 'Lire les avis sur Google',
       hasIg: !!ig, igUrl: ig, igHandle: igHandle(ig),
+      // « Écrire mon avis »: Google's review form for the salon (Réglages › Salon, the link the review texts carry too)
+      reviewUrl: reviewOf(),
       faq: faqNow().map((q, i) => ({ num: LXE.pad(i + 1), q: q.q, a: q.a, hasLink: !!q.link, link: q.link, linkLabel: q.linkLabel || 'En savoir plus', target: /^https:/.test(q.link) ? '_blank' : '_self' })),
       hoursLine: hours ? hours + '.' : '', hasHours: !!hours,
       chFq: String(at('questions')), numFq: LXE.pad(at('questions')), chFt: String(at('venir')), numFt: LXE.pad(at('venir')),
@@ -3609,6 +3618,8 @@ function writeSeo(sal) {
   const desc = 'Coiffeur et coiffeur et barbier place Pélabon, Marseille 13e.' + (cut ? ' Coupe dès ' + cut + (beard ? ', barbe dès ' + beard : '') + ', dégradés, décoloration et silver.' : ' Dégradés, barbe, décoloration et silver.') + (sal.hoursText ? ' ' + sal.hoursText + '.' : '') + ' Réservation en ligne.';
   ['lx-desc', 'lx-ogdesc'].forEach((id) => { const m = document.getElementById(id); if (m) m.setAttribute('content', desc); });
 }
+const REVIEW_URL = 'https://search.google.com/local/writereview?placeid=ChIJJSWkBLy_yRIRbgAQcMwb-JY';
+function reviewOf() { const s = LXE.salon(); const u = s && s.shop && s.shop.reviewUrl; return typeof u === 'string' && /^https:\/\//.test(u) ? u : REVIEW_URL; }
 function mapsOf() { const s = LXE.salon(); return (s && s.shop && s.shop.mapsUrl) || MAPS_URL; }
 
 function fmtPhone(v) {
