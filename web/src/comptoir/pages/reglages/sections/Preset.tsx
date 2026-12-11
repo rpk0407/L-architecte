@@ -3,7 +3,8 @@
 // What already exists is never touched, so a second tap changes nothing. Frank's chair goes to the owner's own account
 // (the line says whose), each one gets his portrait unless he has a photo. The hours are the owner's own (the last cut
 // at the hour he gave): a barber who still has the week of an earlier version is offered today's, before and after
-// (« horaires à mettre à jour »), and a week changed by hand is kept. Then the days the salon closes or opens
+// (« horaires à mettre à jour »), and a week changed by hand is kept. Likewise a service still at the price an earlier
+// version gave is offered today's, the old one struck through (« prix à mettre à jour »). Then the days the salon closes or opens
 // exceptionally, and Aland's CFA days of the school weeks (zone B). Then the first code of each barber: without one he
 // is not on the tablet and cannot link his phone (POST /api/v1/preset/codes, shown once).
 import { useState } from 'react';
@@ -28,7 +29,7 @@ export type PresetPlan = {
   school?: { staff: string; reason: string; zone: string; academie: string; read: string; year: string | null; unconfirmed: boolean; todo: number; from: string | null; until: string | null; days: { day: string; startMin?: number; status: 'create' | 'exists' }[]; holidays: { name: string; from: string; to: string }[] } | null;
   stranded?: { count: number; by: { name: string; count: number }[] };
   rules: { key: string; label: string; text: string; nowText: string; status: Status }[];
-  services: { slug: string; name: string; category: string; price: number; dur: number; from: boolean; online: boolean; pack: { credits: number; days: number; weekly?: boolean } | null; draft: boolean; status: 'create' | 'exists' | 'update'; was?: string; archived: boolean }[];
+  services: { slug: string; name: string; category: string; price: number; dur: number; from: boolean; online: boolean; pack: { credits: number; days: number; weekly?: boolean } | null; draft: boolean; status: 'create' | 'exists' | 'update'; was?: string; priceWas?: number; archived: boolean }[];
   // owner: the line is the owner's own account (account: its name when it is another); online: false, kept off the site
   team: { name: string; color: string; schedule: Week; status: 'create' | 'chair' | 'exists'; archived: boolean; hasPin: boolean; owner?: boolean; account?: string; online?: boolean; photo?: 'create' | 'exists' | null; hours?: 'update' | 'kept' | null; now?: Week }[];
   absences: { staff: string; from: string; to: string; reason: string; status: 'create' | 'exists' | 'past' }[];
@@ -58,8 +59,8 @@ export function weekWords(w: Week): string[] {
 const restDays = (w: Week) => ORDER.filter((d) => !(w[d] || []).length).map((d) => dates.DAYS_FR[d]).join(' et ');
 const span = (a: { from: string; to: string }) => (a.from === a.to ? 'le ' + dates.dayShort(a.from) : 'du ' + dates.dayShort(a.from) + ' au ' + dates.dayShort(a.to));
 
-const TAG: Record<string, string> = { hours: 'horaires à mettre à jour', update: 'à mettre à jour', create: 'à créer', chair: 'fauteuil à ajouter', mine: 'sur ton compte', photo: 'portrait à poser', exists: 'déjà là', set: 'à régler', same: 'déjà réglé', kept: 'ton réglage, gardé', past: 'passée' };
-const Tag = ({ s }: { s: string }) => <span className={'badge' + (s === 'create' || s === 'update' || s === 'hours' || s === 'chair' || s === 'mine' || s === 'photo' || s === 'set' ? ' badge-accent' : '')}>{TAG[s] || s}</span>;
+const TAG: Record<string, string> = { hours: 'horaires à mettre à jour', price: 'prix à mettre à jour', update: 'à mettre à jour', create: 'à créer', chair: 'fauteuil à ajouter', mine: 'sur ton compte', photo: 'portrait à poser', exists: 'déjà là', set: 'à régler', same: 'déjà réglé', kept: 'ton réglage, gardé', past: 'passée' };
+const Tag = ({ s }: { s: string }) => <span className={'badge' + (s === 'create' || s === 'update' || s === 'hours' || s === 'price' || s === 'chair' || s === 'mine' || s === 'photo' || s === 'set' ? ' badge-accent' : '')}>{TAG[s] || s}</span>;
 
 export default function Preset() {
   const { reloadBoot } = useApp();
@@ -73,16 +74,19 @@ export default function Preset() {
   const c = p.count;
   const cfa = c.cfa || 0;
   const what = [c.team ? plural(c.team, 'barbier') : '', c.services ? plural(c.services, 'prestation') : '', c.hours ? 'les horaires du salon' : '', c.rules ? plural(c.rules, 'règle') + ' de réservation' : '', c.closures ? plural(c.closures, 'fermeture') : '', c.openings ? plural(c.openings, 'ouverture exceptionnelle', 'ouvertures exceptionnelles') : '', c.absences ? plural(c.absences, 'absence') : '', cfa && p.school ? plural(cfa, 'absence') + ' « ' + p.school.reason + ' » de ' + p.school.staff : '', c.photos ? plural(c.photos, 'portrait') : ''].filter(Boolean);
-  const renamed = p.services.filter((x) => x.status === 'update');
+  const updated = p.services.filter((x) => x.status === 'update');
+  // the lines the preset renamed since, and those still at a price an earlier version gave (before and after are shown)
+  const renamed = updated.filter((x) => x.was);
+  const repriced = updated.filter((x) => x.priceWas != null);
   // the barbers whose week an earlier version set: today's hours replace it, once the owner has read both
   const rehoured = p.team.filter((t) => t.hours === 'update');
-  const onlyUpdates = renamed.length + rehoured.length > 0 && renamed.length + rehoured.length === p.todo;
+  const onlyUpdates = updated.length + rehoured.length > 0 && updated.length + rehoured.length === p.todo;
   const closings = (p.closures || []).filter((x) => x.status !== 'past');
   const opens = (p.openings || []).filter((x) => x.status !== 'past');
   const sc = p.school && (p.school.days.length || p.school.unconfirmed) ? p.school : null;
   const after = async () => { refreshAll(); await Promise.all([refresh(), reloadBoot().catch(() => {})]); };
   const apply = async () => {
-    if (!await confirm({ title: onlyUpdates ? 'Mettre la carte à jour ?' : 'Mettre le salon en place ?', body: (what.length ? 'Seront créés : ' + what.join(', ') + '. ' : '') + (rehoured.length ? 'Horaires mis à jour : ' + rehoured.map((t) => t.name).join(', ') + '. ' : '') + (p.stranded && p.stranded.count ? plural(p.stranded.count, 'rendez-vous déjà pris reste', 'rendez-vous déjà pris restent') + ' en dehors de ces horaires : aucun n’est déplacé. ' : '') + (renamed.length ? renamed.map((x) => '« ' + x.was + ' » devient « ' + x.name + ' » : même prix, même lien, l’entretien de la barbe compris dans la visite. ').join('') : '') + 'Le reste n’est pas modifié, et tu peux tout ajuster ensuite.', ok: onlyUpdates ? 'Mettre à jour' : 'Mettre en place' })) return;
+    if (!await confirm({ title: onlyUpdates ? 'Mettre la carte à jour ?' : 'Mettre le salon en place ?', body: (what.length ? 'Seront créés : ' + what.join(', ') + '. ' : '') + (rehoured.length ? 'Horaires mis à jour : ' + rehoured.map((t) => t.name).join(', ') + '. ' : '') + (p.stranded && p.stranded.count ? plural(p.stranded.count, 'rendez-vous déjà pris reste', 'rendez-vous déjà pris restent') + ' en dehors de ces horaires : aucun n’est déplacé. ' : '') + (renamed.length ? renamed.map((x) => '« ' + x.was + ' » devient « ' + x.name + ' » : ' + (x.priceWas != null ? 'même lien' : 'même prix, même lien') + ', l’entretien de la barbe compris dans la visite. ').join('') : '') + (repriced.length ? 'Nouveaux prix : ' + repriced.map((x) => x.name + ' ' + eur(x.priceWas as number) + ' → ' + eur(x.price)).join(', ') + '. Les rendez-vous déjà pris gardent leur prix. ' : '') + 'Le reste n’est pas modifié, et tu peux tout ajuster ensuite.', ok: onlyUpdates ? 'Mettre à jour' : 'Mettre en place' })) return;
     setBusy(true);
     try {
       const r = await api.post<{ done: PresetPlan['count'] }>('/api/v1/preset/apply', {});
@@ -137,8 +141,8 @@ export default function Preset() {
             <ul className="list">{p.services.map((x) => (
               <li key={x.slug} className="li">
                 <span className="li-main"><b>{x.name}</b><small>{x.category} · {dur(x.dur)}{x.pack ? (x.pack.weekly ? ' · ' + x.pack.credits + ' visites, 1 par semaine' : ' · carnet de ' + x.pack.credits + ' coupes, ' + x.pack.days + ' jours') : ''}{x.status === 'update' && x.was ? ' · remplace « ' + x.was + ' », avec l’entretien de la barbe' : ''}{!x.online ? ' · au salon seulement' : ''}{x.archived ? ' · archivée' : ''}</small></span>
-                <b className="tnum">{x.from ? <small className="faint">dès </small> : null}{eur(x.price)}</b>
-                <Tag s={x.status} />
+                <b className="tnum">{x.priceWas != null ? <small className="faint"><s>{eur(x.priceWas)}</s> </small> : null}{x.from ? <small className="faint">dès </small> : null}{eur(x.price)}</b>
+                <Tag s={x.status === 'update' && !x.was && x.priceWas != null ? 'price' : x.status} />
               </li>
             ))}</ul>
           </div>

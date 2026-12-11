@@ -14,6 +14,10 @@
 // salon's days of December and January (closures, openings) and Aland's alternance (school).
 // What the preset held before is kept in `hoursWas` and each barber's `was`: a salon that applied it then is offered the
 // new hours (« horaires à mettre à jour », before and after), and hours the owner changed by hand since are never touched.
+// Since 11 December 2026, every price is the old site's plus 2 € (the Silver plus 2,11 €), to cover the fees of a payment
+// online (Stripe: 1,5 % + 0,25 € a payment; on the Silver, 2 € left 0,11 € short once the VAT is counted). Each service
+// keeps in `prev` the price it had before, with the words that said it (tag, description): a salon still at that price is
+// offered the new one (« prix à mettre à jour », before and after), a price the owner set himself is his.
 //
 // What was left out on purpose:
 // - the barbers' e-mails and phone: personal, and not needed (a barber signs in with his code);
@@ -31,7 +35,7 @@ const span = (a, b) => /** @type {[number, number][]} */ ([[a, b]]);
 /** weekday (0 = Sunday) → working hours in minutes; a day without hours is his weekly day off */
 const week = (days) => Object.fromEntries([0, 1, 2, 3, 4, 5, 6].map((d) => [d, days[d] || []]));
 
-/** @typedef {{ slug: string, name: string, short?: string, category: string, price: number, dur: number, from?: boolean, online?: boolean, tag?: string, description?: string, includes?: string[], pack?: { credits: number, days: number, covers?: string[], with?: string[], weekly?: boolean, missed?: 'lost' | 'once' }, was?: string[], alias?: string, wp: string, wpStatus: 'publish' | 'draft' }} PresetService */
+/** @typedef {{ slug: string, name: string, short?: string, category: string, price: number, dur: number, from?: boolean, online?: boolean, tag?: string, description?: string, includes?: string[], pack?: { credits: number, days: number, covers?: string[], with?: string[], weekly?: boolean, missed?: 'lost' | 'once' }, was?: string[], prev?: { price: number, tag?: string, description?: string }[], alias?: string, wp: string, wpStatus: 'publish' | 'draft' }} PresetService */
 /**
  * owner: the gérant, whose account exists since the setup screen (whatever first name he typed): he gets this chair, never a
  * second account. wp: his name on the old site ('' for someone who was never on it). online: false, not bookable on the
@@ -63,27 +67,28 @@ export const ARCHITECTE = {
    * @type {PresetService[]}
    */
   services: [
-    { slug: 'cl', name: 'Coupe classique', short: 'Coupe', category: 'Coupes', price: 2000, dur: 30, includes: ['Coupe', 'Shampooing', 'Coiffage'], description: 'Ne comprend pas la barbe.', wp: 'Formule Coupe Classique 20€', wpStatus: 'publish' },
-    { slug: 'cc', name: 'Coupe + contour de barbe', short: 'Coupe + contour', category: 'Coupes', price: 2500, dur: 30, includes: ['Coupe', 'Contour de la barbe', 'Shampooing', 'Coiffage'], wp: 'Formule Coupe + Contour Barbe 25€', wpStatus: 'publish' },
-    { slug: 'ct', name: 'Coupe + taille de barbe', short: 'Coupe + taille', category: 'Coupes', price: 3000, dur: 30, tag: 'La plus complète', includes: ['Coupe', 'Taille de barbe', 'Shampooing', 'Coiffage', 'Soin cheveux', 'Soin barbe'], wp: 'Formule Coupe + Taille de Barbe 30€', wpStatus: 'publish' },
-    { slug: 'tb', name: 'Taille de barbe', category: 'Barbe', price: 1800, dur: 30, includes: ['Taille', 'Mise en forme', 'Huile'], wp: 'Formule Taille de Barbe 18€', wpStatus: 'publish' },
-    { slug: 'eb', name: 'Entretien barbe', category: 'Barbe', price: 1500, dur: 30, includes: ['Contour de la barbe', 'Huile'], wp: 'Formule Entretien Barbe 15€', wpStatus: 'publish' },
-    { slug: 'cb', name: 'Cover barbe', category: 'Barbe', price: 1500, dur: 30, includes: ['Couleur de la barbe', 'Soin'], wp: 'Formule Cover Barbe 15€', wpStatus: 'publish' },
-    { slug: 'tr', name: 'Transformation', category: 'Changer de tête', price: 5000, dur: 60, tag: 'Changement de look', includes: ['Diagnostic', 'Étude de faisabilité', 'Coupe', 'Coiffage et soin'], wp: 'Formule Transformation  50€', wpStatus: 'publish' },
-    { slug: 'de', name: 'Décoloration', category: 'Changer de tête', price: 6000, from: true, dur: 60, includes: ['Décoloration', 'Shampooing et soin', 'Sans coupe'], description: 'Sous condition de faisabilité. À partir de 60 € sur cheveux courts.', wp: 'Formule Décoloration  60€', wpStatus: 'publish' },
-    { slug: 'co', name: 'Coloration', category: 'Changer de tête', price: 3000, from: true, dur: 60, includes: ['Coloration', 'Shampooing et soin', 'Sans coupe'], description: 'À partir de 30 € sur cheveux courts.', wp: 'Formule Coloration 30€', wpStatus: 'publish' },
-    { slug: 'si', name: 'Silver', category: 'Changer de tête', price: 10000, dur: 60, tag: 'Blanc ou gris', includes: ['Décoloration jusqu’au blanc', 'Coloration grise', 'Soin', 'Produit d’entretien offert'], description: 'Ne pas laver la tête pendant 4 jours minimum.', wp: 'Formule Silver 100€', wpStatus: 'publish' },
+    { slug: 'cl', name: 'Coupe classique', short: 'Coupe', category: 'Coupes', price: 2200, prev: [{ price: 2000 }], dur: 30, includes: ['Coupe', 'Shampooing', 'Coiffage'], description: 'Ne comprend pas la barbe.', wp: 'Formule Coupe Classique 20€', wpStatus: 'publish' },
+    { slug: 'cc', name: 'Coupe + contour de barbe', short: 'Coupe + contour', category: 'Coupes', price: 2700, prev: [{ price: 2500 }], dur: 30, includes: ['Coupe', 'Contour de la barbe', 'Shampooing', 'Coiffage'], wp: 'Formule Coupe + Contour Barbe 25€', wpStatus: 'publish' },
+    { slug: 'ct', name: 'Coupe + taille de barbe', short: 'Coupe + taille', category: 'Coupes', price: 3200, prev: [{ price: 3000 }], dur: 30, tag: 'La plus complète', includes: ['Coupe', 'Taille de barbe', 'Shampooing', 'Coiffage', 'Soin cheveux', 'Soin barbe'], wp: 'Formule Coupe + Taille de Barbe 30€', wpStatus: 'publish' },
+    { slug: 'tb', name: 'Taille de barbe', category: 'Barbe', price: 2000, prev: [{ price: 1800 }], dur: 30, includes: ['Taille', 'Mise en forme', 'Huile'], wp: 'Formule Taille de Barbe 18€', wpStatus: 'publish' },
+    { slug: 'eb', name: 'Entretien barbe', category: 'Barbe', price: 1700, prev: [{ price: 1500 }], dur: 30, includes: ['Contour de la barbe', 'Huile'], wp: 'Formule Entretien Barbe 15€', wpStatus: 'publish' },
+    { slug: 'cb', name: 'Cover barbe', category: 'Barbe', price: 1700, prev: [{ price: 1500 }], dur: 30, includes: ['Couleur de la barbe', 'Soin'], wp: 'Formule Cover Barbe 15€', wpStatus: 'publish' },
+    { slug: 'tr', name: 'Transformation', category: 'Changer de tête', price: 5200, prev: [{ price: 5000 }], dur: 60, tag: 'Changement de look', includes: ['Diagnostic', 'Étude de faisabilité', 'Coupe', 'Coiffage et soin'], wp: 'Formule Transformation  50€', wpStatus: 'publish' },
+    { slug: 'de', name: 'Décoloration', category: 'Changer de tête', price: 6200, prev: [{ price: 6000, description: 'Sous condition de faisabilité. À partir de 60 € sur cheveux courts.' }], from: true, dur: 60, includes: ['Décoloration', 'Shampooing et soin', 'Sans coupe'], description: 'Sous condition de faisabilité. À partir de 62 € sur cheveux courts.', wp: 'Formule Décoloration  60€', wpStatus: 'publish' },
+    { slug: 'co', name: 'Coloration', category: 'Changer de tête', price: 3200, prev: [{ price: 3000, description: 'À partir de 30 € sur cheveux courts.' }], from: true, dur: 60, includes: ['Coloration', 'Shampooing et soin', 'Sans coupe'], description: 'À partir de 32 € sur cheveux courts.', wp: 'Formule Coloration 30€', wpStatus: 'publish' },
+    { slug: 'si', name: 'Silver', category: 'Changer de tête', price: 10211, prev: [{ price: 10000 }], dur: 60, tag: 'Blanc ou gris', includes: ['Décoloration jusqu’au blanc', 'Coloration grise', 'Soin', 'Produit d’entretien offert'], description: 'Ne pas laver la tête pendant 4 jours minimum.', wp: 'Formule Silver 100€', wpStatus: 'publish' },
     // the old « Abonnement 80 € » is a prepaid pack (« Abonnement » is the monthly plan), sold on the site and at the
     // salon. In the owner's words (16 November 2026): one visit every week on a half-hour slot, shampooing, coupe, coiffage,
-    // entretien de barbe, five weeks of upkeep for 80 €, a week skipped is lost. So each credit pays the cut (`covers`: the
-    // classic one, or the one with the beard contour) and the beard upkeep done in the same visit is included (`with`).
+    // entretien de barbe, five weeks of upkeep for 80 € (82 € since 11 December 2026), a week skipped is lost. So each
+    // credit pays the cut (`covers`: the classic one, or the one with the beard contour) and the beard upkeep done in the
+    // same visit is included (`with`).
     // `was`: the names this line had before; a salon that still has one of them is offered the update (never a name the
     // owner typed himself).
     // An appointment is never a carnet (the import's wizard keeps carnets out of its list), so the old title cannot
     // map to it by name: `alias` says where its bookings go instead, the visit itself, a coupe classique.
-    { slug: 'ab', alias: 'cl', was: ['Carnet 5 coupes', 'Abonnement 5 coupes'], name: 'Formule Entretien 5 semaines', short: 'Entretien 5 sem.', category: 'Formule', price: 8000, dur: 30, tag: '16 € la visite', includes: ['Shampooing', 'Coupe', 'Coiffage', 'Entretien de barbe'], description: '5 visites · 1 par semaine · 16 € la visite. Une visite par semaine, cinq semaines de suite. Une semaine sautée est perdue.', pack: { credits: 5, days: 35, covers: ['cl', 'cc'], with: ['eb'], weekly: true, missed: 'lost' }, wp: 'Formule Abonnement  80€ 5 rdv sur 5 semaines d’affilées', wpStatus: 'publish' },
+    { slug: 'ab', alias: 'cl', was: ['Carnet 5 coupes', 'Abonnement 5 coupes'], name: 'Formule Entretien 5 semaines', short: 'Entretien 5 sem.', category: 'Formule', price: 8200, prev: [{ price: 8000, tag: '16 € la visite', description: '5 visites · 1 par semaine · 16 € la visite. Une visite par semaine, cinq semaines de suite. Une semaine sautée est perdue.' }], dur: 30, tag: '16,40 € la visite', includes: ['Shampooing', 'Coupe', 'Coiffage', 'Entretien de barbe'], description: '5 visites · 1 par semaine · 16,40 € la visite. Une visite par semaine, cinq semaines de suite. Une semaine sautée est perdue.', pack: { credits: 5, days: 35, covers: ['cl', 'cc'], with: ['eb'], weekly: true, missed: 'lost' }, wp: 'Formule Abonnement  80€ 5 rdv sur 5 semaines d’affilées', wpStatus: 'publish' },
     // a draft on the old site, yet still booked from its back office: kept, at the salon only (never offered on the site)
-    { slug: 'cco', name: 'Coupe + coloration', short: 'Coupe + couleur', category: 'Changer de tête', price: 3500, dur: 30, online: false, includes: ['Coupe d’entretien', 'Coloration', 'Soin de la barbe'], wp: 'Formule Coupe et coloration 35€', wpStatus: 'draft' }
+    { slug: 'cco', name: 'Coupe + coloration', short: 'Coupe + couleur', category: 'Changer de tête', price: 3700, prev: [{ price: 3500 }], dur: 30, online: false, includes: ['Coupe d’entretien', 'Coloration', 'Soin de la barbe'], wp: 'Formule Coupe et coloration 35€', wpStatus: 'draft' }
   ],
 
   /**
@@ -148,13 +153,14 @@ export const ARCHITECTE = {
 
   /** What the owner should know before he confirms: what looks wrong on the old site, and what the Comptoir cannot guess. */
   notes: [
+    'Les prix sont ceux de l’ancien site plus 2 € (le Silver plus 2,11 €, à 102,11 €), pour couvrir les frais des paiements en ligne (Stripe : 1,5 % + 0,25 € par paiement). Une prestation encore à l’ancien prix passe au nouveau ; un prix que tu as changé toi-même est gardé. Les rendez-vous déjà pris gardent le prix réservé.',
     'Les heures que tu as données sont celles de la première et de la dernière coupe. « 9 h 30 – 17 h 30 » : la dernière coupe commence à 17 h 30 et finit à 18 h, c’est pourquoi les horaires ci-dessus s’arrêtent 30 minutes plus tard. Une prestation d’une heure commence au plus tard 30 minutes avant. Pendant la pause de 13 h à 14 h, rien ne commence.',
     'Frank : dernière coupe à 16 h 30, et à 13 h le mercredi, soit 30 minutes plus tard que sur l’ancien site. Si 16 h 30 et 13 h sont tes heures de départ, raccourcis ta semaine dans Équipe.',
     'Le salon ouvre du mardi au samedi de 9 h à 18 h, au lieu de 8 h 30 – 18 h 30 sur l’ancien site : ce sont les heures que l’équipe travaille vraiment.',
     'Aland est en alternance. Sa semaine est celle des vacances scolaires (mardi au samedi). Les semaines d’école, ses absences « CFA » sont posées une par une : le mercredi à partir de 12 h et le jeudi toute la journée, jusqu’à la fin de l’année scolaire, hors vacances de la zone B. Tu les vois dans Équipe, sur sa fiche. Un jeudi férié hors vacances (Ascension, 6 mai 2027) est posé comme les autres : retire l’absence s’il travaille ce jour-là. À la rentrée, reviens ici pour poser l’année suivante.',
-    'Six prestations ont sur l’ancien site un « prix par barbier » qui contredit leur titre (Cover barbe et Entretien barbe : 20 € au lieu de 15 € ; Transformation, Décoloration, Coloration et Silver : 25 €). Les réservations ont toujours été au prix du titre : c’est lui qui est repris.',
+    'Six prestations ont sur l’ancien site un « prix par barbier » qui contredit leur titre (Cover barbe et Entretien barbe : 20 € au lieu de 15 € ; Transformation, Décoloration, Coloration et Silver : 25 €). Les réservations ont toujours été au prix du titre : c’est lui qui sert de base.',
     '« Coupe et coloration 35 € » est en brouillon sur l’ancien site mais a encore un rendez-vous à venir : elle est reprise « au salon seulement », jamais proposée sur le site.',
-    'L’« Abonnement 80 € » de l’ancien site devient la Formule Entretien 5 semaines, vendue sur le site (avec un compte client) et au salon : 5 visites, une par semaine, avec l’entretien de la barbe. Un rendez-vous déjà pris sous ce nom est une coupe classique : à la caisse, vends la formule et paie la visite avec.',
+    'L’« Abonnement 80 € » de l’ancien site devient la Formule Entretien 5 semaines, à 82 €, vendue sur le site (avec un compte client) et au salon : 5 visites, une par semaine, avec l’entretien de la barbe. Un rendez-vous déjà pris sous ce nom est une coupe classique : à la caisse, vends la formule et paie la visite avec.',
     'Les commissions ne sont pas connues de l’ancien site : chaque barbier commence à 0 %, règle la sienne dans Équipe.',
     'Chacun reçoit son portrait, s’il n’a pas encore de photo : dans le Comptoir et sur le site. Le tien et ceux de l’équipe se masquent du site dans Équipe ; chacun peut masquer le sien dans Mon espace.'
   ]

@@ -104,7 +104,7 @@ test('the preset renames the old « Carnet 5 coupes » once, after the owner con
   assert.equal(r.status, 200, r.text);
   assert.equal(r.json.done.updates, 1);
   const now = bySlug('ab');
-  assert.deepEqual([now.name, now.short, now.category, now.tag, now.slug, now.price], ['Formule Entretien 5 semaines', 'Entretien 5 sem.', 'Formule', '16 € la visite', 'ab', 8500]);
+  assert.deepEqual([now.name, now.short, now.category, now.tag, now.slug, now.price], ['Formule Entretien 5 semaines', 'Entretien 5 sem.', 'Formule', '16,40 € la visite', 'ab', 8500]);
   assert.deepEqual(now.includes, ['Shampooing', 'Coupe', 'Coiffage', 'Entretien de barbe']);
   assert.deepEqual(now.pack, { credits: 5, days: 42, serviceIds: [bySlug('cl').id, bySlug('cc').id], withIds: [bySlug('eb').id], weekly: true, missed: 'once' }, 'his « reportable une fois » is kept');
   assert.deepEqual(rt.engine.journal.slice(v0).map((e) => e.type), ['service.updated']);

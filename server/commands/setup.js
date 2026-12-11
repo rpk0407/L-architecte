@@ -65,7 +65,8 @@ const ruleWords = (k, v) => (k === 'stepMin' ? v + ' min' : k === 'minNoticeMin'
 /**
  * What applying the preset would do now. Pure: state in, plan out.
  * status — hours and rules: 'set' (will be written), 'same' (already that), 'kept' (the owner's own value, left);
- * services: 'create' | 'exists'; team: 'create' | 'chair' (the owner, or a manager of that name, gets his chair, week,
+ * services: 'create' | 'exists' | 'update' (renamed since: `was`, the name it has; still at an earlier price:
+ * `priceWas`, the price it has); team: 'create' | 'chair' (the owner, or a manager of that name, gets his chair, week,
  * colour and initials) | 'exists', with photo 'create' | 'exists' | null (no portrait, or someone archived);
  * absences: 'create' | 'exists' | 'past'. staffAliases: the old site's name of the gérant → the owner's account, for
  * the WordPress import (his account may be called « Frank R. » or anything else).
@@ -93,10 +94,14 @@ export function presetPlan(s, P, o) {
     // a line the preset itself renamed since (`was`): a salon that still has the old name is offered the new one, with
     // what the offer holds now; a name the owner typed himself is never touched, and once renamed nothing is left to do
     const renamed = !!have && have.active !== false && !!x.pack && !!have.pack && (x.was || []).some((n) => fold(n) === fold(have.name));
+    // a price an earlier version of the preset gave (`prev`): a salon still at it is offered today's, before and after;
+    // a price the owner set himself (any other) is his
+    const repriced = !!have && have.active !== false && have.price !== x.price && (x.prev || []).some((p) => p.price === have.price);
     return {
       ...(renamed ? { was: have.name } : {}),
+      ...(repriced ? { priceWas: have.price } : {}),
       slug: x.slug, name: x.name, category: x.category, price: x.price, dur: x.dur, from: !!x.from, online: x.online !== false, pack: x.pack ? { credits: x.pack.credits, days: x.pack.days, ...(x.pack.weekly ? { weekly: true, missed: x.pack.missed || 'lost' } : {}) } : null,
-      wp: x.wp, draft: x.wpStatus === 'draft', order, status: renamed ? 'update' : have ? 'exists' : 'create', id: have ? have.id : null, archived: !!have && have.active === false
+      wp: x.wp, draft: x.wpStatus === 'draft', order, status: renamed || repriced ? 'update' : have ? 'exists' : 'create', id: have ? have.id : null, archived: !!have && have.active === false
     };
   });
 
@@ -252,22 +257,33 @@ export async function applyPreset(engine, P, input, base) {
           if (x.status !== 'create') continue;
           const src = P.services[x.order];
           const { wp: _wp, wpStatus: _st, alias: _al, pack, ...sv } = src;
-          const { was: _was, ...fields } = sv;
+          const { was: _was, prev: _prev, ...fields } = sv;
           const covers = pack ? (pack.covers || []).map((k) => ids[k]).filter(Boolean) : [];
           const withIds = pack ? (pack.with || []).map((k) => ids[k]).filter(Boolean) : [];
           ids[x.slug] = step(addService, { ...fields, order: x.order, ...(pack ? { pack: { credits: pack.credits, days: pack.days, ...(covers.length ? { serviceIds: covers } : {}), ...(withIds.length ? { withIds } : {}), ...(pack.weekly ? { weekly: true, missed: pack.missed || 'lost' } : {}) } } : {}) }, base).id;
           done.services++;
         }
         // the lines the preset renamed (the « Carnet 5 coupes » of the first days is the « Formule Entretien »): its name,
-        // what it holds and what a visit covers; the price, the link, the place on the site and the owner's « semaine
-        // manquée » setting stay his
+        // what it holds and what a visit covers; the link, the place on the site and the owner's « semaine manquée »
+        // setting stay his. The lines still at a price an earlier version gave (`prev`): today's price, and the tag or
+        // description that said the old one when they are still the preset's words (words he wrote himself are his)
         for (const x of plan.services) {
           if (x.status !== 'update' || !x.id) continue;
           const src = P.services[x.order], have = s.services.get(x.id);
-          const covers = (src.pack.covers || []).map((k) => ids[k]).filter(Boolean);
-          const withIds = (src.pack.with || []).map((k) => ids[k]).filter(Boolean);
-          const pack = { ...have.pack, serviceIds: [...new Set([...(have.pack.serviceIds || []), ...covers])], ...(withIds.length ? { withIds: [...new Set([...(have.pack.withIds || []), ...withIds])] } : {}) };
-          step(updateService, { id: x.id, patch: { name: src.name, short: src.short || src.name, category: src.category, tag: src.tag || '', includes: src.includes || [], description: src.description || '', pack } }, base);
+          /** @type {Record<string, any>} */
+          const patch = {};
+          if (x.was) {
+            const covers = (src.pack.covers || []).map((k) => ids[k]).filter(Boolean);
+            const withIds = (src.pack.with || []).map((k) => ids[k]).filter(Boolean);
+            const pack = { ...have.pack, serviceIds: [...new Set([...(have.pack.serviceIds || []), ...covers])], ...(withIds.length ? { withIds: [...new Set([...(have.pack.withIds || []), ...withIds])] } : {}) };
+            Object.assign(patch, { name: src.name, short: src.short || src.name, category: src.category, tag: src.tag || '', includes: src.includes || [], description: src.description || '', pack });
+          }
+          if (x.priceWas != null) {
+            patch.price = src.price;
+            const old = (src.prev || []).find((p) => p.price === x.priceWas) || {};
+            for (const k of ['tag', 'description']) if (!(k in patch) && old[k] !== undefined && (have[k] || '') === old[k]) patch[k] = src[k] || '';
+          }
+          step(updateService, { id: x.id, patch }, base);
           done.updates++;
         }
       }
