@@ -13,6 +13,7 @@ import demoPurge from './steps/demo-purge.js';
 import alerts from './steps/alerts.js';
 import comptaPack from './steps/compta-pack.js';
 import earlier from './steps/earlier.js';
+import presetPrices from './steps/preset-prices.js';
 
 export { missedZ, dayWords };
 /** "samedi 31" for the feed. */
@@ -62,7 +63,9 @@ export const REGISTRY = [
   // the owner hears of a breakdown during the day, once per cause and per day (settings.notify.alerts)
   alerts,
   // AC-01: the demo forgets its visitors' files two hours after they were made
-  demoPurge
+  demoPurge,
+  // the preset's new prices, put in place once on the real salon still at the earlier ones (the owner asked it without a tap)
+  presetPrices
 ];
 
 /** Run every registered step; a failing step costs only its own work. */

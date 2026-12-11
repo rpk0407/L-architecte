@@ -57,6 +57,21 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 /** the week as the settings hold it: every weekday present, each with its intervals */
 const weekOf = (w) => Object.fromEntries([0, 1, 2, 3, 4, 5, 6].map((d) => [d, ((w && (w[d] || w[String(d)])) || []).map(([a, b]) => [a, b])]));
 
+/**
+ * What puts a line still at a price an earlier version of the preset gave (`prev`) at today's: the price, and the tag or
+ * description that said the old one while they are still the preset's words (words the owner wrote himself are his).
+ * Used by applyPreset and by the tick step that does it on its own (steps/preset-prices.js).
+ * @param {{ price: number, tag?: string, description?: string, prev?: { price: number, tag?: string, description?: string }[] }} src the preset's line
+ * @param {{ tag?: string, description?: string }} have the salon's line @param {number} priceWas the price it has
+ */
+export function repricePatch(src, have, priceWas) {
+  /** @type {{ price: number, tag?: string, description?: string }} */
+  const patch = { price: src.price };
+  const old = (src.prev || []).find((p) => p.price === priceWas);
+  for (const k of /** @type {const} */ (['tag', 'description'])) if (old && old[k] !== undefined && (have[k] || '') === old[k]) patch[k] = src[k] || '';
+  return patch;
+}
+
 /** @type {string[]} */
 export const PRESET_PARTS = ['hours', 'rules', 'closures', 'openings', 'services', 'team', 'absences', 'photos'];
 const RULE_LABEL = { stepMin: 'Un créneau toutes les', minNoticeMin: 'Réservation au plus tard', maxDaysAhead: 'Réservation jusqu’à', cancelUntilHours: 'Annulation en ligne jusqu’à' };
@@ -278,11 +293,7 @@ export async function applyPreset(engine, P, input, base) {
             const pack = { ...have.pack, serviceIds: [...new Set([...(have.pack.serviceIds || []), ...covers])], ...(withIds.length ? { withIds: [...new Set([...(have.pack.withIds || []), ...withIds])] } : {}) };
             Object.assign(patch, { name: src.name, short: src.short || src.name, category: src.category, tag: src.tag || '', includes: src.includes || [], description: src.description || '', pack });
           }
-          if (x.priceWas != null) {
-            patch.price = src.price;
-            const old = (src.prev || []).find((p) => p.price === x.priceWas) || {};
-            for (const k of ['tag', 'description']) if (!(k in patch) && old[k] !== undefined && (have[k] || '') === old[k]) patch[k] = src[k] || '';
-          }
+          if (x.priceWas != null) for (const [k, v] of Object.entries(repricePatch(src, have, x.priceWas))) if (!(k in patch)) patch[k] = v;
           step(updateService, { id: x.id, patch }, base);
           done.updates++;
         }

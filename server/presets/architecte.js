@@ -17,7 +17,8 @@
 // Since 11 December 2026, every price is the old site's plus 2 € (the Silver plus 2,11 €), to cover the fees of a payment
 // online (Stripe: 1,5 % + 0,25 € a payment; on the Silver, 2 € left 0,11 € short once the VAT is counted). Each service
 // keeps in `prev` the price it had before, with the words that said it (tag, description): a salon still at that price is
-// offered the new one (« prix à mettre à jour », before and after), a price the owner set himself is his.
+// offered the new one (« prix à mettre à jour », before and after), a price the owner set himself is his. The owner had
+// no time for that tap: the system puts them in place once by itself (`pricesOf`, commands/steps/preset-prices.js).
 //
 // What was left out on purpose:
 // - the barbers' e-mails and phone: personal, and not needed (a barber signs in with his code);
@@ -54,6 +55,10 @@ export const ARCHITECTE = {
   hours: week({ 2: span(540, 1080), 3: span(540, 1080), 4: span(540, 1080), 5: span(540, 1080), 6: span(540, 1080) }),
   // before 16 November 2026: the old plugin's « horaires d’ouverture », 8 h 30 – 18 h 30
   hoursWas: [week({ 2: span(510, 1110), 3: span(510, 1110), 4: span(510, 1110), 5: span(510, 1110), 6: span(510, 1110) })],
+
+  // the day of its prices (the old site's plus 2 €): a production salon the preset put in place and still at the earlier
+  // ones gets them from the system, once (commands/steps/preset-prices.js), the owner having asked for it without a tap
+  pricesOf: '2026-12-11',
 
   // its booking rules: a slot every 30 min, bookable from 5 min to 3 months ahead, cancelled online until 24 h before
   booking: { stepMin: 30, minNoticeMin: 5, maxDaysAhead: 90, cancelUntilHours: 24 },
