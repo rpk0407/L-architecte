@@ -109,7 +109,9 @@ const BEFORE = () => {
     // no `enabled`: not chosen yet (settings/accounts.js accountsOn answers from booking.contact until the owner does)
     accounts: { sessionDays: 180, fenceDays: 180 },
     // CPT-03: the books, every choice to confirm once with the accountant
-    compta: comptaDefaults()
+    compta: comptaDefaults(),
+    // the preset's price change the system already put in place by itself (commands/steps/preset-prices.js): none yet
+    prices: { raised: '' }
   };
 };
 
@@ -195,8 +197,8 @@ const REJECTED = [
 test('the composed schema accepts and rejects the same patches as before', () => {
   for (const [input, out] of ACCEPTED) assert.deepEqual(settingsSchema.parse(input, ''), out, JSON.stringify(input));
   for (const [input, msg] of REJECTED) assert.throws(() => settingsSchema.parse(input, ''), { message: msg, status: 400 }, JSON.stringify(input));
-  // every default passes its own section's schema unchanged
-  const { closures, ...rest } = defaultSettings();
+  // every default passes its own section's schema unchanged (closures and prices are written by their own commands)
+  const { closures, prices, ...rest } = defaultSettings();
   assert.deepEqual(settingsSchema.parse(rest, ''), rest);
   // every registered text can be edited, and only those
   for (const k of Object.keys(TEMPLATES)) assert.ok(settingsSchema.parse({ messages: { templates: { [k]: 'Un texte assez long' } } }, '').messages.templates[k]);

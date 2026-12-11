@@ -21,13 +21,15 @@ import { ZONE_B, schoolDay, schoolYearOf } from '../../server/presets/vacances-z
 import { createAppointment } from '../../server/commands/agenda.js';
 import { hoursText } from '../../server/settings/hours.js';
 import { presetPlan, applyPreset, PRESET_PARTS } from '../../server/commands/setup.js';
-import { addService } from '../../server/commands/catalog.js';
+import { addService, updateService } from '../../server/commands/catalog.js';
 import { addStaff, updateStaff, removeTimeOff } from '../../server/commands/team.js';
 import { updateSettings } from '../../server/commands/shop.js';
+import { tick } from '../../server/commands/system.js';
 import { salon, rejects } from '../helpers.js';
 import * as W from '../../web/src/lib/wpimport.ts';
 
 const TUE = '2026-11-17';
+const SYS = { actor: { t: 'system', id: 'scheduler', n: 'Automatique' }, caps: new Set(), meta: {} };
 const OWNER = { token: 'pose-13', name: 'Gérant', email: 'gerant@salon.test', password: 'Architecte13!', pin: '1313' };
 
 /** An empty production salon whose owner has just created his account, on Tuesday 17 November 2026 at 10:00. */
@@ -66,6 +68,9 @@ const BEFORE = {
   ...ARCHITECTE, hours: ARCHITECTE.hoursWas[0], hoursWas: [], school: undefined, closures: [], openings: [],
   staff: ARCHITECTE.staff.map(({ was, ...x }) => (was ? { ...x, schedule: was[0].schedule, ...(was[0].online === false ? { online: false } : {}) } : x))
 };
+
+/** the preset as it was before 11 December 2026: the old site's prices, and the words that said them */
+const OLD_PRICES = { ...ARCHITECTE, services: ARCHITECTE.services.map(({ prev, ...x }) => ({ ...x, ...prev[0] })) };
 
 test('the plan: four barbers and the owner’s chair, twelve services, the hours and the rules, and reading it writes nothing', async () => {
   const { rt, b, s } = await fresh();
@@ -155,18 +160,26 @@ test('applied: the real week of each barber, the twelve services at their price 
   assert.deepEqual(['2026-11-18', '2026-11-19', '2026-12-17', '2027-01-06', '2027-03-10', '2027-05-05', '2027-07-01'].filter((d) => !cfa.some((t) => t.from === d)), []);
   assert.deepEqual([wk('Frank')[1], wk('Le Soldat')[1], wk('Frank')[0], wk('Le Soldat')[0]], [[], [], [], []]);
 
-  // the twelve services: clean names, the price of the old title, the real length
+  // the twelve services: clean names, the price of the old title plus 2 € (the Silver plus 2,11 €: the fees of a payment
+  // online, 11 December 2026), the real length
   const menu = [...s().services.values()].sort((x, y) => x.order - y.order).map((x) => [x.name, x.price / 100, x.dur]);
   assert.deepEqual(menu, [
-    ['Coupe classique', 20, 30], ['Coupe + contour de barbe', 25, 30], ['Coupe + taille de barbe', 30, 30], ['Taille de barbe', 18, 30], ['Entretien barbe', 15, 30], ['Cover barbe', 15, 30],
-    ['Transformation', 50, 60], ['Décoloration', 60, 60], ['Coloration', 30, 60], ['Silver', 100, 60], ['Formule Entretien 5 semaines', 80, 30], ['Coupe + coloration', 35, 30]
+    ['Coupe classique', 22, 30], ['Coupe + contour de barbe', 27, 30], ['Coupe + taille de barbe', 32, 30], ['Taille de barbe', 20, 30], ['Entretien barbe', 17, 30], ['Cover barbe', 17, 30],
+    ['Transformation', 52, 60], ['Décoloration', 62, 60], ['Coloration', 32, 60], ['Silver', 102.11, 60], ['Formule Entretien 5 semaines', 82, 30], ['Coupe + coloration', 37, 30]
   ]);
+  // the words that say a price say the new one
+  assert.deepEqual([bySlug(s(), 'ab').tag, bySlug(s(), 'de').description, bySlug(s(), 'co').description], ['16,40 € la visite', 'Sous condition de faisabilité. À partir de 62 € sur cheveux courts.', 'À partir de 32 € sur cheveux courts.']);
+  assert.ok(bySlug(s(), 'ab').description.startsWith('5 visites · 1 par semaine · 16,40 € la visite.'));
   for (const x of s().services.values()) {
     // no « Formule … 20€ » of the old titles; the one formule is the owner's own name for his five weeks of upkeep
     assert.ok(!/€|\d+\s*eur/i.test(x.name) && (x.slug === 'ab' || !/formule/i.test(x.name)), x.name);
     assert.equal(x.active, true);
-    const old = ARCHITECTE.services.find((o) => o.slug === x.slug).wp;
-    assert.equal(Number(/(\d+)\s*€/.exec(old)[1]) * 100, x.price, 'the price in the old title: ' + old);
+    const src = ARCHITECTE.services.find((o) => o.slug === x.slug), old = src.wp;
+    const was = Number(/(\d+)\s*€/.exec(old)[1]) * 100;
+    assert.equal(was + (x.slug === 'si' ? 211 : 200), x.price, 'the price in the old title, plus 2 €: ' + old);
+    // the price before is the old title's: a salon still at it is offered the new one
+    assert.deepEqual(src.prev.map((p) => p.price), [was], old);
+    assert.equal(Object.keys(x).includes('prev'), false, 'the preset’s memory of the old price is not a field of the service');
   }
   assert.deepEqual([...new Set([...s().services.values()].map((x) => x.category))], ['Coupes', 'Barbe', 'Changer de tête', 'Formule']);
   // the carnet pays a coupe classique, one a week for five weeks from the first date (a missed week is lost), and is sold
@@ -372,8 +385,10 @@ test('it creates, it never overwrites: the owner’s own hours, a service he mad
   const plan = presetPlan(t.engine.state, ARCHITECTE, { today: TUE });
   assert.equal(plan.hours.status, 'kept');
   assert.deepEqual(plan.rules.filter((r) => r.status !== 'same').map((r) => [r.key, r.status]), [['minNoticeMin', 'kept'], ['cancelUntilHours', 'set']]);
-  // the helper salon already has slug « cl » (its « Coupe ») and the hand-made service has the name
-  assert.equal(plan.services.find((x) => x.slug === 'cl').status, 'exists');
+  // the helper salon already has slug « cl » (its « Coupe », at the old site's 20 €: offered today's price, its name
+  // kept) and the hand-made service has the name
+  const cl = plan.services.find((x) => x.slug === 'cl');
+  assert.deepEqual([cl.status, cl.priceWas, cl.price, cl.id], ['update', 2000, 2200, t.ids.cut]);
   // the helper's owner (« Patron », no chair yet) takes Frank's chair
   assert.deepEqual(plan.team.map((x) => x.status), ['exists', 'create', 'chair', 'create', 'create']);
   assert.equal(plan.team[2].account, 'Patron');
@@ -386,6 +401,7 @@ test('it creates, it never overwrites: the owner’s own hours, a service he mad
   assert.deepEqual(s.settings.hours, own);
   assert.deepEqual([s.settings.booking.minNoticeMin, s.settings.booking.cancelUntilHours], [120, 24]);
   assert.deepEqual([s.services.get(mine).price, s.services.get(mine).dur], [2200, 45]);
+  assert.deepEqual([s.services.get(t.ids.cut).name, s.services.get(t.ids.cut).price], ['Coupe', 2200]);
   assert.equal([...s.services.values()].filter((x) => /coupe classique/i.test(x.name)).length, 1);
   assert.deepEqual([s.staff.get(jk).schedule, s.staff.get(jk).commission], [{ 1: [[600, 1080]] }, { service: 5000, product: 0 }]);
   assert.equal([...s.staff.values()].filter((x) => /^jkut$/i.test(x.name)).length, 1);
@@ -666,6 +682,104 @@ test('a salon that applied the earlier preset is offered the new hours, before a
   const d3 = (await t3.b.post('/api/v1/preset/apply', { parts: ['team'] })).json.done;
   assert.deepEqual([d3.schedules, d3.hours, d3.cfa, d3.closures], [3, 0, 0, 0]);
   assert.deepEqual(frankOf(t3.s()).schedule[3], [[hm(9), hm(13, 30)]], 'Frank’s untouched week follows');
+});
+
+test('a salon still at the old site’s prices is offered today’s, before and after: 2 € more, the Silver 2,11 €; a price or words changed by hand are kept; a booked client keeps his price', async () => {
+  const t = await fresh();
+  const { rt, b, s } = t;
+  const as = asOwnerOf(s());
+  // the salon as the preset put it in place before 11 December 2026: the old site's prices, and the words that said them
+  await applyPreset(rt.engine, OLD_PRICES, {}, as);
+  assert.deepEqual([bySlug(s(), 'cl').price, bySlug(s(), 'si').price, bySlug(s(), 'ab').price, bySlug(s(), 'ab').tag], [2000, 10000, 8000, '16 € la visite']);
+  // since then the owner set the Coupe + taille de barbe at 35 € and wrote the Coloration's words himself, and a client
+  // booked a coupe classique at 20 €
+  await rt.engine.run(updateService, { id: bySlug(s(), 'ct').id, patch: { price: 3500 } }, as);
+  await rt.engine.run(updateService, { id: bySlug(s(), 'co').id, patch: { description: 'Sur cheveux courts, à voir ensemble.' } }, as);
+  const appt = (await rt.engine.run(createAppointment, { serviceIds: [bySlug(s(), 'cl').id], staffId: byName(s(), 'JKut').id, day: '2026-11-20', start: hm(10), name: 'Client Essai' }, as)).id;
+  assert.equal(s().appts.get(appt).price, 2000);
+
+  const v = s().version;
+  const p = (await b.get('/api/v1/preset')).json;
+  assert.equal(s().version, v, 'reading the plan writes nothing');
+  // eleven lines at the old price, each with its price before; the one he priced himself is his
+  assert.deepEqual(p.services.map((x) => [x.slug, x.status, x.priceWas ?? null, x.price]), [
+    ['cl', 'update', 2000, 2200], ['cc', 'update', 2500, 2700], ['ct', 'exists', null, 3200], ['tb', 'update', 1800, 2000], ['eb', 'update', 1500, 1700], ['cb', 'update', 1500, 1700],
+    ['tr', 'update', 5000, 5200], ['de', 'update', 6000, 6200], ['co', 'update', 3000, 3200], ['si', 'update', 10000, 10211], ['ab', 'update', 8000, 8200], ['cco', 'update', 3500, 3700]
+  ]);
+  assert.ok(p.services.every((x) => !x.was), 'no line is renamed');
+  assert.deepEqual([p.count.updates, p.count.services, p.todo], [11, 0, 11]);
+  assert.ok(p.notes.some((n) => n.startsWith('Les prix sont ceux de l’ancien site plus 2 € (le Silver plus 2,11 €, à 102,11 €)')), p.notes.join(' | '));
+  for (const n of p.notes) assert.ok(!n.includes('—'));
+
+  // nothing changes until he confirms; then exactly that, one update a line
+  const r = await b.post('/api/v1/preset/apply', {});
+  assert.equal(r.status, 200, r.text);
+  assert.equal(r.json.done.updates, 11);
+  assert.deepEqual(rt.engine.journal.slice(v).map((e) => e.type), Array(11).fill('service.updated'));
+  const price = (k) => bySlug(s(), k).price;
+  assert.deepEqual(['cl', 'cc', 'ct', 'tb', 'eb', 'cb', 'tr', 'de', 'co', 'si', 'ab', 'cco'].map(price), [2200, 2700, 3500, 2000, 1700, 1700, 5200, 6200, 3200, 10211, 8200, 3700]);
+  // the preset's words follow the price; his own are kept
+  assert.equal(bySlug(s(), 'de').description, 'Sous condition de faisabilité. À partir de 62 € sur cheveux courts.');
+  assert.equal(bySlug(s(), 'co').description, 'Sur cheveux courts, à voir ensemble.');
+  assert.deepEqual([bySlug(s(), 'ab').tag, bySlug(s(), 'ab').description], ['16,40 € la visite', '5 visites · 1 par semaine · 16,40 € la visite. Une visite par semaine, cinq semaines de suite. Une semaine sautée est perdue.']);
+  // the rest of each line is as it was: the formule's content, a name, the place on the site
+  assert.deepEqual(bySlug(s(), 'ab').pack, { credits: 5, days: 35, serviceIds: [bySlug(s(), 'cl').id, bySlug(s(), 'cc').id], withIds: [bySlug(s(), 'eb').id], weekly: true, missed: 'lost' });
+  assert.deepEqual([bySlug(s(), 'cco').name, bySlug(s(), 'cco').online, bySlug(s(), 'cl').name], ['Coupe + coloration', false, 'Coupe classique']);
+  // the client booked at 20 € still pays 20 €
+  assert.equal(s().appts.get(appt).price, 2000);
+  // nothing is left to do, and a second run writes nothing
+  assert.deepEqual([r.json.plan.todo, r.json.plan.services.filter((x) => x.status === 'update').length], [0, 0]);
+  const v1 = s().version;
+  assert.equal((await b.post('/api/v1/preset/apply', {})).json.done.written, 0);
+  assert.equal(s().version, v1);
+  // later: back at the old site's price, the new one is offered again (never written without him); any other price is his
+  await rt.engine.run(updateService, { id: bySlug(s(), 'cl').id, patch: { price: 2000 } }, as);
+  const cl = presetPlan(s(), ARCHITECTE, { today: TUE }).services.find((x) => x.slug === 'cl');
+  assert.deepEqual([cl.status, cl.priceWas, bySlug(s(), 'cl').price], ['update', 2000, 2000]);
+  await rt.engine.run(updateService, { id: bySlug(s(), 'cl').id, patch: { price: 2100 } }, as);
+  assert.equal(presetPlan(s(), ARCHITECTE, { today: TUE }).services.find((x) => x.slug === 'cl').status, 'exists');
+});
+
+test('the system puts the new prices in place by itself, once, on the real salon still at the old ones: no tap needed', async () => {
+  const t = await fresh();
+  const { rt, s } = t;
+  const as = asOwnerOf(s());
+  await applyPreset(rt.engine, OLD_PRICES, {}, as);
+  // the owner priced the Coupe + taille de barbe himself; a client booked a coupe classique at 20 €
+  await rt.engine.run(updateService, { id: bySlug(s(), 'ct').id, patch: { price: 3500 } }, as);
+  const appt = (await rt.engine.run(createAppointment, { serviceIds: [bySlug(s(), 'cl').id], staffId: byName(s(), 'JKut').id, day: '2026-11-20', start: hm(10), name: 'Client Essai' }, as)).id;
+  assert.equal(s().settings.prices.raised, '');
+
+  const v = s().version;
+  await rt.engine.run(tick, {}, SYS);
+  const price = (k) => bySlug(s(), k).price;
+  assert.deepEqual(['cl', 'cc', 'ct', 'tb', 'eb', 'cb', 'tr', 'de', 'co', 'si', 'ab', 'cco'].map(price), [2200, 2700, 3500, 2000, 1700, 1700, 5200, 6200, 3200, 10211, 8200, 3700]);
+  assert.deepEqual([bySlug(s(), 'ab').tag, bySlug(s(), 'de').description, bySlug(s(), 'co').description], ['16,40 € la visite', 'Sous condition de faisabilité. À partir de 62 € sur cheveux courts.', 'À partir de 32 € sur cheveux courts.']);
+  const written = rt.engine.journal.slice(v).map((e) => e.type);
+  assert.deepEqual([written.filter((x) => x === 'service.updated').length, written.filter((x) => x === 'settings.updated').length], [11, 1]);
+  assert.equal(s().settings.prices.raised, ARCHITECTE.pricesOf);
+  // the booked client still pays 20 €; Réglages › Mise en route has nothing left to offer
+  assert.equal(s().appts.get(appt).price, 2000);
+  assert.equal(presetPlan(s(), ARCHITECTE, { today: TUE }).count.updates, 0);
+  // once: a price put back by hand afterwards stays as he put it, tick after tick
+  await rt.engine.run(updateService, { id: bySlug(s(), 'cl').id, patch: { price: 2000 } }, as);
+  const v1 = s().version;
+  await rt.engine.run(tick, {}, SYS);
+  assert.equal(price('cl'), 2000);
+  assert.deepEqual(rt.engine.journal.slice(v1).filter((e) => e.type === 'service.updated'), []);
+});
+
+test('the system leaves alone the prices of a salon the preset did not put in place, and the demo’s', async () => {
+  // a production salon whose owner typed his own card at the old site's prices, without the preset's team
+  const t = await fresh();
+  const as = asOwnerOf(t.s());
+  const cut = (await t.rt.engine.run(addService, { name: 'Coupe classique', category: 'Coupes', price: 2000, dur: 30, slug: 'cl' }, as)).id;
+  await t.rt.engine.run(tick, {}, SYS);
+  assert.deepEqual([t.s().services.get(cut).price, t.s().settings.prices.raised], [2000, '']);
+  // the demo (and the tests' helper salon): its « Coupe » at 20 € stays at 20 €
+  const d = await salon({ day: TUE });
+  await d.engine.run(tick, {}, SYS);
+  assert.deepEqual([d.engine.state.services.get(d.ids.cut).price, d.engine.state.settings.prices.raised], [2000, '']);
 });
 
 test('the gérant’s display name carries a barber pole, and a text to a client never does (one SMS, not three)', async () => {

@@ -18,6 +18,7 @@ import fiscal from './fiscal.js';
 import loyalty from './loyalty.js';
 import accounts from './accounts.js';
 import compta from './compta.js';
+import prices from './prices.js';
 
 // one entry per line, so sections added by different branches merge cleanly. A section taken out stays readable: `site`
 // (the texts and photos of the old Le site editor) is still in some journals' settings.updated; replay keeps it in the
@@ -39,7 +40,8 @@ const TYPED = /** @type {const} */ ([
   fiscal,
   loyalty,
   accounts,
-  compta
+  compta,
+  prices
 ]);
 export const SECTIONS = TYPED;
 
