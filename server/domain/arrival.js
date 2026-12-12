@@ -5,6 +5,7 @@
 // Computed on read from the journal and the clock (the pulse, the agenda, Mon espace): no scheduler, no stored prompt, so
 // two instances can never ask twice, and an answer is just a journaled command. Off per salon: settings.team.arrivalAsk.
 import { localParts } from '../../shared/dates.js';
+import { fullName } from '../lib/util.js';
 
 /** « Pas encore »: asked again this many minutes later; and the second ask when nothing was answered */
 export const ASK_AGAIN = 10;
@@ -35,10 +36,10 @@ export function arrivalOf(s, a, now) {
   return { ask, due: L.min >= ask && ask < end, later, again: ask < end };
 }
 
-/** « Karim B. » */
+/** « Karim Benali » */
 const nameOf = (s, a) => {
   const c = a.clientId ? s.clients.get(a.clientId) : null;
-  return c && !c.erased ? (c.first + ' ' + (c.last ? c.last.charAt(0) + '.' : '')).trim() : a.name || 'Client';
+  return c && !c.erased ? fullName(c) : a.name || 'Client';
 };
 
 /**

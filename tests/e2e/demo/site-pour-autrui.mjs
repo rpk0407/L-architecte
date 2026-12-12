@@ -1,5 +1,5 @@
 // Booking for someone else on the site, on a phone: a father books his own cut, adds his son (« Ajouter une personne »,
-// « Mon enfant »), confirms both at once; the agenda reads « Léo (enfant de Karim Z.) », the child has a file without a
+// « Mon enfant »), confirms both at once; the agenda reads « Léo (enfant de Karim Zerbib) », the child has a file without a
 // phone, and the son's place is cancelled on its own page while the father's stays.
 import { shot } from '../harness.mjs';
 
@@ -171,13 +171,13 @@ async function run(h, page, step) {
   for (let i = 0; i < 8 && !found; i++) {
     const d = new Date(Date.parse(today + 'T12:00:00Z') + i * 86400000).toISOString().slice(0, 10);
     const ag = await h.api('/api/v1/agenda?day=' + d);
-    found = (ag.json.appts || []).find((a) => a.name === 'Léo (enfant de Karim Z.)');
+    found = (ag.json.appts || []).find((a) => a.name === 'Léo (enfant de Karim Zerbib)');
   }
-  if (!found) throw new Error('the agenda does not read « Léo (enfant de Karim Z.) »');
+  if (!found) throw new Error('the agenda does not read « Léo (enfant de Karim Zerbib) »');
   // each one booked with his own service at its own price
   const all = [];
   for (let i = 0; i < 8; i++) { const d = new Date(Date.parse(today + 'T12:00:00Z') + i * 86400000).toISOString().slice(0, 10); all.push(...((await h.api('/api/v1/agenda?day=' + d)).json.appts || [])); }
-  const dad = all.find((a) => a.name === 'Karim Z.' && a.status === 'booked' && a.client && a.client.phone && a.source === 'site');
+  const dad = all.find((a) => a.name === 'Karim Zerbib' && a.status === 'booked' && a.client && a.client.phone && a.source === 'site');
   if (!dad) throw new Error('the father is not in the agenda');
   if (dad.services[0].id === found.services[0].id || dad.price === found.price) throw new Error('father and son were booked with the same service or price: ' + JSON.stringify([dad.services[0].name, dad.price, found.services[0].name, found.price]));
   if (!found.client || found.client.first !== 'Karim') throw new Error('the contact is not the parent: ' + JSON.stringify(found.client));
@@ -191,7 +191,7 @@ async function run(h, page, step) {
   if (res.s !== 200 || res.j.status !== 'cancelled') throw new Error('Léo’s place is not cancelled: ' + JSON.stringify(res));
   if (res.j.first !== 'Léo') throw new Error('his page shows « ' + res.j.first + ' »');
   const ag = await h.api('/api/v1/agenda?day=' + found.day);
-  const karim = (ag.json.appts || []).find((a) => a.name === 'Karim Z.' && a.status === 'booked');
+  const karim = (ag.json.appts || []).find((a) => a.name === 'Karim Zerbib' && a.status === 'booked');
   const leo = (ag.json.appts || []).find((a) => a.id === found.id);
   if (!leo || leo.status !== 'cancelled') throw new Error('Léo is not cancelled in the agenda');
   if (!karim) {

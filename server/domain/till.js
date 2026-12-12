@@ -9,6 +9,7 @@ import { refundsOf } from './ledger.js';
 import { giftcardRoll } from './balances.js';
 import { report } from './insights.js';
 import { monthWords, PROVISIONAL } from './statement.js';
+import { fullName } from '../lib/util.js';
 
 const dayOf = (ms) => localParts(ms).day;
 const OPEN_APPT = new Set(['pending', 'booked', 'arrived', 'in_chair']);
@@ -18,7 +19,7 @@ export const HOME_METHODS = ['cash', 'card', 'online', 'deposit', 'giftcard', 'a
 /** « Karim B. », or the name typed on the booking */
 function who(s, a) {
   const c = a.clientId ? s.clients.get(a.clientId) : null;
-  return c && !c.erased ? (c.first + (c.last ? ' ' + c.last.charAt(0) + '.' : '')).trim() : a.name || 'Client';
+  return c && !c.erased ? fullName(c) : a.name || 'Client';
 }
 
 /** Appointments of `day` finished or in the chair and not paid: every chair, the one waiting longest first. */
@@ -75,7 +76,7 @@ export function tillDay(s, day, min) {
   const renewed = [], failed = [];
   for (const m of s.members ? s.members.values() : []) {
     const c = m.cid ? s.clients.get(m.cid) : null;
-    const name = c && !c.erased ? (c.first + (c.last ? ' ' + c.last.charAt(0) + '.' : '')).trim() : m.first || 'Client';
+    const name = c && !c.erased ? fullName(c) : m.first || 'Client';
     for (const p of m.periods) if (p.at && dayOf(p.at) === day) renewed.push({ id: m.id, name, plan: m.name, amount: p.amount });
     if (m.pastDue && !m.ended) failed.push({ id: m.id, name, plan: m.name, amount: m.price, attempt: m.pastDue.attempt, since: dayOf(m.pastDue.at), clientId: m.cid });
   }

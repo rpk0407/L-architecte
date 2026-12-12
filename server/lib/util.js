@@ -113,6 +113,12 @@ export function maskEmail(e, { domain = false } = {}) {
 
 export { isEmail } from '../../shared/email.js';
 
+/** A client's full name, as the salon's staff see it everywhere: « Karim Benali » (the owner, 12 December 2026: every
+ * barber sees the client's whole name). A file without a last name shows its first name alone. */
+export function fullName(c) {
+  return ((c && c.first) || '').concat(' ', (c && c.last) || '').replace(/\s+/g, ' ').trim();
+}
+
 export function capFirst(t) {
   t = String(t || '').trim().replace(/\s+/g, ' ');
   return t ? t.charAt(0).toUpperCase() + t.slice(1) : '';

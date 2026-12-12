@@ -14,7 +14,7 @@ import { staffIntervals } from '../domain/availability.js';
 import { refundOnline } from './routes-public.js';
 import { fmtEur } from '../../shared/money.js';
 import { monthNo, yearNo } from '../domain/fiscal.js';
-import { fmtPhone, safeEqual } from '../lib/util.js';
+import { fmtPhone, safeEqual, fullName } from '../lib/util.js';
 import { csv } from '../lib/csv.js';
 import * as T from '../commands/team.js';
 import * as R from '../commands/report.js';
@@ -187,7 +187,7 @@ function absenceOf(r, id) {
 }
 function clientWord(s, a) {
   const c = a.clientId ? s.clients.get(a.clientId) : null;
-  return c && !c.erased ? c.first + (c.last ? ' ' + c.last.charAt(0) + '.' : '') : a.name || 'Client';
+  return c && !c.erased ? fullName(c) : a.name || 'Client';
 }
 /** What the absence sheet shows: each appointment, what is proposed for it, and whether the client can be texted
  *  (online: still in time to change it himself, so 'ask' may text him a link; otherwise the salon calls him). */

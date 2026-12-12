@@ -16,6 +16,7 @@ import { teamViewOf } from '../settings/team.js';
 import * as availability from './availability.js';
 import { rankOf, rankWords } from './formule.js';
 import { payBrief } from '../commands/selfpay.js';
+import { fullName } from '../lib/util.js';
 
 /** a gap shorter than this is no room for a cut */
 export const MIN_GAP = 20;
@@ -43,7 +44,7 @@ function memo(s, key, minute, fn) {
 }
 
 /** « Karim B. » */
-const nameOf = (c) => (c.first + ' ' + (c.last ? c.last.charAt(0) + '.' : '')).trim();
+const nameOf = fullName;
 const clientOf = (s, a) => (a.clientId ? s.clients.get(a.clientId) || null : null);
 const nameOfAppt = (s, a) => { const c = clientOf(s, a); return c ? nameOf(c) : a.name || 'Client'; };
 

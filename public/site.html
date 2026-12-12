@@ -1691,7 +1691,7 @@ html{scroll-behavior:auto}
 <sc-if value="{{meHead}}" hint-placeholder-val="{{ false }}"><p class="for-me">Tes coordonnées, pour les messages</p></sc-if>
 <div class="fld2">
 <div class="fld"><label for="f-first">{{meFirstLabel}}</label><input id="f-first" type="text" autocomplete="given-name" value="{{fFirst}}" onChange="{{setFirst}}"></div>
-<div class="fld"><label for="f-last">Nom <span class="opt-l">facultatif</span></label><input id="f-last" type="text" autocomplete="family-name" value="{{fLast}}" onChange="{{setLast}}"></div>
+<div class="fld"><label for="f-last">Nom</label><input id="f-last" type="text" autocomplete="family-name" value="{{fLast}}" onChange="{{setLast}}"></div>
 </div>
 <sc-if value="{{mailFirst}}" hint-placeholder-val="{{ false }}"><div class="fld"><label for="f-email">E-mail</label><input id="f-email" type="email" inputmode="email" autocomplete="email" placeholder="prenom@exemple.fr" value="{{fEmail}}" onChange="{{setEmail}}"><span class="{{emailCls}}">{{emailHint}}</span></div></sc-if>
 <div class="fld"><label for="f-phone">Téléphone<sc-if value="{{mailFirst}}" hint-placeholder-val="{{ false }}"> <span class="opt-l">facultatif</span></sc-if></label><input id="f-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="06 12 34 56 78" value="{{fPhone}}" onChange="{{setPhone}}"><span class="{{phoneCls}}">{{phoneHint}}</span></div>
@@ -4038,9 +4038,11 @@ const BookingMixin = {
     const ph = String(s.fPhone || '').replace(/\D/g, '');
     const em = String(s.fEmail || '').trim();
     const phOk = ph.length === 10 && ph.charAt(0) === '0', emOk = /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(em);
+    // the first name and the last name, both: every barber sees the client's whole name (the owner, 12 December 2026)
+    const named = String(s.fFirst || '').trim().length >= 2 && String(s.fLast || '').trim().length >= 2;
     // the salon that sends everything by e-mail asks an address, and a number only if the client likes (mailFirst())
-    if (mailFirst()) return String(s.fFirst || '').trim().length >= 2 && emOk && (!ph || phOk) && this.bkGuestOk(s.bk);
-    return String(s.fFirst || '').trim().length >= 2 && phOk && (!em || emOk) && this.bkGuestOk(s.bk);
+    if (mailFirst()) return named && emOk && (!ph || phOk) && this.bkGuestOk(s.bk);
+    return named && phOk && (!em || emOk) && this.bkGuestOk(s.bk);
   },
   /* the place being chosen is for someone else: his first name at least, a phone (facultatif) that is one, an age that is one */
   bkGuestOk(b) {
