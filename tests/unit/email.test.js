@@ -53,7 +53,13 @@ test('a booking with an e-mail queues one SMS and one e-mail with the calendar f
   assert.equal(mail.toMasked, 'k•••@e•••.fr');
   assert.match(mail.mail.subject, /^Rendez-vous confirmé : jeudi 5 novembre à 10\sh/);
   assert.match(mail.body, /^Bonjour Karim,/);
-  assert.match(mail.body, /Gérer mon rendez-vous \(déplacer ou annuler\) : https:\/\/x\/r\/LA/);
+  assert.match(mail.body, /Un imprévu \? Déplace ou annule ici : https:\/\/x\/r\/LA/);
+  // everything about the appointment is in the mail itself: the card on top, the same words in the text version
+  const card = mail.mail.card;
+  assert.equal(card.title, 'Jeudi 5 novembre');
+  assert.deepEqual(card.rows.map((r) => r[0]).slice(0, 5), ['Avec', 'Prestation', 'Durée', 'Prix', 'Adresse']);
+  for (const [k, v] of card.rows) assert.ok(mail.body.includes(k + ' : ' + v), k + ' in the text too');
+  assert.ok(mail.body.includes(card.block), 'the card stands for one paragraph of the text');
   assert.equal(mail.dueAt, mail.at, 'no quiet hours for transactional mail');
   const file = mail.mail.attachments[0];
   assert.equal(file.name, 'rendez-vous.ics');
@@ -587,4 +593,18 @@ test('« pas de SMS de confirmation quand l’e-mail part »: the e-mail is the 
   await t.engine.run(updateSettings, { messages: { email: false } }, t.asOwner());
   const k = await bookKarim(t, { phone: '0611223366', first: 'kamel', email: 'kamel@exemple.fr', start: 720 });
   assert.ok(M.get('msg_conf_' + k.id + '_0'));
+});
+
+test('the card: the appointment at a glance in the HTML, in place of the paragraph that spells it out, escaped', () => {
+  const block = 'Jeudi 5 novembre à 10 h\nAvec : <JKut>\nPrix : 20 €';
+  const h = mailHtml('Bonjour Karim,\n\nC’est noté :\n\n' + block + '\n\nÀ bientôt !', {
+    card: { title: 'Jeudi 5 novembre', time: '10 h', rows: [['Avec', '<JKut>'], ['Prix', '20 €']], link: { label: 'Itinéraire', url: 'https://maps.example/x' }, block }
+  });
+  assert.ok(h.indexOf('C’est noté') < h.indexOf('Jeudi 5 novembre') && h.indexOf('Jeudi 5 novembre') < h.indexOf('À bientôt'), 'where the block was');
+  assert.ok(!h.includes('Avec : '), 'the block’s own lines are not repeated');
+  assert.ok(h.includes('&lt;JKut&gt;') && !h.includes('<JKut>'), 'escaped');
+  assert.ok(h.includes('href="https://maps.example/x"'));
+  // no block in the text: under the greeting
+  const h2 = mailHtml('Bonjour,\n\nSuite.', { card: { title: 'Jeudi', rows: [] } });
+  assert.ok(h2.indexOf('Bonjour') < h2.indexOf('Jeudi') && h2.indexOf('Jeudi') < h2.indexOf('Suite.'));
 });

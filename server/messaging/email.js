@@ -7,17 +7,33 @@
 import { buildMime, smtpSend } from './smtp.js';
 
 /** @typedef {{ name: string, type: string, content: string }} MailAttachment content is the file's text (an .ics) */
-/** @typedef {{ to: string, subject: string, text: string, html?: string, cta?: { label: string, url: string }, links?: string[], attachments?: MailAttachment[], fromName?: string, tag?: string }} Mail */
+/** The appointment at a glance, at the top of a client's mail (the confirmation, the reminder): its day in big, its time,
+ *  then one row per detail. Every word is also in the text version: the card only lays them out.
+ *  block: those words as the text version writes them (one paragraph): the card takes that paragraph's place.
+ *  @typedef {{ title: string, time?: string, rows: [string, string][], link?: { label: string, url: string }, block?: string }} MailCard */
+/** @typedef {{ to: string, subject: string, text: string, html?: string, cta?: { label: string, url: string }, links?: string[], card?: MailCard, attachments?: MailAttachment[], fromName?: string, tag?: string }} Mail */
 /** @typedef {{ name: string, send: (mail: Mail) => Promise<{ ref: string }> }} EmailProvider */
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 /** Only the addresses the server wrote (links): one typed by a client, in a name or a reason, stays plain text. */
 const linkify = (s, links) => s.replace(/https?:\/\/[^\s<]+[^\s<.,;:!?)]/g, (u) => (links.has(u) ? '<a href="' + u + '" style="color:#8a5a2b">' + u + '</a>' : u));
 
+/** The card's HTML: a dark block (the salon's colours) with the day, the time and the details, under the greeting. */
+function cardHtml(card) {
+  if (!card || !card.title) return '';
+  const rows = (card.rows || []).filter((r) => r && r[0] && r[1]).map((r) => '<tr><td style="padding:9px 0;border-top:1px solid #3a352f;color:#a89c8c;font-size:13px;width:34%;vertical-align:top">' + esc(r[0]) + '</td><td style="padding:9px 0;border-top:1px solid #3a352f;color:#f4f1ec;font-size:15px;font-weight:600;vertical-align:top">' + esc(r[1]) + '</td></tr>').join('');
+  const link = card.link && /^https:\/\//.test(card.link.url) ? '<p style="margin:14px 0 0"><a href="' + esc(card.link.url) + '" style="color:#f08a7e;font-weight:600;text-decoration:none">' + esc(card.link.label) + ' →</a></p>' : '';
+  return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:4px 0 22px;background:#1c1a17;border-radius:14px"><tr><td style="padding:22px 22px 18px">'
+    + '<p style="margin:0;font:400 28px/1.1 Georgia,\'Times New Roman\',serif;color:#f4f1ec">' + esc(card.title) + '</p>'
+    + (card.time ? '<p style="margin:6px 0 14px;font:600 22px/1.2 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#eb4639">' + esc(card.time) + '</p>' : '<p style="margin:0 0 14px"></p>')
+    + '<table role="presentation" width="100%" cellpadding="0" cellspacing="0">' + rows + '</table>' + link + '</td></tr></table>';
+}
+
 /**
  * The HTML version, built from the text one when the message carries none: the text stays the reference
- * (what the outbox shows, what a text-only client reads), the HTML only lays it out, with the button.
- * @param {string} text @param {{ cta?: { label: string, url: string }, links?: string[], brand?: string }} [o]
+ * (what the outbox shows, what a text-only client reads), the HTML only lays it out, with the button, and the card
+ * (the appointment at a glance) under the greeting.
+ * @param {string} text @param {{ cta?: { label: string, url: string }, links?: string[], brand?: string, card?: MailCard }} [o]
  */
 export function mailHtml(text, o = {}) {
   const cta = o.cta && /^https:\/\//.test(o.cta.url) ? o.cta : null;
@@ -25,8 +41,12 @@ export function mailHtml(text, o = {}) {
   const links = new Set((o.links || []).filter((u) => /^https:\/\//.test(u)).map(esc));
   // the button replaces the line that spells its address out
   const lines = String(text).split('\n').filter((l) => !(cta && l.includes(cta.url)));
-  const paras = lines.join('\n').split(/\n{2,}/).map((p) => p.trim()).filter(Boolean)
-    .map((p) => '<p style="margin:0 0 14px">' + linkify(esc(p), links).replace(/\n/g, '<br>') + '</p>');
+  const raw = lines.join('\n').split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
+  // the card stands where the text spells the appointment out (its block), else under the greeting
+  const card = o.card ? cardHtml(o.card) : '';
+  const at = card ? raw.findIndex((p) => !!o.card && !!o.card.block && p === o.card.block.trim()) : -1;
+  const paras = raw.map((p, i) => (i === at ? card : '<p style="margin:0 0 14px">' + linkify(esc(p), links).replace(/\n/g, '<br>') + '</p>'));
+  if (card && at < 0) paras.splice(Math.min(1, paras.length), 0, card);
   const button = cta ? '<p style="margin:22px 0 8px"><a href="' + esc(cta.url) + '" style="display:inline-block;background:#1c1a17;color:#ffffff;text-decoration:none;padding:12px 20px;border-radius:10px;font-weight:600">' + esc(cta.label) + '</a></p>' : '';
   const brand = o.brand ? '<p style="margin:0 0 18px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#8a7f72">' + esc(o.brand) + '</p>' : '';
   return '<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"></head>'
@@ -55,7 +75,7 @@ export function brevoEmail({ apiKey, from, fromName = '', replyTo = '', fetchImp
         ...(replyTo ? { replyTo: { email: replyTo } } : {}),
         subject: mail.subject,
         textContent: mail.text,
-        htmlContent: mail.html || mailHtml(mail.text, { cta: mail.cta, links: mail.links, brand: name }),
+        htmlContent: mail.html || mailHtml(mail.text, { cta: mail.cta, links: mail.links, card: mail.card, brand: name }),
         // Brevo takes the files in base64 and reads their type from the name (.ics → text/calendar)
         ...(mail.attachments && mail.attachments.length ? { attachment: mail.attachments.map((x) => ({ name: x.name, content: Buffer.from(x.content, 'utf8').toString('base64') })) } : {}),
         ...(mail.tag ? { tags: [mail.tag] } : {})
@@ -89,7 +109,7 @@ export function smtpEmail({ host, port = 465, user, pass, from, fromName = '', r
       const name = fromName || mail.fromName || '';
       const m = buildMime({
         from, fromName: name, to: mail.to, replyTo, subject: mail.subject, text: mail.text,
-        html: mail.html || mailHtml(mail.text, { cta: mail.cta, links: mail.links, brand: name }),
+        html: mail.html || mailHtml(mail.text, { cta: mail.cta, links: mail.links, card: mail.card, brand: name }),
         attachments: mail.attachments, tag: mail.tag
       });
       await send({ host, port, user, pass, secure, timeoutMs, tlsOptions }, { from, to: mail.to, data: m.data });

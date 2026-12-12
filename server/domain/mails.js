@@ -29,6 +29,40 @@ const what = (a) => a.services.map((x) => x.name).join(' + ');
 const price = (a) => (a.services.some((x) => x.from) ? 'à partir de ' : '') + fmtEur(a.price);
 const where = (shop) => [shop.address, [shop.zip, shop.city].filter(Boolean).join(' ')].filter(Boolean).join(', ');
 const hello = (first) => 'Bonjour' + (first ? ' ' + first : '') + ',';
+/** "30 min", "1 h", "1 h 15" */
+const minutes = (d) => (!d ? '' : d >= 60 ? Math.floor(d / 60) + ' h' + (d % 60 ? ' ' + pad2(d % 60) : '') : d + ' min');
+const capital = (x) => x.charAt(0).toUpperCase() + x.slice(1);
+const https = (u) => (typeof u === 'string' && /^https:\/\/[^\s]+$/.test(u) ? u : '');
+
+/**
+ * Everything the client needs about his appointment, without opening anything: the card at the top of the mail
+ * (messaging/email.js) and the same words for the text version. The day, the time, who, what, how long, how much (the
+ * deposit already paid), where (with the way there), and until when he can move or cancel it himself.
+ * @returns {{ card: import('../messaging/email.js').MailCard, lines: string[], maps: string }}
+ */
+export function apptCard(s, a) {
+  const shop = s.settings.shop, barber = barberOf(s, a);
+  const g = forFirstIn(s, [a.clientId], a);
+  const dur = minutes(a.dur);
+  const paid = a.deposit && a.deposit.paid ? (a.deposit.full ? 'réglé en ligne' : 'acompte de ' + fmtEur(a.deposit.paid, { decimals: true }) + ' réglé') : '';
+  const h = s.settings.booking.cancelUntilHours;
+  const change = h > 0 ? 'Gratuit jusqu’à ' + h + ' h avant' : '';
+  const address = where(shop);
+  const maps = https(shop.mapsUrl);
+  /** @type {[string, string][]} */
+  const rows = [
+    ['Avec', barber + (g ? ' (pour ' + g + ')' : '')],
+    ['Prestation', what(a)],
+    ...(dur ? /** @type {[string, string][]} */ ([['Durée', dur]]) : []),
+    ['Prix', price(a) + (paid ? ' · ' + paid : '')],
+    ['Adresse', [shop.name, address].filter(Boolean).join(', ')],
+    ...(change ? /** @type {[string, string][]} */ ([['Déplacer ou annuler', change]]) : []),
+    ...(shop.phone ? /** @type {[string, string][]} */ ([['Téléphone', shop.phone]]) : [])
+  ];
+  const lines = [capital(dayFr(a.day)) + ' à ' + fmtTime(a.start), ...rows.map(([k, v]) => k + ' : ' + v), ...(maps ? ['Itinéraire : ' + maps] : [])];
+  const card = { title: capital(dayFr(a.day)), time: fmtTime(a.start), rows, ...(maps ? { link: { label: 'Itinéraire', url: maps } } : {}), block: lines.join('\n') };
+  return { card, lines, maps };
+}
 
 /**
  * The client's confirmation, or the new time after a move (a.moves counts it): the same calendar event, updated.
@@ -37,25 +71,24 @@ const hello = (first) => 'Bonjour' + (first ? ' ' + first : '') + ',';
  */
 export function mailConfirmation(s, ctx, a, o) {
   if (!s.settings.messages.email || !isEmail(o.to)) return null;
-  const shop = s.settings.shop, barber = barberOf(s, a);
+  const shop = s.settings.shop;
   const when = dayFr(a.day) + ' à ' + fmtTime(a.start);
   const moved = (a.moves || 0) > 0;
   // a place booked for a child or a friend on this contact's file: « avec JKut pour Léo »
   const g = forFirstIn(s, [a.clientId], a), pour = g ? ' pour ' + g : '';
-  const paid = a.deposit && a.deposit.paid ? ' · acompte de ' + fmtEur(a.deposit.paid, { decimals: true }) + ' réglé' : '';
+  const { card, lines, maps } = apptCard(s, a);
   const text = [
     hello(o.first), '',
-    (moved ? 'Ton rendez-vous est déplacé : ' : 'C’est noté : ') + when + ' avec ' + barber + pour + '.',
-    what(a) + ' · ' + price(a) + paid, '',
-    shop.name, where(shop),
-    ...(o.link ? ['', 'Gérer mon rendez-vous (déplacer ou annuler) : ' + o.link] : []),
+    moved ? 'Ton rendez-vous est déplacé. Voici le nouveau :' : 'C’est noté, ton rendez-vous est confirmé :', '',
+    ...lines,
+    ...(o.link ? ['', 'Un imprévu ? Déplace ou annule ici : ' + o.link] : []),
     '', 'Le fichier joint ajoute le rendez-vous à ton agenda.', 'À bientôt !'
   ].join('\n');
   return queueMessage(s, ctx, {
     key: o.key || 'mconf_' + a.id + '_' + (a.moves || 0), channel: 'email', template: 'confirmation', to: o.to, cid: a.clientId, apptId: a.id, vars: {}, ...(o.resendOf ? { resendOf: o.resendOf } : {}),
-    subject: (moved ? 'Rendez-vous déplacé : ' : 'Rendez-vous confirmé : ') + when + pour + ' · ' + shop.name, text,
-    cta: o.link ? { label: 'Gérer mon rendez-vous', url: o.link } : undefined, links: [o.link || ''],
-    attachments: [{ name: 'rendez-vous.ics', type: 'text/calendar; charset=utf-8; method=PUBLISH', content: apptIcs(shop, a, { barber, link: o.link, now: ctx.now }) }]
+    subject: (moved ? 'Rendez-vous déplacé : ' : 'Rendez-vous confirmé : ') + when + pour + ' · ' + shop.name, text, card,
+    cta: o.link ? { label: 'Gérer mon rendez-vous', url: o.link } : undefined, links: [o.link || '', maps],
+    attachments: [{ name: 'rendez-vous.ics', type: 'text/calendar; charset=utf-8; method=PUBLISH', content: apptIcs(shop, a, { barber: barberOf(s, a), link: o.link, now: ctx.now }) }]
   });
 }
 
@@ -116,18 +149,18 @@ export function mailReminder(s, ctx, a, o) {
   const time = fmtTime(a.start);
   const day = a.day === o.today ? 'aujourd’hui' : a.day === addDays(o.today, 1) ? 'demain' : dayFr(a.day);
   const g = forFirstIn(s, [a.clientId], a), pour = g ? ' pour ' + g : '';
+  const { card, lines, maps } = apptCard(s, a);
   const text = [
     hello(o.first), '',
-    'Un petit rappel : on t’attend ' + day + ' à ' + time + ' avec ' + barber + pour + '.',
-    what(a) + ' · ' + price(a), '',
-    shop.name, where(shop),
+    'Un petit rappel : on t’attend ' + day + ' à ' + time + ' avec ' + barber + pour + '.', '',
+    ...lines,
     ...(o.link ? ['', 'Un imprévu ? Déplace ou annule ici : ' + o.link] : []),
     '', 'À ' + (a.day === o.today ? 'tout à l’heure' : 'bientôt') + ' !'
   ].join('\n');
   return queueMessage(s, ctx, {
     key: (o.soon ? 'mrem2_' : 'mrem_') + a.id + '_' + a.day, channel: 'email', template: o.soon ? 'reminder2h' : 'reminder', to: o.to, cid: a.clientId, apptId: a.id, vars: {},
-    subject: 'Rappel : ' + day + ' à ' + time + ' avec ' + barber + pour + ' · ' + shop.name, text,
-    cta: o.link ? { label: 'Gérer mon rendez-vous', url: o.link } : undefined, links: [o.link || '']
+    subject: 'Rappel : ' + day + ' à ' + time + ' avec ' + barber + pour + ' · ' + shop.name, text, card,
+    cta: o.link ? { label: 'Gérer mon rendez-vous', url: o.link } : undefined, links: [o.link || '', maps]
   });
 }
 
