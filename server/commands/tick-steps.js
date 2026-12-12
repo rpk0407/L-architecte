@@ -14,6 +14,7 @@ import alerts from './steps/alerts.js';
 import comptaPack from './steps/compta-pack.js';
 import earlier from './steps/earlier.js';
 import presetPrices from './steps/preset-prices.js';
+import presetProducts from './steps/preset-products.js';
 
 export { missedZ, dayWords };
 /** "samedi 31" for the feed. */
@@ -65,7 +66,9 @@ export const REGISTRY = [
   // AC-01: the demo forgets its visitors' files two hours after they were made
   demoPurge,
   // the preset's new prices, put in place once on the real salon still at the earlier ones (the owner asked it without a tap)
-  presetPrices
+  presetPrices,
+  // the products sold at the counter (the owner's board), added once to the real salon that lacks them
+  presetProducts
 ];
 
 /** Run every registered step; a failing step costs only its own work. */

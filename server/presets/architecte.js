@@ -60,6 +60,27 @@ export const ARCHITECTE = {
   // ones gets them from the system, once (commands/steps/preset-prices.js), the owner having asked for it without a tap
   pricesOf: '2026-12-11',
 
+  // the products on sale at the salon, as the board on its counter lists them (photo from the owner, 12 December 2026),
+  // in its order, prices in cents with the VAT. The system adds the ones a production salon the preset put in place does
+  // not have yet, once (commands/steps/preset-products.js): a product he already has, archived or renamed, is his.
+  // No stock and no cost: the board does not say, and the owner counts his shelf in Catalogue.
+  productsOf: '2026-12-12',
+  products: [
+    { name: 'Cire coiffante', price: 1000, category: 'Coiffage' },
+    { name: 'Masque argan', price: 1500, category: 'Soin' },
+    { name: 'Huile de barbe', price: 2000, category: 'Barbe' },
+    { name: 'Parfum barbe', price: 2000, category: 'Barbe' },
+    { name: 'Shampoing barbe', price: 1000, category: 'Barbe' },
+    { name: 'Shampoing argan', price: 1500, category: 'Soin' },
+    { name: 'Spray fixation', price: 1500, category: 'Coiffage' },
+    { name: 'Poudre coiffante', price: 1000, category: 'Coiffage' },
+    { name: 'Poudre coiffante noire', price: 1500, category: 'Coiffage' },
+    { name: 'Spray texturisant eau de mer', price: 1500, category: 'Coiffage' },
+    { name: 'Cire mousse', price: 1500, category: 'Coiffage' },
+    { name: 'Spray color', price: 1000, category: 'Coiffage' },
+    { name: 'Brosse barbe', price: 1500, category: 'Barbe' }
+  ],
+
   // its booking rules: a slot every 30 min, bookable from 5 min to 3 months ahead, cancelled online until 24 h before
   booking: { stepMin: 30, minNoticeMin: 5, maxDaysAhead: 90, cancelUntilHours: 24 },
 
