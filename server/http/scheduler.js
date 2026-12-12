@@ -268,7 +268,7 @@ export async function dispatch(rt, limit = 10, o = {}) {
     else {
       try {
         const mail = m.mail || {};
-        const r = await rt.email.send({ to: m.to, subject: mail.subject || '', text: fillBody(m, rt), html: mail.html, cta: mail.cta, links: mail.links, attachments: attachmentsOf(m, rt), fromName: e.state.settings.shop.name, tag: m.template });
+        const r = await rt.email.send({ to: m.to, subject: mail.subject || '', text: fillBody(m, rt), html: mail.html, cta: mail.cta, links: mail.links, card: mail.card, attachments: attachmentsOf(m, rt), fromName: e.state.settings.shop.name, tag: m.template });
         out = { status: 'sent', providerRef: r.ref };
       } catch (err) { out = { status: 'failed', error: String(err && err.message || err) }; }
     }

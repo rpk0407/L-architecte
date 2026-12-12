@@ -17,6 +17,9 @@ import { safeRedirect } from '../../shared/reviews.js';
 import { localParts } from '../../shared/dates.js';
 import { hashStr, isEmail } from '../lib/util.js';
 import { clickedAt } from '../projections/reviews.js';
+import { reviewMail, REVIEW_MAIL_STOP } from '../messaging/bymail.js';
+
+export { REVIEW_MAIL_STOP };
 
 /** A request that could not leave within 24 h of its time (no traffic over a long weekend, an outage) is dropped: a
  *  « merci » three days after the visit reads like spam. */
@@ -77,21 +80,11 @@ export function receiptMayAsk(s, ctx, sale, c, to) {
   return !askedThisQuarter(s, ctx, c, quarterOf(a ? a.day : localParts(sale.at || ctx.now).day));
 }
 
-/** The way to say no, at the end of every request by e-mail: replies reach EMAIL_REPLY_TO, the salon's inbox. */
-export const REVIEW_MAIL_STOP = 'Tu ne veux plus de demande d’avis ? Réponds « stop » à ce mail ou dis-le au salon.';
-
-/** The request by e-mail, for a file without a phone: the same words, the tracked link as a button. */
+/** The request by e-mail, for a file without a phone: the thank-you mail (messaging/bymail.js), the tracked link as a button. */
 function mailReview(s, ctx, m) {
-  const shop = s.settings.shop;
-  const text = [
-    'Bonjour' + (m.first ? ' ' + m.first : '') + ',', '',
-    'Merci pour ta visite chez ' + shop.name + (m.barber ? ' avec ' + m.barber : '') + '.',
-    'Tu as 30 secondes ? Ton avis sur Google nous aide énormément.', '',
-    'Laisser un avis : ' + m.link, '', 'À bientôt !', shop.name, '', REVIEW_MAIL_STOP
-  ].join('\n');
+  const mail = reviewMail(s.settings.shop, { first: m.first, barber: m.barber, link: m.link });
   return queueMessage(s, ctx, {
-    key: m.key, channel: 'email', template: 'review', to: m.to, cid: m.cid, apptId: m.apptId, vars: {}, ...(m.owner ? { owner: true } : {}),
-    subject: 'Merci pour ta visite · ' + shop.name, text, cta: { label: 'Laisser un avis', url: m.link }, links: [m.link]
+    key: m.key, channel: 'email', template: 'review', to: m.to, cid: m.cid, apptId: m.apptId, vars: {}, ...(m.owner ? { owner: true } : {}), ...mail
   });
 }
 

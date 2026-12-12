@@ -182,7 +182,7 @@ const originOf = (ctx) => String((ctx && ctx.meta && ctx.meta.siteUrl) || '').re
  * @param {any} s
  * @param {import('../core/engine.js').Ctx} ctx
  * @param {{ key: string, template: string, text?: string, to: string, cid?: string|null, apptId?: string|null, vars: Record<string, any>, dueAt?: number, channel?: 'sms'|'email',
- *   subject?: string, html?: string, cta?: { label: string, url: string }, links?: string[], attachments?: import('../messaging/email.js').MailAttachment[], owner?: boolean, review?: boolean, resendOf?: string }} m
+ *   subject?: string, html?: string, cta?: { label: string, url: string }, links?: string[], card?: import('../messaging/email.js').MailCard, attachments?: import('../messaging/email.js').MailAttachment[], owner?: boolean, review?: boolean, resendOf?: string }} m
  */
 export function queueMessage(s, ctx, m) {
   const id = messageId(m.key);
@@ -235,7 +235,7 @@ function queueMail(ctx, m, id, flags, told = '', extra = {}) {
   // one line; the no-break spaces of '10 h' and '50 €' stay
   const subject = renderMail(m.subject || '', vars).replace(/[ \t\r\n]+/g, ' ').slice(0, 200);
   if (!body || !subject) return null;
-  const mail = { subject, ...(m.html ? { html: m.html } : {}), ...(m.cta ? { cta: m.cta } : {}), ...(m.links && m.links.filter(Boolean).length ? { links: m.links.filter(Boolean) } : {}), ...(m.attachments && m.attachments.length ? { attachments: m.attachments } : {}) };
+  const mail = { subject, ...(m.html ? { html: m.html } : {}), ...(m.cta ? { cta: m.cta } : {}), ...(m.card ? { card: m.card } : {}), ...(m.links && m.links.filter(Boolean).length ? { links: m.links.filter(Boolean) } : {}), ...(m.attachments && m.attachments.length ? { attachments: m.attachments } : {}) };
   ctx.emit('message.queued', {
     id, channel: 'email', template: m.template, cid: m.cid || null, apptId: m.apptId || null, dueAt: m.dueAt || ctx.now, toMasked: maskEmail(m.to, { domain: true }), ...extra
   }, { to: String(m.to).toLowerCase(), body, mail });

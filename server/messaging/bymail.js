@@ -42,6 +42,26 @@ const MAILS = /** @type {Record<string, [string, string]>} */ ({
 const MOVED = 'Ton rendez-vous est déplacé';
 const OTHER = /** @type {[string, string]} */ (['Un message du salon', 'Ouvrir le lien']);
 
+/** The way to say no, at the end of every review request by e-mail: replies reach EMAIL_REPLY_TO, the salon's inbox. */
+export const REVIEW_MAIL_STOP = 'Tu ne veux plus de demande d’avis ? Réponds « stop » à ce mail ou dis-le au salon.';
+
+/**
+ * The thank-you after a visit, by e-mail, with the review link: the same words whichever way it leaves (a file without a
+ * phone, commands/reviews.js; or the request carried by mail when no SMS can leave, mailOfText below). No question about
+ * how the visit went and nothing in exchange (commands/reviews.js says why): the same mail to every eligible client.
+ * @param {any} shop @param {{ first?: string, barber?: string, link: string }} o
+ */
+export function reviewMail(shop, o) {
+  const text = [
+    'Bonjour' + (o.first ? ' ' + o.first : '') + ',', '',
+    'Merci d’être passé chez ' + shop.name + (o.barber ? ' avec ' + o.barber : '') + ', ça nous a fait plaisir de te recevoir.', '',
+    'Tu as 30 secondes ? Ton avis sur Google aide d’autres personnes à nous trouver, et il compte énormément pour toute l’équipe.', '',
+    'Laisser mon avis : ' + o.link, '',
+    'À très vite,', 'L’équipe ' + shop.name + (shop.phone ? ' · ' + shop.phone : ''), '', REVIEW_MAIL_STOP
+  ].join('\n');
+  return { subject: ('Merci pour ta visite' + (o.first ? ', ' + o.first : '') + ' · ' + shop.name).slice(0, 200), text, cta: { label: 'Laisser mon avis sur Google', url: o.link }, links: [o.link] };
+}
+
 /** The way to say no, under a relation text carried by e-mail (replies reach the salon's inbox). */
 export const MAIL_STOP = 'Tu ne veux plus de ces messages ? Réponds « stop » à ce mail ou dis-le au salon.';
 
@@ -56,6 +76,14 @@ const linkIn = (body) => { const u = /https?:\/\/[^\s<>"]+/.exec(String(body || 
  */
 export function mailOfText(s, m, body) {
   const shop = s.settings.shop;
+  // the review request: the thank-you mail, its link the tracked one the text carries
+  if (m.template === 'review') {
+    const link = linkIn(String(body == null ? m.body : body));
+    const c = m.cid ? s.clients.get(m.cid) : null;
+    const a = m.apptId ? s.appts.get(m.apptId) : null;
+    const st = a ? s.staff.get(a.staffId) : null;
+    if (link) return reviewMail(shop, { first: c && !c.erased ? c.first : '', barber: st ? st.name : '', link });
+  }
   const [subject, label] = Object.hasOwn(MAILS, m.template) ? MAILS[m.template] : OTHER;
   const words = String(body == null ? m.body : body).trim();
   const url = linkIn(words);

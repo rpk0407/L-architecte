@@ -105,6 +105,7 @@ test('a child’s place confirmed once its deposit is paid: the text and the e-m
   assert.match(sms.body, /pour Léo/);
   const mail = [...s().messages.values()].find((m) => m.apptId === a.id && m.template === 'confirmation' && m.channel === 'email');
   assert.ok(mail, 'a confirmation e-mail');
-  assert.match(mail.body, /avec \S+ pour Léo\./);
+  assert.match(mail.body, /Avec : \S+ \(pour Léo\)/);
+  assert.match(mail.mail.card.rows.find((r) => r[0] === 'Avec')[1], /\(pour Léo\)$/);
   assert.match(mail.mail.subject, /pour Léo/);
 });

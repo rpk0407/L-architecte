@@ -115,7 +115,8 @@ test('« Déplacer » by the link of his confirmation: the same appointment move
   assert.equal(mine.length, before.mails + 1);
   const last = mine.at(-1);
   assert.match(last.mail.subject, /^Rendez-vous déplacé : vendredi 4 décembre à 11\sh\s30/);
-  assert.match(last.body, /Ton rendez-vous est déplacé : vendredi 4 décembre à 11\sh\s30 avec Ali/);
+  assert.match(last.body, /Ton rendez-vous est déplacé\. Voici le nouveau :\n\nVendredi 4 décembre à 11\sh\s30\nAvec : Ali/);
+  assert.equal(last.mail.card.title, 'Vendredi 4 décembre');
   assert.ok(last.mail.cta.url.endsWith('/r/' + booked.json.token), 'the same page manages it');
   assert.equal(t.texts().length, 0, 'no text for a file without a number');
   assert.deepEqual(t.stripeCalls, [], 'nothing to pay online');

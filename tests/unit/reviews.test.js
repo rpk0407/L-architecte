@@ -123,7 +123,8 @@ test('a file without a phone gets the request by e-mail, with the link as a butt
   assert.equal(m.channel, 'email');
   assert.equal(m.to, 'ilyes@exemple.fr');
   assert.equal(m.mail.cta.url, LINK(m.id));
-  assert.match(m.body, /Laisser un avis : https:\/\/salon\.test\/avis\//);
+  assert.match(m.body, /Merci d’être passé chez /);
+  assert.match(m.body, /Laisser mon avis : https:\/\/salon\.test\/avis\//);
   assert.match(m.body, /Réponds « stop » à ce mail ou dis-le au salon\.$/);
   // texts switched off, with an e-mail: nothing at all (FID-01: he said no, the salon does not switch channels)
   const nabil = (await t.engine.run(addClient, { first: 'Nabil', phone: '0655555555', email: 'nabil@exemple.fr', sms: false }, t.asOwner())).id;

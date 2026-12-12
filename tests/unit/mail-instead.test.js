@@ -175,7 +175,8 @@ test('after each finished and paid cut: the « laisse un avis » e-mail with the
   assert.equal(asked[0].to, 'karim@exemple.fr');
   assert.match(asked[0].subject, /^Merci pour ta visite/);
   assert.ok(asked[0].text.includes(LINK(id)), 'the tracked /avis link of this very message');
-  assert.deepEqual(asked[0].cta, { label: 'Laisser un avis', url: LINK(id) });
+  assert.deepEqual(asked[0].cta, { label: 'Laisser mon avis sur Google', url: LINK(id) });
+  assert.match(asked[0].text, /^Bonjour Karim,\n\nMerci d’être passé chez /, 'the thank-you mail, not the text’s words');
   assert.match(asked[0].text, /Réponds « stop »/, 'a way to say no');
   assert.equal(one(t, id).status, 'sent');
   assert.equal(one(t, id).via, 'email');
