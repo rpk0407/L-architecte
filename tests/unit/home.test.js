@@ -211,7 +211,7 @@ test('day: today from now on, next first, twelve at most and the rest counted', 
   assert.equal(v.day.more, 16 - MAX_APPTS);
   assert.deepEqual(v.day.appts.map((a) => a.start), [...v.day.appts.map((a) => a.start)].sort((a, b) => a - b), 'next first');
   assert.deepEqual(Object.keys(v.day.appts[0]).sort(), ['client', 'dur', 'id', 'services', 'staffId', 'start', 'status']);
-  assert.equal(v.day.appts[0].client, 'Client540 T.', 'first name and initial, as the agenda shows it');
+  assert.equal(v.day.appts[0].client, 'Client540 Test', 'the whole name, as the agenda shows it');
   assert.equal(v.day.appts[0].services, 'Coupe');
   assert.deepEqual(v.day.next, v.day.appts[0]);
   // the count is the cockpit's « still to come » (commands/sales.js remainingAppts)
@@ -250,7 +250,7 @@ test('privacy: a barber gets his own chair, his own appointments, no amount of t
   // the owner: everything
   assert.deepEqual(owner.day.chairs.map((c) => c.name), ['Ali', 'Ben']);
   assert.equal(owner.day.scope, 'salon');
-  assert.ok(owner.day.appts.some((a) => a.client === 'Zinedine Z.'));
+  assert.ok(owner.day.appts.some((a) => a.client === 'Zinedine Zidane'));
   assert.ok(money(owner).length > 0);
   assert.ok(['absence-demande', 'demandes', 'stock', 'encaisser'].every((id) => card(owner, id)), owner.cards.map((c) => c.id).join());
 
@@ -278,7 +278,7 @@ test('privacy: a barber gets his own chair, his own appointments, no amount of t
 
   // the front desk: the whole salon's day, the cards of its rights, never the money
   assert.deepEqual(lea.day.chairs.map((c) => c.name), ['Ali', 'Ben']);
-  assert.ok(lea.day.appts.some((a) => a.client === 'Zinedine Z.') && lea.day.appts.some((a) => a.staffId === t.ids.Ali));
+  assert.ok(lea.day.appts.some((a) => a.client === 'Zinedine Zidane') && lea.day.appts.some((a) => a.staffId === t.ids.Ali));
   assert.deepEqual(money(lea), []);
   assert.ok(card(lea, 'demandes') && card(lea, 'encaisser'));
   for (const id of ['z', 'absence-demande', 'orphelins', 'stock', 'purge', 'comptable', 'objectif', 'semaine']) assert.ok(!card(lea, id), 'the desk has no right for « ' + id + ' »');
@@ -295,7 +295,7 @@ test('homeDay: someone with a chair and the salon’s rights chooses « salon »
   v = view(t, 'Mia');
   assert.deepEqual([v.day.scope, v.day.canSwitch], ['moi', true]);
   assert.deepEqual(v.day.chairs.map((c) => c.staffId), [t.ids.Mia]);
-  assert.deepEqual(v.day.appts.map((a) => a.client), ['Thierry H.']);
+  assert.deepEqual(v.day.appts.map((a) => a.client), ['Thierry Henry']);
   assert.ok(card(v, 'prochain'), 'her next client, as a barber');
   assert.ok(v.line.facts.some((f) => f.unit === 'eur'), 'the sentence stays the salon’s: she keeps report.shop');
   // the owner of the fixture has no chair: nothing to switch, and « moi » changes nothing
@@ -339,7 +339,7 @@ test('chairs: a busy chair names the client who is there (to open his appointmen
   go(t, TUE, 10, 2);
   ali = view(t).day.chairs.find((c) => c.name === 'Ali');
   assert.equal(ali.state, 'occupe');
-  assert.deepEqual([ali.now.id, ali.now.client, ali.now.status], [id, 'Yanis M.', 'booked']);
+  assert.deepEqual([ali.now.id, ali.now.client, ali.now.status], [id, 'Yanis Martin', 'booked']);
   await t.engine.run(setStatus, { id, status: 'arrived' }, t.asOwner());
   await t.engine.run(setStatus, { id, status: 'in_chair' }, t.asOwner());
   // still in the chair after his slot: the chair stays busy, with him
@@ -368,7 +368,7 @@ test('late: a client booked and not there five minutes after his hour is counted
   let v = view(t);
   let c = card(v, 'retard');
   assert.deepEqual([c.group, c.count, c.title, c.action.kind, c.action.to, c.canHide], ['attend', 2, '2 clients en retard', 'go', '/agenda?rdv=' + a, true]);
-  assert.deepEqual(c.preview.map((x) => x.text.replace(NB, ' ')), ['Yanis M. · 10 h · Ali', 'Thierry H. · 10 h · Ben']);
+  assert.deepEqual(c.preview.map((x) => x.text.replace(NB, ' ')), ['Yanis Martin · 10 h · Ali', 'Thierry Henry · 10 h · Ben']);
   assert.deepEqual(v.day.appts.map((x) => x.late), [12, 12]);
   assert.equal(v.day.next.late, 12, 'the next client is the one who is late');
   assert.equal(c.amount, undefined);
@@ -377,12 +377,12 @@ test('late: a client booked and not there five minutes after his hour is counted
   go(t, TUE, 10, 13);
   v = view(t);
   c = card(v, 'retard');
-  assert.equal(c.title.replace(NB, ' '), 'Thierry H. en retard de 13 min');
+  assert.equal(c.title.replace(NB, ' '), 'Thierry Henry en retard de 13 min');
   assert.deepEqual([c.count, c.action.label, c.action.to], [1, 'Ouvrir', '/agenda?rdv=' + b]);
   assert.ok(!('late' in v.day.appts.find((x) => x.id === a)));
   // each barber his own: Ali has nobody late any more, Ben has his client (no barber's name on his own card)
   assert.ok(!card(view(t, 'Ali'), 'retard'));
-  assert.deepEqual(card(view(t, 'Ben'), 'retard').preview.map((x) => x.text.replace(NB, ' ')), ['Thierry H. · 10 h']);
+  assert.deepEqual(card(view(t, 'Ben'), 'retard').preview.map((x) => x.text.replace(NB, ' ')), ['Thierry Henry · 10 h']);
   // once his slot is over he is not « à venir » any more: the card goes (the agenda still marks him absent or not)
   go(t, TUE, 10, 45);
   assert.ok(!card(view(t), 'retard'));
@@ -396,12 +396,12 @@ test('cards encaisser and prochain: counts from toPayAppts, each barber his own'
   assert.ok(view(t).quiet.includes('caisse'));
   const p = card(view(t, 'Ali'), 'prochain');
   assert.deepEqual([p.group, p.count, p.action.kind, p.action.to], ['attend', 1, 'go', '/espace']);
-  assert.match(p.title, /^Yanis M\. à 10 h$/);
+  assert.match(p.title, /^Yanis Martin à 10 h$/);
   assert.ok(!card(view(t), 'prochain'), 'no chair, no next client of one’s own');
   go(t, TUE, 10, 35);
   const e = card(view(t), 'encaisser');
   assert.deepEqual([e.group, e.count, e.amount, e.action.to, e.canHide], ['bloque', 1, 2000, '/caisse', true]);
-  assert.deepEqual(e.preview.map((x) => x.text), ['Yanis M. · Coupe']);
+  assert.deepEqual(e.preview.map((x) => x.text), ['Yanis Martin · Coupe']);
   assert.ok(!card(view(t, 'Ali'), 'prochain'), 'nobody else today');
   // without the right to cash, the card is not computed for him
   await t.engine.run(updateSettings, { team: { barberCheckout: false } }, t.asOwner());
@@ -630,7 +630,7 @@ test('card messages: « mode téléphone », the texts this person sends from th
   const c = card(read(), 'messages');
   assert.ok(c, 'the card');
   assert.deepEqual([c.group, c.count, c.title, c.action.kind, c.action.to, c.canHide], ['attend', 1, '1 message à envoyer', 'go', '/messages', true]);
-  assert.deepEqual(c.preview.map((x) => x.text), ['Confirmation · Yanis M.']);
+  assert.deepEqual(c.preview.map((x) => x.text), ['Confirmation · Yanis Martin']);
   assert.ok(c.why.length > 20);
   assert.ok(CARD_IDS.includes('messages'));
   // the same count as the menu's badge

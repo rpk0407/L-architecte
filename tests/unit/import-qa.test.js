@@ -169,8 +169,8 @@ test('two people on one e-mail stay two people, and the reminder of one never go
   const ilyes = byWp(t, 21013);
   const { apptView } = await import('../../server/http/views.js');
   const v = apptView(t.engine.state, ilyes, new Set(['client.contact']), clientStats(t.engine.state, DAY, t.clock.now), t.clock.now);
-  assert.equal(v.name, 'Ilyes (fiche de Mourad C.)');
-  assert.equal(apptView(t.engine.state, byWp(t, 21010), new Set(), clientStats(t.engine.state, DAY, t.clock.now), t.clock.now).name, 'Mourad C.');
+  assert.equal(v.name, 'Ilyes (fiche de Mourad Chikh)');
+  assert.equal(apptView(t.engine.state, byWp(t, 21010), new Set(), clientStats(t.engine.state, DAY, t.clock.now), t.clock.now).name, 'Mourad Chikh');
 });
 
 test('a contact shared by many people (noemail@noemail.com, 0600000000) never links them', async () => {

@@ -86,7 +86,7 @@ async function run(h, page, step) {
   await h.setup();
   const all = [];
   for (let i = 0; i < 12; i++) { const d = new Date(Date.parse('2026-10-27T12:00:00Z') + i * 86400000).toISOString().slice(0, 10); all.push(...((await h.api('/api/v1/agenda?day=' + d)).json.appts || [])); }
-  const lina = all.find((a) => a.name === 'Lina (enfant de Nadia H.)'), sami = all.find((a) => a.name === 'Sami (enfant de Nadia H.)');
+  const lina = all.find((a) => a.name === 'Lina (enfant de Nadia Haddad)'), sami = all.find((a) => a.name === 'Sami (enfant de Nadia Haddad)');
   if (!lina || !sami) throw new Error('the agenda does not show both children: ' + JSON.stringify(all.filter((a) => /enfant/.test(a.name)).map((a) => a.name)));
   if (lina.services[0].name !== svc1 || sami.services[0].name !== svc2) throw new Error('each child does not have her or his own service: ' + JSON.stringify([lina.services[0].name, sami.services[0].name]));
 }

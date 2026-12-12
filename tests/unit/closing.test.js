@@ -27,7 +27,7 @@ test('a Z at 15:35 with 7 clients still due is refused, unless the owner closes 
   const e = await rejects(t.engine.run(S.closeDay, {}, t.asOwner()), 'too_early');
   assert.equal(e.status, 409);
   assert.equal(e.extra.remaining.length, 7);
-  assert.deepEqual(e.extra.remaining[0], { name: 'Yanis M.', start: 960, staff: 'Ali' });
+  assert.deepEqual(e.extra.remaining[0], { name: 'Yanis Martin', start: 960, staff: 'Ali' });
   assert.equal(e.message.replace(/\u00a0/g, ' '), 'Il reste 7 rendez-vous aujourd’hui (le dernier à 18 h). Après la clôture, plus aucun encaissement aujourd’hui.');
   assert.equal(t.engine.state.closures.size, 0);
   await rejects(t.engine.run(S.closeDay, { early: 'yes' }, t.asOwner()), 'too_early');

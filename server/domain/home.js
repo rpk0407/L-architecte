@@ -33,6 +33,7 @@ import { gone, KIND_FR } from '../projections/inquiries.js';
 import { prefsOf } from '../projections/staffprefs.js';
 import { apptView } from '../http/views.js';
 import { handQueue } from '../messaging/hand.js';
+import { fullName } from '../lib/util.js';
 
 /** the follow-up card shows from this many regulars past their rhythm */
 export const RELANCES_MIN = 5;
@@ -61,7 +62,7 @@ const cap = (t) => (t ? t.charAt(0).toUpperCase() + t.slice(1) : t);
 const plural = (n, one, many = one + 's') => n + ' ' + (n > 1 ? many : one);
 /** « d’octobre », « de novembre » */
 const ofMonth = (m) => (/^[aeiouéèh]/i.test(m) ? 'd’' : 'de ') + m;
-const nameOf = (c) => (c.first + ' ' + (c.last ? c.last.charAt(0) + '.' : '')).trim();
+const nameOf = fullName;
 
 const cache = new WeakMap();
 
@@ -285,11 +286,10 @@ function build(s, me, now, rt) {
   // (a barber his own clients' only); the menu's badge counts the same (http/routes-channels.js handBadge)
   if (rt && can('agenda.own')) {
     const q = handQueue(s, rt, now, L, { caps, staffId: me.id });
-    const short = (n) => { const [f, ...rest] = String(n).split(' '); const l = rest.join(' '); return (f + (l ? ' ' + l.charAt(0) + '.' : '')).trim(); };
     if (q.items.length) add('messages', 'attend', q.items.length, {
       title: plural(q.items.length, 'message') + ' à envoyer',
       why: 'Des confirmations ou des rappels attendent d’être envoyés depuis le WhatsApp du salon : un geste chacun, sur l’écran Messages.',
-      preview: q.items.map((x) => ({ id: x.id, text: x.kind + ' · ' + short(x.client.name) })),
+      preview: q.items.map((x) => ({ id: x.id, text: x.kind + ' · ' + x.client.name })),
       action: { kind: 'go', label: 'Envoyer', to: '/messages' }
     });
   }

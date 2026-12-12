@@ -12,7 +12,7 @@ import { missedZ, closingWarnings, dayWords, dayAndDate } from '../commands/tick
 import { alertWarnings } from '../commands/steps/alerts.js';
 import { addDays, isDay, weekStart, monthStart, monthEnd, diffDays, dayShort, fmtTime, hhmm, localParts } from '../../shared/dates.js';
 import { fmtEur } from '../../shared/money.js';
-import { maskPhone, fmtPhone, normGiftCode, sha256 } from '../lib/util.js';
+import { maskPhone, fmtPhone, normGiftCode, sha256, fullName } from '../lib/util.js';
 import { EXTENSIONS } from '../core/extensions.js';
 import { membersOf, isLive, graceOf, statusIn } from '../domain/membership.js';
 import { loyaltyExport } from '../domain/loyalty.js';
@@ -52,7 +52,7 @@ const dayParam = (r, name = 'day') => { const d = r.query.get(name); return d &&
 function nameOfAppt(s, a) {
   if (!a) return 'Client';
   const c = a.clientId ? s.clients.get(a.clientId) : null;
-  return c ? c.first + (c.last ? ' ' + c.last.charAt(0) + '.' : '') : a.name || 'Client';
+  return c ? fullName(c) : a.name || 'Client';
 }
 /** Whose ticket this is, for a barber's own toasts: the appointment's chair, else the tip's barber, else the first line's. */
 function saleStaff(s, x) {
@@ -248,7 +248,7 @@ function toCall(r, day) {
       staffId: st.id, timeoffId: closed || !offs.length ? null : offs[0].id,
       rows: [...seen.values()].sort((a, b) => a.start - b.start).map((a) => {
         const c = a.clientId ? s.clients.get(a.clientId) : null;
-        return { id: a.id, start: a.start, dur: a.dur, name: c && !c.erased ? c.first + (c.last ? ' ' + c.last.charAt(0) + '.' : '') : a.name || 'Client', services: a.services.map((x) => x.name), phone: contact && c && !c.erased && c.phone ? fmtPhone(c.phone) : '' };
+        return { id: a.id, start: a.start, dur: a.dur, name: c && !c.erased ? fullName(c) : a.name || 'Client', services: a.services.map((x) => x.name), phone: contact && c && !c.erased && c.phone ? fmtPhone(c.phone) : '' };
       })
     });
   }

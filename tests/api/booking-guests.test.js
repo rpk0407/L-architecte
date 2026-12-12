@@ -51,11 +51,11 @@ test('a parent books for his child: the parent is the contact, the child gets hi
   assert.ok(msg, 'a confirmation');
   assert.equal(msg.to, parent.phone);
   assert.match(msg.body, /pour Léo/);
-  // the agenda and the barber read « Léo (enfant de Karim B.) »
+  // the agenda and the barber read « Léo (enfant de Karim Belkacem) », the parent's whole name
   const b = await owner(rt);
   const ag = (await b.get('/api/v1/agenda?day=' + day)).json;
   const row = ag.appts.find((x) => x.id === a.id);
-  assert.equal(row.name, 'Léo (enfant de Karim B.)');
+  assert.equal(row.name, 'Léo (enfant de Karim Belkacem)');
   // the booking's own page shows the child's name, nothing of a file
   const view = (await site.get('/api/public/bookings/' + r.json.token)).json;
   assert.equal(view.first, 'Léo');
@@ -152,13 +152,13 @@ test('a visitor booking for several people keeps one hold per person', async () 
   assert.ok(ids.every((id) => s().holds.has(id)), 'the four kept');
 });
 
-test('the agenda elides before a vowel: « Inès (enfant d’Ahmed B.) »', async () => {
+test('the agenda elides before a vowel: « Inès (enfant d’Ahmed Benali) »', async () => {
   const { rt, s, site, sv, day, av } = await setup();
   const r = await site.post('/api/public/bookings', { serviceIds: [sv.id], staffId: av[0].s, day, start: av[0].m, first: 'Ahmed', last: 'Benali', phone: '0612000077', guest: { kind: 'child', first: 'Inès' } });
   assert.equal(r.status, 201, JSON.stringify(r.json));
   const a = [...s().appts.values()].find((x) => x.code === r.json.code);
   const row = (await (await owner(rt)).get('/api/v1/agenda?day=' + day)).json.appts.find((x) => x.id === a.id);
-  assert.equal(row.name, 'Inès (enfant d’Ahmed B.)');
+  assert.equal(row.name, 'Inès (enfant d’Ahmed Benali)');
 });
 
 test('erasing the parent’s file takes the child’s first name off the booking and erases the child’s file', async () => {

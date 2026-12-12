@@ -10,6 +10,7 @@ import { fmtEur } from '../../shared/money.js';
 import { cardOf, cfgOf, rootOf, referralOf, simulate, programStats, liability, launchView } from '../domain/loyalty.js';
 import { HEAD_STARTS } from '../settings/loyalty.js';
 import { adjustLoyalty, giftReward, voidReward, restoreReward, claimReferral, launchLoyalty, setLoyaltyOff } from '../commands/loyalty.js';
+import { fullName } from '../lib/util.js';
 
 /** A file as the routes name it: the one kept after a merge. */
 function fileOf(r, id) {
@@ -18,7 +19,7 @@ function fileOf(r, id) {
   if (!c) throw new HttpError(404, 'not_found', 'Client introuvable.');
   return c;
 }
-const shortName = (c) => (c.first + ' ' + (c.last ? c.last.charAt(0) + '.' : '')).trim();
+const shortName = fullName;
 
 /** The referrer's link to hand out: the site with ?parrain=, signed for his file (FID-03 shows it on /moi). @param {any} r @param {string} cid */
 export function refLink(r, cid) {

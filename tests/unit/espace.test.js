@@ -61,7 +61,7 @@ test('JKut: the next client is Karim, 16 minutes late, with his birthday coming;
   const r = await jk.get('/api/v1/espace');
   assert.equal(r.status, 200, r.text);
   const v = r.json;
-  assert.equal(v.next.name, 'Karim B.');
+  assert.equal(v.next.name, 'Karim Benali');
   assert.equal(v.next.status, 'booked');
   assert.equal(v.next.late, 16);
   assert.equal(v.next.client.firstVisit, true);
@@ -94,7 +94,7 @@ test('the gaps: his work minus bookings, the block and the live hold, nothing un
   for (const g of v.gaps) assert.ok(g.dur >= 20);
   assert.equal(v.now.status, 'busy', 'Karim’s slot has come: the chair is not free');
   assert.equal(v.now.phase, 'expected');
-  assert.equal(v.now.with, 'Karim B.');
+  assert.equal(v.now.with, 'Karim Benali');
 });
 
 test('his status chip: libre jusqu’à, au fauteuil, off before and after his day', async () => {
@@ -278,7 +278,7 @@ test('in the chair: the note of this very visit is his to correct, and « la der
   assert.equal(v.next.canNote, true);
   assert.equal(v.next.myNote, null);
   assert.equal(v.now.status, 'busy');
-  assert.deepEqual([v.now.phase, v.now.with], ['chair', 'Karim B.']);
+  assert.deepEqual([v.now.phase, v.now.with], ['chair', 'Karim Benali']);
   assert.equal((await jk.post('/api/v1/appointments/' + cl.apptKarim + '/cut-note', { text: 'Sabot 2 sur les côtés' })).status, 200);
   v = (await jk.get('/api/v1/espace')).json;
   assert.equal(v.next.myNote, 'Sabot 2 sur les côtés');

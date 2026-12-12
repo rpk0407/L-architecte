@@ -7,7 +7,7 @@ import { ticketTotals } from '../../shared/money.js';
 import { maxDiscountPct } from '../domain/permissions.js';
 import { drawerExpected, heldCash, dayTotals, zRecord, missedZ, hadTill, dayWords, refundNo, ticketNo } from '../domain/cash.js';
 import { getService, getProduct, getClient, getAppt, getStaff } from './common.js';
-import { giftCode, normGiftCode, normPhone, sha256 } from '../lib/util.js';
+import { giftCode, normGiftCode, normPhone, sha256, fullName } from '../lib/util.js';
 import { addDays, isDay, fmtTime, MONTHS_FR } from '../../shared/dates.js';
 import { shopIntervals } from '../domain/availability.js';
 import { DENOMS, fmtEur } from '../../shared/money.js';
@@ -815,7 +815,7 @@ export function remainingAppts(s, day, min) {
     .sort((a, b) => a.start - b.start)
     .map((a) => {
       const c = a.clientId ? s.clients.get(a.clientId) : null;
-      return { name: c ? c.first + (c.last ? ' ' + c.last.charAt(0) + '.' : '') : a.name || 'Client', start: a.start, staff: (s.staff.get(a.staffId) || {}).name || '' };
+      return { name: c ? fullName(c) : a.name || 'Client', start: a.start, staff: (s.staff.get(a.staffId) || {}).name || '' };
     });
 }
 /** The appointments waiting for their payment on `day` at minute `min` (the Caisse badge and Pilotage's till say the same). A sealed day takes no more payments. */
