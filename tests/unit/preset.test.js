@@ -21,7 +21,7 @@ import { ZONE_B, schoolDay, schoolYearOf } from '../../server/presets/vacances-z
 import { createAppointment } from '../../server/commands/agenda.js';
 import { hoursText } from '../../server/settings/hours.js';
 import { presetPlan, applyPreset, PRESET_PARTS } from '../../server/commands/setup.js';
-import { addService, updateService } from '../../server/commands/catalog.js';
+import { addService, updateService, addProduct, archiveProduct } from '../../server/commands/catalog.js';
 import { addStaff, updateStaff, removeTimeOff } from '../../server/commands/team.js';
 import { updateSettings } from '../../server/commands/shop.js';
 import { tick } from '../../server/commands/system.js';
@@ -755,8 +755,9 @@ test('the system puts the new prices in place by itself, once, on the real salon
   const price = (k) => bySlug(s(), k).price;
   assert.deepEqual(['cl', 'cc', 'ct', 'tb', 'eb', 'cb', 'tr', 'de', 'co', 'si', 'ab', 'cco'].map(price), [2200, 2700, 3500, 2000, 1700, 1700, 5200, 6200, 3200, 10211, 8200, 3700]);
   assert.deepEqual([bySlug(s(), 'ab').tag, bySlug(s(), 'de').description, bySlug(s(), 'co').description], ['16,40 € la visite', 'Sous condition de faisabilité. À partir de 62 € sur cheveux courts.', 'À partir de 32 € sur cheveux courts.']);
-  const written = rt.engine.journal.slice(v).map((e) => e.type);
-  assert.deepEqual([written.filter((x) => x === 'service.updated').length, written.filter((x) => x === 'settings.updated').length], [11, 1]);
+  const written = rt.engine.journal.slice(v);
+  // (the same tick adds the board's products, preset-products.js: its own settings.updated, tested below)
+  assert.deepEqual([written.filter((e) => e.type === 'service.updated').length, written.filter((e) => e.type === 'settings.updated' && e.data.patch.prices && e.data.patch.prices.raised).length], [11, 1]);
   assert.equal(s().settings.prices.raised, ARCHITECTE.pricesOf);
   // the booked client still pays 20 €; Réglages › Mise en route has nothing left to offer
   assert.equal(s().appts.get(appt).price, 2000);
@@ -780,6 +781,50 @@ test('the system leaves alone the prices of a salon the preset did not put in pl
   const d = await salon({ day: TUE });
   await d.engine.run(tick, {}, SYS);
   assert.deepEqual([d.engine.state.services.get(d.ids.cut).price, d.engine.state.settings.prices.raised], [2000, '']);
+});
+
+test('the products of the counter’s board reach the real salon’s till once, by themselves, and stay off the site', async () => {
+  const t = await fresh();
+  const { rt, s } = t;
+  const as = asOwnerOf(s());
+  await applyPreset(rt.engine, ARCHITECTE, {}, as);
+  // before the preset's barbers are all in, nothing: the step waits (tested below); here they are. The owner already sells
+  // one product of the board under his own spelling, and archived another
+  const huile = (await rt.engine.run(addProduct, { name: 'HUILE  de barbe', price: 1800, category: 'Barbe', stock: 4 }, as)).id;
+  const spray = (await rt.engine.run(addProduct, { name: 'Spray color', price: 1000 }, as)).id;
+  await rt.engine.run(archiveProduct, { id: spray }, as);
+  assert.equal(s().settings.prices.shelf, '');
+
+  await rt.engine.run(tick, {}, SYS);
+  const shelf = [...s().products.values()];
+  assert.equal(shelf.length, ARCHITECTE.products.length);
+  // his own are kept as they were: his price, his stock, still archived
+  assert.deepEqual([s().products.get(huile).price, s().products.get(huile).stock, s().products.get(spray).active], [1800, 4, false]);
+  const added = shelf.filter((x) => x.id !== huile && x.id !== spray);
+  assert.deepEqual(added.map((x) => x.name), ARCHITECTE.products.map((x) => x.name).filter((n) => n !== 'Huile de barbe' && n !== 'Spray color'));
+  const cire = added.find((x) => x.name === 'Cire coiffante');
+  assert.deepEqual([cire.price, cire.category, cire.stock, cire.vat, cire.active], [1000, 'Coiffage', 0, s().settings.payments.vat, true]);
+  assert.equal(s().settings.prices.shelf, ARCHITECTE.productsOf);
+
+  // the products are the till's only: the site does not list them (the owner, 12 December 2026)
+  assert.equal((await t.b.get('/api/public/salon')).json.products, undefined);
+
+  // once: a product archived afterwards stays archived, tick after tick
+  await rt.engine.run(archiveProduct, { id: cire.id }, as);
+  const v = s().version;
+  await rt.engine.run(tick, {}, SYS);
+  assert.deepEqual(rt.engine.journal.slice(v).filter((e) => e.type === 'product.added'), []);
+  assert.equal(s().products.get(cire.id).active, false);
+});
+
+test('the board’s products stay off a salon the preset did not put in place, and off the demo', async () => {
+  const t = await fresh();
+  await t.rt.engine.run(tick, {}, SYS);
+  assert.deepEqual([t.s().products.size, t.s().settings.prices.shelf], [0, '']);
+  const d = await salon({ day: TUE });
+  const n = d.engine.state.products.size;
+  await d.engine.run(tick, {}, SYS);
+  assert.deepEqual([d.engine.state.products.size, d.engine.state.settings.prices.shelf], [n, '']);
 });
 
 test('the gérant’s display name carries a barber pole, and a text to a client never does (one SMS, not three)', async () => {

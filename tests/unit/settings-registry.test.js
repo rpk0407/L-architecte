@@ -111,7 +111,7 @@ const BEFORE = () => {
     // CPT-03: the books, every choice to confirm once with the accountant
     compta: comptaDefaults(),
     // the preset's price change the system already put in place by itself (commands/steps/preset-prices.js): none yet
-    prices: { raised: '' }
+    prices: { raised: '', shelf: '' }
   };
 };
 
