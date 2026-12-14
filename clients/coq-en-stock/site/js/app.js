@@ -10,11 +10,11 @@
 
   /* ───── Les données : la carte et les horaires relevés sur le site et la vitrine ───── */
   var CARTE = {
-    entier:     { nom: 'Poulet rôti entier', detail: 'Fermier Label Rouge, rôti à la broche', prix: 18.90, photo: 'img/poulet.webp', pos: '50% 55%', rayon: true, plaque: 'La signature' },
-    demi:       { nom: 'Demi-poulet rôti', detail: 'Fermier Label Rouge', prix: 9.95, photo: 'img/vitrine.webp', pos: '70% 58%', rayon: true },
-    decoupe:    { nom: 'Poulet rôti à la découpe', detail: 'Le morceau', prix: 4.95 },
-    grenailles: { nom: 'Pommes grenailles', detail: 'La portion', prix: 3.00 },
-    legumes:    { nom: 'Légumes de saison', detail: 'La portion', prix: 3.00 }
+    entier:     { nom: 'Poulet rôti entier', prix: 18.90, photo: 'img/p-entier.webp', rayon: true },
+    demi:       { nom: 'Demi-poulet rôti', prix: 9.95, photo: 'img/p-demi.webp', rayon: true },
+    grenailles: { nom: 'Pommes grenailles', prix: 3.00, photo: 'img/p-grenailles.webp', rayon: true },
+    legumes:    { nom: 'Légumes de saison', prix: 3.00, photo: 'img/p-legumes.webp', rayon: true },
+    decoupe:    { nom: 'Poulet rôti à la découpe', detail: 'Le morceau', prix: 4.95 }
   };
   /* 0 = dimanche. Minutes depuis minuit, heure de Paris. */
   var HORAIRES = { 0: [], 1: [[570, 840], [960, 1170]], 2: [[570, 840], [960, 1170]], 3: [[570, 840], [960, 1170]], 4: [[570, 840], [960, 1170]], 5: [[570, 840], [960, 1170]], 6: [[600, 1140]] };
@@ -64,20 +64,17 @@
   /* ───── L'ouverture : les volets se relaient ───── */
   (function () {
     var affiche = $('[data-affiche]'); if (!affiche) return;
-    var volets = $$('[data-volet]', affiche), fil = $('[data-fil]', affiche), rail = $('[data-rail]', affiche);
+    var volets = $$('[data-volet]', affiche), fil = $('[data-fil]', affiche), pastilles = $$('[data-index] button', affiche);
     var n = 0, minuterie = null, DUREE = 6000;
     volets.forEach(function (v, i) {
       fil.appendChild(document.createElement('i'));
-      var b = document.createElement('button'); b.type = 'button';
-      b.setAttribute('aria-label', $('.plaque', v).textContent);
-      var im = document.createElement('img'); im.src = $('img', v).getAttribute('src'); im.alt = ''; im.loading = 'lazy';
-      b.appendChild(im); b.addEventListener('click', function () { aller(i); }); rail.appendChild(b);
+      pastilles[i].addEventListener('click', function () { aller(i); });
       v.addEventListener('click', function () {
         if (glisse) return;
         var c = $(v.getAttribute('data-vers')); if (c) c.scrollIntoView({ behavior: calme ? 'auto' : 'smooth' });
       });
     });
-    var traits = $$('i', fil), pastilles = $$('button', rail);
+    var traits = $$('i', fil);
     function peindre() {
       traits.forEach(function (t, i) { t.classList.toggle('fait', i < n); t.classList.toggle('en-cours', i === n); });
       pastilles.forEach(function (p, i) { p.classList.toggle('est-la', i === n); });
@@ -118,43 +115,65 @@
   }, { threshold: .18, rootMargin: '0px 0px -6% 0px' });
   $$('[data-reveal],[data-verbe]').forEach(function (n) { voir.observe(n); });
 
-  /* ───── L'île : elle s'efface quand on descend, revient quand on remonte ───── */
+  /* ───── L'en-tête, le fil de lecture, la peau qui grandit ───── */
   (function () {
-    var ile = $('[data-ile]'), y0 = 0, liens = $$('.ile__nav a'), banniere = $('.banniere img');
-    var cibles = liens.map(function (a) { return $(a.getAttribute('href')); });
-    window.addEventListener('scroll', function () {
-      var y = window.scrollY;
-      ile.classList.toggle('est-cachee', y > 500 && y > y0 + 4);
-      if (y < y0 - 4 || y < 500) ile.classList.remove('est-cachee');
+    var tete = $('[data-tete]'), barre = $('.barre'), affiche = $('[data-affiche]'), peau = $('[data-peau]'), paras = $$('[data-para]'), ruban = $('[data-ruban]');
+    var faits = $$('.peau__faits li'), y0 = 0, attente = false;
+    var borne = function (v) { return Math.max(0, Math.min(1, v)); };
+    var doux = function (v) { return v * v * (3 - 2 * v); };
+    function lire() {
+      attente = false;
+      var y = window.scrollY, h = window.innerHeight, fin = affiche.offsetHeight - 80;
+      tete.classList.toggle('est-pleine', y > fin);
+      tete.classList.toggle('est-cachee', y > fin + 200 && y > y0 + 6 && !tete.contains(document.activeElement));
+      if (y < y0 - 6) tete.classList.remove('est-cachee');
+      if (barre) barre.classList.toggle('est-la', y > fin);
       y0 = y;
-      var ici = -1; cibles.forEach(function (c, i) { if (c && c.getBoundingClientRect().top < window.innerHeight * .4) ici = i; });
-      liens.forEach(function (a, i) { a.classList.toggle('est-la', i === ici); });
-      if (banniere && !calme) {
-        var r = banniere.parentNode.getBoundingClientRect();
-        if (r.bottom > 0 && r.top < window.innerHeight) banniere.style.setProperty('--dy', ((r.top / window.innerHeight) * -6).toFixed(2) + '%');
+      tete.style.setProperty('--lu', borne(y / (document.documentElement.scrollHeight - h)).toFixed(4));
+      if (peau && !calme) {
+        var r = peau.getBoundingClientRect(), course = r.height - h, a = borne(-r.top / course);
+        peau.style.setProperty('--p', doux(borne(a / .32)).toFixed(4));
+        peau.style.setProperty('--q', a.toFixed(4));
+        peau.style.setProperty('--t', doux(borne((a - .2) / .14)).toFixed(4));
+        faits.forEach(function (f, i) { f.style.setProperty('--o', doux(borne((a - .4 - i * .13) / .1)).toFixed(4)); });
+        peau.style.setProperty('--b', doux(borne((a - .82) / .1)).toFixed(4));
+        peau.classList.toggle('est-finie', a > .86);
       }
-    }, { passive: true });
+      if (!calme) {
+        paras.forEach(function (im) {
+          var t = im.parentNode.getBoundingClientRect();
+          if (t.bottom > 0 && t.top < h) im.style.setProperty('--dy', Math.max(-5, Math.min(5, (t.top / h) * -5)).toFixed(2) + '%');
+        });
+        if (ruban) {
+          var u = ruban.getBoundingClientRect();
+          if (u.bottom > 0 && u.top < h) ruban.firstElementChild.style.setProperty('--x', ((u.top - h) * .55).toFixed(1) + 'px');
+        }
+      }
+    }
+    window.addEventListener('scroll', function () { if (!attente) { attente = true; requestAnimationFrame(lire); } }, { passive: true });
+    window.addEventListener('resize', lire); lire();
+  })();
+
+  /* ───── La porte : à la première visite de la session ───── */
+  (function () {
+    var porte = $('[data-porte]'); if (!porte || calme) return;
+    try { if (sessionStorage.getItem('porte')) return; sessionStorage.setItem('porte', '1'); } catch (e) {}
+    porte.classList.add('joue');
+    setTimeout(function () { porte.classList.remove('joue'); }, 2100);
   })();
 
   /* ───── La journée de la maison ───── */
   (function () {
     var frise = $('[data-frise]'); if (!frise) return;
-    var t = paris(), plages = HORAIRES[t.jour], liste = $('[data-frise-temps]'), titre = $('[data-jour-titre]');
-    if (!plages.length) {
-      frise.classList.add('frise--ferme');
-      titre.textContent = 'Le dimanche, la broche se repose.';
-      liste.innerHTML = '<li style="--x:0%"><b>Lundi, 9h30</b><span>On rallume. Commandez dès maintenant pour demain.</span></li>';
-      $('.frise__ligne', frise).hidden = true; return;
-    }
+    var t = paris(), plages = HORAIRES[t.jour], liste = $('[data-frise-temps]');
+    if (!plages.length) { frise.hidden = true; return; }
     var debut = plages[0][0] - 30, fin = plages[plages.length - 1][1] + 30, duree = fin - debut;
     var pc = function (m) { return ((m - debut) / duree * 100).toFixed(2) + '%'; };
     var arrets = ['transparent 0'];
     plages.forEach(function (p) { arrets.push('transparent ' + pc(p[0]), '#000 ' + pc(p[0]), '#000 ' + pc(p[1]), 'transparent ' + pc(p[1])); });
     $('.frise__ligne', frise).style.setProperty('--plages', 'linear-gradient(90deg,' + arrets.join(',') + ')');
-    var temps = plages.length === 2
-      ? [[plages[0][0], 'On ouvre. Les premières volailles sortent de broche.'], [720, 'Le midi : formules, sandwichs, bols du jour.'], [plages[0][1], 'La pause.'], [plages[1][0], 'On rouvre pour le repas du soir.'], [plages[1][1], 'On ferme. À demain.']]
-      : [[plages[0][0], 'On ouvre. Les premières volailles sortent de broche.'], [720, 'Le midi : formules, sandwichs, bols du jour.'], [960, 'L’après-midi : le repas du soir se prépare.'], [plages[0][1], 'On ferme. À lundi.']];
-    liste.innerHTML = temps.map(function (x) { return '<li style="--x:' + pc(x[0]) + '"><b>' + heure(x[0]) + '</b><span>' + x[1] + '</span></li>'; }).join('');
+    var temps = []; plages.forEach(function (p) { temps.push(p[0], p[1]); });
+    liste.innerHTML = temps.map(function (m) { return '<li style="--x:' + pc(m) + '">' + heure(m) + '</li>'; }).join('');
     var rep = $('[data-maintenant]');
     if (t.min >= debut && t.min <= fin) { rep.hidden = false; rep.style.setProperty('--x', pc(t.min)); }
   })();
@@ -168,15 +187,15 @@
 
   function peindreSac() {
     var cles = Object.keys(sac), n = nombre();
-    $$('[data-compte]').forEach(function (c) { c.hidden = !n; c.textContent = n; });
-    $('[data-vide]').hidden = !!cles.length;
+    $$('[data-compte]').forEach(function (c) { c.textContent = n; });
+    $('[data-vide]').hidden = !!cles.length; $('[data-sur]').hidden = !cles.length;
     $('[data-lignes]').innerHTML = cles.map(function (k) {
       return '<li><div><b>' + CARTE[k].nom + '</b><small>' + euro(CARTE[k].prix) + '</small></div>' +
         '<span class="qte"><button type="button" data-moins="' + k + '" aria-label="Retirer un ' + CARTE[k].nom + '">−</button><span>' + sac[k] + '</span><button type="button" data-plus="' + k + '" aria-label="Ajouter un ' + CARTE[k].nom + '">+</button></span>' +
         '<span>' + euro(sac[k] * CARTE[k].prix) + '</span></li>';
     }).join('');
     $('[data-ajouts]').innerHTML = Object.keys(CARTE).filter(function (k) { return !sac[k]; }).map(function (k) {
-      return '<li><span>' + CARTE[k].nom + ' · ' + euro(CARTE[k].prix) + '</span><button type="button" data-plus="' + k + '">Ajouter</button></li>';
+      return '<li><span>' + CARTE[k].nom + ' · ' + euro(CARTE[k].prix) + '</span><button type="button" data-plus="' + k + '" aria-label="Ajouter ' + CARTE[k].nom + '">+</button></li>';
     }).join('');
     $('[data-total]').textContent = euro(total());
     peindreEtape();
@@ -203,11 +222,12 @@
   }
   function peindreEtape() {
     $$('[data-vue]').forEach(function (v) { v.hidden = v.getAttribute('data-vue') !== String(etape); });
+    $$('[data-etapes] li').forEach(function (l, i) { l.classList.toggle('fait', i < etape); });
     var suite = $('[data-suite]'), retour = $('[data-retour]'), pied = $('.panier__total');
     $('[data-panier-titre]').textContent = etape === 3 ? 'C’est noté' : 'Votre sac';
     retour.hidden = etape !== 2; pied.hidden = false;
-    if (etape === 1) { suite.innerHTML = 'Choisir l’heure du retrait <span aria-hidden="true">→</span>'; suite.disabled = !nombre(); }
-    if (etape === 2) { peindreRetrait(); suite.innerHTML = 'Valider le retrait <span aria-hidden="true">→</span>'; suite.disabled = retrait.creneau === null; }
+    if (etape === 1) { suite.textContent = 'Choisir l’heure du retrait'; suite.disabled = !nombre(); }
+    if (etape === 2) { peindreRetrait(); suite.textContent = 'Valider le retrait'; suite.disabled = retrait.creneau === null; }
     if (etape === 3) {
       var t = paris(), d = retrait.jour, nom = d === 0 ? 'aujourd’hui' : d === 1 ? 'demain' : JOURS[(t.jour + d) % 7];
       var prenom = $('[data-prenom]').value.trim();
@@ -215,7 +235,7 @@
       $('.fin__mot').firstChild.textContent = d === 0 ? 'À tout à l’heure, ' : 'À ' + nom + ', ';
       $('[data-fin-quand]').textContent = 'Retrait ' + nom + ' à ' + heure(retrait.creneau) + ', au comptoir, 95 rue de la République.';
       $('[data-fin-lignes]').innerHTML = Object.keys(sac).map(function (k) { return '<li><div><b>' + sac[k] + ' × ' + CARTE[k].nom + '</b></div><span></span><span>' + euro(sac[k] * CARTE[k].prix) + '</span></li>'; }).join('');
-      suite.innerHTML = 'Fermer'; suite.disabled = false;
+      suite.textContent = 'Fermer'; suite.disabled = false;
     }
   }
   function ouvrir() {
@@ -241,26 +261,39 @@
     if (b.hasAttribute('data-suite')) { if (etape === 3) fermer(); else { etape += 1; peindreEtape(); $('.panier__corps').scrollTop = 0; } }
   });
 
-  /* ───── Le rayon et la carte ───── */
+  /* ───── Le rayon, et la photo qui vole jusqu'au sac ───── */
+  function voler(depuis) {
+    var cible = $$('[data-cible-sac]').filter(function (b) { return b.offsetParent !== null; })[0];
+    $$('[data-compte]').forEach(function (c) { c.classList.add('saute'); setTimeout(function () { c.classList.remove('saute'); }, 500); });
+    if (!depuis || !cible || calme || !depuis.animate) return;
+    var a = depuis.getBoundingClientRect(), b = cible.getBoundingClientRect(), v = depuis.cloneNode();
+    v.className = 'vol'; v.removeAttribute('loading'); v.alt = '';
+    v.style.cssText = 'left:' + a.left + 'px;top:' + a.top + 'px;width:' + a.width + 'px;height:' + a.height + 'px';
+    document.body.appendChild(v);
+    var s = 34 / a.width, dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height / 2 - (a.top + a.height / 2);
+    var anim = v.animate([{ transform: 'none', opacity: 1 }, { transform: 'translate(' + dx * .55 + 'px,' + (dy * .9 - 30) + 'px) scale(' + (s * 3) + ')', opacity: 1, offset: .6 }, { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + s + ')', opacity: 0 }],
+      { duration: 760, easing: 'cubic-bezier(.5,0,.2,1)' });
+    anim.onfinish = function () { document.body.removeChild(v); };
+  }
   (function () {
     var rayon = $('[data-rayon]'), lignes = $('[data-carte]');
     rayon.innerHTML = Object.keys(CARTE).filter(function (k) { return CARTE[k].rayon; }).map(function (k) {
       var p = CARTE[k];
-      return '<article class="produit" data-reveal>' + (p.plaque ? '<span class="plaque etiquette">' + p.plaque + '</span>' : '') +
-        '<div class="produit__photo" style="--pos:' + p.pos + '"><img src="' + p.photo + '" alt="" loading="lazy"></div>' +
-        '<div class="produit__bas"><h3 class="produit__nom">' + p.nom + '</h3><p class="produit__detail">' + p.detail + '</p>' +
-        '<p class="produit__prix"><span>' + euro(p.prix) + '</span><button class="plus" type="button" data-ajout="' + k + '">Ajouter <span aria-hidden="true">+</span></button></p></div></article>';
+      return '<article class="produit" data-reveal><div class="produit__photo"><img src="' + p.photo + '" alt="" loading="lazy">' +
+        '<button class="plus" type="button" data-ajout="' + k + '" aria-label="Ajouter ' + p.nom + ' au sac"><span aria-hidden="true">+</span></button></div>' +
+        '<span class="produit__marque">Coq en Stock</span><h3 class="produit__nom">' + p.nom + '</h3><p class="produit__prix">' + euro(p.prix) + '</p></article>';
     }).join('');
     lignes.innerHTML = Object.keys(CARTE).filter(function (k) { return !CARTE[k].rayon; }).map(function (k) {
       var p = CARTE[k];
-      return '<li><div><b>' + p.nom + '</b><span>' + p.detail + '</span></div><span class="prix">' + euro(p.prix) + '</span><button class="plus" type="button" data-ajout="' + k + '">Ajouter <span aria-hidden="true">+</span></button></li>';
-    }).join('');
+      return '<li><b>' + p.nom + '</b><span class="gris">' + p.detail + '</span><span class="prix">' + euro(p.prix) + '</span><button class="plus" type="button" data-ajout="' + k + '" aria-label="Ajouter ' + p.nom + ' au sac"><span aria-hidden="true">+</span></button></li>';
+    }).join('') + '<li><b>Formules du midi</b><span class="gris">À composer au comptoir</span><span class="prix">de 9,90\u00a0€ à 13,90\u00a0€</span><span></span></li>';
     $$('[data-reveal]', rayon).forEach(function (n) { voir.observe(n); });
     document.addEventListener('click', function (e) {
       var b = e.target.closest('[data-ajout]'); if (!b) return;
       ajouter(b.getAttribute('data-ajout'), 1);
-      b.classList.add('est-mis'); b.firstChild.textContent = 'Dans le sac ';
-      setTimeout(function () { b.classList.remove('est-mis'); b.firstChild.textContent = 'Ajouter '; }, 1600);
+      var img = b.classList.contains('plus') ? $('img', b.parentNode) : $('.peau__cadre img');
+      voler(img && img.tagName === 'IMG' ? img : null);
+      if (b.classList.contains('plus')) { b.classList.add('est-mis'); setTimeout(function () { b.classList.remove('est-mis'); }, 1200); }
     });
   })();
 
@@ -274,11 +307,11 @@
         return '<li style="--i:' + i + '"><span>' + x[1] + ' × ' + p.nom + '</span><span>' + euro(p.prix * x[1]) + '</span></li>';
       }).join('');
       $('[data-compo-total]').textContent = euro(somme);
-      $('[data-compo-pers]').textContent = n > 1 ? 'soit ' + euro(somme / n) + ' par personne' : 'pour vous';
+      $('[data-compo-pers]').textContent = n > 1 ? euro(somme / n) + ' par personne' : 'pour vous';
       boutons.forEach(function (b) { b.setAttribute('aria-checked', String(+b.getAttribute('data-n') === n)); });
     }
     boutons.forEach(function (b) { b.addEventListener('click', function () { n = +b.getAttribute('data-n'); peindre(); }); });
-    $('[data-compo-ajouter]').addEventListener('click', function () { TABLES[n].forEach(function (x) { ajouter(x[0], x[1]); }); ouvrir(); });
+    $('[data-compo-ajouter]').addEventListener('click', function () { TABLES[n].forEach(function (x) { ajouter(x[0], x[1]); }); voler(null); ouvrir(); });
     peindre();
   })();
 
@@ -288,6 +321,28 @@
     v.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'mouse') return; x0 = e.clientX; s0 = v.scrollLeft; v.classList.add('glisse'); v.setPointerCapture(e.pointerId); });
     v.addEventListener('pointermove', function (e) { if (x0 !== null) v.scrollLeft = s0 - (e.clientX - x0); });
     ['pointerup', 'pointercancel'].forEach(function (t) { v.addEventListener(t, function () { x0 = null; v.classList.remove('glisse'); }); });
+  })();
+
+  /* ───── Le curseur : un point jaune qui dit quoi faire, à la souris seulement ───── */
+  (function () {
+    if (calme || !window.matchMedia('(hover:hover) and (pointer:fine)').matches) return;
+    var c = document.createElement('div'); c.className = 'curseur'; c.setAttribute('aria-hidden', 'true'); document.body.appendChild(c);
+    var x = 0, y = 0, cx = 0, cy = 0, la = false, tour = null;
+    function pas() {
+      cx += (x - cx) * .2; cy += (y - cy) * .2;
+      c.style.transform = 'translate(' + cx.toFixed(1) + 'px,' + cy.toFixed(1) + 'px)';
+      tour = (la || Math.abs(x - cx) > .5 || Math.abs(y - cy) > .5) ? requestAnimationFrame(pas) : null;
+    }
+    document.addEventListener('pointermove', function (e) {
+      if (e.pointerType !== 'mouse') return;
+      x = e.clientX; y = e.clientY;
+      var z = e.target.closest && e.target.closest('[data-curseur]');
+      if (z) { c.textContent = z.getAttribute('data-curseur'); if (!la) { la = true; cx = x; cy = y; } c.classList.add('est-la'); }
+      else { la = false; c.classList.remove('est-la'); }
+      if (!tour) tour = requestAnimationFrame(pas);
+    }, { passive: true });
+    document.addEventListener('pointerdown', function () { c.classList.remove('est-la'); la = false; });
+    window.addEventListener('scroll', function () { if (la) { la = false; c.classList.remove('est-la'); } }, { passive: true });
   })();
 
   peindreSac();

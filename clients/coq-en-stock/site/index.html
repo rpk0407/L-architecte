@@ -6,223 +6,227 @@
 <title>Coq en Stock · Rôtisserie &amp; traiteur à Marseille, rue de la République</title>
 <meta name="description" content="Poulet rôti fermier Label Rouge, pommes grenailles, plats traiteur et épicerie. 95 rue de la République, Marseille 2e. Commandez, passez prendre.">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#120630">
+<meta name="theme-color" content="#FFF6EA">
 <link rel="icon" href="img/logo-coq.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/fraunces-latin-full-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/instrument-sans-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<a class="skip" href="#carte">Aller à la carte</a>
+<a class="skip" href="#aujourdhui">Aller à la carte</a>
 
-<header class="ile" data-ile>
-  <a class="ile__logo" href="#top" aria-label="Coq en Stock, retour en haut"><img src="img/logo-coq.svg" width="68" height="65" alt=""></a>
-  <nav class="ile__nav" aria-label="Les rubriques">
-    <a href="#carte">La rôtisserie</a>
-    <a href="#table">Votre table</a>
-    <a href="#traiteur">Le traiteur</a>
-    <a href="#sac">L’épicerie</a>
-    <a href="#receptions">Réceptions</a>
+<!-- La porte : deux battants au vert de la devanture, qui s'écartent à la première visite -->
+<div class="porte" data-porte aria-hidden="true">
+  <i class="porte__battant"></i><i class="porte__battant"></i>
+  <img src="img/logo-coq-blanc.svg" width="67" height="64" alt="">
+</div>
+
+<header class="tete" data-tete>
+  <nav class="tete__nav" aria-label="Les rubriques">
+    <a href="#aujourdhui">Commander</a>
     <a href="#maison">La maison</a>
     <a href="#venir">Venir</a>
   </nav>
-  <span class="ile__etat" data-etat><i></i><span data-etat-court>…</span></span>
-  <button class="btn btn--plein ile__btn" type="button" data-ouvrir-sac>Commander <span class="compte" data-compte hidden>0</span></button>
+  <a class="tete__logo" href="#top" aria-label="Coq en Stock, retour en haut"><img src="img/logo-coq.svg" width="67" height="64" alt=""></a>
+  <div class="tete__droite">
+    <span class="etat" data-etat><i></i><span data-etat-court>…</span></span>
+    <button class="tete__sac" type="button" data-ouvrir-sac data-cible-sac>Sac <span class="compte" data-compte>0</span></button>
+  </div>
+  <i class="tete__fil" data-fil-page aria-hidden="true"></i>
 </header>
 
 <main id="top">
 
-<!-- ═════ L'ouverture : six images qui se relaient en plein écran ═════ -->
+<!-- ═════ 1. L'ouverture ═════ -->
 <section class="affiche" data-affiche aria-label="Coq en Stock en six images">
   <div class="affiche__volets">
-    <button class="volet est-vu" type="button" data-volet data-vers="#table" style="--pos:50% 30%;--pos-m:52% 30%">
+    <button class="volet est-vu" type="button" data-volet data-curseur="Voir" data-vers="#table" style="--pos:50% 30%;--pos-m:52% 30%">
       <img src="img/bouchee.webp" width="1448" height="861" fetchpriority="high" alt="En terrasse devant la devanture verte, une amie tend un morceau à une autre qui rit, un poulet rôti et des grenailles sur la table">
-      <span class="plaque">Entre nous</span>
       <span class="volet__mot">«&nbsp;Goûte-moi ça.&nbsp;»</span>
     </button>
-    <button class="volet" type="button" data-volet data-vers="#carte" style="--pos:50% 50%;--pos-m:62% 50%">
+    <button class="volet" type="button" data-volet data-curseur="Voir" data-vers="#peau" style="--pos:50% 50%;--pos-m:62% 50%">
       <img src="img/poulet.webp" width="2400" height="1800" alt="Un poulet rôti entier, ficelé, sur une planche en bois avec baies roses, laurier et ail">
-      <span class="plaque">La broche</span>
       <span class="volet__mot">Fermier, Label Rouge, doré.</span>
     </button>
-    <button class="volet" type="button" data-volet data-vers="#table" style="--pos:50% 60%;--pos-m:48% 60%">
+    <button class="volet" type="button" data-volet data-curseur="Voir" data-vers="#table" style="--pos:50% 60%;--pos-m:48% 60%">
       <img src="img/tablee.webp" width="1672" height="941" alt="Une tablée à la maison : un poulet rôti sur sa planche, des grenailles, des mains qui se servent">
-      <span class="plaque">La tablée</span>
       <span class="volet__mot">Le dimanche, tous les jours.</span>
     </button>
-    <button class="volet" type="button" data-volet data-vers="#carte" style="--pos:50% 45%">
+    <button class="volet" type="button" data-volet data-curseur="Voir" data-vers="#aujourdhui" style="--pos:50% 45%">
       <img src="img/vitrine.webp" width="1011" height="1350" alt="Le comptoir : des poulets rôtis alignés, des bacs de pommes grenailles, un sac kraft Coq en Stock">
-      <span class="plaque">Le comptoir</span>
       <span class="volet__mot">Sorti de broche, encore chaud.</span>
     </button>
-    <button class="volet" type="button" data-volet data-vers="#sac" style="--pos:50% 40%">
+    <button class="volet" type="button" data-volet data-curseur="Voir" data-vers="#sac" style="--pos:50% 40%">
       <img src="img/epicerie.webp" width="1220" height="1498" alt="Sur une table de terrasse au soleil : vins, saucissons, tartinables et biscuits apéritifs">
-      <span class="plaque">L’apéro</span>
       <span class="volet__mot">Du soleil, et de quoi trinquer.</span>
     </button>
-    <button class="volet" type="button" data-volet data-vers="#venir" style="--pos:50% 40%;--pos-m:38% 40%">
+    <button class="volet" type="button" data-volet data-curseur="Voir" data-vers="#venir" style="--pos:50% 40%;--pos-m:38% 40%">
       <img src="img/facade.webp" width="1080" height="809" alt="La devanture vert sauge de Coq en Stock, ses tables pliantes et son ardoise">
-      <span class="plaque">La maison</span>
       <span class="volet__mot">95, rue de la République.</span>
     </button>
   </div>
   <div class="affiche__fil" data-fil aria-hidden="true"></div>
-  <div class="affiche__rail" data-rail aria-label="Choisir une image"></div>
+  <ol class="affiche__index" data-index aria-label="Choisir une image">
+    <li><button type="button">Entre nous</button></li>
+    <li><button type="button">La broche</button></li>
+    <li><button type="button">La tablée</button></li>
+    <li><button type="button">Le comptoir</button></li>
+    <li><button type="button">L’apéro</button></li>
+    <li><button type="button">La maison</button></li>
+  </ol>
   <div class="affiche__bas">
-    <h1 class="verbe" data-verbe><span>Goûtez<i class="point" style="--img:url(../img/poulet.webp)"></i></span></h1>
+    <h1 class="verbe" data-verbe><span>Goûtez<i class="point" style="--img:url(../img/p-entier.webp)"></i></span></h1>
     <div class="accroche">
       <p class="accroche__info">
         <span class="accroche__prix"><b>18,90&nbsp;€</b> le poulet rôti entier</span>
         <span class="accroche__etat"><i class="pastille" data-pastille></i><span data-etat-long>…</span></span>
       </p>
-      <button class="btn btn--soleil" type="button" data-ouvrir-sac>Commander <span aria-hidden="true">→</span></button>
+      <a class="btn btn--clair" href="#aujourdhui">Commander</a>
     </div>
   </div>
 </section>
 
-<!-- ═════ La carte ═════ -->
-<section class="section carte-zone" id="carte" aria-labelledby="t-carte">
-  <div class="wrap">
-    <div class="tete-rang" data-reveal>
-      <div>
-        <p class="surtitre">La rôtisserie</p>
-        <h2 class="titre" id="t-carte">Une volaille, <em>bien faite.</em></h2>
-      </div>
-      <p class="chapo">Fermière, Label Rouge, ficelée à la main et rôtie à la broche. On ne fait pas compliqué, on fait bien.</p>
+<!-- ═════ 2. Les quatre portes ═════ -->
+<nav class="portes" data-reveal aria-label="La maison en quatre rayons">
+  <a href="#aujourdhui" data-curseur="Entrer"><img src="img/vitrine.webp" width="1011" height="1350" alt="" loading="lazy"><span class="portes__n">01</span><span class="portes__nom">Rôtisserie</span><span class="portes__mot">Le poulet du jour, sorti de broche</span></a>
+  <a href="#traiteur" data-curseur="Entrer"><img src="img/poulet-olives.webp" width="1000" height="1000" alt="" loading="lazy"><span class="portes__n">02</span><span class="portes__nom">Traiteur</span><span class="portes__mot">Les plats cuisinés du matin</span></a>
+  <a href="#sac" data-curseur="Entrer"><img src="img/epicerie.webp" width="1220" height="1498" alt="" loading="lazy"><span class="portes__n">03</span><span class="portes__nom">Épicerie</span><span class="portes__mot">La cave, les saucissons, l’apéro</span></a>
+  <a href="#receptions" data-curseur="Entrer"><img src="img/buffet.webp" width="1376" height="803" alt="" loading="lazy"><span class="portes__n">04</span><span class="portes__nom">Réceptions</span><span class="portes__mot">Buffets et grandes tablées</span></a>
+</nav>
+
+<!-- ═════ 3. Aujourd'hui à la broche ═════ -->
+<section class="rayon-zone" id="aujourdhui" aria-labelledby="t-aujourdhui">
+  <header class="rayon-tete">
+    <div><p class="label">Le rayon du jour</p><h2 class="titre titre--2" id="t-aujourdhui">Aujourd’hui, <em>à la broche.</em></h2></div>
+    <p class="rayon-tete__etat"><i class="pastille" data-pastille></i><span data-etat-long>…</span></p>
+  </header>
+  <div class="frise" data-frise aria-hidden="true">
+    <div class="frise__ligne"><i class="frise__maintenant" data-maintenant hidden></i></div>
+    <ol class="frise__temps" data-frise-temps></ol>
+  </div>
+  <div class="rayon" data-rayon></div>
+  <ul class="lignes" data-carte></ul>
+</section>
+
+<!-- ═════ 4. La peau : la photo grandit avec le défilement ═════ -->
+<section class="peau" id="peau" data-peau aria-labelledby="t-peau">
+  <div class="peau__scene">
+    <div class="peau__cadre"><img src="img/poulet.webp" width="2400" height="1800" alt="Le poulet rôti, de très près : la peau dorée, la ficelle rouge et blanche" loading="lazy"></div>
+    <div class="peau__texte">
+      <p class="label">La signature</p>
+      <h2 class="titre" id="t-peau">Une volaille, <em>bien faite.</em></h2>
     </div>
-    <div class="rayon" data-rayon></div>
-    <ul class="lignes" data-carte></ul>
-    <p class="note"><img src="img/Logo-label-rouge.svg" width="34" height="34" alt="Label Rouge"> Formules du midi de 9,90&nbsp;€ à 13,90&nbsp;€, à composer au comptoir.</p>
+    <ol class="peau__faits">
+      <li><b>Fermière</b><span>Label Rouge, élevée en plein air.</span></li>
+      <li><b>Ficelée</b><span>À la main, chaque matin.</span></li>
+      <li><b>À la broche</b><span>Rôtie lentement, arrosée de son jus.</span></li>
+    </ol>
+    <button class="btn btn--clair peau__btn" type="button" data-ajout="entier">Ajouter au sac · 18,90&nbsp;€</button>
   </div>
 </section>
 
-<div class="ficelle" data-reveal aria-hidden="true"></div>
-
-<!-- ═════ La journée de la maison ═════ -->
-<section class="section jour nuit" aria-labelledby="t-jour">
-  <div class="wrap">
-    <p class="surtitre">Aujourd’hui</p>
-    <h2 class="titre" id="t-jour" data-jour-titre>La journée de la maison.</h2>
-    <div class="frise" data-frise>
-      <div class="frise__ligne"><i class="frise__maintenant" data-maintenant hidden><b>Maintenant</b></i></div>
-      <ol class="frise__temps" data-frise-temps></ol>
+<!-- ═════ 5. La table ═════ -->
+<section class="table" id="table" aria-labelledby="t-table">
+  <figure class="table__photo"><img data-para src="img/tablee.webp" width="1672" height="941" alt="Une famille à table autour d’un poulet rôti, des grenailles et des légumes" loading="lazy"></figure>
+  <div class="table__fiche" data-reveal>
+    <p class="label">La table</p>
+    <h2 class="titre" id="t-table">Combien êtes-vous <em>à table&nbsp;?</em></h2>
+    <div class="convives" role="radiogroup" aria-label="Nombre de convives" data-convives>
+      <button type="button" role="radio" aria-checked="false" data-n="1">1</button>
+      <button type="button" role="radio" aria-checked="false" data-n="2">2</button>
+      <button type="button" role="radio" aria-checked="true" data-n="4">4</button>
+      <button type="button" role="radio" aria-checked="false" data-n="6">6</button>
     </div>
-    <ul class="preuves">
-      <li data-reveal><b>Label Rouge</b><span>Une volaille fermière, élevée en plein air.</span></li>
-      <li data-reveal><b>À la broche</b><span>Rôtie lentement, arrosée de son jus.</span></li>
-      <li data-reveal><b>4,9 sur 5</b><span>105 avis Google, à ce jour.</span></li>
-    </ul>
+    <ul class="compo" data-compo aria-live="polite"></ul>
+    <p class="compo__total"><b data-compo-total>—</b><span data-compo-pers></span></p>
+    <button class="btn btn--plein btn--large" type="button" data-compo-ajouter>Mettre la table dans mon sac</button>
+    <p class="petit">Une proposition de la maison. Vous ajustez tout dans le sac.</p>
   </div>
 </section>
 
-<!-- ═════ Combien êtes-vous à table ? ═════ -->
-<section class="section table" id="table" aria-labelledby="t-table">
-  <div class="wrap table-grille">
-    <div class="table-texte" data-reveal>
-      <p class="surtitre">Votre table</p>
-      <h2 class="titre" id="t-table">Combien êtes-vous <em>à table&nbsp;?</em></h2>
-      <div class="convives" role="radiogroup" aria-label="Nombre de convives" data-convives>
-        <button type="button" role="radio" aria-checked="false" data-n="1">1</button>
-        <button type="button" role="radio" aria-checked="false" data-n="2">2</button>
-        <button type="button" role="radio" aria-checked="true" data-n="4">4</button>
-        <button type="button" role="radio" aria-checked="false" data-n="6">6</button>
-      </div>
-      <ul class="compo" data-compo aria-live="polite"></ul>
-      <p class="compo__total"><b data-compo-total>—</b> <span data-compo-pers></span></p>
-      <button class="btn btn--plein btn--grand" type="button" data-compo-ajouter>Mettre dans mon sac <span aria-hidden="true">→</span></button>
-      <p class="petit">Une proposition de la maison. Vous ajustez tout dans le sac.</p>
-    </div>
-    <figure class="table-photo" data-reveal>
-      <img src="img/maison.webp" width="1220" height="1514" alt="Chez soi : un poulet rôti entouré de pommes grenailles sur une assiette, une salade, un pichet" loading="lazy">
-    </figure>
-  </div>
-</section>
+<!-- ═════ Le ruban : les mots peints sur la devanture ═════ -->
+<div class="ruban" data-ruban aria-hidden="true">
+  <p>Volaillerie<i style="--img:url(../img/p-entier.webp)"></i><em>Viande labellisée</em><i style="--img:url(../img/p-legumes.webp)"></i>Produits fermiers<i style="--img:url(../img/sac.webp)"></i><em>Rôtisserie</em><i style="--img:url(../img/poulet-olives.webp)"></i>Traiteur &amp; sympas<i style="--img:url(../img/epicerie.webp)"></i>Volaillerie<i style="--img:url(../img/p-entier.webp)"></i><em>Viande labellisée</em><i style="--img:url(../img/p-legumes.webp)"></i>Produits fermiers<i style="--img:url(../img/sac.webp)"></i><em>Rôtisserie</em><i style="--img:url(../img/poulet-olives.webp)"></i>Traiteur &amp; sympas<i style="--img:url(../img/epicerie.webp)"></i></p>
+</div>
 
-<!-- ═════ La tablée, en pleine largeur ═════ -->
-<section class="banniere" aria-label="Le dimanche, tous les jours">
-  <img src="img/tablee.webp" width="1672" height="941" alt="Une famille à table autour d’un poulet rôti" loading="lazy">
-  <p class="banniere__mot" data-reveal>Le dimanche,<br><em>tous les jours.</em></p>
-</section>
-
-<!-- ═════ Le traiteur ═════ -->
-<section class="section traiteur" id="traiteur" aria-labelledby="t-traiteur">
-  <div class="wrap tete-rang">
-    <div>
-      <p class="surtitre">Le traiteur</p>
-      <h2 class="titre" id="t-traiteur">La vitrine <em>du jour.</em></h2>
-    </div>
-    <p class="chapo">Des plats cuisinés chaque jour, pour le midi au bureau ou le repas du soir à la maison. Faites glisser, comme devant le comptoir.</p>
+<!-- ═════ 6. La vitrine du traiteur ═════ -->
+<section class="rayon-zone" id="traiteur" aria-labelledby="t-traiteur">
+  <header class="rayon-tete">
+    <div><p class="label">Le traiteur</p><h2 class="titre titre--2" id="t-traiteur">La vitrine <em>du jour.</em></h2></div>
+    <p class="rayon-tete__etat">Elle change chaque jour · prix au comptoir</p>
+  </header>
+  <div class="vitrine" data-vitrine data-curseur="Glisser" tabindex="0" aria-label="Les plats du traiteur">
+    <figure><img src="img/poulet-olives.webp" width="1000" height="1000" alt="" loading="lazy"><figcaption><i>Coq en Stock</i>Poulet aux olives et poivrons</figcaption></figure>
+    <figure><img src="img/gratin.webp" width="1000" height="1000" alt="" loading="lazy"><figcaption><i>Coq en Stock</i>Gratin de pommes de terre</figcaption></figure>
+    <figure><img src="img/ratatouille.webp" width="1000" height="1000" alt="" loading="lazy"><figcaption><i>Coq en Stock</i>Ratatouille</figcaption></figure>
+    <figure><img src="img/puree.webp" width="1000" height="1000" alt="" loading="lazy"><figcaption><i>Coq en Stock</i>Purée maison</figcaption></figure>
+    <figure><img src="img/aubergines.webp" width="1000" height="1000" alt="" loading="lazy"><figcaption><i>Coq en Stock</i>Aubergines gratinées</figcaption></figure>
+    <figure><img src="img/epinards.webp" width="1000" height="1000" alt="" loading="lazy"><figcaption><i>Coq en Stock</i>Épinards à la crème</figcaption></figure>
+    <figure><img src="img/pois-chiches.webp" width="1000" height="1000" alt="" loading="lazy"><figcaption><i>Coq en Stock</i>Salade de pois chiches</figcaption></figure>
   </div>
-  <div class="vitrine" data-vitrine tabindex="0" aria-label="Les plats du traiteur">
-    <figure><img src="img/poulet-olives.webp" width="1000" height="1000" alt="" loading="lazy"><figcaption>Poulet aux olives et poivrons</figcaption></figure>
-    <figure><img src="img/gratin.webp" width="1000" height="1000" alt="" loading="lazy"><figcaption>Gratin de pommes de terre</figcaption></figure>
-    <figure><img src="img/ratatouille.webp" width="1000" height="1000" alt="" loading="lazy"><figcaption>Ratatouille</figcaption></figure>
-    <figure><img src="img/puree.webp" width="1000" height="1000" alt="" loading="lazy"><figcaption>Purée maison</figcaption></figure>
-    <figure><img src="img/aubergines.webp" width="1000" height="1000" alt="" loading="lazy"><figcaption>Aubergines gratinées</figcaption></figure>
-    <figure><img src="img/epinards.webp" width="1000" height="1000" alt="" loading="lazy"><figcaption>Épinards à la crème</figcaption></figure>
-    <figure><img src="img/pois-chiches.webp" width="1000" height="1000" alt="" loading="lazy"><figcaption>Salade de pois chiches</figcaption></figure>
-  </div>
-  <div class="wrap comptoir">
-    <img src="img/comptoir.webp" width="1220" height="1612" alt="Derrière le comptoir, on dresse les barquettes du jour" loading="lazy" data-reveal>
-    <div data-reveal>
-      <h3 class="titre titre--3">Dressé le matin, <em>servi au comptoir.</em></h3>
-      <p>La vitrine change avec le marché et la saison. Passez voir, ou appelez pour connaître les plats du jour.</p>
-      <a class="lien" href="tel:+33491911840">04 91 91 18 40</a>
+  <div class="duo">
+    <figure data-reveal><img src="img/comptoir.webp" width="1220" height="1612" alt="Derrière le comptoir, on dresse les barquettes du jour" loading="lazy"></figure>
+    <div class="duo__texte" data-reveal>
+      <p class="label">Le comptoir</p>
+      <h3 class="titre titre--2">Dressé le matin, <em>servi au comptoir.</em></h3>
+      <p class="corps">Des plats cuisinés chaque jour, pour le midi au bureau ou le repas du soir à la maison. Appelez pour connaître la vitrine du jour.</p>
+      <a class="btn" href="tel:+33491911840">04 91 91 18 40</a>
     </div>
   </div>
 </section>
 
-<div class="ficelle" data-reveal aria-hidden="true"></div>
+<!-- ═════ 7. Le sac ═════ -->
+<section class="sac-zone" id="sac" aria-labelledby="t-sac">
+  <figure class="sac-zone__photo" data-reveal><img src="img/sac.webp" width="1142" height="1148" alt="Un sac kraft Coq en Stock, un sandwich au poulet rôti, une eau pétillante et un muffin, devant la devanture verte" loading="lazy"></figure>
+  <div class="sac-zone__texte" data-reveal>
+    <p class="label">À emporter</p>
+    <h2 class="titre" id="t-sac">Tout tient <em>dans un sac.</em></h2>
+    <p class="corps">Le sandwich au poulet rôti du midi, le bol du jour, le poulet du soir. Et pour l’apéro, la cave et l’épicerie&nbsp;: vins, saucissons, tartinables de la région.</p>
+    <a class="btn btn--plein" href="#aujourdhui">Commander</a>
+  </div>
+  <figure class="sac-zone__a" data-reveal><img src="img/epicerie.webp" width="1220" height="1498" alt="Vins, saucissons et tartinables sur une table au soleil" loading="lazy"><figcaption class="label">L’épicerie &amp; la cave</figcaption></figure>
+  <figure class="sac-zone__b" data-reveal><img src="img/bol.webp" width="1018" height="859" alt="Un bol de poulet et de légumes, mangé en terrasse" loading="lazy"><figcaption class="label">Le bol du jour</figcaption></figure>
+</section>
 
-<!-- ═════ Le sac, l'épicerie ═════ -->
-<section class="section sac-zone" id="sac" aria-labelledby="t-sac">
-  <div class="wrap sac-grille">
-    <figure class="sac-photo" data-reveal><img src="img/sac.webp" width="1142" height="1148" alt="Un sac kraft Coq en Stock, un sandwich au poulet rôti, une eau pétillante et un muffin, devant la devanture verte" loading="lazy"></figure>
-    <div class="sac-texte" data-reveal>
-      <p class="surtitre">À emporter</p>
-      <h2 class="titre" id="t-sac">Tout tient <em>dans un sac.</em></h2>
-      <p class="chapo">Le sandwich au poulet rôti du midi, le bol du jour, le poulet du soir. Et pour l’apéro, la cave et l’épicerie&nbsp;: vins, saucissons, tartinables de la région.</p>
-      <button class="btn btn--plein" type="button" data-ouvrir-sac>Commander <span aria-hidden="true">→</span></button>
-    </div>
-    <figure class="sac-epicerie" data-reveal><img src="img/epicerie.webp" width="1220" height="1498" alt="Vins, saucissons et tartinables sur une table au soleil" loading="lazy"><figcaption>L’épicerie &amp; la cave</figcaption></figure>
-    <figure class="sac-bol" data-reveal><img src="img/bol.webp" width="1018" height="859" alt="Un bol de poulet et de légumes, mangé en terrasse" loading="lazy"><figcaption>Le bol du jour</figcaption></figure>
+<!-- ═════ 8. Réceptions ═════ -->
+<section class="receptions" id="receptions" aria-labelledby="t-receptions">
+  <img data-para src="img/buffet.webp" width="1376" height="803" alt="Un buffet dressé, des invités en arrière-plan" loading="lazy">
+  <div class="receptions__texte" data-reveal>
+    <p class="label">Réceptions</p>
+    <h2 class="titre" id="t-receptions">Vous recevez, <em>on rôtit.</em></h2>
+    <p class="corps">Buffets, plateaux et grandes tablées, pour l’entreprise ou la famille. Dites-nous combien vous êtes, on compose avec vous.</p>
+    <a class="btn btn--clair" href="tel:+33491911840">Parler de votre réception</a>
   </div>
 </section>
 
-<!-- ═════ Réceptions ═════ -->
-<section class="section receptions nuit" id="receptions" aria-labelledby="t-receptions">
-  <div class="wrap receptions-grille">
-    <div data-reveal>
-      <p class="surtitre">Réceptions</p>
-      <h2 class="titre" id="t-receptions">Vous recevez, <em>on rôtit.</em></h2>
-      <p class="chapo">Buffets, plateaux et grandes tablées, pour l’entreprise ou la famille. Dites-nous combien vous êtes, on compose avec vous.</p>
-      <a class="btn btn--soleil" href="tel:+33491911840">Parler de votre réception <span aria-hidden="true">→</span></a>
-    </div>
-    <figure data-reveal><img src="img/buffet.webp" width="1376" height="803" alt="Un buffet dressé, des invités en arrière-plan" loading="lazy"></figure>
-    <figure class="receptions-petit" data-reveal><img src="img/legumes.webp" width="1080" height="808" alt="En cuisine, on émince les légumes de saison" loading="lazy"></figure>
+<!-- ═════ 9. La maison ═════ -->
+<section class="maison" id="maison" aria-labelledby="t-maison">
+  <div class="maison__texte" data-reveal>
+    <p class="label">La maison</p>
+    <h2 class="titre" id="t-maison">Rôtisserie, traiteur <em>&amp; sympas.</em></h2>
+    <p class="corps">C’est écrit sur la vitrine. Alex et Quentin tiennent la maison&nbsp;: ils ficellent, rôtissent, cuisinent, et vous tendent le sac par-dessus le comptoir.</p>
+    <p class="devise">«&nbsp;La volaille d’hier et de demain.&nbsp;»</p>
   </div>
+  <figure data-reveal><img src="img/alex.webp" width="1010" height="1350" alt="Alex, en veste de cuisine noire" loading="lazy"><figcaption class="label">Alex</figcaption></figure>
+  <figure class="decale" data-reveal><img src="img/quentin.webp" width="1010" height="1350" alt="Quentin, en tablier de cuir" loading="lazy"><figcaption class="label">Quentin</figcaption></figure>
 </section>
 
-<!-- ═════ La maison ═════ -->
-<section class="section maison" id="maison" aria-labelledby="t-maison">
-  <div class="wrap maison-grille">
-    <div class="maison-texte" data-reveal>
-      <p class="surtitre">La maison</p>
-      <h2 class="titre" id="t-maison">Rôtisserie, traiteur <em>&amp; sympas.</em></h2>
-      <p class="chapo">C’est écrit sur la vitrine. Alex et Quentin tiennent la maison&nbsp;: ils ficellent, rôtissent, cuisinent, et vous tendent le sac par-dessus le comptoir.</p>
-      <p class="devise">«&nbsp;La volaille d’hier et de demain.&nbsp;»</p>
-    </div>
-    <figure data-reveal><img src="img/alex.webp" width="1010" height="1350" alt="Alex, en veste de cuisine noire" loading="lazy"><figcaption>Alex</figcaption></figure>
-    <figure class="decale" data-reveal><img src="img/quentin.webp" width="1010" height="1350" alt="Quentin, en tablier de cuir" loading="lazy"><figcaption>Quentin</figcaption></figure>
-  </div>
+<!-- ═════ 10. Nos exigences ═════ -->
+<section class="exigences" aria-labelledby="t-exigences">
+  <h2 class="label" id="t-exigences">Nos exigences</h2>
+  <ul>
+    <li><img src="img/Logo-label-rouge.svg" width="44" height="44" alt=""><b>Label Rouge</b><span>Une volaille fermière, rien d’autre.</span></li>
+    <li><b class="chiffre">4,9</b><b>sur 5</b><span>105 avis Google, à ce jour.</span></li>
+    <li><b class="chiffre">95</b><b>rue de la République</b><span>Une adresse, un comptoir, deux associés.</span></li>
+  </ul>
 </section>
 
-<!-- ═════ Venir ═════ -->
+<!-- ═════ 11. Venir ═════ -->
 <section class="venir" id="venir" aria-labelledby="t-venir">
-  <div class="venir__photo"><img src="img/enseigne.webp" width="1600" height="1474" alt="L’enseigne Coq en Stock, accrochée à la devanture verte" loading="lazy"></div>
+  <div class="venir__photo"><img src="img/facade.webp" width="1080" height="809" alt="La devanture verte de Coq en Stock, rue de la République" loading="lazy"></div>
   <div class="venir__texte">
-    <p class="surtitre">Venir</p>
-    <h2 class="titre" id="t-venir">95, rue de la République, <em>Marseille 2<sup>e</sup>.</em></h2>
+    <p class="label">Venir</p>
+    <h2 class="titre titre--2" id="t-venir">95, rue de la République, <em>Marseille 2<sup>e</sup>.</em></h2>
     <dl class="horaires">
       <div><dt>Lundi au vendredi</dt><dd>9h30 – 14h · 16h – 19h30</dd></div>
       <div><dt>Samedi</dt><dd>10h – 19h</dd></div>
@@ -232,7 +236,7 @@
     <div class="venir__actions">
       <a class="btn btn--plein" href="https://www.google.com/maps/dir/?api=1&destination=95+rue+de+la+R%C3%A9publique+13002+Marseille" target="_blank" rel="noopener">Itinéraire</a>
       <a class="btn" href="tel:+33491911840">04 91 91 18 40</a>
-      <a class="btn" href="https://www.instagram.com/coqenstock13/" target="_blank" rel="noopener">@coqenstock13</a>
+      <a class="btn" href="https://www.instagram.com/coqenstock13/" target="_blank" rel="noopener">Instagram</a>
     </div>
   </div>
   <p class="verbe verbe--sortie" data-verbe><span>Revenez<i class="point" style="--img:url(../img/sac.webp)"></i></span></p>
@@ -240,17 +244,15 @@
 
 </main>
 
-<footer class="pied nuit">
-  <div class="wrap pied__rang">
-    <img src="img/logo-coq-blanc.svg" width="68" height="65" alt="Coq en Stock">
-    <p>Rôtisserie &amp; traiteur · 95 rue de la République, 13002 Marseille</p>
-    <p class="pied__liens"><a href="#">Mentions légales</a><a href="#">Confidentialité</a><a href="#">Cookies</a></p>
-  </div>
-  <p class="wrap pied__maquette">Maquette de travail. Les prix et horaires sont ceux relevés sur le site et la vitrine actuels, à confirmer.</p>
+<footer class="pied">
+  <img src="img/logo-coq-blanc.svg" width="67" height="64" alt="Coq en Stock">
+  <p>Rôtisserie &amp; traiteur<br>95 rue de la République, 13002 Marseille</p>
+  <p class="pied__liens"><a href="#">Mentions légales</a><a href="#">Confidentialité</a><a href="#">Cookies</a></p>
+  <p class="pied__maquette">Maquette de travail. Prix et horaires relevés sur le site et la vitrine actuels, à confirmer.</p>
 </footer>
 
 <nav class="barre" aria-label="Actions rapides">
-  <button type="button" data-ouvrir-sac><b>Commander</b><span class="compte" data-compte hidden>0</span></button>
+  <button type="button" data-ouvrir-sac data-cible-sac><b>Mon sac</b><span class="compte" data-compte>0</span></button>
   <a href="tel:+33491911840">Appeler</a>
   <a href="https://www.google.com/maps/dir/?api=1&destination=95+rue+de+la+R%C3%A9publique+13002+Marseille" target="_blank" rel="noopener">Y aller</a>
 </nav>
@@ -261,16 +263,16 @@
   <header class="panier__tete">
     <h2 id="t-panier" data-panier-titre>Votre sac</h2>
     <button type="button" class="fermer" data-fermer-sac aria-label="Fermer">×</button>
+    <ol class="etapes" data-etapes aria-hidden="true"><li>Le sac</li><li>Le retrait</li><li>C’est noté</li></ol>
   </header>
-  <div class="panier__corps" data-etape="1">
+  <div class="panier__corps">
     <div data-vue="1">
       <p class="panier__vide" data-vide>Votre sac est vide. Commencez par un poulet&nbsp;?</p>
       <ul class="panier__lignes" data-lignes></ul>
-      <p class="surtitre panier__sur">Ajouter</p>
+      <p class="label panier__sur" data-sur>Ajouter</p>
       <ul class="panier__ajouts" data-ajouts></ul>
     </div>
     <div data-vue="2" hidden>
-      <p class="surtitre">Le retrait</p>
       <p class="panier__lieu">Au comptoir, 95 rue de la République.</p>
       <div class="jours" role="radiogroup" aria-label="Jour du retrait" data-jours></div>
       <div class="creneaux" role="radiogroup" aria-label="Heure du retrait" data-creneaux></div>
@@ -284,9 +286,9 @@
     </div>
   </div>
   <footer class="panier__pied">
-    <p class="panier__total"><span>Total</span><b data-total>0,00&nbsp;€</b></p>
-    <button class="btn btn--soleil btn--grand" type="button" data-suite>Choisir l’heure du retrait <span aria-hidden="true">→</span></button>
-    <button class="lien panier__retour" type="button" data-retour hidden>← Revenir au sac</button>
+    <p class="panier__total"><span class="label">Total</span><b data-total>0,00&nbsp;€</b></p>
+    <button class="btn btn--plein btn--large" type="button" data-suite>Choisir l’heure du retrait</button>
+    <button class="lien panier__retour" type="button" data-retour hidden>Revenir au sac</button>
   </footer>
 </aside>
 
