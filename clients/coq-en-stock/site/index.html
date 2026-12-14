@@ -24,6 +24,7 @@
 <header class="tete" data-tete>
   <nav class="tete__nav" aria-label="Les rubriques">
     <a href="#aujourdhui">Commander</a>
+    <a href="#carte">La carte</a>
     <a href="#maison">La maison</a>
     <a href="#venir">Venir</a>
   </nav>
@@ -105,7 +106,7 @@
     <ol class="frise__temps" data-frise-temps></ol>
   </div>
   <div class="rayon" data-rayon></div>
-  <ul class="lignes" data-carte></ul>
+  <p class="rayon-suite"><span>Le morceau à la découpe, les formules du midi, les plats du traiteur…</span><a class="btn" href="#carte">Voir toute la carte</a></p>
 </section>
 
 <!-- ═════ 4. La peau : la photo grandit avec le défilement ═════ -->
@@ -122,6 +123,73 @@
       <li><b>À la broche</b><span>Rôtie lentement, arrosée de son jus.</span></li>
     </ol>
     <button class="btn btn--clair peau__btn" type="button" data-ajout="entier">Ajouter au sac · 18,90&nbsp;€</button>
+  </div>
+</section>
+
+<!-- ═════ La carte : chaque ligne allume sa photo ═════ -->
+<section class="carte" id="carte" data-carte-zone aria-labelledby="t-carte">
+  <div class="carte__scene" aria-hidden="true">
+    <img data-k="poulet" src="img/poulet.webp" alt="" loading="lazy" class="est-vue">
+    <img data-k="p-demi" src="img/p-demi.webp" alt="" loading="lazy">
+    <img data-k="vitrine" src="img/vitrine.webp" alt="" loading="lazy">
+    <img data-k="p-grenailles" src="img/p-grenailles.webp" alt="" loading="lazy">
+    <img data-k="legumes" src="img/legumes.webp" alt="" loading="lazy">
+    <img data-k="bol" src="img/bol.webp" alt="" loading="lazy">
+    <img data-k="sac" src="img/sac.webp" alt="" loading="lazy">
+    <img data-k="poulet-olives" src="img/poulet-olives.webp" alt="" loading="lazy">
+    <img data-k="gratin" src="img/gratin.webp" alt="" loading="lazy">
+    <img data-k="ratatouille" src="img/ratatouille.webp" alt="" loading="lazy">
+    <img data-k="puree" src="img/puree.webp" alt="" loading="lazy">
+    <img data-k="aubergines" src="img/aubergines.webp" alt="" loading="lazy">
+    <img data-k="epinards" src="img/epinards.webp" alt="" loading="lazy">
+    <img data-k="pois-chiches" src="img/pois-chiches.webp" alt="" loading="lazy">
+    <img data-k="epicerie" src="img/epicerie.webp" alt="" loading="lazy">
+    <p class="carte__legende" data-carte-legende>Poulet rôti entier</p>
+  </div>
+  <div class="carte__liste">
+    <p class="label">La carte</p>
+    <h2 class="titre" id="t-carte">Tout ce qui sort <em>de la maison.</em></h2>
+    <div class="carte__groupe">
+      <h3><span>01</span>À la broche</h3>
+      <ul>
+        <li data-photo="poulet"><b>Poulet rôti entier</b><span class="gris">Fermier, Label Rouge</span><span class="prix">18,90&nbsp;€</span><button class="plus" type="button" data-ajout="entier" aria-label="Ajouter Poulet rôti entier au sac"><span aria-hidden="true">+</span></button></li>
+        <li data-photo="p-demi"><b>Demi-poulet rôti</b><span class="prix">9,95&nbsp;€</span><button class="plus" type="button" data-ajout="demi" aria-label="Ajouter Demi-poulet rôti au sac"><span aria-hidden="true">+</span></button></li>
+        <li data-photo="vitrine"><b>Poulet rôti à la découpe</b><span class="gris">Le morceau</span><span class="prix">4,95&nbsp;€</span><button class="plus" type="button" data-ajout="decoupe" aria-label="Ajouter Poulet rôti à la découpe au sac"><span aria-hidden="true">+</span></button></li>
+      </ul>
+    </div>
+    <div class="carte__groupe">
+      <h3><span>02</span>Les garnitures</h3>
+      <ul>
+        <li data-photo="p-grenailles"><b>Pommes grenailles</b><span class="gris">Rôties dans le jus</span><span class="prix">3,00&nbsp;€</span><button class="plus" type="button" data-ajout="grenailles" aria-label="Ajouter Pommes grenailles au sac"><span aria-hidden="true">+</span></button></li>
+        <li data-photo="legumes"><b>Légumes de saison</b><span class="prix">3,00&nbsp;€</span><button class="plus" type="button" data-ajout="legumes" aria-label="Ajouter Légumes de saison au sac"><span aria-hidden="true">+</span></button></li>
+      </ul>
+    </div>
+    <div class="carte__groupe">
+      <h3><span>03</span>Le midi</h3>
+      <ul>
+        <li data-photo="bol"><b>Formules du midi</b><span class="gris">À composer au comptoir</span><span class="prix">de 9,90&nbsp;€ à 13,90&nbsp;€</span></li>
+        <li data-photo="sac"><b>Sandwich au poulet rôti</b><span class="prix">Au comptoir</span></li>
+        <li data-photo="bol"><b>Bol du jour</b><span class="prix">Au comptoir</span></li>
+      </ul>
+    </div>
+    <div class="carte__groupe">
+      <h3><span>04</span>Le traiteur<small>La vitrine change chaque jour · prix au comptoir</small></h3>
+      <ul>
+        <li data-photo="poulet-olives"><b>Poulet aux olives et poivrons</b><span class="prix"></span></li>
+        <li data-photo="gratin"><b>Gratin de pommes de terre</b><span class="prix"></span></li>
+        <li data-photo="ratatouille"><b>Ratatouille</b><span class="prix"></span></li>
+        <li data-photo="puree"><b>Purée maison</b><span class="prix"></span></li>
+        <li data-photo="aubergines"><b>Aubergines gratinées</b><span class="prix"></span></li>
+        <li data-photo="epinards"><b>Épinards à la crème</b><span class="prix"></span></li>
+        <li data-photo="pois-chiches"><b>Salade de pois chiches</b><span class="prix"></span></li>
+      </ul>
+    </div>
+    <div class="carte__groupe">
+      <h3><span>05</span>L’épicerie &amp; la cave</h3>
+      <ul>
+        <li data-photo="epicerie"><b>Vins, saucissons, tartinables</b><span class="gris">Une sélection de la région</span><span class="prix">En boutique</span></li>
+      </ul>
+    </div>
   </div>
 </section>
 
@@ -257,6 +325,8 @@
   <a href="https://www.google.com/maps/dir/?api=1&destination=95+rue+de+la+R%C3%A9publique+13002+Marseille" target="_blank" rel="noopener">Y aller</a>
 </nav>
 
+<button class="sacbar" type="button" data-sacbar data-ouvrir-sac hidden><span class="label">Votre sac</span><span data-sacbar-n></span><b data-sacbar-total></b><span class="sacbar__go">Réserver</span></button>
+
 <!-- ═════ Le sac : la commande ═════ -->
 <div class="voile" data-voile hidden></div>
 <aside class="panier" data-panier aria-labelledby="t-panier" role="dialog" aria-modal="true" hidden>
@@ -269,19 +339,38 @@
     <div data-vue="1">
       <p class="panier__vide" data-vide>Votre sac est vide. Commencez par un poulet&nbsp;?</p>
       <ul class="panier__lignes" data-lignes></ul>
-      <p class="label panier__sur" data-sur>Ajouter</p>
+      <p class="label panier__sur" data-sur>Avec ça&nbsp;?</p>
       <ul class="panier__ajouts" data-ajouts></ul>
     </div>
     <div data-vue="2" hidden>
-      <p class="panier__lieu">Au comptoir, 95 rue de la République.</p>
+      <p class="panier__lieu">Retrait au comptoir, 95 rue de la République. On vous le garde au chaud.</p>
+      <p class="label panier__q">Quel jour&nbsp;?</p>
       <div class="jours" role="radiogroup" aria-label="Jour du retrait" data-jours></div>
-      <div class="creneaux" role="radiogroup" aria-label="Heure du retrait" data-creneaux></div>
+      <p class="label panier__q">À quelle heure&nbsp;?</p>
+      <div data-creneaux></div>
+      <div data-decoupe hidden>
+        <p class="label panier__q">Votre poulet</p>
+        <div class="jours jours--2" role="radiogroup" aria-label="Préparation du poulet">
+          <button type="button" role="radio" aria-checked="true" data-coupe="Entier">Entier</button>
+          <button type="button" role="radio" aria-checked="false" data-coupe="Découpé par nos soins">Découpé par nos soins</button>
+        </div>
+      </div>
       <label class="champ">Votre prénom<input type="text" autocomplete="given-name" data-prenom maxlength="40"></label>
+      <label class="champ">Votre téléphone <small>pour vous prévenir si besoin</small><input type="tel" inputmode="tel" autocomplete="tel" data-tel maxlength="20"></label>
     </div>
     <div data-vue="3" hidden>
-      <p class="fin__mot">À tout à l’heure, <em data-fin-prenom></em></p>
-      <p class="fin__quand" data-fin-quand></p>
-      <ul class="panier__lignes panier__lignes--fin" data-fin-lignes></ul>
+      <div class="ticket">
+        <p class="label">Réservé au comptoir</p>
+        <p class="ticket__heure" data-fin-heure></p>
+        <p class="fin__mot">À tout à l’heure, <em data-fin-prenom></em></p>
+        <p class="fin__quand" data-fin-quand></p>
+        <ul class="ticket__lignes" data-fin-lignes></ul>
+        <p class="ticket__total"><span class="label">À régler sur place</span><b data-fin-total></b></p>
+      </div>
+      <div class="fin__actions">
+        <button class="btn" type="button" data-agenda>Ajouter à mon agenda</button>
+        <a class="btn" href="https://www.google.com/maps/dir/?api=1&destination=95+rue+de+la+R%C3%A9publique+13002+Marseille" target="_blank" rel="noopener">Itinéraire</a>
+      </div>
       <p class="fin__maquette">Ceci est une maquette&nbsp;: la commande n’est pas envoyée à la boutique. Pour commander aujourd’hui, appelez le <a href="tel:+33491911840">04 91 91 18 40</a>.</p>
     </div>
   </div>
