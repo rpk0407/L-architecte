@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Le Comptoir · Coq en Stock</title>
+<link rel="icon" href="../img/logo-coq.svg">
+<link rel="stylesheet" href="comptoir.css">
+</head>
+<body>
+<aside class="cote">
+  <a class="cote__marque" href="#accueil"><img src="../img/logo-coq-blanc.svg" width="50" height="48" alt=""><span><b>Le Comptoir</b><small>Coq en Stock</small></span></a>
+  <nav class="cote__nav" aria-label="Le Comptoir">
+    <a href="#accueil" data-onglet="accueil"><i aria-hidden="true">◐</i><span>Accueil</span></a>
+    <a href="#commandes" data-onglet="commandes"><i aria-hidden="true">▤</i><span>Commandes</span><b class="pastille" data-nb-commandes hidden></b></a>
+    <a href="#broche" data-onglet="broche"><i aria-hidden="true">◎</i><span>La broche</span></a>
+    <a href="#carte" data-onglet="carte"><i aria-hidden="true">☰</i><span>Carte du jour</span><b class="pastille pastille--douce" data-nb-carte hidden>•</b></a>
+    <a href="#chiffres" data-onglet="chiffres"><i aria-hidden="true">▥</i><span>Chiffres</span></a>
+  </nav>
+  <a class="cote__site" href="../index.html">Voir le site client</a>
+  <p class="cote__qui"><b>AQ</b><span>Alex &amp; Quentin<small>La maison</small></span></p>
+</aside>
+
+<main class="corps">
+  <p class="demo">Démo · données fictives, aucune commande ni paiement réel · <a href="?heure=11:40" data-plein>voir en plein service</a></p>
+
+  <!-- ═════ Accueil ═════ -->
+  <section data-vue="accueil">
+    <header class="tete">
+      <div>
+        <h1 data-date>…</h1>
+        <p class="tete__sous"><i class="point" data-point></i><span data-etat>…</span> · <span data-heure></span></p>
+      </div>
+      <dl class="tuiles">
+        <div><dt>encaissés</dt><dd data-t-encaisse>—</dd></div>
+        <div><dt>encore prévus</dt><dd data-t-prevu>—</dd></div>
+        <div><dt>poulets libres</dt><dd data-t-libres>—</dd></div>
+      </dl>
+    </header>
+    <p class="actions">
+      <button class="btn btn--plein" type="button" data-nouvelle>+ Commande au téléphone</button>
+      <a class="btn" href="#broche">La broche</a>
+      <a class="btn" href="#carte">Carte du jour</a>
+    </p>
+    <div class="deux">
+      <div>
+        <h2 class="label">Prochain retrait</h2>
+        <div data-prochain></div>
+        <h2 class="label">Les retraits qui suivent</h2>
+        <ul class="liste" data-suivants></ul>
+        <p><a class="lien" href="#commandes">Toutes les commandes</a></p>
+      </div>
+      <div>
+        <h2 class="label">À traiter</h2>
+        <ul class="taches" data-taches></ul>
+        <h2 class="label">À la broche</h2>
+        <ul class="fournees fournees--mini" data-broche-mini></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════ Commandes ═════ -->
+  <section data-vue="commandes" hidden>
+    <header class="tete">
+      <div><h1>Commandes</h1><p class="tete__sous">Les retraits du jour, dans l’ordre des créneaux.</p></div>
+      <button class="btn btn--plein" type="button" data-nouvelle>+ Commande au téléphone</button>
+    </header>
+    <p class="filtres" role="radiogroup" aria-label="Filtrer" data-filtres>
+      <button type="button" role="radio" aria-checked="true" data-f="toutes">Toutes</button>
+      <button type="button" role="radio" aria-checked="false" data-f="a-preparer">À préparer</button>
+      <button type="button" role="radio" aria-checked="false" data-f="pret">Prêtes</button>
+      <button type="button" role="radio" aria-checked="false" data-f="remis">Remises</button>
+    </p>
+    <ul class="liste liste--large" data-commandes></ul>
+  </section>
+
+  <!-- ═════ La broche ═════ -->
+  <section data-vue="broche" hidden>
+    <header class="tete">
+      <div><h1>La broche</h1><p class="tete__sous">Ce qui tourne, ce qui sort, ce qu’il reste à vendre.</p></div>
+      <button class="btn btn--plein" type="button" data-fournee>+ Lancer une fournée</button>
+    </header>
+    <dl class="tuiles tuiles--4">
+      <div><dt>sortis de broche</dt><dd data-b-sortis>—</dd></div>
+      <div><dt>réservés</dt><dd data-b-reserves>—</dd></div>
+      <div><dt>déjà partis</dt><dd data-b-partis>—</dd></div>
+      <div class="tuiles__fort"><dt>libres à la vente</dt><dd data-b-libres>—</dd></div>
+    </dl>
+    <p class="comptoir-vente">Vendu au comptoir, sans commande : <span class="qte"><button type="button" data-cpt="-1" aria-label="Retirer une vente au comptoir">−</button><b data-cpt-n>0</b><button type="button" data-cpt="1" aria-label="Ajouter une vente au comptoir">+</button></span> poulets</p>
+    <h2 class="label">Les fournées du jour</h2>
+    <ul class="fournees" data-fournees></ul>
+  </section>
+
+  <!-- ═════ Carte du jour ═════ -->
+  <section data-vue="carte" hidden>
+    <header class="tete">
+      <div><h1>Carte du jour</h1><p class="tete__sous">Ce que vous cochez ici s’affiche sur le site. Deux minutes le matin.</p></div>
+      <button class="btn btn--plein" type="button" data-publier>Publier sur le site</button>
+    </header>
+    <h2 class="label">La vitrine du traiteur</h2>
+    <ul class="plats" data-plats></ul>
+    <h2 class="label">La carte fixe</h2>
+    <ul class="plats plats--fixes" data-fixes></ul>
+  </section>
+
+  <!-- ═════ Chiffres ═════ -->
+  <section data-vue="chiffres" hidden>
+    <header class="tete">
+      <div><h1>Chiffres</h1><p class="tete__sous">Les sept derniers jours d’ouverture. Chiffres d’exemple.</p></div>
+    </header>
+    <dl class="tuiles tuiles--4">
+      <div class="tuiles__fort"><dt>aujourd’hui</dt><dd data-c-jour>—</dd></div>
+      <div><dt>panier moyen</dt><dd data-c-panier>—</dd></div>
+      <div><dt>commandes du site</dt><dd data-c-site>—</dd></div>
+      <div><dt>poulets vendus</dt><dd data-c-poulets>—</dd></div>
+    </dl>
+    <div class="deux">
+      <figure class="graphe">
+        <figcaption class="label">Chiffre d’affaires par jour</figcaption>
+        <div class="barres" data-barres role="img" aria-label="Chiffre d’affaires des sept derniers jours d’ouverture"></div>
+        <table class="sr" data-barres-table></table>
+      </figure>
+      <div>
+        <h2 class="label">Ce qui part le mieux, cette semaine</h2>
+        <ol class="classement" data-classement></ol>
+        <h2 class="label">Quand ils viennent</h2>
+        <ol class="classement" data-moments></ol>
+      </div>
+    </div>
+  </section>
+</main>
+
+<nav class="bas" aria-label="Le Comptoir">
+  <a href="#accueil" data-onglet="accueil">Accueil</a>
+  <a href="#commandes" data-onglet="commandes">Commandes</a>
+  <a href="#broche" data-onglet="broche">Broche</a>
+  <a href="#carte" data-onglet="carte">Carte</a>
+  <a href="#chiffres" data-onglet="chiffres">Chiffres</a>
+</nav>
+
+<dialog class="boite" data-boite aria-labelledby="t-boite">
+  <form method="dialog" data-form>
+    <h2 id="t-boite">Commande au téléphone</h2>
+    <label class="champ">Prénom<input name="prenom" required maxlength="40" autocomplete="off"></label>
+    <label class="champ">Téléphone<input name="tel" type="tel" maxlength="20" autocomplete="off"></label>
+    <label class="champ">Retrait<select name="creneau" data-creneaux></select></label>
+    <div class="boite__lignes" data-boite-lignes></div>
+    <p class="boite__total"><span class="label">Total</span><b data-boite-total>0,00 €</b></p>
+    <p class="boite__actions"><button class="btn" type="button" data-annuler>Annuler</button><button class="btn btn--plein" type="submit" value="ok">Enregistrer</button></p>
+  </form>
+</dialog>
+<p class="toast" data-toast role="status" hidden></p>
+
+<script src="comptoir.js"></script>
+</body>
+</html>

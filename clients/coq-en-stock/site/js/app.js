@@ -326,8 +326,32 @@
     if (b.hasAttribute('data-retour')) { etape = 1; peindreEtape(); }
     if (b.hasAttribute('data-coupe')) { coupe = b.getAttribute('data-coupe'); $$('[data-coupe]').forEach(function (x) { x.setAttribute('aria-checked', String(x === b)); }); }
     if (b.hasAttribute('data-agenda')) agenda();
-    if (b.hasAttribute('data-suite')) { if (etape === 3) fermer(); else { etape += 1; peindreEtape(); $('.panier__corps').scrollTop = 0; } }
+    if (b.hasAttribute('data-suite')) { if (etape === 3) fermer(); else { etape += 1; if (etape === 3) versComptoir(); peindreEtape(); $('.panier__corps').scrollTop = 0; } }
   });
+
+  /* La maquette du Comptoir (même navigateur) lit cette liste : rien ne part ailleurs. */
+  function versComptoir() {
+    try {
+      var p = {}, liste = JSON.parse(localStorage.getItem('coq-commandes') || '[]');
+      new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit' })
+        .formatToParts(new Date(Date.now() + retrait.jour * 864e5)).forEach(function (x) { p[x.type] = x.value; });
+      liste.push({ id: Date.now(), date: p.year + '-' + p.month + '-' + p.day, creneau: retrait.creneau, prenom: $('[data-prenom]').value.trim(), tel: $('[data-tel]').value.trim(), lignes: JSON.parse(JSON.stringify(sac)), coupe: coupe });
+      localStorage.setItem('coq-commandes', JSON.stringify(liste.slice(-40)));
+    } catch (e) {}
+  }
+  /* Et dans l'autre sens : la carte du jour publiée depuis le Comptoir. */
+  (function () {
+    var v; try { v = JSON.parse(localStorage.getItem('coq-vitrine') || 'null'); } catch (e) {}
+    if (!v) return;
+    $$('.carte li[data-photo]').forEach(function (li) {
+      var nom = $('b', li).textContent, e = (v.plats || {})[nom], prix = $('.prix', li), cle = $('[data-ajout]', li);
+      if (e && e.on === false) { li.classList.add('est-absent'); prix.textContent = 'Pas aujourd’hui'; }
+      else if (e && e.prix) prix.textContent = /€/.test(e.prix) ? e.prix : e.prix + ' €';
+      if (cle && (v.fixes || {})[cle.getAttribute('data-ajout')] && v.fixes[cle.getAttribute('data-ajout')].on === false) { li.classList.add('est-absent'); prix.textContent = 'Épuisé'; cle.hidden = true; }
+    });
+    $$('[data-vitrine] figure').forEach(function (f) { var e = (v.plats || {})[$('figcaption', f).lastChild.textContent.trim()]; if (e && e.on === false) f.hidden = true; });
+    Object.keys(v.fixes || {}).forEach(function (k) { if (v.fixes[k].on === false && CARTE[k]) CARTE[k].epuise = true; });
+  })();
 
   $('[data-prenom]').addEventListener('input', function () { if (etape === 2) $('[data-suite]').disabled = !pret(); });
 
@@ -350,8 +374,8 @@
     rayon.innerHTML = Object.keys(CARTE).filter(function (k) { return CARTE[k].rayon; }).map(function (k) {
       var p = CARTE[k];
       return '<article class="produit" data-reveal><div class="produit__photo"><img src="' + p.photo + '" alt="" loading="lazy">' +
-        '<button class="plus" type="button" data-ajout="' + k + '" aria-label="Ajouter ' + p.nom + ' au sac"><span aria-hidden="true">+</span></button></div>' +
-        '<span class="produit__marque">Coq en Stock</span><h3 class="produit__nom">' + p.nom + '</h3><p class="produit__prix">' + euro(p.prix) + '</p></article>';
+        (p.epuise ? '' : '<button class="plus" type="button" data-ajout="' + k + '" aria-label="Ajouter ' + p.nom + ' au sac"><span aria-hidden="true">+</span></button>') + '</div>' +
+        '<span class="produit__marque">Coq en Stock</span><h3 class="produit__nom">' + p.nom + '</h3><p class="produit__prix">' + (p.epuise ? 'Épuisé aujourd’hui' : euro(p.prix)) + '</p></article>';
     }).join('');
     if (lignes) lignes.innerHTML = Object.keys(CARTE).filter(function (k) { return !CARTE[k].rayon; }).map(function (k) {
       var p = CARTE[k];
