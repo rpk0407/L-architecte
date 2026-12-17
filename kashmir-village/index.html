@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="fr" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kashmir Village, buffet indien & pakistanais à volonté à Marseille</title>
+<meta name="description" content="Buffet à volonté indien et pakistanais à La Valentine, Marseille — mezze, tandoor, currys, naan, large choix végétarien et vegan. Midi et soir, du mardi au dimanche. Réservation en ligne.">
+<meta name="theme-color" content="#1B2A4A">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/playfair-display-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/lato-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/abril-fatface-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" as="image" href="assets/img/hero-tablee.svg" fetchpriority="high">
+<link rel="stylesheet" href="assets/site.css">
+<script>
+  (function (d) {
+    d.classList.replace('no-js', 'js');
+    try { if (!matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('motion'); } catch (e) {}
+  })(document.documentElement);
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Restaurant",
+  "name": "Kashmir Village",
+  "telephone": "+33491913417",
+  "servesCuisine": ["Indienne", "Pakistanaise", "Libanaise", "Végétarienne"],
+  "priceRange": "9,90 € – 27,90 €",
+  "acceptsReservations": "https://bookings.zenchef.com/results?rid=RID_A_CONFIRMER&lang=fr",
+  "address": { "@type": "PostalAddress", "streetAddress": "252 Route des Trois Lucs", "postalCode": "13011", "addressLocality": "Marseille", "addressCountry": "FR" },
+  "openingHoursSpecification": [
+    { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Tuesday", "Wednesday", "Thursday", "Friday"], "opens": "12:00", "closes": "14:30" },
+    { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Tuesday", "Wednesday", "Thursday", "Friday"], "opens": "19:00", "closes": "22:30" },
+    { "@type": "OpeningHoursSpecification", "dayOfWeek": "Saturday", "opens": "12:00", "closes": "15:00" },
+    { "@type": "OpeningHoursSpecification", "dayOfWeek": "Saturday", "opens": "19:00", "closes": "23:00" },
+    { "@type": "OpeningHoursSpecification", "dayOfWeek": "Sunday", "opens": "12:00", "closes": "15:00" },
+    { "@type": "OpeningHoursSpecification", "dayOfWeek": "Sunday", "opens": "19:00", "closes": "22:30" }
+  ]
+}
+</script>
+</head>
+<body>
+<svg width="0" height="0" class="visually-hidden" aria-hidden="true" focusable="false">
+  <!-- le boteh : le dessin « cachemire », une goutte qui s'enroule -->
+  <symbol id="boteh" viewBox="0 0 120 150">
+    <path d="M74 10 C112 26 118 74 92 112 C78 133 50 146 30 140 C12 134 4 114 12 96 C19 80 40 74 54 85 C65 94 62 112 49 115 C58 118 70 112 74 100 C80 83 74 60 58 50 C44 41 28 44 20 56" fill="currentColor"/>
+  </symbol>
+  <symbol id="fleche" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+  <!-- le monogramme : une pastille indigo, un boteh safran -->
+  <symbol id="mono" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#1B2A4A"/><g transform="translate(14 7) scale(0.26)"><path d="M74 10 C112 26 118 74 92 112 C78 133 50 146 30 140 C12 134 4 114 12 96 C19 80 40 74 54 85 C65 94 62 112 49 115 C58 118 70 112 74 100 C80 83 74 60 58 50 C44 41 28 44 20 56" fill="#E2962B"/><circle cx="38" cy="110" r="11" fill="#1B2A4A"/></g></symbol>
+</svg>
+
+<a class="skip" href="#tarifs">Aller aux prix</a>
+
+<!-- L'île : le nom de la maison, les rubriques, le prix de l'heure dont on parle, Réserver. -->
+<header class="ile" data-ile>
+  <div class="ile__in">
+    <a class="ile__id" href="#haut" aria-label="Kashmir Village, haut de page">
+      <svg class="ile__mono" viewBox="0 0 64 64" aria-hidden="true"><use href="#mono"/></svg>
+      <span class="ile__mot">Kashmir <b>Village</b></span>
+    </a>
+    <nav class="ile__nav" aria-label="Sections">
+      <a href="#tarifs">Prix</a>
+      <a href="#buffet">Le buffet</a>
+      <a href="#salle">La salle</a>
+      <a href="#soir">Le soir</a>
+      <a href="#infos">Horaires</a>
+    </nav>
+    <a class="pastille" href="#tarifs" data-pastille>
+      <span class="pastille__quand" data-pastille-quand>Midi dès</span>
+      <span class="pastille__prix roule" data-pastille-prix>16,90&nbsp;€</span>
+    </a>
+    <a class="btn btn--or ile__book" href="https://bookings.zenchef.com/results?rid=RID_A_CONFIRMER&amp;lang=fr" target="_blank" rel="noopener" data-book data-book-pastille>Réserver</a>
+  </div>
+  <div class="ile__fil" data-fil aria-hidden="true"><i data-fil-midi></i><i data-fil-soir></i><b data-fil-now></b></div>
+  <nav class="ile__onglets" aria-label="Rubriques" data-onglets>
+    <a href="#tarifs">Prix</a><a href="#buffet">Le buffet</a><a href="#salle">La salle</a><a href="#soir">Le soir</a><a href="#infos">Horaires</a>
+  </nav>
+  <div class="ile__volet" id="ile-volet" data-ile-volet inert>
+    <div class="ile__dedans"><div class="ile__grille">
+      <nav class="plan" aria-label="Aller à">
+        <a href="#tarifs" style="--i:0"><b>Les prix</b><span>Midi, soir, enfants</span></a>
+        <a href="#buffet" style="--i:1"><b>Le buffet</b><span>Six escales, à volonté</span></a>
+        <a href="#salle" style="--i:2"><b>La salle</b><span>Block-print et cuivre</span></a>
+        <a href="#soir" style="--i:3"><b>Le soir</b><span>Le safran s’ouvre</span></a>
+        <a href="#infos" style="--i:4"><b>Horaires</b><span>Adresse, votre table</span></a>
+      </nav>
+      <div class="ile__jour">
+        <dl class="fiche">
+          <div><dt><span data-fiche-jour>Aujourd’hui</span><small data-fiche-date></small></dt><dd class="fiche__etat" data-fiche-etat><i class="point" aria-hidden="true"></i><span>Du mardi au dimanche</span></dd></div>
+          <div>
+            <dt><span class="bascule" role="group" aria-label="Le service" data-bascule><button type="button" aria-pressed="true" data-fiche-svc="midi">Midi</button><button type="button" aria-pressed="false" data-fiche-svc="soir">Soir</button></span></dt>
+            <dd><b class="roule" data-fiche-prix>16,90&nbsp;€</b><small>par adulte</small><small data-fiche-heures>12&nbsp;h – 14&nbsp;h&nbsp;30</small></dd>
+          </div>
+          <div><dt>Enfants<small>de 3 à 9&nbsp;ans</small></dt><dd><b>9,90&nbsp;€</b><small>gratuit avant 3&nbsp;ans</small></dd></div>
+        </dl>
+        <ul class="semaine" aria-label="Horaires de la semaine">
+          <li data-jours="2 3 4 5"><span>Mardi au vendredi</span><span>12&nbsp;h – 14&nbsp;h&nbsp;30</span><span>19&nbsp;h – 22&nbsp;h&nbsp;30</span></li>
+          <li data-jours="6"><span>Samedi</span><span>12&nbsp;h – 15&nbsp;h</span><span>19&nbsp;h – 23&nbsp;h</span></li>
+          <li data-jours="0"><span>Dimanche</span><span>12&nbsp;h – 15&nbsp;h</span><span>19&nbsp;h – 22&nbsp;h&nbsp;30</span></li>
+          <li data-jours="1"><span>Lundi</span><span class="semaine__ferme">la vallée se repose</span></li>
+        </ul>
+        <div class="ile__actions">
+          <a class="btn btn--or" href="https://bookings.zenchef.com/results?rid=RID_A_CONFIRMER&amp;lang=fr" target="_blank" rel="noopener" data-book data-book-fiche><span data-fiche-btn>Réserver une table</span><svg aria-hidden="true"><use href="#fleche"/></svg></a>
+          <a class="btn btn--ligne" href="tel:+33491913417">Appeler</a>
+          <a class="btn btn--ligne" href="https://www.google.com/maps/dir/?api=1&amp;destination=Kashmir+Village+252+Route+des+Trois+Lucs+13011+Marseille" target="_blank" rel="noopener">Itinéraire</a>
+        </div>
+      </div>
+    </div></div>
+  </div>
+</header>
+
+<main id="haut">
+
+<div class="couche">
+<!-- 1. Ouverture. La tablée, entière et sans voile ; deux photos suivent. Dessous, une bande compacte :
+     le nom, ouvert ou fermé, le prix du prochain service, Réserver. -->
+<section class="ouverture" aria-labelledby="titre" data-ouverture>
+  <div class="ouverture__photo">
+    <div class="ouverture__scene" data-ouv-scene>
+      <figure class="vue vue--pano est-active" data-vue data-duree="13s" style="--pos:50% 45%">
+        <picture>
+          <img src="assets/img/hero-tablee.svg" width="1600" height="900" fetchpriority="high"
+               alt="Des amis attablés partagent un grand buffet indien et pakistanais, plats à partager au centre de la table.">
+        </picture>
+        <figcaption class="plaque">La tablée</figcaption>
+      </figure>
+      <figure class="vue" data-vue data-duree="6.5s" style="--pos:50% 42%;--pos-m:55% 50%">
+        <img src="assets/img/hero-tandoor.svg" width="1000" height="1200" loading="lazy" decoding="async"
+             alt="Un cuisinier sort un naan doré du four tandoor.">
+        <figcaption class="plaque">Le naan au tandoor</figcaption>
+      </figure>
+      <figure class="vue" data-vue data-duree="6.5s" style="--pos:50% 55%;--pos-m:40% 50%">
+        <img src="assets/img/hero-salle.svg" width="1400" height="1050" loading="lazy" decoding="async"
+             alt="La salle du restaurant, tables dressées sous un décor aux motifs cachemire et bois de noyer.">
+        <figcaption class="plaque">La salle</figcaption>
+      </figure>
+    </div>
+    <div class="relais" data-relais hidden>
+      <div class="relais__fils" role="group" aria-label="Choisir une photo" data-relais-fils></div>
+      <button class="relais__pause" type="button" data-relais-pause aria-pressed="false" aria-label="Mettre en pause le défilement des photos"><span aria-hidden="true"></span></button>
+    </div>
+  </div>
+
+  <div class="bande" data-ouv-texte>
+    <h1 id="titre">Buffet à volonté <em>indien&nbsp;&amp;&nbsp;pakistanais</em></h1>
+    <div class="ticket" data-status>
+      <p class="ticket__etat"><i class="point" aria-hidden="true"></i><span data-status-text>Du mardi au dimanche, midi et soir.</span></p>
+      <p class="ticket__prix" data-prochain>Midi dès 16,90&nbsp;€, soir dès 24,90&nbsp;€.</p>
+    </div>
+    <p class="ticket__actions">
+      <a class="btn btn--or" href="https://bookings.zenchef.com/results?rid=RID_A_CONFIRMER&amp;lang=fr" target="_blank" rel="noopener" data-book data-book-next>Réserver une table<svg aria-hidden="true"><use href="#fleche"/></svg></a>
+      <a class="lien lien--clair" href="#tarifs">Tous les prix</a>
+    </p>
+  </div>
+</section>
+
+<!-- 2. Les prix. Un jour, Midi ou Soir : le prix tourne, le panneau prend la lumière du soir, Réserver suit.
+     Le tableau clair reste dessous. -->
+<section class="carte" id="tarifs" aria-labelledby="t-prix" data-service="choix">
+  <div class="carte__in">
+    <div class="carte__tete">
+      <p class="surtitre"><svg class="boteh" aria-hidden="true"><use href="#boteh"/></svg>Un seul prix, tout le buffet</p>
+      <h2 id="t-prix" class="t-geant">Midi ou soir, <em>votre prix</em></h2>
+      <p class="chapo">Un prix par personne, toutes les escales du buffet comprises : mezze, tandoor, currys, naan, large choix végétarien. Il change avec le service et le jour.</p>
+    </div>
+
+    <div class="choix" data-choix hidden>
+      <div class="choix__jours" role="group" aria-label="Le jour" data-c-jours></div>
+      <div class="choix__service" role="group" aria-label="Le service">
+        <button type="button" class="svc svc--midi" data-svc="midi" aria-pressed="true">
+          <svg class="svc__icone" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="6.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M16 2.5v4M16 25.5v4M2.5 16h4M25.5 16h4M6.4 6.4l2.8 2.8M22.8 22.8l2.8 2.8M6.4 25.6l2.8-2.8M22.8 9.2l2.8-2.8"/></g></svg>
+          <span class="svc__nom">Midi</span><span class="svc__h" data-svc-h>12&nbsp;h – 14&nbsp;h&nbsp;30</span>
+        </button>
+        <button type="button" class="svc svc--soir" data-svc="soir" aria-pressed="false">
+          <svg class="svc__icone" viewBox="0 0 32 32" aria-hidden="true"><path d="M21.5 4.5A12 12 0 1 0 27.5 21 10 10 0 0 1 21.5 4.5Z" fill="currentColor"/></svg>
+          <span class="svc__nom">Soir</span><span class="svc__h" data-svc-h>19&nbsp;h – 22&nbsp;h&nbsp;30</span>
+        </button>
+      </div>
+      <div class="choix__lecture">
+        <p class="choix__prix"><span class="roule" data-c-prix>16,90&nbsp;€</span><span class="choix__unite">par adulte,<br>tout le buffet</span></p>
+        <p class="choix__quand" data-c-quand aria-live="polite">Aujourd’hui, à midi</p>
+      </div>
+      <p class="choix__action">
+        <button type="button" class="btn btn--or btn--grand" data-c-book><span>Réserver</span><svg aria-hidden="true"><use href="#fleche"/></svg></button>
+        <span class="choix__note" data-c-note></span>
+      </p>
+    </div>
+
+    <div class="tarifs">
+      <table class="prix">
+        <caption>Adultes, 13&nbsp;ans et plus</caption>
+        <tbody>
+          <tr data-ligne="midi-sem"><th scope="row">Midi, du mardi au vendredi <small>hors jours fériés</small></th><td>16,90&nbsp;€</td></tr>
+          <tr data-ligne="midi-we"><th scope="row">Midi, samedi, dimanche <small>et jours fériés</small></th><td>19,90&nbsp;€</td></tr>
+          <tr data-ligne="soir-sem"><th scope="row">Soir, du mardi au jeudi <small>hors jours fériés et leurs veilles</small></th><td>24,90&nbsp;€</td></tr>
+          <tr data-ligne="soir-we"><th scope="row">Soir, du vendredi au dimanche <small>jours fériés et veilles de jours fériés</small></th><td>27,90&nbsp;€</td></tr>
+        </tbody>
+      </table>
+      <table class="prix">
+        <caption>Les jeunes, midi et soir</caption>
+        <tbody>
+          <tr><th scope="row">De 10 à 12&nbsp;ans</th><td>13,90&nbsp;€</td></tr>
+          <tr><th scope="row">De 3 à 9&nbsp;ans</th><td>9,90&nbsp;€</td></tr>
+          <tr><th scope="row">Moins de 3&nbsp;ans</th><td>gratuit</td></tr>
+        </tbody>
+      </table>
+      <div class="tarifs__note">
+        <p>Prix provisoires, à confirmer avec le restaurant. Service compris, à régler sur place. Boissons en plus.</p>
+        <p>Tout se mange sur place&nbsp;: ce qui est emporté est facturé, comme le gaspillage abusif.</p>
+      </div>
+    </div>
+  </div>
+</section>
+</div>
+
+<!-- 3. Le buffet. On le longe : la page tient, les six escales passent, les médaillons tournent sur le rail. -->
+<section class="buffet" id="buffet" aria-labelledby="t-buffet" data-service="midi" data-buffet>
+  <div class="buffet__epingle" data-buffet-epingle>
+    <ol class="escales" data-escales tabindex="0" aria-label="Les six escales du buffet">
+      <li class="escale escale--titre">
+        <p class="surtitre"><svg class="boteh" aria-hidden="true"><use href="#boteh"/></svg>Six escales, à volonté</p>
+        <h2 id="t-buffet" class="t-1">Resservez-vous <em>autant de fois qu’il vous plaît</em></h2>
+        <p class="chapo">Des mezze libanais et syriens à la vallée des épices indiennes et pakistanaises, avec un large choix végétarien et vegan. Tout est compris dans le prix.</p>
+        <p class="escale__glisser js-seul" aria-hidden="true">Descendez, le buffet défile<svg><use href="#fleche"/></svg></p>
+      </li>
+      <li class="escale escale--carton" id="mezze">
+        <div class="escale__image carton">
+          <span class="carton__sol" aria-hidden="true"></span>
+          <ul class="carton__liste">
+            <li><svg class="boteh" aria-hidden="true"><use href="#boteh"/></svg>Houmous & moutabal</li>
+            <li><svg class="boteh" aria-hidden="true"><use href="#boteh"/></svg>Falafels & samossas</li>
+            <li><svg class="boteh" aria-hidden="true"><use href="#boteh"/></svg>Salades fraîches</li>
+          </ul>
+        </div>
+        <span class="escale__no" aria-hidden="true">01</span>
+        <h3>Les mezze</h3>
+        <p>Entrées froides et chaudes, d’inspiration libanaise et syrienne.</p>
+      </li>
+      <li class="escale">
+        <figure class="escale__image"><img src="assets/img/buffet-grill.svg" width="900" height="1200" loading="lazy" decoding="async"
+             alt="Brochettes et viandes marinées sortant du four tandoor, la fumée s’élève."></figure>
+        <span class="escale__no" aria-hidden="true">02</span>
+        <h3>Le tandoor & les grillades</h3>
+        <p>Poulet tikka, seekh kebab, brochettes marinées, cuits au tandoor pendant tout le service.</p>
+      </li>
+      <li class="escale">
+        <figure class="escale__image"><img src="assets/img/buffet-curry.svg" width="900" height="1200" loading="lazy" decoding="async"
+             alt="Plusieurs currys mijotés dans leurs plats, sauces orangées et épicées."></figure>
+        <span class="escale__no" aria-hidden="true">03</span>
+        <h3>Les currys</h3>
+        <p>Butter chicken, agneau korma, dal : sauces mijotées, recettes indiennes et pakistanaises.</p>
+      </li>
+      <li class="escale">
+        <figure class="escale__image"><img src="assets/img/buffet-naan.svg" width="900" height="1200" loading="lazy" decoding="async"
+             alt="Naans dorés et riz biryani parfumé, présentés au buffet."></figure>
+        <span class="escale__no" aria-hidden="true">04</span>
+        <h3>Naan & biryani</h3>
+        <p>Pains au four, riz basmati parfumés. À déchirer, à tremper dans les sauces.</p>
+      </li>
+      <li class="escale">
+        <figure class="escale__image"><img src="assets/img/buffet-veg.svg" width="900" height="1200" loading="lazy" decoding="async"
+             alt="Plats végétariens : paneer, légumes mijotés, dal et currys de légumes."></figure>
+        <span class="escale__no" aria-hidden="true">05</span>
+        <h3>Végétarien & vegan</h3>
+        <p>Paneer, légumes mijotés, dal et currys sans viande : un vrai repas, pas un à-côté.</p>
+      </li>
+      <li class="escale">
+        <figure class="escale__image"><img src="assets/img/buffet-dessert.svg" width="900" height="1200" loading="lazy" decoding="async"
+             alt="Desserts indiens et fruits frais : gulab jamun, kheer, pastèque et ananas."></figure>
+        <span class="escale__no" aria-hidden="true">06</span>
+        <h3>Les desserts</h3>
+        <p>Gulab jamun, kheer, pâtisseries et fruits frais.</p>
+      </li>
+      <li class="escale escale--fin">
+        <p class="refrain" aria-hidden="true">Resservez-vous</p>
+        <p class="escale__fin">Les six escales, autant de fois que vous voulez, pour un seul prix&nbsp;: <strong data-prix-midi>16,90&nbsp;€</strong> le midi en semaine.</p>
+        <p><a class="lien" href="#tarifs">Tous les prix</a></p>
+      </li>
+    </ol>
+    <div class="rail" data-rail hidden>
+      <div class="rail__ligne" aria-hidden="true"><i data-rail-avance></i></div>
+      <button type="button" class="assiette" data-assiette="1" aria-label="Les mezze"><svg aria-hidden="true"><use href="#boteh"/></svg></button>
+      <button type="button" class="assiette" data-assiette="2" aria-label="Le tandoor et les grillades"><svg aria-hidden="true"><use href="#boteh"/></svg></button>
+      <button type="button" class="assiette" data-assiette="3" aria-label="Les currys"><svg aria-hidden="true"><use href="#boteh"/></svg></button>
+      <button type="button" class="assiette" data-assiette="4" aria-label="Naan et biryani"><svg aria-hidden="true"><use href="#boteh"/></svg></button>
+      <button type="button" class="assiette" data-assiette="5" aria-label="Végétarien et vegan"><svg aria-hidden="true"><use href="#boteh"/></svg></button>
+      <button type="button" class="assiette" data-assiette="6" aria-label="Les desserts"><svg aria-hidden="true"><use href="#boteh"/></svg></button>
+    </div>
+  </div>
+</section>
+
+<div class="apres-midi" data-apres-midi>
+<!-- 4. La salle, le jour. Les photos s'ouvrent comme un rideau et flottent à leur profondeur ; des pétales de safran tombent. -->
+<section class="salle" id="salle" aria-labelledby="t-salle" data-service="midi">
+  <div class="salle__tete monte">
+    <p class="surtitre"><svg class="boteh" aria-hidden="true"><use href="#boteh"/></svg>La salle</p>
+    <h2 id="t-salle" class="t-1">Block-print, noyer <em>et cuivre chaud</em></h2>
+    <p>Des tissus imprimés à la planche, du bois de noyer, des cuivres patinés et le motif cachemire qui court sur les murs. Une salle chaleureuse, pensée pour les grandes tablées comme pour les dîners à deux.</p>
+    <ul class="services" aria-label="Sur place">
+      <li><svg class="boteh" aria-hidden="true"><use href="#boteh"/></svg>Terrasse</li><li><svg class="boteh" aria-hidden="true"><use href="#boteh"/></svg>Climatisation</li><li><svg class="boteh" aria-hidden="true"><use href="#boteh"/></svg>Wifi</li><li><svg class="boteh" aria-hidden="true"><use href="#boteh"/></svg>Privatisation</li>
+    </ul>
+    <p class="petit">Un anniversaire, toute la salle&nbsp;? Appelez le <a class="lien" href="tel:+33491913417">04&nbsp;91&nbsp;91&nbsp;34&nbsp;17</a>.</p>
+  </div>
+  <figure class="cliche cliche--a" data-rideau data-profondeur="-0.06">
+    <img src="assets/img/salle-tablee.svg" width="1400" height="1050" loading="lazy" decoding="async"
+         alt="Autour d’une table, des amis partagent les plats du buffet et trinquent.">
+  </figure>
+  <figure class="cliche cliche--b" data-rideau data-profondeur="0.08">
+    <img src="assets/img/salle-entree.svg" width="900" height="1200" loading="lazy" decoding="async"
+         alt="L’entrée du restaurant, habillée de motifs cachemire et de bois.">
+  </figure>
+  <figure class="cliche cliche--c" data-rideau data-profondeur="0.14">
+    <img src="assets/img/salle-detail.svg" width="900" height="1200" loading="lazy" decoding="async"
+         alt="Un coin de la salle : banquettes, cuivres et tissus imprimés à la planche.">
+  </figure>
+</section>
+
+<!-- 5. Le seuil. L'après-midi passe au doré, puis à l'indigo ; le motif du sol passe sous vos pas. -->
+<div class="seuil" data-seuil data-service="soir">
+  <p class="seuil__texte monte">Le soir venu, la salle s’éclaire et <span>le safran s’épanouit</span> — le premier service commence <span data-safran>à 19&nbsp;h</span>.</p>
+  <div class="seuil__sol" aria-hidden="true"><span data-sol></span></div>
+</div>
+<div class="petales" aria-hidden="true" data-petales></div>
+</div>
+
+<!-- 6. Le soir, le sommet. Signature : le safran en boteh s'épanouit quand on arrive, et le soir glisse à côté. -->
+<section class="soir" id="soir" aria-labelledby="t-soir" data-service="soir" data-soir>
+  <div class="soir__scene" data-soir-scene>
+    <div class="soir__cadre" data-soir-cadre>
+      <div class="soir__pres" data-soir-pres>
+        <img class="bloom" src="assets/img/bloom.svg" width="600" height="600" loading="lazy" decoding="async"
+             alt="Un motif de safran dessiné en boteh, le motif du Cachemire, qui s’épanouit.">
+      </div>
+      <span class="soir__voile" aria-hidden="true"></span>
+      <span class="soir__projecteur" aria-hidden="true" data-projecteur></span>
+    </div>
+    <div class="soir__texte" data-soir-texte>
+      <h2 id="t-soir" class="t-0">Le soir</h2>
+      <p class="soir__lead">Du mardi au dimanche, à partir de 19&nbsp;h, jusqu’à 23&nbsp;h le samedi. La salle s’éclaire, les épices prennent le dessus.</p>
+      <dl class="soir__prix">
+        <div><dt>Du mardi au jeudi</dt><dd>24,90&nbsp;€</dd></div>
+        <div><dt>Du vendredi au dimanche</dt><dd>27,90&nbsp;€</dd></div>
+      </dl>
+      <p class="petit">Par adulte, prix provisoires à confirmer. Jours fériés et leurs veilles au prix du week-end.</p>
+      <p><a class="btn btn--or" href="https://bookings.zenchef.com/results?rid=RID_A_CONFIRMER&amp;lang=fr" target="_blank" rel="noopener" data-book data-book-soir><span data-soir-btn>Réserver un soir</span><svg aria-hidden="true"><use href="#fleche"/></svg></a></p>
+    </div>
+  </div>
+</section>
+
+<!-- 7. Votre table : combien, quel jour, quel service ; l'addition se met en place. Puis les informations pratiques. -->
+<section class="table" id="infos" aria-labelledby="t-table" data-service="calcul">
+  <div class="table__tete monte">
+    <p class="surtitre surtitre--nuit"><svg class="boteh" aria-hidden="true"><use href="#boteh"/></svg>Réserver</p>
+    <h2 id="t-table" class="t-1">Votre table</h2>
+  </div>
+  <div class="calcul" data-calcul hidden>
+    <form class="calcul__form" data-calcul-form>
+      <fieldset class="calcul__qui">
+        <legend>Vous serez</legend>
+        <div class="pas" data-pas="adult"><span class="pas__nom">Adultes <small>13&nbsp;ans et plus</small></span><button type="button" data-moins aria-label="Un adulte de moins">−</button><output aria-live="polite">2</output><button type="button" data-plus aria-label="Un adulte de plus">+</button></div>
+        <div class="pas" data-pas="teen"><span class="pas__nom">De 10 à 12&nbsp;ans <small>13,90&nbsp;€</small></span><button type="button" data-moins aria-label="Un enfant de 10 à 12 ans de moins">−</button><output aria-live="polite">0</output><button type="button" data-plus aria-label="Un enfant de 10 à 12 ans de plus">+</button></div>
+        <div class="pas" data-pas="kid"><span class="pas__nom">De 3 à 9&nbsp;ans <small>9,90&nbsp;€</small></span><button type="button" data-moins aria-label="Un enfant de 3 à 9 ans de moins">−</button><output aria-live="polite">0</output><button type="button" data-plus aria-label="Un enfant de 3 à 9 ans de plus">+</button></div>
+        <div class="pas" data-pas="baby"><span class="pas__nom">Moins de 3&nbsp;ans <small>gratuit</small></span><button type="button" data-moins aria-label="Un enfant de moins de 3 ans de moins">−</button><output aria-live="polite">0</output><button type="button" data-plus aria-label="Un enfant de moins de 3 ans de plus">+</button></div>
+      </fieldset>
+      <div class="calcul__quand">
+        <label for="c-jour">Le jour</label>
+        <select id="c-jour" data-calcul-jour></select>
+        <fieldset class="calcul__service">
+          <legend>Le service</legend>
+          <label><input type="radio" name="service" value="midi" checked> Midi</label>
+          <label><input type="radio" name="service" value="soir"> Soir</label>
+        </fieldset>
+      </div>
+      <div class="calcul__total">
+        <p class="calcul__somme"><span class="roule" data-calcul-somme>33,80&nbsp;€</span></p>
+        <p class="petit" data-calcul-detail>2 adultes à 16,90&nbsp;€. À régler sur place, boissons en plus.</p>
+        <p data-calcul-alerte class="calcul__alerte" hidden></p>
+        <button type="submit" class="btn btn--or" data-calcul-go>Réserver cette table</button>
+      </div>
+    </form>
+  </div>
+
+  <noscript><p class="table__nojs"><a class="btn btn--or" href="https://bookings.zenchef.com/results?rid=RID_A_CONFIRMER&amp;lang=fr" target="_blank" rel="noopener">Réserver une table</a></p></noscript>
+
+  <div class="infos">
+    <div class="infos__bloc monte">
+      <h3>Horaires</h3>
+      <table class="horaires">
+        <caption class="visually-hidden">Horaires d’ouverture</caption>
+        <tbody>
+          <tr data-jour="1"><th scope="row">Lundi</th><td colspan="2">fermé</td></tr>
+          <tr data-jour="2"><th scope="row">Mardi</th><td>12&nbsp;h – 14&nbsp;h&nbsp;30</td><td>19&nbsp;h – 22&nbsp;h&nbsp;30</td></tr>
+          <tr data-jour="3"><th scope="row">Mercredi</th><td>12&nbsp;h – 14&nbsp;h&nbsp;30</td><td>19&nbsp;h – 22&nbsp;h&nbsp;30</td></tr>
+          <tr data-jour="4"><th scope="row">Jeudi</th><td>12&nbsp;h – 14&nbsp;h&nbsp;30</td><td>19&nbsp;h – 22&nbsp;h&nbsp;30</td></tr>
+          <tr data-jour="5"><th scope="row">Vendredi</th><td>12&nbsp;h – 14&nbsp;h&nbsp;30</td><td>19&nbsp;h – 22&nbsp;h&nbsp;30</td></tr>
+          <tr data-jour="6"><th scope="row">Samedi</th><td>12&nbsp;h – 15&nbsp;h</td><td>19&nbsp;h – 23&nbsp;h</td></tr>
+          <tr data-jour="0"><th scope="row">Dimanche</th><td>12&nbsp;h – 15&nbsp;h</td><td>19&nbsp;h – 22&nbsp;h&nbsp;30</td></tr>
+        </tbody>
+      </table>
+      <p class="petit">Horaires provisoires, à confirmer avec le restaurant.</p>
+    </div>
+    <div class="infos__bloc monte">
+      <h3>Adresse</h3>
+      <address>Kashmir Village<br>252 Route des Trois Lucs<br>13011&nbsp;Marseille (La Valentine)</address>
+      <p class="infos__actions">
+        <a class="btn btn--ligne" href="https://www.google.com/maps/dir/?api=1&amp;destination=Kashmir+Village+252+Route+des+Trois+Lucs+13011+Marseille" target="_blank" rel="noopener">Itinéraire</a>
+        <a class="btn btn--ligne" href="tel:+33491913417">Appeler le 04&nbsp;91&nbsp;91&nbsp;34&nbsp;17</a>
+      </p>
+      <p class="petit">En ligne jusqu’à 10&nbsp;personnes. Au-delà, réservez par téléphone.</p>
+    </div>
+    <div class="infos__bloc monte">
+      <h3>Paiement</h3>
+      <p class="petit">Carte bancaire, sans contact, Apple Pay, espèces. (À confirmer.)</p>
+      <h3>La famille</h3>
+      <p class="petit">Kashmir Village est de la famille de <a class="lien lien--clair" href="https://www.spicevillage.fr/" target="_blank" rel="noopener">Spice Village</a>, buffet à volonté à Cabriès.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- 8. La sortie : le motif une dernière fois, la dernière ligne, le monogramme. -->
+<footer class="pied">
+  <div class="pied__sol" aria-hidden="true"></div>
+  <p class="pied__fin monte">Lundi, la vallée se repose. <em>Mardi midi, le naan ressort du four.</em></p>
+  <div class="pied__logo"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#mono"/></svg><span>Kashmir <b>Village</b></span></div>
+  <p class="pied__legal">© 2026 Kashmir Village. Réservation en ligne avec Zenchef.</p>
+  <ul class="pied__liens">
+    <li><a href="#">Mentions légales</a></li>
+    <li><a href="#">Données personnelles</a></li>
+    <li><a href="#">Accessibilité</a></li>
+  </ul>
+</footer>
+
+<dialog class="resa" aria-labelledby="resa-titre" data-resa>
+  <div class="resa__tete">
+    <svg class="resa__mono" viewBox="0 0 64 64" aria-hidden="true"><use href="#mono"/></svg>
+    <div>
+      <h2 id="resa-titre">Réserver une table</h2>
+      <p class="petit" data-resa-resume>Kashmir Village, Marseille</p>
+    </div>
+    <button type="button" class="resa__fermer" data-fermer aria-label="Fermer la réservation">×</button>
+  </div>
+  <div class="resa__cadre">
+    <iframe title="Réservation Kashmir Village sur Zenchef" data-resa-frame></iframe>
+    <div class="resa__attente" data-resa-attente><span class="resa__anneau" aria-hidden="true"><svg viewBox="0 0 64 64"><use href="#mono"/></svg></span><p>Chargement de la réservation…</p></div>
+  </div>
+  <p class="resa__pied petit">Plus de 10&nbsp;personnes&nbsp;: <a class="lien" href="tel:+33491913417">04&nbsp;91&nbsp;91&nbsp;34&nbsp;17</a>. <a class="lien" data-resa-onglet href="https://bookings.zenchef.com/results?rid=RID_A_CONFIRMER&amp;lang=fr" target="_blank" rel="noopener">Ouvrir dans un onglet</a></p>
+</dialog>
+
+<script src="assets/site.js" defer></script>
+</body>
+</html>
