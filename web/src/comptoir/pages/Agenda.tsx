@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { api, qs } from '../../lib/api';
 import { load, peek, refreshAll, useQuery } from '../../lib/query';
 import { navigate, setQuery, useRoute } from '../../lib/router';
-import { ago, cap, dates, eur, pct, time, hhmm } from '../../lib/format';
+import { ago, cap, dates, eur, pct, time, waitWindow } from '../../lib/format';
 import { useHotkeys, useInterval, useIsPhone, useLocal } from '../../lib/hooks';
 import { Icon } from '../../ui/Icon';
 import { Avatar, Button, Empty, Kpi, Menu, Money, Seg, Skeleton, toast, toastError } from '../../ui/kit';
@@ -212,9 +212,9 @@ export default function Agenda() {
                 <section className="card" data-guide="ag-waitlist">
                   <div className="card-h"><h2><Icon name="wait" size={16} />Liste d’attente</h2><span className="muted">{data.waitlist.length}</span></div>
                   <ul className="list">{data.waitlist.map((w) => (
-                    <li key={w.id} className="li"><span className="li-main"><b>{w.first}</b><small>{serviceById.get(w.serviceId)?.short || ''} · {w.staffId === 'any' ? 'sans préférence' : staffById.get(w.staffId)?.name} · {hhmm(w.from)}–{hhmm(Math.min(w.to, 1110))}</small></span>{w.status === 'offered' ? <span className="badge badge-ok">place proposée</span> : <span className="badge">en attente</span>}</li>
+                    <li key={w.id} className="li"><span className="li-main"><b>{w.first}</b><small>{serviceById.get(w.serviceId)?.short || ''} · {w.staffId === 'any' ? 'sans préférence' : staffById.get(w.staffId)?.name} · {waitWindow(w.from, w.to)}</small></span>{w.status === 'offered' && w.offer ? <span className="badge badge-ok">{w.offer.open ? 'place libre ' : 'place gardée '}{time(w.offer.start)}</span> : <span className="badge">en attente</span>}</li>
                   ))}</ul>
-                  <p className="faint" style={{ fontSize: 12, marginTop: 8 }}>Dès qu’un créneau se libère, il leur est proposé par SMS et gardé 30 min.</p>
+                  <p className="faint" style={{ fontSize: 12, marginTop: 8 }}>Dès qu’un créneau se libère, il leur est proposé tout seul, par e-mail : gardé 30 min au premier inscrit, ou, à moins de 3 h, au premier qui le prend.</p>
                 </section>
               ) : null}
             </aside>

@@ -20,6 +20,9 @@ export const money = M as {
 export const eur = (c: number | null | undefined, o?: { decimals?: boolean }) => (c == null ? '—' : money.fmtEur(c, o));
 export const time = (m: number) => dates.fmtTime(m);
 export const hhmm = (m: number) => dates.hhmm(m);
+/** The moment of the day a waiting-list entry asked for (server/commands/waitlist.js WINDOWS): « l’après-midi », « entre 10 h et 14 h ». */
+export const waitWindow = (from: number, to: number) =>
+  from <= 0 && to >= 1440 ? 'toute la journée' : from === 0 && to === 720 ? 'le matin' : from === 720 && to === 960 ? 'l’après-midi' : from === 960 && to === 1440 ? 'en fin de journée' : 'entre ' + time(from) + ' et ' + time(to);
 export const dur = (m: number) => dates.fmtDur(m);
 export const cap = (s: string) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : '');
 

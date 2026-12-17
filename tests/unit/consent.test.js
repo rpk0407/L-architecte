@@ -213,7 +213,7 @@ test('quiet hours: reviews, follow-ups and waiting-list offers wait for the morn
 test('no waiting-list offer at night: 30 minutes to answer a text that leaves at 8:00 would be none', async () => {
   const t = await salon();
   const tomorrow = addDays(DAY, 1);
-  await t.engine.run(A.addWait, { day: tomorrow, staffId: 'any', serviceId: t.ids.cut, first: 'Rayan', phone: '0639981201' }, t.asClient);
+  await t.engine.run(A.addWait, { day: tomorrow, staffId: 'any', serviceId: t.ids.cut, first: 'Rayan', phone: '0639981201' }, t.asOwner());
   t.clock.now = at(DAY, 21);
   await t.engine.run(tick, {}, t.sys);
   assert.equal([...t.engine.state.waitlist.values()][0].status, 'waiting');

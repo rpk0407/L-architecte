@@ -65,6 +65,8 @@ export const TEMPLATE_FLAGS = {
   review: { relation: true, quiet: true },
   rebook: { marketing: true, quiet: true },
   waitlist: { quiet: true },
+  // « c'est noté » on joining the waiting list: the client just asked for it (commands/waitlist.js)
+  waitlistJoined: { requested: true },
   // PAY-02: the membership's acknowledgements (and their e-mails) are legal; the member's own link is requested
   memberWelcome: { legal: true },
   memberCancelled: { legal: true },

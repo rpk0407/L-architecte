@@ -15,6 +15,8 @@ import { buildMime, smtpSend } from './smtp.js';
 /** @typedef {{ name: string, send: (mail: Mail) => Promise<{ ref: string }> }} EmailProvider */
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+/** An address a mail may make clickable: https, or the salon's own server on this machine (a local test, http). */
+const linkable = (u) => /^https:\/\//.test(u) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//.test(u);
 /** Only the addresses the server wrote (links): one typed by a client, in a name or a reason, stays plain text. */
 const linkify = (s, links) => s.replace(/https?:\/\/[^\s<]+[^\s<.,;:!?)]/g, (u) => (links.has(u) ? '<a href="' + u + '" style="color:#8a5a2b">' + u + '</a>' : u));
 
@@ -36,9 +38,9 @@ function cardHtml(card) {
  * @param {string} text @param {{ cta?: { label: string, url: string }, links?: string[], brand?: string, card?: MailCard }} [o]
  */
 export function mailHtml(text, o = {}) {
-  const cta = o.cta && /^https:\/\//.test(o.cta.url) ? o.cta : null;
+  const cta = o.cta && linkable(o.cta.url) ? o.cta : null;
   // compared once escaped, as they then stand in the text
-  const links = new Set((o.links || []).filter((u) => /^https:\/\//.test(u)).map(esc));
+  const links = new Set((o.links || []).filter(linkable).map(esc));
   // the button replaces the line that spells its address out
   const lines = String(text).split('\n').filter((l) => !(cta && l.includes(cta.url)));
   const raw = lines.join('\n').split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);

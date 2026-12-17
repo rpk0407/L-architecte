@@ -281,9 +281,9 @@ test('erasing a file also takes the person off the waiting list, the walk-in que
   // a stranger joins the waiting list twice (no file yet), is offered a place (a hold, a text), walks in once, then books
   await t.engine.run(updateSettings, { booking: { waitlist: true } }, t.asOwner());
   const full = await t.engine.run(A.createAppointment, { clientId: t.ids.yanis, serviceIds: [t.ids.cut], staffId: t.ids.Ali, day: LATER, start: 600 }, t.asOwner());
-  const w1 = await t.engine.run(A.addWait, { day: LATER, staffId: t.ids.Ali, serviceId: t.ids.cut, from: 600, to: 630, first: 'Karim', phone: '06 99 88 77 66' }, t.asClient);
-  const w2 = await t.engine.run(A.addWait, { day: addDays(DAY, 3), staffId: 'any', serviceId: t.ids.cut, first: 'Karim', phone: '06 99 88 77 66' }, t.asClient);
-  const other = await t.engine.run(A.addWait, { day: LATER, staffId: 'any', serviceId: t.ids.cut, first: 'Nadia', phone: '06 55 44 33 22' }, t.asClient);
+  const w1 = await t.engine.run(A.addWait, { day: LATER, staffId: t.ids.Ali, serviceId: t.ids.cut, from: 600, to: 630, first: 'Karim', phone: '06 99 88 77 66' }, t.asOwner());
+  const w2 = await t.engine.run(A.addWait, { day: addDays(DAY, 3), staffId: 'any', serviceId: t.ids.cut, first: 'Karim', phone: '06 99 88 77 66' }, t.asOwner());
+  const other = await t.engine.run(A.addWait, { day: LATER, staffId: 'any', serviceId: t.ids.cut, first: 'Nadia', phone: '06 55 44 33 22' }, t.asOwner());
   const q = await t.engine.run(A.addWalkin, { name: 'Karim B.', phone: '06 99 88 77 66', serviceId: t.ids.cut, staffId: 'any' }, t.asOwner());
   await t.engine.run(A.cancelAppointment, { id: full.id }, t.asOwner());
   await t.engine.run(tick, {}, t.sys);

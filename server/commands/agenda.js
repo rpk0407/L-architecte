@@ -23,6 +23,7 @@ import { releaseIfFirstMissed, lateCancel, moveRefusal, formuleUnpaid } from './
 const serviceIds = () => arr(id(), { min: 1, max: 4 });
 const minute = () => int({ min: 0, max: 1439 });
 const ACTIVE = new Set(['pending', 'booked', 'arrived', 'in_chair']);
+const WAITING = new Set(['waiting', 'offered']);
 
 export function uniqueCode(s, ctx) {
   for (let i = 0; i < 20; i++) { const c = ctx.code('LA'); if (!s.apptByCode.has(c)) return c; }
@@ -213,6 +214,8 @@ export const bookOnline = {
     const groupId = group ? ctx.id('gr') : '';
     // files made in this same command are not in the state yet: a phone or a child named twice gets one file
     const madeByPhone = new Map(), madeChild = new Map();
+    /** waiting-list entries this booking ended */
+    const ended = new Set();
     const booked = plan.map((x, i) => {
       const g = x.p.guest;
       let clientId = client.id, phone = bookerPhone, first = bookerFirst, sms = b.sms !== false && !(existing && existing.sms === false), name = '', placeRisk = risk;
@@ -263,8 +266,18 @@ export const bookOnline = {
       };
       const note = i === 0 && b.note ? b.note : '';
       ctx.emit('appt.booked', a, note || name ? { ...(note ? { note } : {}), ...(name ? { name } : {}) } : undefined);
-      // a place offered from the waiting list, taken: the person leaves the list
-      if (x.hold) for (const w of s.waitlist.values()) if (w.status === 'offered' && w.offer && w.offer.holdId === x.hold.id) ctx.emit('waitlist.updated', { id: w.id, patch: { status: 'booked', apptId: aid } });
+      // a place offered from the waiting list, taken: the person leaves the list (and so does anyone of the same contact
+      // who waited for that day: he found his place, by the offer or not)
+      for (const w of s.waitlist.values()) {
+        if (!WAITING.has(w.status) || w.day !== x.p.day || ended.has(w.id)) continue;
+        const byHold = !!x.hold && !!w.offer && w.offer.holdId === x.hold.id;
+        const same = (!!w.clientId && w.clientId === clientId) || (!!phone && w.phone === phone) || (!g && !!b.email && !!w.email && w.email === String(b.email).trim().toLowerCase());
+        if (!byHold && !same) continue;
+        ended.add(w.id);
+        const offered = byHold || (!!w.offer && w.offer.open && w.offer.start === x.p.start && w.offer.staffId === x.staffId);
+        ctx.emit('waitlist.updated', { id: w.id, patch: { status: 'booked', apptId: aid, offer: null, endedBy: 'client', via: offered ? 'offer' : 'self' } });
+        if (!byHold && w.offer && w.offer.holdId && s.holds.has(w.offer.holdId)) ctx.emit('hold.released', { id: w.offer.holdId });
+      }
       return { a, phone, first, name, guest, deposit, covered, toBooker: clientId === client.id };
     });
     const typed = b.email ? { to: b.email, first: capFirst(b.first) } : undefined;
@@ -611,29 +624,5 @@ export const updateWalkin = {
 
 /* ---------------- waiting list ---------------- */
 
-const waitSchema = obj({ day: day(), staffId: str({ min: 1, max: 64 }), serviceId: id(), from: opt(minute()), to: opt(int({ min: 1, max: 1440 })), first: str({ min: 2, max: 40 }), phone: str({ min: 6, max: 24 }), clientId: opt(id()) });
-export const addWait = {
-  run(s, input, ctx) {
-    if (!s.settings.booking.waitlist) fail(409, 'off', 'La liste d’attente est désactivée.');
-    const x = parse(waitSchema, input);
-    snapshotServices(s, [x.serviceId]);
-    const phone = normPhone(x.phone);
-    if (!phone) fail(400, 'invalid', 'Numéro de téléphone invalide.');
-    if (x.day < ctx.local.day) fail(400, 'invalid', 'Cette journée est passée.');
-    const mine = [...s.waitlist.values()].filter((w) => w.phone === phone && w.status === 'waiting');
-    if (mine.some((w) => w.day === x.day)) return { ok: true, already: true };
-    if (mine.length >= 3) fail(409, 'too_many', 'Tu es déjà en liste d’attente sur 3 journées.');
-    const wid = ctx.id('wl');
-    const cid = x.clientId || s.clientByPhone.get(phone) || null;
-    ctx.emit('waitlist.added', { id: wid, day: x.day, staffId: x.staffId, serviceId: x.serviceId, from: x.from ?? 0, to: x.to ?? 1440, clientId: cid, cid: cid || undefined }, { first: x.first, phone });
-    return { id: wid };
-  }
-};
-export const removeWait = {
-  run(s, input, ctx) {
-    const w = s.waitlist.get(input.id);
-    if (!w || w.status === 'removed') fail(404, 'not_found', 'Demande introuvable.');
-    ctx.emit('waitlist.updated', { id: w.id, patch: { status: 'removed' } });
-    return { ok: true };
-  }
-};
+// commands/waitlist.js: joining, leaving, the offers. Here for the callers that always took them from the agenda.
+export { addWait, removeWait, leaveWait, declineOffer, offerWaitlist } from './waitlist.js';

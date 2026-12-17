@@ -3,6 +3,7 @@
 // the shop is open) and by /api/cron/tick when a platform cron is available. At most once a minute.
 // It also writes the nightly encrypted backup (core/backup.js), after 03:00 Paris, and delivers SMS, WhatsApp and e-mail.
 import { tick } from '../commands/system.js';
+import { offerWaitlist } from '../commands/waitlist.js';
 import { claimMessage, messageResult } from '../commands/messages.js';
 import { demoTick } from '../domain/seed.js';
 import { startsAt } from '../domain/policy.js';
@@ -330,4 +331,16 @@ async function saveOutcomes(rt, outcomes) {
 export function dispatchNow(rt, ids) {
   const set = new Set((ids || []).filter(Boolean));
   return set.size ? dispatch(rt, set.size, { only: set }) : Promise.resolve(0);
+}
+
+/**
+ * A place freed by a person (a cancellation, a move, a block taken off): the waiting list hears of it now, not at the
+ * next tick (commands/waitlist.js). Its mails leave at once. Never throws: the request that freed it is already answered.
+ * @param {any} rt @param {any} meta
+ */
+export async function wakeWaitlist(rt, meta) {
+  try {
+    const res = await rt.engine.run(offerWaitlist, {}, { ...SYSTEM, meta });
+    if (res && res.ids && res.ids.length) await dispatchNow(rt, res.ids);
+  } catch (err) { console.error('[lx] waitlist', err && err.message ? err.message : err); }
 }

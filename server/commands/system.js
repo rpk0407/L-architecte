@@ -4,12 +4,12 @@
 // (tick-steps.js) run, such as the Z of a day nobody closed.
 // Every message has a deterministic id, so running this twice (two servers, a retry) sends nothing twice.
 import { addDays, instantOf } from '../../shared/dates.js';
-import { freeSlots } from '../domain/availability.js';
-import { queueMessage, apptVars, whenWords, afterQuiet, messageId, fileOf } from '../domain/messages.js';
+import { queueMessage, apptVars, afterQuiet, messageId, fileOf } from '../domain/messages.js';
 import { mailReminder, mailConfirmation } from '../domain/mails.js';
 import { payDeadline, startsAt } from '../domain/policy.js';
 import { isEmail } from '../lib/util.js';
 import { runSteps } from './tick-steps.js';
+import { runOffers } from './waitlist.js';
 import { contactCidOf, forFirstIn } from '../domain/notify.js';
 
 /** A reminder's words; to the parent of a child's booking: « Bonjour Sonia », « avec JKut pour Léo » (FEATURE B). */
@@ -20,7 +20,6 @@ function remVars(s, a, c, linkFor) {
 }
 import { queueReviews } from './reviews.js';
 
-const OFFER_MIN = 30;
 const DAY_MS = 24 * 3600000;
 /** The 2-hours reminder of a booking that missed the evening one: taken at least 4 h before, sent at least 30 min before. */
 export const LATE_MIN_AGE = 4 * 3600000;
@@ -91,27 +90,8 @@ export const tick = {
     // client, never only the happy ones (commands/reviews.js says why)
     if (n < cap) n += queueReviews(s, ctx, { demo: !!input.demoMessages, cap: cap - n }).length;
 
-    // 5. the waiting list gets a freed slot first; no new offer during quiet hours: a 30-minute offer texted in the morning would be gone
-    if (s.settings.booking.waitlist && M.waitlist) {
-      for (const w of s.waitlist.values()) {
-        if (n >= cap) break;
-        if (w.status === 'offered' && w.offer && w.offer.exp < ctx.now) { ctx.emit('waitlist.updated', { id: w.id, patch: { status: 'waiting', offer: null } }); n++; continue; }
-        if (w.status !== 'waiting' || w.day < L.day || quiet) continue;
-        const sv = s.services.get(w.serviceId);
-        if (!sv) continue;
-        const slot = freeSlots(s, { day: w.day, dur: sv.dur + (sv.buffer || 0), serviceIds: [sv.id], staffId: w.staffId, now: ctx.now, local: L, online: true })
-          .find((x) => x.m >= w.from && x.m + sv.dur <= w.to);
-        if (!slot) continue;
-        const hid = ctx.id('ho');
-        const exp = ctx.now + OFFER_MIN * 60000;
-        ctx.emit('appt.held', { id: hid, staffId: slot.staffId, day: w.day, start: slot.m, dur: sv.dur + (sv.buffer || 0), serviceIds: [sv.id], exp, by: 'waitlist' });
-        ctx.emit('waitlist.updated', { id: w.id, patch: { status: 'offered', offer: { holdId: hid, staffId: slot.staffId, start: slot.m, exp, at: ctx.now } } });
-        const st = s.staff.get(slot.staffId);
-        const vars = { prenom: w.first, ...whenWords(w.day, slot.m), barbier: st ? st.name : '', lien: ctx.meta.offerLink ? ctx.meta.offerLink(w.id) : '' };
-        queueMessage(s, ctx, { key: 'wl_' + w.id + '_' + slot.m + '_' + w.day, template: 'waitlist', to: w.phone, cid: w.clientId, vars });
-        n++;
-      }
-    }
+    // 5. the waiting list gets a freed slot first (commands/waitlist.js: who, in what order, kept or open, never at night)
+    if (n < cap) { const r = runOffers(s, ctx, { cap: cap - n }); n += r.changed + r.offered; }
 
     // 6. online payments nobody completed
     for (const py of s.payments.values()) {

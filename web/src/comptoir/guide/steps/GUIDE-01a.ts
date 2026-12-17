@@ -44,7 +44,7 @@ const steps: GuideStep[] = [
   { id: 'agenda.feed', page: '/comptoir/agenda', target: 'ag-feed', order: 100,
     title: 'Le fil', body: 'Tout ce qui arrive en direct : réservations du site, annulations, paiements. Touche une ligne pour voir le rendez-vous.' },
   { id: 'agenda.waitlist', page: '/comptoir/agenda', target: 'ag-waitlist', order: 110,
-    title: 'Liste d’attente', body: 'Les clients qui attendent qu’une place se libère ce jour-là. Dès qu’un créneau s’ouvre, il leur est proposé par SMS et gardé 30 minutes.' },
+    title: 'Liste d’attente', body: 'Les clients qui attendent qu’une place se libère ce jour-là. Un créneau libéré leur part par e-mail : gardé 30 minutes au premier inscrit, ou, moins de 3 h avant, au premier qui le prend.' },
   { id: 'agenda.week', page: '/comptoir/agenda', target: 'ag-week', order: 120,
     title: 'La semaine', body: 'Chaque barbier, chaque jour : ses rendez-vous et son remplissage. Touche un jour pour ouvrir son planning.' },
 
