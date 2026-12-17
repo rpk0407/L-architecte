@@ -192,7 +192,7 @@ export function evolve(s, e) {
       for (const a of s.appts.values()) if (ids.has(a.clientId)) { a.note = ''; a.name = ''; delete a.wpFirst; if (a.cancel && a.cancel.by === 'client') a.cancel.reason = ''; }
       for (const m of s.messages.values()) if (ids.has(m.cid)) { m.to = ''; m.body = ''; if (m.mail) m.mail = null; delete m.wa; }
       for (const x of s.sales.values()) if (ids.has(x.clientId)) x.discountNote = '';
-      for (const w of s.waitlist.values()) if (ids.has(w.clientId)) { w.first = ''; w.phone = ''; }
+      for (const w of s.waitlist.values()) if (ids.has(w.clientId)) { w.first = ''; w.phone = ''; w.email = ''; }
       for (const q of s.queue.values()) if (ids.has(q.clientId)) { q.name = 'Client effacé'; q.phone = ''; }
       for (const g of s.giftcards.values()) if (ids.has(g.cid)) { g.buyer = ''; g.recipient = ''; }
       // the latest erasure of a number counts: a row the old site recorded after it is someone who came back
@@ -202,7 +202,7 @@ export function evolve(s, e) {
         const a = s.appts.get(k); if (a) { a.name = ''; a.note = ''; if (a.cancel && a.cancel.by === 'client') a.cancel.reason = ''; }
         const x = s.sales.get(k); if (x) x.discountNote = '';
         const q = s.queue.get(k); if (q) { q.name = 'Passage'; q.phone = ''; }
-        const w = s.waitlist.get(k); if (w) { w.first = ''; w.phone = ''; }
+        const w = s.waitlist.get(k); if (w) { w.first = ''; w.phone = ''; w.email = ''; }
         const g = s.giftcards.get(k); if (g) { g.buyer = ''; g.recipient = ''; }
         const m = s.messages.get(k); if (m) { m.to = ''; m.body = ''; delete m.wa; }
       }
@@ -273,7 +273,7 @@ export function evolve(s, e) {
 
     case 'queue.added': s.queue.set(d.id, { ...d, name: p.name || 'Passage', phone: p.phone || '', at: e.at, status: 'waiting' }); break;
     case 'queue.updated': { const q = s.queue.get(d.id); if (q) Object.assign(q, d.patch, { updatedAt: e.at }); break; }
-    case 'waitlist.added': s.waitlist.set(d.id, { ...d, first: p.first || '', phone: p.phone || '', at: e.at, status: 'waiting', offer: null }); break;
+    case 'waitlist.added': s.waitlist.set(d.id, { ...d, first: p.first || '', phone: p.phone || '', email: p.email || '', at: e.at, status: 'waiting', offer: null, offers: 0, tried: [] }); break;
     case 'waitlist.updated': { const w = s.waitlist.get(d.id); if (w) Object.assign(w, d.patch); break; }
 
     case 'sale.completed': {

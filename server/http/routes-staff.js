@@ -12,7 +12,7 @@ import { missedZ, closingWarnings, dayWords, dayAndDate } from '../commands/tick
 import { alertWarnings } from '../commands/steps/alerts.js';
 import { addDays, isDay, weekStart, monthStart, monthEnd, diffDays, dayShort, fmtTime, hhmm, localParts } from '../../shared/dates.js';
 import { fmtEur } from '../../shared/money.js';
-import { maskPhone, fmtPhone, normGiftCode, sha256 } from '../lib/util.js';
+import { maskPhone, maskEmail, fmtPhone, normGiftCode, sha256 } from '../lib/util.js';
 import { EXTENSIONS } from '../core/extensions.js';
 import { membersOf, isLive, graceOf, statusIn } from '../domain/membership.js';
 import { loyaltyExport } from '../domain/loyalty.js';
@@ -267,11 +267,12 @@ const STATUS_FR = { pending: 'acompte en attente', booked: 'à venir', arrived: 
 // the export is read by the client: words, not the codes the server keeps
 const SOURCE_FR = { site: 'en ligne', salon: 'au salon', phone: 'par téléphone', walkin: 'sans rendez-vous', wordpress: 'ancien site', import: 'ancien site', espace: 'depuis son espace' };
 const WAIT_FR = { waiting: 'en attente', offered: 'place proposée', booked: 'réservé', removed: 'retiré', expired: 'expiré' };
+
 const SMS_FR = { confirmation: 'confirmation', reminder: 'rappel la veille', reminder2h: 'rappel 2 h avant', moved: 'déplacement', cancelled: 'annulation', review: 'demande d’avis', rebook: 'relance', receipt: 'reçu', waitlist: 'place libérée', queue: 'file d’attente', deposit: 'lien d’acompte',
   reassign: 'changement de barbier', reassignAt: 'changement de barbier et d’heure', reschedule: 'rendez-vous à décaler', giftcard: 'carte cadeau',
   memberWelcome: 'abonnement : bienvenue', memberFailed: 'abonnement : paiement refusé', memberAction: 'abonnement : paiement à valider', memberCancelled: 'abonnement : résiliation', memberStopped: 'abonnement : résiliation', memberWithdrawn: 'abonnement : rétractation', memberWithdrawnNone: 'abonnement : rétractation', memberEnded: 'abonnement : fin faute de paiement', memberOffer: 'abonnement proposé', memberLink: 'lien de l’abonnement', owner_member: 'alerte abonnement', owner_alert: 'alerte : incident (SMS, planificateur, sauvegarde)', compta_pack: 'envoi mensuel au comptable' };
 // PAY-03's member texts and mails
-Object.assign(SMS_FR, { memberCard: 'abonnement : changer la carte', memberLinkMail: 'lien de l’abonnement (e-mail)' });
+Object.assign(SMS_FR, { waitlistJoined: 'inscription en liste d’attente',  memberCard: 'abonnement : changer la carte', memberLinkMail: 'lien de l’abonnement (e-mail)' });
 // AC-01: the client space's texts
 Object.assign(SMS_FR, { otp: 'code de connexion', accountOpened: 'espace ouvert', accesInvite: 'lien vers son espace' });
 // the carnet bought with its dates (commands/formule.js, commands/sales.js)
@@ -540,9 +541,14 @@ export function staffRoutes(app) {
     const s = r.s;
     const items = [...s.waitlist.values()].filter((w) => w.day >= r.local.day && (w.status === 'waiting' || w.status === 'offered'))
       .sort((a, b) => a.day.localeCompare(b.day) || a.from - b.from)
-      .map((w) => ({ id: w.id, first: w.first, phone: r.caps.has('client.contact') ? w.phone : maskPhone(w.phone), day: w.day, staffId: w.staffId, serviceId: w.serviceId, from: w.from, to: w.to, status: w.status, offer: w.offer, at: w.at }));
+      .map((w) => {
+        const see = r.caps.has('client.contact');
+        return { id: w.id, first: w.first, phone: see ? w.phone : maskPhone(w.phone), email: w.email ? (see ? w.email : maskEmail(w.email)) : '', clientId: w.clientId || null,
+          day: w.day, staffId: w.staffId, serviceId: w.serviceId, from: w.from, to: w.to, status: w.status, offer: w.offer, offers: w.offers || 0, src: w.src || '', at: w.at };
+      });
     const recent = [...s.waitlist.values()].filter((w) => r.now - w.at < 30 * 86400000);
-    return { items, stats: { added: recent.length, booked: recent.filter((w) => w.status === 'booked').length } };
+    // booked: a place found while on the list (by the offer or not); fromOffer: by the place the list offered
+    return { items, stats: { added: recent.length, booked: recent.filter((w) => w.status === 'booked').length, fromOffer: recent.filter((w) => w.status === 'booked' && w.via === 'offer').length, expired: recent.filter((w) => w.status === 'expired').length } };
   }, { cap: 'agenda.own' });
   app.post('/api/v1/waitlist', (r) => r.run(A.addWait, r.body), { cap: 'agenda.own' });
   app.del('/api/v1/waitlist/:id', (r) => r.run(A.removeWait, { id: r.params.id }), { cap: 'agenda.own' });

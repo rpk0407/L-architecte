@@ -363,8 +363,9 @@ export const eraseClient = {
     const phones = new Set(ids.map((cid) => (s.clients.get(cid) || {}).phone).filter(Boolean));
     const theirs = (x, fileId) => !fileId && !!x && phones.has(x);
     const loose = [];
+    const mails = new Set(ids.map((cid) => String((s.clients.get(cid) || {}).email || '').toLowerCase()).filter(Boolean));
     for (const w of s.waitlist.values()) {
-      const own = idSet.has(w.clientId), same = theirs(w.phone, w.clientId);
+      const own = idSet.has(w.clientId), same = theirs(w.phone, w.clientId) || (!w.clientId && !!w.email && mails.has(String(w.email).toLowerCase()));
       if (!own && !same) continue;
       if (same) loose.push(w.id);
       if (w.status !== 'waiting' && w.status !== 'offered') continue;
@@ -426,7 +427,7 @@ function stale(s, today) {
   for (const x of s.sales.values()) if (x.day < cut && x.discountNote) out.push(x.id);
   for (const a of s.appts.values()) if (!a.clientId && a.day < cut && (a.name || a.note || (a.cancel && a.cancel.by === 'client' && a.cancel.reason))) out.push(a.id);
   for (const q of s.queue.values()) if (!q.clientId && dayOf(q.at) < cut && (q.phone || q.name !== 'Passage')) out.push(q.id);
-  for (const w of s.waitlist.values()) if (!w.clientId && w.day < cut && (w.first || w.phone)) out.push(w.id);
+  for (const w of s.waitlist.values()) if (!w.clientId && w.day < cut && (w.first || w.phone || w.email)) out.push(w.id);
   for (const g of s.giftcards.values()) if (!g.cid && g.expires < cut && (g.buyer || g.recipient)) out.push(g.id);
   for (const m of s.messages.values()) if (!m.cid && dayOf(m.at) < cut && (m.to || m.body)) out.push(m.id);
   return out;

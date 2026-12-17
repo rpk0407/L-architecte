@@ -161,7 +161,7 @@ test('erasure takes him off the waiting list, pays the deposit back, and only fo
   await t.engine.run(paymentSucceeded, { providerRef: 'sim_dep1', amount: appt.deposit.amount }, { actor: { t: 'provider', id: 'simulated' }, caps: new Set() });
   assert.equal(s.appts.get(bk.id).status, 'booked');
   const cid = appt.clientId;
-  await t.engine.run(addWait, { day: addDays(DAY, 2), staffId: 'any', serviceId: t.ids.cut, from: 600, to: 900, first: 'Nolan', phone: '0611220000' }, t.asClient);
+  await t.engine.run(addWait, { day: addDays(DAY, 2), staffId: 'any', serviceId: t.ids.cut, from: 600, to: 900, first: 'Nolan', phone: '0611220000' }, t.asOwner());
   const w = [...s.waitlist.values()].find((x) => x.clientId === cid);
   assert.ok(w && w.status === 'waiting');
   const { rt, b } = await owner(t, cid);

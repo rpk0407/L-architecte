@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { api } from '../../lib/api';
 import { refreshAll, useQuery } from '../../lib/query';
 import { Link, navigate, setQuery, useRoute } from '../../lib/router';
-import { ago, cap, clock, dates, dayShortWord, eur, pct, plural, rhythmWords, time } from '../../lib/format';
+import { ago, cap, clock, dates, dayShortWord, eur, pct, plural, rhythmWords, time, waitWindow } from '../../lib/format';
 // @ts-ignore — plain JS module with JSDoc types: the server's own quiet hours and STOP rule
 import * as SmsRules from '../../../../shared/sms.js';
 import { Icon } from '../../ui/Icon';
@@ -16,7 +16,7 @@ import type { ClientCard } from '../types';
 import './relances.css';
 
 type Overdue = ClientCard & { lastText: number | null; lastDue?: number | null };
-type WaitItem = { id: string; first: string; phone: string; day: string; staffId: string; serviceId: string; from: number; to: number; status: string; offer: { start: number; staffId: string; exp: number } | null; at: number };
+type WaitItem = { id: string; first: string; phone: string; email: string; day: string; staffId: string; serviceId: string; from: number; to: number; status: string; offer: { start: number; staffId: string; exp: number; open?: boolean } | null; offers: number; src: string; at: number };
 // via, fallback (MSG-02): the way a text really left ('whatsapp' or 'sms'; 'fallback': by Brevo after the salon's phone
 // refused it, FID-01), and why the first way handed it on
 type Msg = { id: string; channel?: 'sms' | 'email'; template: string; status: string; at: number; dueAt: number; sentAt: number | null; to: string; body: string; subject?: string; error: string; via?: 'sms' | 'whatsapp' | 'fallback' | 'email' | null; fallback?: string; held?: boolean; hand?: boolean; resend?: boolean };
@@ -263,7 +263,7 @@ function Automations() {
     [m.reminder, 'Rappel la veille', 'envoyé à ' + m.reminderHour + ' h'],
     [m.reminder2h, 'Rappel 2 h avant', 'pour les oublis de dernière minute'],
     [m.review, 'Demande d’avis', m.reviewDelayMin + ' min après le passage, une fois par trimestre'],
-    [m.waitlist, 'Place libérée', 'proposée au premier de la liste d’attente, 30 min pour la prendre'],
+    [m.waitlist, 'Place libérée', 'proposée par e-mail à la liste d’attente : gardée 30 min au premier inscrit, ou au premier qui la prend le jour même'],
     [m.rebook, 'Relances', 'proposées ici, envoyées quand tu le décides']
   ];
   return (
@@ -279,7 +279,7 @@ function Automations() {
 
 function Waiting() {
   const { boot, staffById, serviceById, can, now } = useApp();
-  const { data, loading } = useQuery<{ items: WaitItem[]; stats: { added: number; booked: number } }>('/api/v1/waitlist');
+  const { data, loading } = useQuery<{ items: WaitItem[]; stats: { added: number; booked: number; fromOffer?: number; expired?: number } }>('/api/v1/waitlist');
   if (loading && !data) return <Skeleton h={320} r={22} />;
   if (!data) return null;
   const byDay = new Map<string, WaitItem[]>();
@@ -293,9 +293,9 @@ function Waiting() {
       <section className="kpis" data-guide="attente-kpis">
         <Kpi k="En attente" v={data.items.length} s="personnes sur la liste" icon="wait" />
         <Kpi k="Inscrits" v={data.stats.added} s="ces 30 derniers jours" icon="plus" />
-        <Kpi k="Placés" v={data.stats.booked} s={data.stats.added ? pct(data.stats.booked / data.stats.added) + ' ont obtenu une place' : 'grâce à une annulation'} icon="check" />
+        <Kpi k="Placés" v={data.stats.booked} s={data.stats.added ? pct(data.stats.booked / data.stats.added) + ' ont obtenu une place' + (data.stats.fromOffer ? ', dont ' + data.stats.fromOffer + ' par la liste' : '') : 'grâce à une annulation'} icon="check" />
       </section>
-      <div data-guide="attente-rule"><Note icon="info">Quand un rendez-vous se libère, la place est proposée par SMS au premier inscrit compatible. Il a 30 minutes pour la prendre, sinon elle passe au suivant. Personne n’a rien à faire.</Note></div>
+      <div data-guide="attente-rule"><Note icon="info">Quand un rendez-vous se libère, la place est proposée tout seul, par e-mail (par SMS si le client n’a laissé qu’un numéro). Plus de 3 h avant, elle est gardée 30 minutes au premier inscrit à qui elle convient, puis passe au suivant ; plus près, tous ceux à qui elle convient sont prévenus et le premier qui la prend l’a. Personne n’a rien à faire.</Note></div>
       {!data.items.length ? <section className="card" style={{ marginTop: 14 }}><Empty icon="wait" title="Personne n’attend">Les clients s’inscrivent depuis le site quand le créneau voulu est complet.</Empty></section> : (
         <div className="col" style={{ gap: 14, marginTop: 14 }} data-guide="attente-list">
           {[...byDay].map(([day, items]) => (
@@ -307,11 +307,11 @@ function Waiting() {
                   <li key={w.id} className="li">
                     {st ? <Avatar name={st.name} initials={st.initials} color={st.color} size="sm" /> : <span className="av av-sm" style={{ ['--c' as any]: 'var(--panel3)' }}><Icon name="clients" size={14} /></span>}
                     <span className="li-main">
-                      <b>{w.first} <span className="faint" style={{ fontWeight: 500 }}>{w.phone}</span></b>
-                      <small>{serviceById.get(w.serviceId)?.name || 'Prestation'} · {w.from <= 0 && w.to >= 1440 ? 'toute la journée' : 'entre ' + time(w.from) + ' et ' + time(w.to)} · {w.staffId === 'any' ? 'sans préférence' : 'avec ' + (staffById.get(w.staffId)?.name || '')} · inscrit {ago(w.at, now())}</small>
+                      <b>{w.first}</b>
+                      <small>{w.email || w.phone ? <span style={{ overflowWrap: 'anywhere' }}>{w.email || w.phone} · </span> : null}{serviceById.get(w.serviceId)?.name || 'Prestation'} · {waitWindow(w.from, w.to)} · {w.staffId === 'any' ? 'sans préférence' : 'avec ' + (staffById.get(w.staffId)?.name || '')} · inscrit {w.src === 'salon' ? 'au salon ' : ''}{ago(w.at, now())}{w.offers ? ' · ' + plural(w.offers, 'place proposée', 'places proposées') : ''}</small>
                     </span>
                     <span className="li-end">
-                      {w.status === 'offered' && w.offer ? <span className="badge badge-accent">place proposée à {time(w.offer.start)} · {Math.max(0, Math.round((w.offer.exp - now()) / 60000))} min</span> : <span className="badge">en attente</span>}
+                      {w.status === 'offered' && w.offer ? <span className="badge badge-accent">{w.offer.open ? 'place libre à ' + time(w.offer.start) + ' · premier arrivé' : 'place gardée à ' + time(w.offer.start) + ' · ' + Math.max(0, Math.round((w.offer.exp - now()) / 60000)) + ' min'}</span> : <span className="badge">en attente</span>}
                       {can('agenda.edit') ? <Button size="sm" variant="ghost" icon="x" aria-label={'Retirer ' + w.first} onClick={() => remove(w)} /> : null}
                     </span>
                   </li>

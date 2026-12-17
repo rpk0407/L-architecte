@@ -956,6 +956,15 @@ button.cr-go::after{content:"";position:absolute;inset:0}
 .ld i{width:14px;height:14px;border-radius:50%;border:2px solid var(--iligne2);border-top-color:var(--encre);animation:lxspin .8s linear infinite}
 @keyframes lxspin{to{transform:rotate(360deg)}}
 .wait-f{margin:4px 0 12px}
+.wl-lead{font:500 15px/1.4 var(--f-sans);color:var(--cendre2);margin:-6px 0 4px}
+.wl-f .for{margin-top:6px}
+.for-o.wl-o{grid-template-columns:repeat(2,minmax(0,1fr))}
+.wl-f .wait-f{margin-top:14px}
+.wl-how{display:block;margin:-4px 0 14px;font:500 13px/1.4 var(--f-sans);color:var(--cendre2)}
+.wl-ask{margin-top:14px}
+.wl-dec{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:8px 2px 0;font:500 14px/1.35 var(--f-sans);color:var(--cendre2)}
+.wl-dec .tl{min-height:40px;font-size:15px}
+.wl-txt{font:500 16px/1.45 var(--f-sans);margin-top:14px}
 .pay-b{display:flex;flex-direction:column;gap:14px;margin-top:18px;padding:18px;border-radius:20px;background:rgba(235,70,57,.1)}
 /* « Le paiement »: au salon (chosen by default) or maintenant, two rows a thumb cannot miss */
 .payc{margin-top:22px}
@@ -1609,12 +1618,20 @@ html{scroll-behavior:auto}
 <sc-for list="{{dayCards}}" as="d" hint-placeholder-count="10"><button type="button" class="{{d.cls}}" aria-pressed="{{d.on}}" aria-label="{{d.label}}" onClick="{{d.go}}"><small>{{d.wd}}</small><b>{{d.num}}</b><span>{{d.cnt}}</span></button></sc-for>
 <sc-if value="{{dHasNext}}" hint-placeholder-val="{{ false }}"><button type="button" class="dc dc-more" aria-label="Jours suivants" onClick="{{dNext}}"><small>Plus tard</small><b aria-hidden="true">›</b><span>{{dNextLabel}}</span></button></sc-if>
 </div>
-<sc-if value="{{dayFull}}" hint-placeholder-val="{{ false }}">
-<div class="full">
+<sc-if value="{{wlBox}}" hint-placeholder-val="{{ false }}">
+<div class="full" id="wl-box">
 <p class="full-t">{{fullLine}}</p>
-<sc-if value="{{waitAsk}}" hint-placeholder-val="{{ false }}"><div class="fld2 wait-f"><div class="fld"><label for="w-first">Prénom</label><input id="w-first" type="text" autocomplete="given-name" value="{{fFirst}}" onChange="{{setFirst}}"></div><div class="fld"><label for="w-phone">Téléphone</label><input id="w-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="06 12 34 56 78" value="{{fPhone}}" onChange="{{setPhone}}"></div></div></sc-if>
-<sc-if value="{{notWaited}}" hint-placeholder-val="{{ true }}"><button type="button" class="btn ghost" onClick="{{waitBtn}}">Me prévenir si une place se libère</button></sc-if>
-<sc-if value="{{waited}}" hint-placeholder-val="{{ false }}"><p class="full-ok">C’est noté. Si un créneau se libère ce jour-là, il t’est proposé par {{chan}} : tu auras 30 minutes pour le prendre.</p></sc-if>
+<sc-if value="{{wlHasLead}}" hint-placeholder-val="{{ false }}"><p class="wl-lead">{{wlLead}}</p></sc-if>
+<sc-if value="{{waitAsk}}" hint-placeholder-val="{{ false }}"><div class="wl-f">
+<sc-if value="{{wlHasWins}}" hint-placeholder-val="{{ true }}"><div class="for"><p class="for-k" id="wl-k">Quel moment te va&nbsp;?</p><div class="for-o wl-o" role="radiogroup" aria-labelledby="wl-k"><sc-for list="{{wlWins}}" as="o" hint-placeholder-count="4"><button type="button" class="{{o.cls}}" role="radio" aria-checked="{{o.on}}" onClick="{{o.go}}">{{o.t}}</button></sc-for></div></div></sc-if>
+<div class="fld2 wait-f"><div class="fld"><label for="w-first">Prénom</label><input id="w-first" type="text" autocomplete="given-name" value="{{fFirst}}" onChange="{{setFirst}}"></div>
+<sc-if value="{{wlByMail}}" hint-placeholder-val="{{ true }}"><div class="fld"><label for="w-email">E-mail</label><input id="w-email" type="email" inputmode="email" autocomplete="email" placeholder="prenom@exemple.fr" value="{{fEmail}}" onChange="{{setEmail}}"></div></sc-if>
+<sc-if value="{{wlByPhone}}" hint-placeholder-val="{{ false }}"><div class="fld"><label for="w-phone">Téléphone</label><input id="w-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="06 12 34 56 78" value="{{fPhone}}" onChange="{{setPhone}}"></div></sc-if></div>
+<p class="hint wl-how">{{wlHow}}</p>
+</div></sc-if>
+<sc-if value="{{wlHasErr}}" hint-placeholder-val="{{ false }}"><p class="bk-err" role="alert">{{wlErrText}}</p></sc-if>
+<sc-if value="{{notWaited}}" hint-placeholder-val="{{ true }}"><button type="button" class="btn ghost" disabled="{{wlBusy}}" onClick="{{waitBtn}}">{{waitBtnText}}</button></sc-if>
+<sc-if value="{{waited}}" hint-placeholder-val="{{ false }}"><p class="full-ok" role="status">{{waitedLine}}</p></sc-if>
 </div>
 </sc-if>
 <sc-if value="{{canWide}}" hint-placeholder-val="{{ true }}"><div class="vw" role="group" aria-label="Affichage des créneaux"><button type="button" class="{{vwListCls}}" aria-pressed="{{notWide}}" onClick="{{viewList}}">Liste des heures</button><button type="button" class="{{vwWideCls}}" aria-pressed="{{wideOn}}" onClick="{{viewWide}}">Voir tous les barbiers</button></div></sc-if>
@@ -1635,6 +1652,7 @@ html{scroll-behavior:auto}
 </div>
 </sc-for>
 </sc-if>
+<sc-if value="{{wlLink}}" hint-placeholder-val="{{ false }}"><p class="wl-ask"><button type="button" class="tl" onClick="{{wlAsk}}">Aucune heure ne te va&nbsp;? Préviens-moi si une place se libère</button></p></sc-if>
 </div>
 </sc-if>
 
@@ -1667,6 +1685,7 @@ html{scroll-behavior:auto}
 <div class="st">
 <sc-if value="{{hasErr}}" hint-placeholder-val="{{ false }}"><p class="bk-err" role="alert">{{bkErr}}</p></sc-if>
 <p class="{{holdCls}}"><i aria-hidden="true"></i><span>{{holdText}}</span><b>{{holdLeft}}</b></p>
+<sc-if value="{{offerLine}}" hint-placeholder-val="{{ false }}"><p class="wl-dec"><span>{{offerNote}}</span><button type="button" class="tl" disabled="{{offerBusy}}" onClick="{{offerDecline}}">Je ne peux pas, la laisser au suivant</button></p></sc-if>
 <div class="recap"><div class="recap-t"><p class="recap-w">{{recapWhen}}</p><p class="recap-s">{{recapWhat}} · {{recapWho}}</p></div><sc-if value="{{rcHasWho}}" hint-placeholder-val="{{ false }}"><span class="rc-av" aria-hidden="true">{{rcIni}}<sc-if value="{{rcHasPhoto}}" hint-placeholder-val="{{ false }}"><img sc-camel-src="{{rcPhoto}}" alt="" width="46" height="46" decoding="async" sc-camel-on-error="{{rcPhotoErr}}"></sc-if></span></sc-if></div>
 <sc-if value="{{canEdit}}" hint-placeholder-val="{{ false }}"><p class="rc-edit"><span>Modifier</span><button type="button" class="tl" aria-label="{{editSvcLabel}}" onClick="{{editSvc}}">la prestation</button><button type="button" class="tl" aria-label="{{editWhoLabel}}" onClick="{{editWho}}">le barbier</button><button type="button" class="tl" aria-label="{{editWhenLabel}}" onClick="{{editWhen}}">le créneau</button></p></sc-if>
 <sc-if value="{{addLead}}" hint-placeholder-val="{{ false }}"><button type="button" class="add-p lead" onClick="{{addPerson}}"><span class="add-p-i" aria-hidden="true">+</span><span><b>{{addLeadText}}</b><small>{{addLeadHint}}</small></span></button></sc-if>
@@ -1809,6 +1828,28 @@ html{scroll-behavior:auto}
 <div class="bk-foot">
 <sc-if value="{{abIsForm}}" hint-placeholder-val="{{ true }}"><p class="bk-terms">En continuant, tu acceptes les <a href="/cgv#abonnement" target="_blank" rel="noopener">conditions de l’abonnement</a>.</p></sc-if>
 <button type="button" class="btn" disabled="{{abOff}}" onClick="{{abGo}}">{{abCta}}</button>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{wlDlg}}" hint-placeholder-val="{{ false }}">
+<div class="bk-veil open" onClick="{{wlClose}}" aria-hidden="true"></div>
+<div class="bk ab-sh open" role="dialog" aria-modal="true" aria-labelledby="wl-t" onKeyDown="{{wlKey}}">
+<div class="bk-top">
+<span aria-hidden="true"></span>
+<div class="bk-tt"><p class="bk-k">Liste d’attente</p><p class="bk-t" id="wl-t" tabindex="-1">{{wlTitle}}</p></div>
+<button type="button" class="bk-x" aria-label="Fermer" onClick="{{wlClose}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+</div>
+<div class="bk-body">
+<div class="st">
+<sc-if value="{{wlDlgErr}}" hint-placeholder-val="{{ false }}"><p class="bk-err" role="alert">{{wlDlgErrText}}</p></sc-if>
+<sc-if value="{{wlLoading}}" hint-placeholder-val="{{ false }}"><p class="ld" role="status"><i aria-hidden="true"></i>On retrouve ta demande…</p></sc-if>
+<sc-if value="{{wlHasRecap}}" hint-placeholder-val="{{ false }}"><div class="recap"><div class="recap-t"><p class="recap-w">{{wlRecapW}}</p><p class="recap-s">{{wlRecapS}}</p></div></div></sc-if>
+<sc-if value="{{wlHasText}}" hint-placeholder-val="{{ false }}"><p class="wl-txt" role="status">{{wlText}}</p></sc-if>
+</div>
+</div>
+<div class="bk-foot">
+<sc-if value="{{wlCanLeave}}" hint-placeholder-val="{{ false }}"><button type="button" class="btn ghost" disabled="{{wlDlgBusy}}" onClick="{{wlLeave}}">Me retirer de la liste</button></sc-if>
+<button type="button" class="btn" onClick="{{wlMain}}">{{wlMainText}}</button>
 </div>
 </div>
 </sc-if>
@@ -2205,10 +2246,17 @@ const LXE = (function () {
   function booking(token) { return call('GET', '/api/public/bookings/' + encodeURIComponent(token)); }
   function cancel(token) { return call('POST', '/api/public/bookings/' + encodeURIComponent(token) + '/cancel', {}).then(function (r) { invalidate(); emit(); return r; }); }
   function move(token, day, start) { return call('POST', '/api/public/bookings/' + encodeURIComponent(token) + '/move', { day: day, start: start }).then(function (r) { invalidate(); emit(); return r; }); }
+  /* the waiting list: a day (or a moment of it, window) with a barber or anyone; the salon writes to the address it books with */
   function wait(o) {
-    return sid(o.f).then(function (id) { return call('POST', '/api/public/waitlist', { day: o.day, staffId: !o.barber || o.barber === 'any' ? 'any' : staffOf[o.barber], serviceId: id, first: o.first, phone: o.phone }); });
+    return sid(o.f).then(function (id) { return call('POST', '/api/public/waitlist', { day: o.day, staffId: !o.barber || o.barber === 'any' ? 'any' : staffOf[o.barber], serviceId: id, first: o.first, phone: o.phone || undefined, email: o.email || undefined, window: o.window || undefined }); });
   }
-  function offer(token) { return call('GET', '/api/public/offers/' + encodeURIComponent(token)).then(function (w) { return { f: Object.keys(SV).filter(function (k) { return SV[k].id === w.serviceId; })[0] || null, barber: barberIdOf[w.staffId] || null, day: w.day, time: w.start, holdId: w.holdId, exp: w.exp, first: w.first }; }); }
+  const svcOfId = function (sid) { return Object.keys(SV).filter(function (k) { return SV[k].id === sid; })[0] || null; };
+  /* the place offered by a mail (?offre=…): kept for him (mode hold, with its hold) or open to everyone waiting (mode open) */
+  function offer(token) { return call('GET', '/api/public/offers/' + encodeURIComponent(token)).then(function (w) { return { f: svcOfId(w.serviceId), barber: barberIdOf[w.staffId] || null, day: w.day, time: w.start, holdId: w.holdId, exp: w.exp, first: w.first, email: w.email || '', phone: w.phone || '', mode: w.mode || 'hold' }; }); }
+  function offerDecline(token) { return call('POST', '/api/public/offers/' + encodeURIComponent(token) + '/decline', {}).then(function (r) { invalidate(); emit(); return r; }); }
+  /* his entry (?attente=…), and « Me retirer de la liste » from it or from an offer's page */
+  function waitView(token) { return call('GET', '/api/public/waitlist/' + encodeURIComponent(token)).then(function (w) { w.f = svcOfId(w.serviceId); w.barber = w.staffId && w.staffId !== 'any' ? barberIdOf[w.staffId] || null : null; return w; }); }
+  function waitLeave(token, kind) { return call('POST', '/api/public/' + (kind === 'offer' ? 'offers/' : 'waitlist/') + encodeURIComponent(token) + '/leave', {}).then(function (r) { invalidate(); emit(); return r; }); }
   let liveV = null, liveAt = 0;
   function live() {
     if (Date.now() - liveAt > 30000) { liveAt = Date.now(); call('GET', '/api/public/live').then(function (j) { liveV = j; emit(); }, function () {}); }
@@ -2246,7 +2294,7 @@ const LXE = (function () {
     // the page opens: the salon and the first days' free slots are asked together, so the sheet opens on slots already known
     init: function () { const p = Promise.all([loadSalon(), loadMemberships()]).then(function () {}); if (!warmed) { warmed = true; fetchAll(0); } return p; },
     memberships: function () { return mbr; }, account: function () { return acct; }, loadAccount: loadAccount, subscribe: subscribe,
-    salon: function () { return salon; }, services: function () { return catalog; }, first: first, barberOf: barberOf, serviceOf: serviceOf, clock: function () { return Date.now() + skew; }, hold: hold, release: release, book: book, person: person, booking: booking, cancel: cancel, move: move, wait: wait, offer: offer, live: live,
+    salon: function () { return salon; }, services: function () { return catalog; }, first: first, barberOf: barberOf, serviceOf: serviceOf, clock: function () { return Date.now() + skew; }, hold: hold, release: release, book: book, person: person, booking: booking, cancel: cancel, move: move, wait: wait, offer: offer, offerDecline: offerDecline, waitView: waitView, waitLeave: waitLeave, live: live,
     setMoving: setMoving, uid: uid, series: series, holdSeries: holdSeries, join: join, verify: verify, buy: buy
   };
 })();
@@ -2703,6 +2751,8 @@ class Component extends DCLogic {
       sheet: false, bk: this.bkEmpty(), fFirst: '', fLast: '', fPhone: '', fEmail: '', fNote: '', fSms: true, fMkt: false, fPay: 'salon', forgot: false, icsUrl: '', holdNow: 0, storeV: 0,
       // the subscribe sheet (PAY-04): { plan, step: 'form'|'already', busy, err } while open; abNow: the express request, never ticked for him
       ab: null, abNow: false,
+      // the waiting list's panel (?attente=…, an offer gone or given back): { tok, kind: 'wait'|'offer', step, data, busy, err }
+      wl: null,
       // « La preuve » as Google has it now (GET /api/public/reviews): null until it answers, and for good without it
       grv: null
     };
@@ -3517,7 +3567,7 @@ class Component extends DCLogic {
 
       mapsUrl: mapsOf(),
       quotes: quotes, rvLive: quotes.length > 0, rvOwn: !quotes.length
-    }, bv, this.abVals(),
+    }, bv, this.abVals(), this.wlVals(),
     // a salon that writes by e-mail: the code of the space comes by e-mail, and the page says so
     mailFirst() ? { espaceText: s.acct && s.acct.loyalty && s.acct.loyalty.on ? 'Ton prochain rendez-vous, tes reçus et ta carte fidélité. Un code par e-mail, pas de mot de passe.' : 'Ton prochain rendez-vous et tes reçus. Un code par e-mail, pas de mot de passe.' } : null);
   }
@@ -3562,6 +3612,8 @@ const SLOT_GROUPS = [
   { t: 'Après-midi', a: 840, z: 1020 },
   { t: 'Fin de journée', a: 1020, z: 1440 }
 ];
+/* the moments of a day one may wait for (server/commands/waitlist.js WINDOWS): a place that starts inside [a, z) */
+const WL_WINS = [['day', 'Toute la journée', 0, 1440], ['matin', 'Le matin', 0, 720], ['apres-midi', 'L’après-midi', 720, 960], ['soir', 'En fin de journée', 960, 1440]];
 const ME_KEY = 'lx-me';
 const FOCUS_KEY = 'lx-focus';
 const MAPS_URL = 'https://www.google.com/maps/search/?api=1&query=L%27Architecte%20coiffeur&query_place_id=ChIJJSWkBLy_yRIRbgAQcMwb-JY';
@@ -3689,17 +3741,28 @@ const BookingMixin = {
     let q;
     try { q = new URLSearchParams(window.location.search); } catch (e) { return; }
     const tok = q.get('offre');
+    const wtok = q.get('attente');
     if (tok) {
       LXE.offer(tok).then((o) => {
         if (!this._mounted || !o.f) return;
-        const bk = Object.assign(this.bkEmpty(), { f: o.f, barber: o.barber, assigned: o.barber, day: o.day, time: o.time, holdId: o.holdId, holdExp: o.exp, step: 'info', offer: true });
-        if (o.first && !this.state.fFirst) this.setState({ fFirst: o.first });
-        this.setState({ sheet: true, menu: false, bk: bk });
+        // kept for him: his hold, until the offer's end; open: the first to confirm has it, so it is kept like any slot he picks
+        const open = o.mode === 'open';
+        const bk = Object.assign(this.bkEmpty(), { f: o.f, barber: o.barber, assigned: o.barber, day: o.day, time: o.time, holdId: open ? null : o.holdId, holdExp: open ? 0 : o.exp, step: 'info', offer: !open, offerOpen: open, offerTok: tok });
+        const fill = {};
+        if (o.first && !this.state.fFirst) fill.fFirst = o.first;
+        if (o.email && !this.state.fEmail) fill.fEmail = o.email;
+        if (o.phone && !this.state.fPhone) fill.fPhone = o.phone;
+        if (open) this.bkHold(bk);
+        this.setState(Object.assign(fill, { sheet: true, menu: false, bk: bk }));
         this.bkTick();
       }).catch((e) => {
         if (!this._mounted) return;
-        this.setState({ sheet: true, bk: Object.assign(this.bkEmpty(), { step: 'when', err: e.message }) });
+        // gone (taken, too late) or ended: said in the list's own panel, with the way off the list while he is on it
+        this.setState({ wl: { tok: tok, kind: 'offer', step: 'gone', code: e.code || '', text: e.message, canLeave: e.code === 'expired' } });
       });
+      try { history.replaceState(null, '', window.location.pathname + window.location.hash); } catch (e) { /* ignore */ }
+    } else if (wtok) {
+      this.wlLoad(wtok);
       try { history.replaceState(null, '', window.location.pathname + window.location.hash); } catch (e) { /* ignore */ }
     } else if (q.has('reserver')) {
       this.openWith(this.bkPreset(q));
@@ -4227,15 +4290,117 @@ const BookingMixin = {
     }
   },
 
-  async bkWait(day) {
-    const s = this.state;
+  /* « Me prévenir si une place se libère »: the form first (the moment of the day, a first name, the address the salon
+     writes to), then the request. win: 'day', 'matin', 'apres-midi' or 'soir' (commands/waitlist.js WINDOWS) */
+  async bkWait(day, who, win) {
+    const s = this.state, bk = s.bk;
+    if (bk.wlBusy) return;
+    const sal = LXE.salon();
+    const byMail = !!sal && sal.booking.contact === 'email';
+    if (!bk.waitAsk && bk.wlOpen !== day) { this.setState({ bk: Object.assign({}, bk, { waitAsk: true, wlErr: '' }) }); return; }
+    const first = String(s.fFirst || '').trim();
+    const em = String(s.fEmail || '').trim();
     const ph = String(s.fPhone || '').replace(/\D/g, '');
-    if (String(s.fFirst || '').trim().length < 2 || ph.length !== 10) { this.setState({ bk: Object.assign({}, s.bk, { waitAsk: true }) }); return; }
+    const bad = first.length < 2 ? 'Indique ton prénom (2 lettres au moins).'
+      : byMail && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em) ? 'Indique une adresse e-mail valide : c’est là qu’on te prévient.'
+      : !byMail && (ph.length !== 10 || ph.charAt(0) !== '0') ? 'Indique ton numéro : 10 chiffres, comme 06 12 34 56 78.' : '';
+    if (bad) { this.setState({ bk: Object.assign({}, bk, { waitAsk: true, wlErr: bad }) }); return; }
+    this.setState({ bk: Object.assign({}, bk, { wlBusy: true, wlErr: '' }) });
     try {
-      await LXE.wait({ day: day, barber: s.bk.barber || 'any', f: s.bk.f, first: capFirst(String(s.fFirst).trim().split(/\s+/)[0]), phone: s.fPhone });
-      this.remember({ first: String(s.fFirst).trim(), phone: s.fPhone });
-      this.setState({ bk: Object.assign({}, this.state.bk, { waited: day, waitAsk: false, err: '' }) });
-    } catch (e) { if (e.code === 'service_gone') this.bkGone(); else this.setState({ bk: Object.assign({}, this.state.bk, { err: e.message }) }); }
+      const r = await LXE.wait({ day: day, barber: who || 'any', f: bk.f, first: capFirst(first.split(/\s+/)[0]), phone: byMail ? '' : s.fPhone, email: byMail ? em : '', window: win || 'day' });
+      this.remember(byMail ? { first: first, email: em } : { first: first, phone: s.fPhone });
+      const line = r.already ? 'Tu es déjà sur la liste pour ce jour-là : on t’écrit dès qu’une place se libère.'
+        : byMail ? 'C’est noté : on t’écrit à ' + (r.to || em) + ' dès qu’une place se libère. Un e-mail de confirmation vient de partir, avec le lien pour te retirer de la liste.'
+        : 'C’est noté : on t’envoie un ' + chanWord() + ' dès qu’une place se libère.';
+      this.setState({ bk: Object.assign({}, this.state.bk, { waited: day, waitedLine: line, waitAsk: false, wlOpen: null, wlErr: '', wlBusy: false, err: '' }) });
+    } catch (e) {
+      if (e.code === 'service_gone') { this.bkGone(); return; }
+      // a place that suits freed itself meanwhile: the list says so, the times shown are read again
+      if (e.code === 'free_now') LXE.pull();
+      this.setState({ bk: Object.assign({}, this.state.bk, { wlBusy: false, wlErr: e.message }) });
+    }
+  },
+
+  /* « Je ne peux pas » on a place from the list: it goes to the next person now, he stays on the list */
+  async offerDecline() {
+    const bk = this.state.bk;
+    if (!bk.offerTok || bk.offerBusy) return;
+    this.setState({ bk: Object.assign({}, bk, { offerBusy: true }) });
+    try {
+      if (bk.offerOpen) this.bkRelease(bk);
+      await LXE.offerDecline(bk.offerTok);
+      clearInterval(this._holdT);
+      this.setState({ sheet: false, bk: this.bkEmpty(), wl: { tok: bk.offerTok, kind: 'offer', step: 'declined', canLeave: true } });
+    } catch (e) {
+      this.setState({ bk: Object.assign({}, this.state.bk, { offerBusy: false, err: e.message }) });
+    }
+  },
+
+  /* ---------- the waiting list's own panel: his entry (?attente=…), an offer gone, a place given back ---------- */
+  wlLoad(tok) {
+    this.setState({ wl: { tok: tok, kind: 'wait', step: 'load' } });
+    LXE.waitView(tok).then((d) => {
+      if (this._mounted && this.state.wl && this.state.wl.tok === tok) this.setState({ wl: { tok: tok, kind: 'wait', step: 'view', data: d, canLeave: d.status === 'waiting' || d.status === 'offered' } });
+    }).catch((e) => {
+      if (this._mounted) this.setState({ wl: { tok: tok, kind: 'wait', step: 'gone', text: e.message, canLeave: false } });
+    });
+  },
+  wlClose() { if (this.state.wl && !this.state.wl.busy) this.setState({ wl: null }); },
+  wlKey(e) { if (e.key === 'Escape') { e.preventDefault(); this.wlClose(); } },
+  async wlLeave() {
+    const w = this.state.wl;
+    if (!w || w.busy) return;
+    this.setState({ wl: Object.assign({}, w, { busy: true, err: '' }) });
+    try {
+      await LXE.waitLeave(w.tok, w.kind);
+      this.setState({ wl: Object.assign({}, w, { busy: false, step: 'left', canLeave: false, err: '' }) });
+    } catch (e) { this.setState({ wl: Object.assign({}, this.state.wl, { busy: false, err: e.message }) }); }
+  },
+  wlMain() {
+    const w = this.state.wl;
+    if (!w) return;
+    const d = w.data;
+    // his place is offered: on to it; still waiting: the free times of that service, with that barber
+    if (w.step === 'view' && d && d.status === 'offered' && d.offer) { this.setState({ wl: null }); this.bkFromOffer(d.offer); return; }
+    const pre = d && d.f ? { formula: d.f, barber: d.barber || undefined } : null;
+    this.setState({ wl: null });
+    if (w.step !== 'left' && w.step !== 'declined') this.openWith(pre);
+  },
+  bkFromOffer(tok) {
+    try { window.history.replaceState(null, '', window.location.pathname + '?offre=' + encodeURIComponent(tok) + window.location.hash); } catch (e) { /* ignore */ }
+    this.bkFromUrl();
+  },
+  wlVals() {
+    const w = this.state.wl;
+    const v = { wlDlg: !!w };
+    const d = w && w.data;
+    const st = d ? d.status : '';
+    v.wlLoading = !!w && w.step === 'load';
+    v.wlTitle = !w ? '' : w.step === 'left' ? 'Tu es retiré de la liste' : w.step === 'declined' ? 'La place passe au suivant' : w.step === 'gone' ? 'Cette place n’est plus libre' : st === 'offered' ? 'Une place t’attend' : st === 'booked' ? 'C’est réservé' : st === 'waiting' ? 'Tu es sur la liste' : 'Ta demande';
+    if (w && w.step === 'gone') v.wlTitle = w.kind === 'wait' ? 'Lien plus valable' : w.code === 'booked' ? 'C’est réservé' : w.code === 'ended' ? 'Demande terminée' : 'Cette place n’est plus libre';
+    v.wlHasRecap = !!d && w.step === 'view';
+    v.wlRecapW = d ? capFirst(d.when) : '';
+    v.wlRecapS = d ? d.service + ' · ' + d.who : '';
+    const words = {
+      waiting: 'Dès qu’une place se libère, on t’écrit avec un lien pour la prendre. Plus de 3 h avant, elle est gardée pour toi 30 minutes ; le jour même, la première personne qui la prend l’a.',
+      offered: 'Une place t’est proposée en ce moment : touche « Voir la place » pour la prendre.',
+      booked: 'Tu as trouvé ta place ce jour-là : la demande est terminée. À bientôt au salon.',
+      removed: 'Tu n’es plus sur la liste pour ce jour-là.',
+      expired: 'Cette demande est terminée : la journée est passée, ou les places proposées sont restées sans réponse.'
+    };
+    v.wlText = !w ? '' : w.step === 'left' ? 'C’est fait : tu ne recevras plus rien pour cette journée.'
+      : w.step === 'declined' ? 'C’est noté. Tu restes sur la liste : on t’écrit si une autre place se libère ce jour-là.'
+      : w.step === 'gone' ? w.text || '' : w.step === 'view' ? words[st] || '' : '';
+    v.wlHasText = !!v.wlText;
+    v.wlDlgErr = !!(w && w.err); v.wlDlgErrText = w ? w.err || '' : '';
+    v.wlCanLeave = !!w && !!w.canLeave && w.step !== 'left';
+    v.wlDlgBusy = !!(w && w.busy);
+    v.wlMainText = !w ? '' : w.step === 'view' && st === 'offered' && d.offer ? 'Voir la place' : w.step === 'left' || w.step === 'declined' || st === 'booked' || w.code === 'booked' ? 'Fermer' : 'Voir les créneaux libres';
+    v.wlClose = () => this.wlClose();
+    v.wlKey = (e) => this.wlKey(e);
+    v.wlLeave = () => this.wlLeave();
+    v.wlMain = () => this.wlMain();
+    return v;
   },
 
   toCockpit(r) {
@@ -4461,14 +4626,36 @@ const BookingMixin = {
         });
         v.wideCls = 'wide' + (v.wideCols.length > 4 ? ' snap' : '');
       }
-      v.waitBtn = () => this.bkWait(sel);
-      const canWait = !b.moving && (!sal || sal.booking.waitlist);
+      // the waiting list: a full day, or a moment of the day with nothing free (« Aucune heure ne te va ? »); never for a
+      // carnet, several people at once or a booking being moved. A moment with a free time is not offered: he takes it
+      const wins = WL_WINS.filter((w) => !free.some((x) => x.m >= w[2] && x.m < w[3]) && !(LXE.diffDays(N.key, sel) === 0 && w[3] <= N.min + 30));
+      const canWait = !b.moving && (!sal || sal.booking.waitlist) && !!F && !F.pack && !party.length && wins.length > 0 && LXE.ready(b.f, who, sel);
+      const win = wins.some((w) => w[0] === b.wlWin) ? b.wlWin : wins.length ? wins[0][0] : 'day';
+      const byMail = !!sal && sal.booking.contact === 'email';
+      v.waitBtn = () => this.bkWait(sel, who, win);
       v.waited = b.waited === sel;
+      v.waitedLine = b.waitedLine || 'C’est noté : on te prévient dès qu’une place se libère.';
       v.notWaited = canWait && b.waited !== sel;
-      v.waitAsk = !!b.waitAsk && b.waited !== sel;
-      v.fullLine = LXE.dayWord(sel) + ', c’est complet' + (b.barber && b.barber !== 'any' && LXE.BMAP[b.barber] ? ' avec ' + LXE.BMAP[b.barber].n : '') + '.';
+      v.waitAsk = canWait && b.waited !== sel && (!!b.waitAsk || b.wlOpen === sel);
+      v.wlBox = dayFull || ((b.wlOpen === sel || b.waited === sel) && !b.moving);
+      v.wlLink = !dayFull && canWait && b.wlOpen !== sel && b.waited !== sel;
+      v.wlAsk = () => {
+        this.setState({ bk: Object.assign({}, this.state.bk, { wlOpen: sel, waitAsk: true, wlErr: '' }) });
+        setTimeout(() => { const el = document.getElementById('wl-box'); if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60);
+      };
+      v.wlLead = dayFull || b.waited === sel ? '' : 'Choisis le moment qui t’arrange : on t’écrit dès qu’une place s’y libère.';
+      v.wlHasLead = !!v.wlLead;
+      v.wlWins = wins.map((w) => ({ t: w[1], on: w[0] === win, cls: 'fo' + (w[0] === win ? ' on' : ''), go: () => this.setState({ bk: Object.assign({}, this.state.bk, { wlWin: w[0] }) }) }));
+      v.wlHasWins = wins.length > 1;
+      v.wlByMail = byMail; v.wlByPhone = !byMail;
+      v.wlHow = (byMail ? 'On t’écrit par e-mail. ' : '') + 'Une place dans plus de 3 h est gardée pour toi 30 minutes ; le jour même, la première personne qui la prend l’a.';
+      v.wlHasErr = !!b.wlErr; v.wlErrText = b.wlErr || '';
+      v.wlBusy = !!b.wlBusy;
+      v.waitBtnText = b.wlBusy ? 'Un instant…' : 'Me prévenir si une place se libère';
+      v.fullLine = dayFull ? LXE.dayWord(sel) + ', c’est complet' + (who !== 'any' && LXE.BMAP[who] ? ' avec ' + LXE.BMAP[who].n : '') + '.' : 'Une autre heure, ce jour-là\u00a0?';
     }
     v.dayCards = dayCards; v.slotGroups = slotGroups; v.dayFull = dayFull;
+    if (v.wlBox == null) { v.wlBox = false; v.wlLink = false; v.waitAsk = false; v.notWaited = false; v.waited = false; v.wlWins = []; v.wlHasWins = false; v.wlHasLead = false; v.wlHasErr = false; v.wlByMail = false; v.wlByPhone = false; }
     // moving a booking keeps its barber (the server moves the time only): no view of the other barbers then
     v.canWide = !b.moving;
     v.wideOn = !!b.wide && step === 'when' && !b.moving; v.notWide = !v.wideOn;
@@ -4486,6 +4673,11 @@ const BookingMixin = {
     const left = Math.max(0, Math.round((b.holdExp - (s.holdNow || Date.now())) / 1000));
     v.holdLeft = Math.floor(left / 60) + ':' + LXE.pad(left % 60);
     v.holdCls = 'hold' + (left <= 0 || (!b.holdId && (b.holdTok || b.holdFail)) ? ' gone' : '');
+    // a place from the waiting list: « Je ne peux pas » gives it to the next person (and an open one says it is a race)
+    v.offerLine = step === 'info' && !!b.offerTok;
+    v.offerNote = b.offerOpen ? 'Place libérée pour la liste d’attente : la première personne qui confirme l’a.' : 'Place proposée par la liste d’attente.';
+    v.offerBusy = !!b.offerBusy;
+    v.offerDecline = () => this.offerDecline();
     v.holdText = b.offer ? 'Place gardée pour toi' : b.holdFail && !b.holdId ? 'On revérifie le créneau à la confirmation' : !b.holdId ? 'On réserve le créneau…' : left > 0 ? 'Créneau gardé pour toi' : 'On revérifie le créneau à la confirmation';
     const bar = b.assigned || (b.barber !== 'any' ? b.barber : null);
     v.recapWhen = b.day && b.time != null ? capFirst(LXE.dayLong(b.day)) + ' · ' + LXE.fmtH(b.time) : '';

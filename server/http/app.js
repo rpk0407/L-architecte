@@ -3,6 +3,8 @@
 // route → same-origin check → body → session → capability → handler → cookies.
 import { router, json, errorResponse, readJson, parseCookies, clientIp, sameOrigin, HttpError, cookie } from './kit.js';
 import { runtime } from './runtime.js';
+import { wakeWaitlist } from './scheduler.js';
+import { waitUntil } from '@vercel/functions';
 import { readSession, liveSession, signLink, signSession, pinIdle, touchSession, SESSION_COOKIE, DEVICE_COOKIE, HOUR } from '../auth/session.js';
 import { STORE_DOWN, STORE_LOST, STALE_MAX } from '../core/engine.js';
 import { capsOf } from '../domain/permissions.js';
@@ -199,6 +201,8 @@ export async function handle(req, opt = {}) {
       spaceFor: (a) => origin + '/moi?garder=' + encodeURIComponent(signLink(rt.secret, 'appt', a.code)),
       siteUrl: origin + '/',
       offerLink: (wid) => origin + '/?offre=' + encodeURIComponent(signLink(rt.secret, 'offer', wid)),
+      // the client's own waiting-list entry: what he asked, and « Me retirer de la liste » (routes-public.js)
+      waitLink: (wid) => origin + '/?attente=' + encodeURIComponent(signLink(rt.secret, 'wait', wid)),
       receiptLink: (sale) => origin + '/recu/' + signLink(rt.secret, 'receipt', String(sale.number)),
       // the review request's tracked link: records the opening, then on to Google (routes-reviews.js)
       reviewLink: (msgId) => origin + '/avis/' + signLink(rt.secret, 'review', msgId),
@@ -237,6 +241,8 @@ export async function handle(req, opt = {}) {
     if (touched && session) setCookies.push(cookie(SESSION_COOKIE, touched, { maxAge: (session.exp - now) / 1000, secure: rt.cfg.secureCookies }));
 
     const out = await route.fn(r);
+    // this request freed a place someone on the waiting list wants: offer it now (http/scheduler.js wakeWaitlist)
+    if (rt.wake && rt.wake.due) { rt.wake.due = false; waitUntil(wakeWaitlist(rt, meta)); }
     return finish(out instanceof Response ? out : json(out ?? { ok: true }));
   } catch (e) {
     const forStaff = pathname.startsWith('/api/v1/') || pathname.startsWith('/api/auth/');

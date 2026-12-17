@@ -62,7 +62,7 @@ export type Lane = Staff & { work: [number, number][] };
 export type Block = { id: string; staffId: string; day: string; start: number; dur: number; label: string };
 export type Hold = { id: string; staffId: string; start: number; dur: number; exp: number; by: string };
 export type QueueItem = { id: string; name: string; hasPhone: boolean; serviceId: string; staffId: string; status: 'waiting' | 'called'; at: number; calledAt: number | null };
-export type Wait = { id: string; first: string; staffId: string; serviceId: string; from: number; to: number; status: string; offer: any; at: number };
+export type Wait = { id: string; first: string; staffId: string; serviceId: string; from: number; to: number; status: string; offer: { start: number; staffId: string; exp: number; open?: boolean } | null; at: number };
 export type Kpis = { total: number; done: number; noShows: number; upcoming: number; revenue: number | null; tips: number | null; planned: number | null; fill: number; scope: 'own' | 'shop' | 'desk' };
 export type Agenda = { day: string; lanes: Lane[]; appts: Appt[]; blocks: Block[]; holds: Hold[]; waitlist: Wait[]; queue: QueueItem[]; closed: boolean; closure: any; kpis: Kpis; walkin: { minutes: number | null; queued: number } | null; drawer: { open: boolean; since?: number };
   // « À rappeler »: clients still booked on the chair of a barber who is away that day (for whoever edits every chair)

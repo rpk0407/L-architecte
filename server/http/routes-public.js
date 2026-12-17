@@ -14,7 +14,8 @@ import { ticketNo } from '../domain/cash.js';
 import { smsOptOut } from '../commands/messages.js';
 import { smsReply, smsReport } from '../commands/sms-inbound.js';
 import { webhookKey, parseSmsWebhook } from '../messaging/sms.js';
-import { maybeTick } from './scheduler.js';
+import { maybeTick, dispatchNow } from './scheduler.js';
+import * as W from '../commands/waitlist.js';
 import { hoursText, closedText } from '../settings/hours.js';
 import { waitUntil } from '@vercel/functions';
 import { fulfilGiftcard } from './routes-giftshop.js';
@@ -468,14 +469,46 @@ export function publicRoutes(app) {
 
   app.post('/api/public/waitlist', async (r) => {
     guard('wl|' + r.ip, 5, 60000);
-    return r.rt.engine.run(A.addWait, r.body, CLIENT(r));
+    const res = await r.rt.engine.run(A.addWait, r.body, CLIENT(r));
+    // « c'est noté » leaves now, with the way off the list; the entry's own link only to whoever just made it
+    if (res && res.mail) waitUntil(dispatchNow(r.rt, [res.mail]).catch(() => 0));
+    const { mail, ...out } = res || {};
+    return out.already ? { ok: true, already: true, window: out.window } : { ...out, token: signLink(r.rt.secret, 'wait', out.id) };
+  });
+
+  // the links of the waiting list's mails: the token is the entry's id signed for that use, sent to the address it gave
+  const entryOf = (r, kind) => {
+    guard('wlt|' + r.ip, 30, 60000);
+    const id = checkLink(r.rt.secret, kind, r.params.token);
+    const w = id ? r.s.waitlist.get(id) : null;
+    if (!w) throw new HttpError(404, 'not_found', 'Ce lien n’est plus valable.');
+    return w;
+  };
+  // his place offered right now: the entry's page leads to it (the holder of this link is the person it was mailed to)
+  app.get('/api/public/waitlist/:token', (r) => {
+    const w = entryOf(r, 'wait');
+    return { ...W.waitView(r.s, w), shop: r.s.settings.shop.name, ...(w.status === 'offered' ? { offer: signLink(r.rt.secret, 'offer', w.id) } : {}) };
+  });
+  app.post('/api/public/waitlist/:token/leave', async (r) => {
+    const w = entryOf(r, 'wait');
+    return r.rt.engine.run(A.leaveWait, { id: w.id }, CLIENT(r));
   });
 
   app.get('/api/public/offers/:token', (r) => {
-    const id = checkLink(r.rt.secret, 'offer', r.params.token);
-    const w = id ? r.s.waitlist.get(id) : null;
-    if (!w || w.status !== 'offered' || !w.offer || w.offer.exp < r.now) throw new HttpError(410, 'expired', 'Cette place n’est plus disponible. Tu restes sur la liste d’attente.');
-    return { serviceId: w.serviceId, staffId: w.offer.staffId, day: w.day, start: w.offer.start, holdId: w.offer.holdId, exp: w.offer.exp, first: w.first };
+    const w = entryOf(r, 'offer');
+    const o = W.offerView(r.s, w, { now: r.now, local: r.local });
+    if (!o.ok) throw new HttpError(410, o.code || 'expired', o.message || 'Cette place n’est plus disponible.');
+    return o.view;
+  });
+  // « Je ne peux pas »: the place goes to the next person now (http/app.js wakes the list after this write)
+  app.post('/api/public/offers/:token/decline', async (r) => {
+    const w = entryOf(r, 'offer');
+    return r.rt.engine.run(A.declineOffer, { id: w.id }, CLIENT(r));
+  });
+  // « Me retirer » from the offer's own page: the same entry, by the offer's token
+  app.post('/api/public/offers/:token/leave', async (r) => {
+    const w = entryOf(r, 'offer');
+    return r.rt.engine.run(A.leaveWait, { id: w.id }, CLIENT(r));
   });
 
   app.get('/api/public/payments/:id', (r) => {

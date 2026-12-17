@@ -78,7 +78,7 @@ async function run(browser, h, step) {
   /* 1 · the confirmation's « Gérer mon rendez-vous » */
   step('his confirmation carries the booking’s page');
   const conf = await mailed('the confirmation e-mail', () => mailsOf(box).find((x) => x.to === MAIL && /^Rendez-vous confirmé/.test(x.subject)));
-  const link = (/Gérer mon rendez-vous \(déplacer ou annuler\) : (http\S+)/.exec(conf.text) || [])[1];
+  const link = (/Déplace ou annule ici : (http\S+)/.exec(conf.text) || [])[1];
   if (link !== base + '/r/' + token) throw new Error('the mail’s link: ' + link);
   if (!conf.html.includes('Gérer mon rendez-vous')) throw new Error('no « Gérer mon rendez-vous » button in the mail');
 
@@ -124,7 +124,8 @@ async function run(browser, h, step) {
   if (!(await slots(BOOKED)).includes(600)) throw new Error('the old slot was not freed');
   if ((await slots(WANT)).includes(690)) throw new Error('the new slot is still offered');
   const movedMail = await mailed('the mail of the move', () => mailsOf(box).find((x) => x.to === MAIL && /^Rendez-vous déplacé/.test(x.subject)));
-  if (!flat(movedMail.text).includes('Ton rendez-vous est déplacé : ' + dayLong(WANT) + ' à 11 h 30 avec JKut') || !movedMail.text.includes(link)) throw new Error('the mail of the move: ' + movedMail.text);
+  const mt = flat(movedMail.text).toLowerCase();
+  if (!mt.includes('ton rendez-vous est déplacé') || !mt.includes(dayLong(WANT) + ' à 11 h 30') || !mt.includes('avec : jkut') || !movedMail.text.includes(link)) throw new Error('the mail of the move: ' + movedMail.text);
   await noSideScroll(his.page, '/r/, moved');
   if (WF) { await his.page.waitForTimeout(300); await his.page.screenshot({ path: WF + '/prod-deplace-r-430.png', fullPage: true }); }
   await his.ctx.close();

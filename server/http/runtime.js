@@ -150,6 +150,13 @@ function configError(what) {
   return Object.assign(new Error('Configuration incomplète : ' + what), { status: 503, code: 'config', expose: true });
 }
 
+/** What frees time on the agenda; written by a person (the scheduler's own pass offers what it frees itself). */
+const FREES = new Set(['appt.cancelled', 'appt.moved', 'block.removed', 'hold.released', 'timeoff.removed']);
+/** @param {any[]} list */
+const freesTime = (list) => list.some((e) => FREES.has(e.type) && !(e.actor && e.actor.t === 'system'));
+/** @param {any} s */
+const someoneWaits = (s) => { for (const w of s.waitlist.values()) if (w.status === 'waiting') return true; return false; };
+
 async function boot(opt) {
   const env = opt.env || process.env;
   const cfg = readConfig(env);
@@ -159,7 +166,12 @@ async function boot(opt) {
   const fake = (opt.env || process.env).LX_FAKE_NOW;
   if (fake && cfg.mode !== 'production' && !opt.clock) { const offset = Date.parse(fake) - Date.now(); if (Number.isFinite(offset)) opt = { ...opt, clock: () => Date.now() + offset }; }
   const store = opt.store || (await makeStore(cfg));
-  const engine = createEngine(store, { clock: opt.clock, syncEveryMs: cfg.db || cfg.blob ? 1500 : 0 });
+  /** Set when this instance's own write freed time while someone waits on the list: http/app.js offers it before the next tick. */
+  const wake = { due: false };
+  const engine = createEngine(store, {
+    clock: opt.clock, syncEveryMs: cfg.db || cfg.blob ? 1500 : 0,
+    onEvents: (list) => { if (!wake.due && freesTime(list) && someoneWaits(engine.state)) wake.due = true; }
+  });
   await engine.sync(true);
   if (engine.state.version === 0 && cfg.mode === 'demo') {
     const journal = await buildDemoJournal(engine.clock(), { siteUrl: cfg.publicUrl ? cfg.publicUrl + '/site' : undefined });
@@ -212,7 +224,7 @@ async function boot(opt) {
     },
     // like the SMS: none in demo (marked simulé), none without the configuration (mail waits in the outbox)
     email: cfg.mode === 'demo' || !cfg.email ? null : emailProvider(cfg.email),
-    lastTick: 0, ticking: /** @type {Promise<any>|null} */ (null)
+    lastTick: 0, ticking: /** @type {Promise<any>|null} */ (null), wake
   };
   rt.pay = stripeOk ? stripeProvider(/** @type {any} */ (cfg.stripe)) : simulatedProvider({ get baseUrl() { return rt.origin; } });
   return rt;
