@@ -1151,3 +1151,46 @@ html.has-dialog { overflow: hidden; }
   .voile { display: none; }
   .js .village__text .w { opacity: 1; }
 }
+
+/* ---------- Booking sheet, step 1: the table, set on this site ---------- */
+.book__steps { display: flex; gap: 14px; margin-top: 6px; padding: 0; list-style: none; font-size: .8125rem; color: rgba(244, 237, 219, .55); }
+.book__steps li.is-on { color: var(--gold-300); font-weight: 700; }
+.book__prep, .book__recap, .book__frame { display: none; }
+.book[data-step="1"] .book__prep { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.book[data-step="2"] .book__frame { display: block; }
+.book[data-step="2"] .book__recap { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px 10px 26px; background: var(--green-900); color: var(--cream-50); font-size: .875rem; }
+.book__recap p::first-letter { text-transform: uppercase; }
+.book__recap button { flex: none; background: transparent; padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(236, 217, 174, .4); color: var(--gold-300); font-weight: 700; font-size: .8125rem; }
+.book[data-step="1"] .book__foot [data-book-newtab] { display: none; }
+.bp__corps { flex: 1; min-height: 0; overflow-y: auto; padding: 6px 24px 22px; overscroll-behavior: contain; color: var(--green-900); }
+.bp__corps h3 { margin: 20px 0 10px; font: 400 1.25rem/1.15 var(--font-display); }
+.bp__compte { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid rgba(25, 51, 40, .12); }
+.bp__compte b { display: block; font-weight: 700; }
+.bp__compte small { display: block; font-size: .8125rem; color: var(--ink-soft); }
+.bp__pas { display: flex; align-items: center; flex: none; }
+.bp__pas button { width: 42px; height: 42px; border-radius: 50%; border: 1.5px solid var(--green-800); font-size: 1.3rem; line-height: 1; color: var(--green-800); transition: background .2s, color .2s; }
+.bp__pas button:hover:not(:disabled) { background: var(--green-800); color: var(--cream-50); }
+.bp__pas button:disabled { opacity: .25; cursor: not-allowed; }
+.bp__pas output { width: 40px; text-align: center; font: 400 1.5rem/1 var(--font-display); }
+.bp__jours { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; scrollbar-width: thin; }
+.bp__jour { flex: none; width: 66px; padding: 9px 0 8px; border-radius: 16px; border: 1.5px solid rgba(25, 51, 40, .22); text-align: center; line-height: 1.1; color: var(--green-900); }
+.bp__jour span { display: block; font-size: .8rem; color: var(--ink-soft); }
+.bp__jour b { display: block; margin: 3px 0 4px; font: 400 1.5rem/1 var(--font-display); }
+.bp__jour em { display: block; font-style: normal; font-weight: 700; font-size: .72rem; white-space: nowrap; }
+.bp__jour[aria-pressed="true"], .bp__svc[aria-pressed="true"] { background: var(--green-800); border-color: var(--green-800); color: var(--cream-50); }
+.bp__jour[aria-pressed="true"] span, .bp__svc[aria-pressed="true"] span { color: var(--gold-300); }
+.bp__jour:disabled, .bp__svc:disabled { opacity: .4; cursor: not-allowed; }
+.bp__svcs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.bp__svc { padding: 12px 14px; border-radius: 16px; border: 1.5px solid rgba(25, 51, 40, .22); text-align: left; color: var(--green-900); }
+.bp__svc b { display: block; font: 400 1.4rem/1.05 var(--font-display); }
+.bp__svc span { display: block; margin-top: 2px; font-size: .8125rem; color: var(--ink-soft); }
+.bp__svc em { display: block; margin-top: 6px; font-style: normal; font-weight: 700; font-size: .875rem; }
+.bp__groupe { margin-top: 18px; padding: 12px 14px; border-radius: 14px; background: rgba(191, 154, 91, .18); font-size: .9rem; color: var(--green-900); }
+.bp__groupe b { display: block; margin-bottom: 3px; }
+.bp__pied { padding: 12px 24px 14px; background: #fff; border-top: 1px solid rgba(25, 51, 40, .1); }
+.bp__total { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--green-900); }
+.bp__total span { font-size: .9rem; font-weight: 700; }
+.bp__total span::first-letter { text-transform: uppercase; }
+.bp__total small { display: block; font-weight: 400; font-size: .78rem; color: var(--ink-soft); }
+.bp__total > b { flex: none; font: 400 1.7rem/1 var(--font-display); }
+.bp__go { display: flex; width: 100%; justify-content: center; margin-top: 10px; }

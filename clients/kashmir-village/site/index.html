@@ -17,7 +17,7 @@
 <link rel="preload" href="img/tablee-pano.webp" as="image" type="image/webp" media="(max-width:720px)">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2397502F'/%3E%3Crect x='22' y='22' width='20' height='20' rx='3' fill='%23F4F0E8'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/style.css">
-<script>document.documentElement.classList.add('js');</script>
+<script>document.documentElement.classList.add('js');try{if(!sessionStorage.getItem('kv-seuil')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){sessionStorage.setItem('kv-seuil','1');document.documentElement.classList.add('seuil-on')}}catch(e){}</script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Restaurant","name":"Kashmir Village",
  "address":{"@type":"PostalAddress","streetAddress":"252 route des Trois Lucs à la Valentine","postalCode":"13011","addressLocality":"Marseille","addressCountry":"FR"},
@@ -28,6 +28,8 @@
 </script>
 </head>
 <body>
+<!-- L'ouverture, une fois par visite : le nom de la maison, puis les deux portes s'écartent -->
+<div class="seuil" aria-hidden="true"><i></i><i></i><span class="logo seuil__logo"></span><b>Buffet à volonté · Marseille</b></div>
 
 <a class="skip" href="#tarifs">Aller aux tarifs</a>
 
@@ -180,7 +182,7 @@
           <span class="carte__medaille" style="--img:url(../img/table-soir.webp)" aria-hidden="true"></span>
           <p class="carte__sur">Réserver</p>
           <h2 class="carte__titre">Votre table</h2>
-          <p class="carte__chapo">Dites combien, quel jour, quelle heure. L’addition se calcule sous vos yeux.</p>
+          <p class="carte__chapo">Dites combien, quel jour, quelle heure. Le prix total s’affiche tout de suite.</p>
         </header>
         <div class="x" data-express>
           <p class="x__secours"><button class="btn btn--clair btn--grand" type="button" data-reserver>Réserver une table</button></p>
@@ -200,7 +202,7 @@
     <div class="etals__tete wrap">
       <p class="surtitre">Servez-vous.</p>
       <h2 class="titre" id="t-buffet">Le buffet&nbsp;: <span data-n-comptoirs>7</span> comptoirs, un seul prix.</h2>
-      <p class="etals__chapo">Ici, on ne commande pas. On se lève. Faites tourner la table pour voir ce qui vous attend.</p>
+      <p class="etals__chapo">Pas de commande&nbsp;: vous vous servez vous-même, autant de fois que vous voulez. Faites tourner la table pour voir les plats.</p>
     </div>
     <div class="comptoirs wrap" role="tablist" aria-label="Les comptoirs" data-comptoirs></div>
     <div class="plateau" data-plateau>
@@ -226,7 +228,7 @@
       <ol class="regles">
         <li><b>On se lève, on se sert.</b><span>Personne ne prend la commande&nbsp;: le buffet est à vous.</span></li>
         <li><b>Une assiette propre à chaque tour.</b><span>Autant de tours que vous voulez. Le prix ne bouge pas.</span></li>
-        <li><b>Peu, et souvent.</b><span>Ce qui est pris est mangé. Mieux vaut revenir.</span></li>
+        <li><b>Petites portions, plusieurs tours.</b><span>Prenez ce que vous mangez, et revenez autant que vous voulez.</span></li>
         <li><b>On finit à la fontaine.</b><span>Chocolat pour tout le monde. Les enfants y vont deux fois.</span></li>
       </ol>
     </div>
@@ -350,9 +352,9 @@
         <dd data-h="soir"><span>Soir</span><span>18h30 – 23h</span></dd>
       </dl>
       <div class="faq">
-        <details><summary>Faut-il réserver&nbsp;?</summary><p>Le week-end, la salle se remplit vite&nbsp;: réservez. En ligne jusqu’à vingt convives, par téléphone au-delà.</p></details>
+        <details><summary>Faut-il réserver&nbsp;?</summary><p>Le week-end, la salle se remplit vite&nbsp;: réservez. Au-delà de 20 personnes, faites une demande de groupe en ligne ou par téléphone.</p></details>
         <details><summary>Les boissons sont-elles comprises&nbsp;?</summary><p>Non. Le prix couvre tout le buffet, le grill, les desserts et un naan par personne. Les boissons et les naans supplémentaires sont à la carte.</p></details>
-        <details><summary>Peut-on emporter ce qu’on n’a pas fini&nbsp;?</summary><p>Le buffet se déguste sur place. Peu, et souvent&nbsp;: refaites un tour.</p></details>
+        <details><summary>Peut-on emporter ce qu’on n’a pas fini&nbsp;?</summary><p>Non, le buffet se mange sur place uniquement.</p></details>
         <details><summary>La salle est-elle accessible en fauteuil roulant&nbsp;?</summary><p>Oui. Dites-le à la réservation, la table sera choisie en conséquence.</p></details>
       </div>
     </div>
@@ -400,7 +402,7 @@
   <form class="resa__cadre" method="dialog" novalidate data-resa-form>
     <div class="resa__photo"><img src="img/table-soir.webp" width="1043" height="1391" alt="La grande table dressée sous la lampe de rotin, contre le mur orangé"></div>
     <header class="resa__tete">
-      <p class="resa__etape" data-resa-etape>Étape 1 sur 3</p>
+      <ol class="fil" data-resa-etape aria-label="Étapes de la réservation"></ol>
       <h2 id="resa-titre" data-resa-titre>Combien serez-vous&nbsp;?</h2>
       <button class="resa__fermer" type="button" data-resa-fermer aria-label="Fermer la réservation">×</button>
     </header>

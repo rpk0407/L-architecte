@@ -1,9 +1,9 @@
 /* Kashmir Village — réserver une table.
-   Sur la carte : combien, quel jour, quelle heure, et l'addition qui suit. Puis une fenêtre pour le nom et le mobile.
-   Depuis n'importe quel bouton « Réserver » : la même chose en trois étapes, dans la fenêtre. */
+   Trois étapes : convives, date et heure, coordonnées. Puis la confirmation, avec un numéro,
+   et la possibilité de modifier ou d'annuler depuis le site. Au-delà de 20 personnes : une demande de groupe. */
 (() => {
   "use strict";
-  const KV = window.KV, A = window.KVapp;
+  const KV = window.KV, A = window.KVapp, S = window.KVtarifs;
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const dlg = $("[data-resa]");
@@ -11,10 +11,11 @@
     $$("[data-reserver]").forEach((b) => b.addEventListener("click", () => (location.href = KV.telHref)));
     return;
   }
-  const corps = $("[data-resa-corps]"), titre = $("[data-resa-titre]"), etapeEl = $("[data-resa-etape]");
+  const corps = $("[data-resa-corps]"), titre = $("[data-resa-titre]"), fil = $("[data-resa-etape]");
   const suite = $("[data-resa-suite]"), retour = $("[data-resa-retour]"), ticket = $("[data-ticket]");
-  const MAX = KV.reservation.maxEnLigne;
+  const MAX = KV.reservation.maxEnLigne, MAX_GROUPE = 60;
   const ENVIES = ["Anniversaire", "Chaise haute", "Poussette", "Accès fauteuil roulant"];
+  const GROUPE = "Groupe à confirmer";
   let r;
 
   /* ───────── Dates ───────── */
@@ -22,21 +23,37 @@
   const jourUTC = (n, plus = 0) => new Date(Date.UTC(n.a, n.m - 1, n.j + plus));
   const fmt = (d, o) => new Intl.DateTimeFormat("fr-FR", { timeZone: "UTC", ...o }).format(d);
   const dateDe = (k) => new Date(k + "T00:00:00Z");
+  const aujourdhui = () => cle(jourUTC(A.maintenant()));
 
   function creneaux(service, k) {
     const s = KV.services[service], n = A.maintenant(), auj = cle(jourUTC(n)) === k, liste = [];
-    const S = window.KVtarifs, B = S.blocages(), ferme = !!B[`${k}|${service}`]; // ce que l'équipe a fermé
+    const B = S.blocages(), ferme = !!B[`${k}|${service}`]; // ce que l'équipe a fermé
     for (let m = A.enMinutes(s.premiereTable); m <= A.enMinutes(s.derniereTable); m += 15) {
       const hh = String(Math.floor(m / 60)).padStart(2, "0"), mm = String(m % 60).padStart(2, "0");
-      const h = `${hh}:${mm}`, plein = S.couverts(k, service, h) >= KV.reservation.parCreneau;
-      liste.push({ h, libre: (!auj || m >= n.minutes + 20) && !ferme && !B[`${k}|${service}|${h}`] && !plein });
+      const h = `${hh}:${mm}`, reste = KV.reservation.parCreneau - S.couverts(k, service, h), plein = reste <= 0;
+      const libre = (!auj || m >= n.minutes + 20) && !ferme && !B[`${k}|${service}|${h}`] && !plein;
+      liste.push({ h, libre, plein, peu: libre && reste <= 20 });
     }
     return liste;
   }
   const serviceLibre = (service, k) => creneaux(service, k).some((c) => c.libre);
 
+  /* ───────── La réservation déjà prise depuis ce navigateur ───────── */
+  function mienne() {
+    let id = null; try { id = localStorage.getItem("kv.maResa"); } catch {}
+    const b = id && S.resas().find((x) => x.id === id);
+    return b && S.tient(b) && b.date >= aujourdhui() ? b : null;
+  }
+  const retenir = (id) => { try { id ? localStorage.setItem("kv.maResa", id) : localStorage.removeItem("kv.maResa"); } catch {} };
+  const libelleTable = (b) => `${fmt(dateDe(b.date), { weekday: "short", day: "numeric", month: "short" })}, ${A.heure(b.heure)}`;
+
   /* ───────── Ouvrir, fermer ───────── */
   function ouvrir(preset = {}) {
+    const deja = mienne();
+    if (deja && !preset.heure && !preset.type && !preset.date) { // on retrouve sa réservation
+      r = { ...deja, envies: new Set(deja.envies || []), email: deja.email || "", mot: deja.mot || "", etape: 3, retrouvee: true };
+      dlg.showModal(); return peindre();
+    }
     const n = A.maintenant();
     let k = cle(jourUTC(n)), service = preset.service || A.service();
     if (!serviceLibre(service, k)) service = service === "midi" ? "soir" : "midi";
@@ -51,7 +68,7 @@
     if (preset.date) { k = preset.date; service = preset.service || service; if (!serviceLibre(service, k)) service = service === "midi" ? "soir" : "midi"; }
     r = { etape: 0, adultes: preset.adultes ?? 2, enfants: preset.enfants ?? 0, petits: 0, date: k, service, heure: null,
           nom: "", tel: "", email: "", mot: "", envies: new Set(preset.anniversaire ? ["Anniversaire"] : []) };
-    // venu de la carte : le jour et l'heure sont déjà choisis, on passe directement au nom
+    // venu de la carte : le jour et l'heure sont déjà choisis, on passe directement aux coordonnées
     if (preset.heure && creneaux(service, k).some((c) => c.h === preset.heure && c.libre)) r.heure = preset.heure;
     if (preset.etape) r.etape = Math.min(preset.etape, r.heure ? 2 : 1);
     dlg.showModal(); peindre();
@@ -64,32 +81,26 @@
   $("[data-resa-fermer]").addEventListener("click", () => dlg.close());
   dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
 
-  /* ───────── Le ticket : ce que ça coûtera, avant de s'asseoir ───────── */
+  /* ───────── Le ticket : ce que ça coûtera ───────── */
   const total = () => r.adultes + r.enfants + r.petits;
+  const groupe = () => total() > MAX;
   const prixAdulte = () => A.prix(r.date, r.service);
+  const montant = () => r.adultes * prixAdulte() + r.enfants * A.tarifs().enfant;
   function peindreTicket() {
     if (r.etape === 3) { ticket.innerHTML = ""; return; }
     const pa = prixAdulte(), lignes = [];
     const quand = `${fmt(dateDe(r.date), { weekday: "short", day: "numeric", month: "short" })} · ${KV.services[r.service].nom.toLowerCase()}${r.heure ? " · " + A.heure(r.heure) : ""}`;
-    lignes.push(`<p class="ticket__resume">${r.etape === 0 ? "Sur la base de " : ""}${quand}</p>`);
-    lignes.push(`<p class="ticket__ligne"><span>${r.adultes} ${r.adultes > 1 ? "adultes" : "adulte"} × ${A.euros(pa)}</span><i></i><b>${A.euros(r.adultes * pa)}</b></p>`);
-    if (r.enfants) lignes.push(`<p class="ticket__ligne"><span>${r.enfants} ${r.enfants > 1 ? "enfants" : "enfant"} × ${A.euros(A.tarifs().enfant)}</span><i></i><b>${A.euros(r.enfants * A.tarifs().enfant)}</b></p>`);
-    if (r.petits) lignes.push(`<p class="ticket__ligne"><span>${r.petits} ${r.petits > 1 ? "tout-petits" : "tout-petit"}</span><i></i><b>offert</b></p>`);
-    lignes.push(`<p class="ticket__ligne ticket__total"><span>Sur place, 1 naan par personne compris, hors boissons</span><i></i><b>${A.euros(r.adultes * pa + r.enfants * A.tarifs().enfant)}</b></p>`);
+    lignes.push(`<p class="ticket__resume">${total()} ${total() > 1 ? "personnes" : "personne"} · ${quand}</p>`);
+    lignes.push(`<p class="ticket__ligne ticket__detail"><span>${r.adultes} ${r.adultes > 1 ? "adultes" : "adulte"} × ${A.euros(pa)}</span><i></i><b>${A.euros(r.adultes * pa)}</b></p>`);
+    if (r.enfants) lignes.push(`<p class="ticket__ligne ticket__detail"><span>${r.enfants} ${r.enfants > 1 ? "enfants" : "enfant"} × ${A.euros(A.tarifs().enfant)}</span><i></i><b>${A.euros(r.enfants * A.tarifs().enfant)}</b></p>`);
+    if (r.petits) lignes.push(`<p class="ticket__ligne ticket__detail"><span>${r.petits} moins de 3 ans</span><i></i><b>offert</b></p>`);
+    lignes.push(`<p class="ticket__ligne ticket__total"><span>À régler sur place <small>hors boissons</small></span><i></i><b>${A.euros(montant())}</b></p>`);
     ticket.innerHTML = lignes.join("");
   }
 
   /* ───────── Étape 1 : combien serez-vous ? ───────── */
-  function motDeTable(n) {
-    if (n > MAX) return "Au-delà de vingt, on s’en occupe de vive voix.";
-    if (n === 1) return "Une table pour vous. Le buffet aussi.";
-    if (n === 2) return "En tête-à-tête.";
-    if (n <= 4) return "Une table comme à la maison.";
-    if (n <= 8) return "Ça commence à faire une belle tablée.";
-    if (n <= 14) return "On rapproche les tables.";
-    return "La grande table de marbre est pour vous.";
-  }
   function etapeConvives() {
+    const n = total();
     const places = [...Array(r.adultes).fill(""), ...Array(r.enfants).fill("chaise--enfant"), ...Array(r.petits).fill("chaise--petit")].slice(0, 26);
     const haut = places.filter((_, i) => i % 2 === 0), bas = places.filter((_, i) => i % 2 === 1);
     const chaise = (c) => `<span class="chaise ${c}"></span>`;
@@ -97,26 +108,26 @@
       <div><p><b>${nom}</b><small>${sous}</small></p>
         <p class="pas"><button type="button" data-pas="${cle_}" data-d="-1" aria-label="Un de moins : ${nom}" ${r[cle_] <= min ? "disabled" : ""}>−</button>
         <output aria-label="${nom}">${r[cle_]}</output>
-        <button type="button" data-pas="${cle_}" data-d="1" aria-label="Un de plus : ${nom}">+</button></p></div>`;
+        <button type="button" data-pas="${cle_}" data-d="1" aria-label="Un de plus : ${nom}" ${n >= MAX_GROUPE ? "disabled" : ""}>+</button></p></div>`;
     corps.innerHTML = `
       <div class="tablee" aria-hidden="true">
         <div class="tablee__rang">${haut.map(chaise).join("")}</div>
         <div class="tablee__plateau" style="width:${Math.max(70, haut.length * 32 + 12)}px"></div>
         <div class="tablee__rang tablee__rang--bas">${bas.map(chaise).join("")}</div>
-        <p class="tablee__mot">${motDeTable(total())}</p>
+        <p class="tablee__mot">${groupe() ? `Groupe de ${n} personnes` : `Table pour ${n} ${n > 1 ? "personnes" : "personne"}`}</p>
       </div>
       <div class="compteurs">
-        ${ligne("adultes", "Adultes", "", 1)}
-        ${ligne("enfants", "Enfants", `Tarif enfant, ${A.euros(A.tarifs().enfant)}`, 0)}
+        ${ligne("adultes", "Adultes", `${A.euros(prixAdulte())} par personne`, 1)}
+        ${ligne("enfants", "Enfants", `${A.euros(A.tarifs().enfant)} par enfant`, 0)}
         ${ligne("petits", "Moins de 3 ans", "Offert", 0)}
       </div>
-      ${total() > MAX ? `<p class="alerte" role="alert">En ligne, nous prenons les tables jusqu’à ${MAX} personnes. Pour une tablée plus grande, appelez-nous : <a href="${KV.telHref}">${KV.tel}</a>.</p>` : ""}`;
+      ${groupe() ? `<p class="alerte" role="status"><b>Plus de ${MAX} personnes : demande de groupe.</b> Choisissez la date et laissez vos coordonnées. Le restaurant vous rappelle pour confirmer. Vous pouvez aussi appeler le <a href="${KV.telHref}">${KV.tel}</a>.</p>` : ""}`;
     $$("[data-pas]", corps).forEach((b) => b.addEventListener("click", () => {
       const k = b.dataset.pas, garde = `[data-pas="${k}"][data-d="${b.dataset.d}"]`;
-      r[k] = Math.max(k === "adultes" ? 1 : 0, Math.min(40, r[k] + +b.dataset.d));
-      peindre({ garderFocus: garde, sansAnim: true });
+      r[k] = Math.max(k === "adultes" ? 1 : 0, r[k] + +b.dataset.d);
+      if (total() > MAX_GROUPE) r[k]--;
+      peindre({ garderFocus: `${garde}:not([disabled]), [data-pas="${k}"]:not([disabled])`, sansAnim: true });
     }));
-    suite.disabled = total() > MAX;
   }
 
   /* ───────── Étape 2 : quel jour, quel service, quelle heure ? ───────── */
@@ -133,14 +144,14 @@
     const carte = (s) => {
       const sv = KV.services[s], libre = serviceLibre(s, r.date);
       return `<button type="button" class="service" data-service="${s}" aria-pressed="${s === r.service}" ${libre ? "" : "disabled"}>
-        <b>${sv.nom}</b><span>${A.heure(sv.ouvre)} – ${A.heure(sv.ferme)}</span><em>${A.euros(A.prix(jour, s))} par adulte</em></button>`;
+        <b>${sv.nom}</b><span>${A.heure(sv.ouvre)} – ${A.heure(sv.ferme)}</span><em>${libre ? `${A.euros(A.prix(jour, s))} par adulte` : "Complet"}</em></button>`;
     };
+    const heure = (c) => `<button type="button" class="heure${c.peu ? " heure--peu" : ""}" data-heure="${c.h}" aria-pressed="${c.h === r.heure}" ${c.libre ? "" : "disabled"}>${A.heure(c.h)}${c.plein ? "<small>Complet</small>" : c.peu ? "<small>Dernières places</small>" : ""}</button>`;
     corps.innerHTML = `
       <h3>Le jour</h3><div class="jours">${jours.join("")}</div>
       <h3>Le service</h3><div class="choix-service">${carte("midi")}${carte("soir")}</div>
       <h3 id="h-heure">L’heure d’arrivée</h3>
-      <div class="heures" role="group" aria-labelledby="h-heure">${creneaux(r.service, r.date).map((c) =>
-        `<button type="button" class="heure" data-heure="${c.h}" aria-pressed="${c.h === r.heure}" ${c.libre ? "" : "disabled"}>${A.heure(c.h)}</button>`).join("")}</div>
+      <div class="heures" role="group" aria-labelledby="h-heure">${creneaux(r.service, r.date).map(heure).join("")}</div>
       <p class="resa__note" data-manque hidden role="alert">Choisissez une heure d’arrivée pour continuer.</p>`;
     $$("[data-jour]", corps).forEach((b) => b.addEventListener("click", () => {
       r.date = b.dataset.jour;
@@ -159,15 +170,20 @@
     $(`[data-jour="${r.date}"]`, corps)?.scrollIntoView({ inline: "center", block: "nearest" });
   }
 
-  /* ───────── Étape 3 : à quel nom ? ───────── */
+  /* ───────── Étape 3 : les coordonnées ───────── */
   function etapeNom() {
     corps.innerHTML = `
-      <label class="champ" data-champ="nom"><span>Votre nom</span><input name="nom" autocomplete="name" required value=""></label>
-      <label class="champ" data-champ="tel"><span>Votre mobile <small>pour vous confirmer la table par SMS</small></span><input name="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="06 12 34 56 78" required value=""></label>
-      <label class="champ" data-champ="email"><span>Votre e-mail <small>facultatif</small></span><input name="email" type="email" autocomplete="email" value=""></label>
-      <h3>À prévoir à votre table</h3>
+      <label class="champ" data-champ="nom"><span>Nom</span><input name="nom" autocomplete="name" required value=""></label>
+      <label class="champ" data-champ="tel"><span>Mobile <small>pour confirmer votre table</small></span><input name="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="06 12 34 56 78" required value=""></label>
+      <label class="champ" data-champ="email"><span>E-mail <small>facultatif</small></span><input name="email" type="email" autocomplete="email" value=""></label>
+      <h3>Besoins particuliers <small>facultatif</small></h3>
       <div class="envies">${ENVIES.map((e) => `<button type="button" class="envie" data-envie="${e}" aria-pressed="${r.envies.has(e)}">${e}</button>`).join("")}</div>
-      <label class="champ" style="margin-top:18px"><span>Un mot pour l’équipe <small>facultatif</small></span><textarea name="mot" rows="2"></textarea></label>`;
+      <label class="champ" style="margin-top:18px"><span>Message au restaurant <small>allergie, demande particulière</small></span><textarea name="mot" rows="2"></textarea></label>
+      <ul class="resa__regles">
+        <li>Vous réglez sur place, rien à payer en ligne.</li>
+        <li>Modification et annulation gratuites, depuis ce site ou par téléphone.</li>
+        <li>Vos coordonnées servent uniquement à cette réservation.</li>
+      </ul>`;
     for (const k of ["nom", "tel", "email", "mot"]) {
       const el = corps.querySelector(`[name="${k}"]`); el.value = r[k];
       el.addEventListener("input", () => { r[k] = el.value; effacerErreur(el.closest(".champ")); });
@@ -186,38 +202,74 @@
   }
   function verifier() {
     const fautes = [];
-    if (r.nom.trim().length < 2) fautes.push(erreur("nom", "Indiquez le nom pour la table."));
+    if (r.nom.trim().length < 2) fautes.push(erreur("nom", "Indiquez votre nom."));
     if (!/^(?:\+33|0033|0)\s*[1-9](?:[\s.-]*\d{2}){4}$/.test(r.tel.trim())) fautes.push(erreur("tel", "Indiquez un numéro français à dix chiffres, par exemple 06 12 34 56 78."));
     if (r.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(r.email.trim())) fautes.push(erreur("email", "Cette adresse e-mail semble incomplète."));
     fautes[0]?.focus();
     return !fautes.length;
   }
 
-  /* ───────── Confirmation : le carton posé sur la table ───────── */
+  /* ───────── Enregistrer : nouvelle réservation, ou la même, modifiée ───────── */
+  function enregistrer() {
+    const envies = [...r.envies].filter((e) => e !== GROUPE); if (groupe()) envies.push(GROUPE);
+    r.envies = new Set(envies);
+    const fiche = { nom: r.nom.trim(), tel: r.tel.trim(), email: r.email.trim(), date: r.date, service: r.service, heure: r.heure,
+                    adultes: r.adultes, enfants: r.enfants, petits: r.petits, envies, mot: r.mot || "", source: "site" };
+    const liste = S.resas(), i = r.id ? liste.findIndex((x) => x.id === r.id) : -1;
+    if (i >= 0) { liste[i] = { ...liste[i], ...fiche }; S.garder(liste); r.modifiee = true; }
+    else {
+      r.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      r.ref = "KV-" + Array.from({ length: 5 }, () => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[Math.floor(Math.random() * 32)]).join("");
+      S.ajouter({ ...fiche, id: r.id, ref: r.ref });
+    }
+    retenir(r.id);
+    document.dispatchEvent(new CustomEvent("kv:table", { detail: libelleTable(r) }));
+  }
+
+  /* ───────── Confirmation : le récapitulatif, et ce qu'on peut en faire ───────── */
   function convives() {
     return [`${r.adultes} ${r.adultes > 1 ? "adultes" : "adulte"}`, r.enfants && `${r.enfants} ${r.enfants > 1 ? "enfants" : "enfant"}`,
-            r.petits && `${r.petits} ${r.petits > 1 ? "tout-petits" : "tout-petit"}`].filter(Boolean).join(", ");
+            r.petits && `${r.petits} moins de 3 ans`].filter(Boolean).join(", ");
   }
+  const quandLong = () => { const q = `${fmt(dateDe(r.date), { weekday: "long", day: "numeric", month: "long" })} à ${A.heure(r.heure)}`; return q.charAt(0).toUpperCase() + q.slice(1); };
   function etapeNote() {
-    const prenom = r.nom.trim().split(/\s+/)[0];
-    const quand = `${fmt(dateDe(r.date), { weekday: "long", day: "numeric", month: "long" })} à ${A.heure(r.heure)}`;
-    const pa = prixAdulte(), montant = A.euros(r.adultes * pa + r.enfants * A.tarifs().enfant);
+    const besoins = [...r.envies].filter((e) => e !== GROUPE);
+    const partage = `Kashmir Village, ${quandLong().toLowerCase()}, ${total()} personnes. ${KV.adresse.rue}, ${KV.adresse.cp} ${KV.adresse.ville}.`;
     corps.innerHTML = `
       <div class="carton">
         <p class="carton__maison">Kashmir Village</p>
+        ${r.ref ? `<p class="carton__ref">Réservation n° <b>${r.ref}</b></p>` : ""}
         <p class="carton__nom"></p>
-        <p class="carton__quand">${quand.charAt(0).toUpperCase() + quand.slice(1)}</p>
-        <p class="carton__qui">${convives()}${r.envies.size ? " · " + [...r.envies].join(", ").toLowerCase() : ""}</p>
-        <p class="carton__lieu">${KV.adresse.rue}, ${KV.adresse.cp} ${KV.adresse.ville}<br>Sur place&nbsp;: ${montant}, hors boissons.</p>
+        <p class="carton__quand">${quandLong()}</p>
+        <p class="carton__qui">${convives()}${besoins.length ? " · " + besoins.join(", ").toLowerCase() : ""}</p>
+        <p class="carton__lieu">${KV.adresse.rue}, ${KV.adresse.cp} ${KV.adresse.ville}<br>À régler sur place&nbsp;: ${A.euros(montant())}, hors boissons.</p>
       </div>
+      ${groupe() ? `<p class="alerte" role="status"><b>Demande de groupe.</b> Elle sera définitive quand le restaurant vous aura rappelé au ${r.tel}.</p>` : ""}
       <div class="suite">
         <button class="btn btn--trait" type="button" data-ics>Ajouter à mon calendrier</button>
-        <a class="btn btn--trait" href="${KV.maps}" target="_blank" rel="noopener">Ouvrir l’itinéraire <span aria-hidden="true">↗</span></a>
+        <a class="btn btn--trait" href="${KV.maps}" target="_blank" rel="noopener">Itinéraire <span aria-hidden="true">↗</span></a>
+        <button class="btn btn--trait" type="button" data-partager>Envoyer aux invités</button>
         ${KV.reservation.mode === "zenchef" ? `<a class="btn btn--plein" href="https://bookings.zenchef.com/results?rid=${KV.reservation.zenchefRid}" target="_blank" rel="noopener">Finaliser la réservation</a>` : ""}
       </div>
-      <p class="resa__note">Un empêchement&nbsp;? Appelez le <a href="${KV.telHref}">${KV.tel}</a>&nbsp;: votre table fera le bonheur de quelqu’un d’autre.</p>`;
-    $(".carton__nom", corps).textContent = `${prenom},`;
+      <div class="gerer">
+        <button class="gerer__btn" type="button" data-modifier>Modifier</button>
+        <button class="gerer__btn gerer__btn--rouge" type="button" data-annuler>Annuler la réservation</button>
+      </div>
+      <p class="resa__note">Une question&nbsp;? Appelez le <a href="${KV.telHref}">${KV.tel}</a>.</p>`;
+    $(".carton__nom", corps).textContent = r.nom.trim();
     $("[data-ics]", corps).addEventListener("click", calendrier);
+    $("[data-partager]", corps).addEventListener("click", async () => {
+      if (navigator.share) { try { await navigator.share({ title: "Kashmir Village", text: partage, url: location.origin + location.pathname }); } catch {} return; }
+      window.open(`https://wa.me/?text=${encodeURIComponent(partage)}`, "_blank", "noopener");
+    });
+    $("[data-modifier]", corps).addEventListener("click", () => { r.etape = 0; r.retrouvee = false; peindre(); });
+    $("[data-annuler]", corps).addEventListener("click", (ev) => {
+      const b = ev.currentTarget;
+      if (!b.dataset.sur) { b.dataset.sur = "1"; b.textContent = "Confirmer l’annulation"; return; }
+      S.garder(S.resas().filter((x) => x.id !== r.id)); retenir(null);
+      document.dispatchEvent(new CustomEvent("kv:table", { detail: null }));
+      r.annulee = true; peindre();
+    });
   }
   function calendrier() {
     const [h, m] = r.heure.split(":").map(Number), d = r.date.replaceAll("-", ""), z = (x) => String(x).padStart(2, "0");
@@ -226,7 +278,7 @@
       `UID:${d}${z(h)}${z(m)}-${Date.now()}@kashmirvillage`, `DTSTAMP:${new Date().toISOString().replace(/[-:]|\.\d+/g, "")}`,
       `DTSTART;TZID=Europe/Paris:${d}T${z(h)}${z(m)}00`, `DTEND;TZID=Europe/Paris:${d}T${z(Math.floor(fin / 60) % 24)}${z(fin % 60)}00`,
       "SUMMARY:Kashmir Village — table réservée", `LOCATION:${KV.adresse.rue}\\, ${KV.adresse.cp} ${KV.adresse.ville}`,
-      `DESCRIPTION:${convives()}. Tél. ${KV.tel}`, "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+      `DESCRIPTION:${convives()}.${r.ref ? " Réservation " + r.ref + "." : ""} Tél. ${KV.tel}`, "END:VEVENT", "END:VCALENDAR"].join("\r\n");
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar" })); a.download = "kashmir-village.ics";
     document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
@@ -234,19 +286,32 @@
 
   /* ───────── L'enchaînement ───────── */
   const ETAPES = [
-    { titre: "Combien serez-vous ?", suite: "Choisir le jour", rendu: etapeConvives },
-    { titre: "Quel jour, quel service ?", suite: "Vos coordonnées", rendu: etapeJour },
-    { titre: "À quel nom ?", suite: "Confirmer la table", rendu: etapeNom },
-    { titre: "C’est noté.", suite: "Fermer", rendu: etapeNote },
+    { nom: "Convives", titre: "Combien serez-vous\u00a0?", suite: "Choisir la date", rendu: etapeConvives },
+    { nom: "Date et heure", titre: "Quel jour, quelle heure\u00a0?", suite: "Continuer", rendu: etapeJour },
+    { nom: "Coordonnées", titre: "Vos coordonnées", suite: "Confirmer la réservation", rendu: etapeNom },
+    { nom: "Confirmation", titre: "Réservation confirmée", suite: "Fermer", rendu: etapeNote },
   ];
+  function peindreFil() {
+    fil.hidden = r.etape === 3;
+    fil.innerHTML = ETAPES.slice(0, 3).map((e, i) => {
+      const etat = i < r.etape ? "fait" : i === r.etape ? "ici" : "apres";
+      return `<li class="fil__pas fil__pas--${etat}"${i === r.etape ? ' aria-current="step"' : ""}>${i < r.etape
+        ? `<button type="button" data-aller="${i}"><i>${i + 1}</i>${e.nom}</button>` : `<span><i>${i + 1}</i>${e.nom}</span>`}</li>`;
+    }).join("");
+  }
+  fil.addEventListener("click", (ev) => { const b = ev.target.closest("[data-aller]"); if (b) { r.etape = +b.dataset.aller; peindre(); } });
   function peindre({ garderFocus, sansAnim } = {}) {
     const e = ETAPES[r.etape], haut = corps.scrollTop;
-    titre.textContent = e.titre;
-    etapeEl.textContent = r.etape < 3 ? `Étape ${r.etape + 1} sur 3` : "Réservation";
-    suite.disabled = false;
-    suite.firstChild.textContent = e.suite + " ";
-    suite.querySelector("span").hidden = r.etape === 3;
+    suite.disabled = false; suite.querySelector("span").hidden = r.etape === 3;
     retour.hidden = r.etape === 0 || r.etape === 3;
+    peindreFil();
+    if (r.annulee) {
+      titre.textContent = "Réservation annulée";
+      corps.innerHTML = `<p class="resa__vide">Votre réservation est annulée. Merci de nous avoir prévenus.</p><button class="btn btn--trait resa__encore" type="button" data-reserver>Réserver une autre table</button>`;
+      suite.firstChild.textContent = "Fermer "; ticket.innerHTML = ""; r = { ...r, id: null, ref: null }; return titre.focus?.();
+    }
+    titre.textContent = r.etape === 3 ? (r.retrouvee ? "Votre réservation" : groupe() ? "Demande envoyée" : r.modifiee ? "Réservation modifiée" : e.titre) : e.titre;
+    suite.firstChild.textContent = (r.etape === 2 ? (groupe() ? "Envoyer la demande" : r.id ? "Enregistrer la modification" : e.suite) : e.suite) + " ";
     e.rendu(); peindreTicket();
     if (sansAnim) { $$(":scope > *", corps).forEach((el) => (el.style.animation = "none")); corps.scrollTop = haut; }
     else corps.scrollTop = 0;
@@ -256,17 +321,17 @@
   }
   titre.tabIndex = -1;
   suite.addEventListener("click", () => {
+    if (r.annulee || r.etape === 3) return dlg.close();
     if (r.etape === 1 && !r.heure) { const m = $("[data-manque]", corps); m.hidden = false; m.scrollIntoView({ block: "nearest" }); return; }
     if (r.etape === 2 && !verifier()) return;
-    if (r.etape === 3) return dlg.close();
+    if (r.etape === 2) enregistrer();
     r.etape++; peindre();
-    if (r.etape === 3) window.KVtarifs.ajouter({ nom: r.nom.trim(), tel: r.tel.trim(), date: r.date, service: r.service, heure: r.heure, adultes: r.adultes, enfants: r.enfants, petits: r.petits, envies: [...r.envies], mot: r.mot || "", source: "site" });
-    if (r.etape === 3) document.dispatchEvent(new CustomEvent("kv:table", { detail: `${fmt(dateDe(r.date), { weekday: "short", day: "numeric", month: "short" })}, ${A.heure(r.heure)}` }));
     if (r.etape === 3) peindreX();
   });
   retour.addEventListener("click", () => { r.etape--; peindre(); });
   $("[data-resa-form]").addEventListener("submit", (e) => { e.preventDefault(); suite.click(); });
   if (KV.reservation.mode !== "demo") $("[data-resa-maquette]").hidden = true;
+  const deja = mienne(); if (deja) document.dispatchEvent(new CustomEvent("kv:table", { detail: libelleTable(deja) }));
 
   /* ───────── Sur la carte : la table se règle sans ouvrir de fenêtre ───────── */
   const zone = $("[data-express]");
