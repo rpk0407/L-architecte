@@ -14,12 +14,20 @@
 
   /* ───────── L'heure à Marseille ───────── */
   const JOURS = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+  let decalage = 0;
   function maintenant() {
     const p = Object.fromEntries(new Intl.DateTimeFormat("en-GB", {
       timeZone: "Europe/Paris", weekday: "short", year: "numeric", month: "2-digit", day: "2-digit",
       hour: "2-digit", minute: "2-digit", hourCycle: "h23",
-    }).formatToParts(new Date()).map((x) => [x.type, x.value]));
-    return { jour: JOURS[p.weekday], minutes: +p.hour * 60 + +p.minute, a: +p.year, m: +p.month, j: +p.day };
+      second: "2-digit",
+    }).formatToParts(new Date(Date.now() + decalage)).map((x) => [x.type, x.value]));
+    return { jour: JOURS[p.weekday], minutes: +p.hour * 60 + +p.minute, sec: +p.hour * 3600 + +p.minute * 60 + +p.second, a: +p.year, m: +p.month, j: +p.day };
+  }
+  // Pour voir le site à une autre heure sans attendre : ?heure=18:29:50 (l'horloge continue de tourner)
+  const voulue = new URLSearchParams(location.search).get("heure");
+  if (voulue && /^\d{1,2}:\d{2}(:\d{2})?$/.test(voulue)) {
+    const [h, m, s = 0] = voulue.split(":").map(Number);
+    decalage = (h * 3600 + m * 60 + s - maintenant().sec) * 1000;
   }
   const enMinutes = (hhmm) => { const [h, m] = hhmm.split(":").map(Number); return h * 60 + m; };
   const heure = (hhmm) => { const [h, m] = hhmm.split(":"); return `${+h}h${m === "00" ? "" : m}`; };
@@ -325,6 +333,7 @@
     $("[data-c-compris]").textContent = auBar ? "Les boissons sont en supplément." : st.id === "four" ? "Un naan par personne est compris. Les suivants sont payants." : "Compris dans le prix du buffet, à volonté.";
     $("[data-plats]").replaceChildren(...st.plats.map((nom) => { const li = el("li", "", `<span></span><i></i><em>${auBar ? "à la carte" : st.id === "four" ? "1 compris" : "à volonté"}</em>`); li.firstChild.textContent = nom; return li; }));
     etiquette.textContent = st.tag || ""; etiquette.hidden = !st.tag;
+    montrerFond(st);
     rejouer(panneau, "change"); rejouer(etiquette, "change");
     const t = tablist.children[i];
     if (tablist.scrollWidth > tablist.clientWidth) tablist.scrollTo({ left: t.offsetLeft - tablist.offsetLeft - 20, behavior: calme ? "auto" : "smooth" });
@@ -498,11 +507,82 @@
     bandes.forEach(([bande, c]) => bande.style.setProperty("--v", c));
   }
 
+  /* ───────── Le comptoir en fond de scène : deux images qui se passent le relais ───────── */
+  const fonds = $$("[data-fond] img"); let fondVu = 0;
+  function montrerFond(st) {
+    if (!st.grande || fonds[fondVu].getAttribute("src") === st.grande) return;
+    const suivant = fonds[1 - fondVu];
+    suivant.onload = () => { fonds[fondVu].classList.remove("est-la"); suivant.classList.add("est-la"); fondVu = 1 - fondVu; };
+    suivant.src = st.grande;
+  }
+
+  /* ───────── L'horloge du service : avant, bientôt, ouvert, dernier tour, fermé.
+     Elle bat à la seconde ; quand la phase change, toute la page le sait sans recharger. ───────── */
+  const montre = $("[data-montre]");
+  for (let i = 0; i < 12; i++) { const b = el("b"); b.style.setProperty("--i", i); montre.append(b); }
+  const deux = (n) => String(n).padStart(2, "0");
+  const compte = (s) => `${deux(Math.floor(s / 3600))}:${deux(Math.floor((s % 3600) / 60))}:${deux(s % 60)}`;
+  function phase() {
+    const n = maintenant(), s = KV.services, H = 3600;
+    const mo = enMinutes(s.midi.ouvre) * 60, mf = enMinutes(s.midi.ferme) * 60, so = enMinutes(s.soir.ouvre) * 60, sf = enMinutes(s.soir.ferme) * 60;
+    const avant = (ouvre, sv) => ({ nom: ouvre - n.sec <= H ? "bientot" : "avant", service: sv, reste: ouvre - n.sec });
+    const pendant = (ferme, sv) => ({ nom: ferme - n.sec <= H ? "dernier" : "ouvert", service: sv, reste: ferme - n.sec });
+    if (n.sec < mo) return avant(mo, "midi");
+    if (n.sec < mf) return pendant(mf, "midi");
+    if (n.sec < so) return avant(so, "soir");
+    if (n.sec < sf) return pendant(sf, "soir");
+    return { nom: "ferme", service: "midi", reste: 24 * H - n.sec + mo };
+  }
+  const MOTS = {
+    avant:   (s) => ({ titre: "Le buffet ouvre dans", mot: "On dresse le buffet.", phrase: `Ouverture à ${heure(s.ouvre)}.`, cta: s.nom === "Midi" ? "ce midi" : "ce soir" }),
+    bientot: (s) => ({ titre: "Le buffet ouvre dans", mot: "C’est presque l’heure.", phrase: `On ouvre à ${heure(s.ouvre)}.`, cta: s.nom === "Midi" ? "ce midi" : "ce soir" }),
+    ouvert:  (s) => ({ titre: "Buffet ouvert, encore", mot: "C’est servi.", phrase: `C’est servi, jusqu’à ${heure(s.ferme)}.`, cta: s.nom === "Midi" ? "ce midi" : "ce soir" }),
+    // dans la dernière heure d'un service, on ne réserve plus pour lui : le bouton passe au suivant
+    dernier: (s) => ({ titre: "Le service finit dans", mot: "Dernier tour de buffet.", phrase: `Dernier tour, on ferme à ${heure(s.ferme)}.`, cta: s.nom === "Midi" ? "ce soir" : "demain midi" }),
+    ferme:   (s) => ({ titre: "Le buffet rouvre dans", mot: "À demain midi.", phrase: `On rouvre demain à ${heure(s.ouvre)}.`, cta: "demain midi" }),
+  };
+  function peindreMontre(p) {
+    const n = maintenant();
+    $(".aig--h", montre).style.setProperty("--a", `${((n.sec / 3600) % 12) * 30}deg`);
+    $(".aig--m", montre).style.setProperty("--a", `${((n.sec % 3600) / 3600) * 360}deg`);
+    const s = KV.services[p.service], de = Math.floor(enMinutes(s.ouvre) / 60), a = Math.ceil(enMinutes(s.ferme) / 60);
+    $$("b", montre).forEach((b, i) => { let oui = false; for (let x = de; x < a; x++) if (x % 12 === i) oui = true; b.classList.toggle("est-service", oui); });
+  }
+  let phaseVue = "";
+  function battre() {
+    const p = phase();
+    $$("[data-h-compte]").forEach((x) => (x.textContent = compte(Math.max(0, p.reste))));
+    if (p.nom === phaseVue) return;
+    const premiere = !phaseVue; phaseVue = p.nom;
+    const t = MOTS[p.nom](KV.services[p.service]);
+    document.documentElement.dataset.phase = p.nom;
+    $$("[data-h-titre]").forEach((x) => (x.textContent = t.titre));
+    $$("[data-h-mot]").forEach((x) => (x.textContent = t.mot));
+    $$("[data-h-phrase]").forEach((x) => (x.textContent = t.phrase));
+    $$("[data-cta]").forEach((x) => (x.textContent = `Réserver pour ${t.cta}`));
+    peindreMontre(p);
+    if (!premiere) { // le service vient d'ouvrir ou de finir sous les yeux du visiteur : les prix et l'île suivent, la montre le marque
+      service = etat().service; peindre();
+      if (!calme) { rejouer($("[data-accroche]"), "bascule"); $$("[data-h-mot]").forEach((x) => rejouer(x, "roule")); }
+      annoncer(t.mot);
+    }
+  }
+
+  /* ───────── La lueur suit la main ; la lampe du mot suit le défilement ───────── */
+  const lueur = $(".lueur"), motScene = $("[data-mot]");
+  if (!calme && matchMedia("(hover:hover)").matches) addEventListener("pointermove", (e) => {
+    lueur.style.setProperty("--x", `${e.clientX}px`); lueur.style.setProperty("--y", `${e.clientY}px`); lueur.classList.add("est-la");
+  }, { passive: true });
+  let motPrevu = false;
+  const peindreMot = () => { motPrevu = false; const r = motScene.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return; motScene.style.setProperty("--p", borne((innerHeight - r.top) / (innerHeight + r.height)).toFixed(3)); };
+  if (!calme) addEventListener("scroll", () => { if (!motPrevu) { motPrevu = true; requestAnimationFrame(peindreMot); } }, { passive: true });
+
   /* ───────── Ce que la réservation a besoin de savoir ───────── */
   window.KVapp = { maintenant, enMinutes, heure, euros, prix, typeJour, tarifs: T, service: () => service, calme, rouler };
 
   /* ───────── Mise en route ───────── */
   peindre(); setInterval(peindre, 60_000);
+  battre(); setInterval(battre, 1000); setInterval(() => peindreMontre(phase()), 30_000); peindreMot();
   placer(); montrer(0);
   ajuster(); montrerVolet(0);
   const entrer = () => { if (document.body.classList.contains("est-entre")) return; document.body.classList.add("est-entre"); surDefilement(); };
@@ -515,7 +595,7 @@
   // Titres, cartes et chiffres montent en place en arrivant, avec un léger décalage entre voisins
   if ("IntersectionObserver" in window && !calme) {
     const ioM = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("est-monte"); ioM.unobserve(e.target); } }), { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
-    $$("main .titre, .etals__chapo, .comptoirs, .regles li, .maison__phrase, .vignettes, .reperes li, .devise, .avis__source, .themes, .paquet, .appel, .horaires, .faq").forEach((x) => {
+    $$("main .titre, .mot__cols p, .etals__chapo, .comptoirs, .regles li, .maison__phrase, .vignettes, .reperes li, .devise, .avis__source, .themes, .paquet, .appel, .horaires, .faq").forEach((x) => {
       const rang = [...x.parentElement.children].indexOf(x);
       x.style.setProperty("--d", `${Math.min(rang, 4) * 0.08}s`); x.classList.add("a-monter"); ioM.observe(x);
     });

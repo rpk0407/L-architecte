@@ -31,6 +31,9 @@
 <!-- L'ouverture, une fois par visite : le nom de la maison, puis les deux portes s'écartent -->
 <div class="seuil" aria-hidden="true"><i></i><i></i><span class="logo seuil__logo"></span><b>Buffet à volonté · Marseille</b></div>
 
+<!-- La lueur : une lumière de laiton qui suit la main -->
+<div class="lueur" aria-hidden="true"></div>
+
 <a class="skip" href="#tarifs">Aller aux tarifs</a>
 
 <!-- L'île : le nom, les six rubriques, l'heure qu'il est au Village, et le bouton pour réserver. -->
@@ -136,12 +139,27 @@
     <div class="affiche__bas">
       <h1 class="verbe" id="v-entrez" data-verbe><button type="button" data-ordre="entrez" aria-label="Entrez." title="Voir la carte"><span>Entrez<i class="point" style="--img:url(../img/signee.webp);--pos:46% 60%"></i></span></button></h1>
       <div class="accroche" data-accroche>
+        <!-- La montre du service : douze points, ceux du service en laiton, les aiguilles à l'heure de Marseille -->
+        <span class="montre" data-montre aria-hidden="true"><i class="aig aig--h"></i><i class="aig aig--m"></i></span>
         <p class="accroche__info">
           <span class="accroche__prix"><b data-prix-maintenant>—</b> <span class="accroche__unite">par adulte, <span data-quand>ce soir</span></span></span>
-          <span class="accroche__etat"><i class="carreau"></i><span data-etat-texte>Ouvert tous les jours</span>&nbsp;· tout le buffet à volonté</span>
+          <span class="accroche__etat"><span data-h-titre>Le buffet ouvre dans</span> <b data-h-compte>00:00:00</b></span>
         </p>
-        <button class="btn accroche__btn" type="button" data-reserver>Réserver une table <span class="fleche" aria-hidden="true">→</span></button>
+        <button class="btn accroche__btn" type="button" data-reserver><span data-cta>Réserver une table</span> <span class="fleche" aria-hidden="true">→</span></button>
       </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═════════ Le mot de la maison : la sauce remplit les lettres, une lampe de laiton suit le défilement ═════════ -->
+<section class="mot scene nuit" data-mot aria-labelledby="t-mot">
+  <div class="lampe" aria-hidden="true"></div>
+  <div class="wrap mot__in">
+    <p class="surtitre mot__phase"><i class="carreau"></i><span data-h-mot>La table est mise.</span></p>
+    <h2 class="plein" id="t-mot" aria-label="À volonté."><span aria-hidden="true">À volonté.</span></h2>
+    <div class="mot__cols">
+      <p>Un seul prix. Vous vous servez vous-même, autant de fois que vous voulez.</p>
+      <p><b data-prix-maintenant>—</b> par adulte, <span data-quand>ce soir</span>.<br><span data-h-phrase>Ouvert tous les jours, midi et soir.</span></p>
     </div>
   </div>
 </section>
@@ -199,6 +217,8 @@
 <!-- ═════════ Le buffet : la table tourne, un comptoir à la fois ═════════ -->
 <section class="section section--buffet" id="buffet" aria-labelledby="t-buffet">
   <div class="scene etals nuit">
+    <!-- le comptoir lui-même, en fond : la photo change quand la table tourne -->
+    <div class="etals__fond" data-fond aria-hidden="true"><img alt=""><img alt=""></div>
     <div class="etals__tete wrap">
       <p class="surtitre">Servez-vous.</p>
       <h2 class="titre" id="t-buffet">Le buffet&nbsp;: <span data-n-comptoirs>7</span> comptoirs, un seul prix.</h2>

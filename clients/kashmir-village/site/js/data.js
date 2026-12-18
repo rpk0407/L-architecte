@@ -41,23 +41,24 @@ window.KV = {
     naanSup: null,        // prix d'un naan supplémentaire : inconnu [À CONFIRMER]
   },
 
+  // « grande » : la photo du comptoir lui-même, en fond de la scène quand son assiette est devant.
   // La table tournante : une assiette par comptoir, toutes photographiées par la maison [PHOTO]. « tag » : le mot collé sur l'assiette.
   // Noms des plats d'après les photos ou les avis ; liste réelle [À CONFIRMER].
   stands: [
     { id: "feu", tag: "Saisi minute", enseigne: "Le grill", phrase: "Saisi à la braise, à la demande, et servi brûlant.",
-      plats: ["Brochette rouge", "Brochette jaune", "Kebab à la braise"], photo: "img/plat-brochettes.webp" },
+      plats: ["Brochette rouge", "Brochette jaune", "Kebab à la braise"], photo: "img/plat-brochettes.webp", grande: "img/kv/05-grill-main.jpg" },
     { id: "sauces", tag: "À la louche", enseigne: "Les plats en sauce", phrase: "Mijotés, gardés bien chauds. On se sert à la louche.",
-      plats: ["Poulet, sauce orangée", "Poulet aux poivrons", "Curry doux", "Boulettes en sauce"], photo: "img/plat-sauce.webp" },
+      plats: ["Poulet, sauce orangée", "Poulet aux poivrons", "Curry doux", "Boulettes en sauce"], photo: "img/plat-sauce.webp", grande: "img/kv/16-buffet-louche.jpg" },
     { id: "four", tag: "1 naan compris", enseigne: "Le four", phrase: "Le pain sort gonflé du four, taché de brun. Un par convive.",
-      plats: ["Pain nature", "Pain au fromage"], photo: "img/plat-pain.webp" },
+      plats: ["Pain nature", "Pain au fromage"], photo: "img/plat-pain.webp", grande: "img/kv/19-naan-pile.jpg" },
     { id: "froid", tag: "Pour commencer léger", enseigne: "Le frais", phrase: "Makis, salades, entrées fraîches : de quoi commencer léger.",
-      plats: ["Makis", "Californias", "Houmous", "Taboulé au persil"], photo: "img/plat-makis.webp" },
+      plats: ["Makis", "Californias", "Houmous", "Taboulé au persil"], photo: "img/plat-makis.webp", grande: "img/kv/09-comptoir-sushi.jpg" },
     { id: "wok", tag: "Ça saute", enseigne: "Le wok", phrase: "Crevettes, nouilles et légumes sautés, côte à côte sur le buffet.",
-      plats: ["Crevettes sautées", "Nouilles sautées", "Légumes sautés", "Nems"], photo: "img/plat-wok.webp" },
+      plats: ["Crevettes sautées", "Nouilles sautées", "Légumes sautés", "Nems"], photo: "img/plat-wok.webp", grande: "img/kv/21-buffet-crevettes.jpg" },
     { id: "douceurs", tag: "Final obligatoire", enseigne: "Les desserts", phrase: "Une fontaine de chocolat, de la glace à l’italienne, des gâteaux.",
-      plats: ["Fontaine de chocolat", "Glace à l’italienne", "Petits gâteaux"], photo: "img/plat-dessert.webp" },
+      plats: ["Fontaine de chocolat", "Glace à l’italienne", "Petits gâteaux"], photo: "img/plat-dessert.webp", grande: "img/kv/15-fontaine.jpg" },
     { id: "bar", tag: "En supplément", enseigne: "Le bar", phrase: "Des cocktails de fruits frais, préparés au bar. Les boissons sont en supplément.",
-      plats: ["Cocktail de fruits frais"], photo: "img/plat-cocktail.webp" },
+      plats: ["Cocktail de fruits frais"], photo: "img/plat-cocktail.webp", grande: "img/kv/23-cocktails.jpg" },
   ],
 
   // Google, d'après un agrégateur consulté le 28/11/2026 : 2 825 avis, dont 1 387 à cinq étoiles (moyenne 3,8).
