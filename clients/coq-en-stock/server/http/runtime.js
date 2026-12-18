@@ -27,6 +27,7 @@ export async function buildRuntime(o) {
     if (!engine.state.settings) await seedDemo(rt);
   }
   rt.kick = makeKick(rt);
+  rt.flush = rt.kick.flush;
   rt.app = createApp(rt);
   return rt;
 }

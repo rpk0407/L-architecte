@@ -28,7 +28,7 @@ export async function shop({ day = '2026-12-15', min = 600, settings = null, sto
   const clock = { now: tsOf(day, min) };
   const rt = await buildRuntime({ store, mode: 'production', secrets, setupKey: 'clef-installation', cronSecret: 'cron', clock: () => clock.now, secureCookies: false, origin: 'https://coq.test' });
   // the background steps run only when a test asks: nothing moves behind its back
-  const kick = rt.kick; rt.kick = (force) => (force ? kick(true) : null);
+  const kick = rt.kick, flush = rt.flush; rt.kick = (force) => (force ? kick(true) : null); rt.flush = () => null;
   const owner = browser(rt);
   const r = await owner.post('/auth/setup', { key: 'clef-installation', name: 'alex', ...OWNER });
   if (r.status !== 200) throw new Error('setup failed: ' + JSON.stringify(r.j));
@@ -38,6 +38,8 @@ export async function shop({ day = '2026-12-15', min = 600, settings = null, sto
     rt, store, owner, site, clock, s: () => rt.engine.state,
     at(d, m) { clock.now = tsOf(d, m); }, plus(minutes) { clock.now += minutes * 60000; },
     tick: () => rt.kick(true),
+    /** Let confirmations leave with the answer, as on a real server (off by default: tests read the queue). */
+    live() { rt.flush = flush; },
     /** Place an order from the site; returns the raw answer. */
     order: (o = {}, who = browser(rt)) => who.post('/public/orders', { lines: [{ k: 'entier', q: 1 }], day, slot: 735, name: 'Camille', phone: '06 12 34 56 78', ...o, rid: undefined }, { 'x-request-id': o.rid || 'r' + Math.random().toString(36).slice(2) }),
     browser: (ip) => browser(rt, ip)

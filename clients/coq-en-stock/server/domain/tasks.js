@@ -1,7 +1,7 @@
 // @ts-check
 // "À traiter": what the Comptoir puts in front of the team, most urgent first. Nothing here is stored: it is read from
 // the state each time, so a task disappears the moment its cause does.
-import { hm, plural, chickens } from '../lib/util.js';
+import { hm, plural, chickens, chickenWord } from '../lib/util.js';
 import { addDays, dayLabel, dayWord, holidays, tsOf } from '../lib/time.js';
 import { dayHours, openingOf, rangeAt, isOpenDay } from './hours.js';
 import { stock, batchesOf, timeline } from './broche.js';
@@ -18,10 +18,10 @@ export function tasks(s, now, clock, caps) {
 
   // orders waiting for a yes, on any day
   const pending = [...s.orders.values()].filter((o) => o.status === 'pending' && o.day >= today).sort((a, b) => a.day.localeCompare(b.day) || a.slot - b.slot);
-  if (pending.length) add('alert', 'pending', `${plural(pending.length, 'grosse commande', 'grosses commandes')} à confirmer`, pending.slice(0, 3).map((o) => `${o.name}, ${dayWord(o.day, today)} ${hm(o.slot)}, ${chickens(o.quarters)} poulet(s)`).join(' · '), 'commandes', { ids: pending.map((o) => o.id) });
+  if (pending.length) add('alert', 'pending', `${plural(pending.length, 'grosse commande', 'grosses commandes')} à confirmer`, pending.slice(0, 3).map((o) => `${o.name}, ${dayWord(o.day, today)} ${hm(o.slot)}, ${chickenWord(o.quarters)}`).join(' · '), 'commandes', { ids: pending.map((o) => o.id) });
 
   const st = stock(s, today, clock);
-  if (st.unmet > 0) add('alert', 'short:' + today, `Il manque ${chickens(st.unmet)} poulet(s) pour les commandes d’aujourd’hui`, 'Dès ' + hm(Math.min(...st.short.map((x) => x.t))) + '. Lancez une fournée ou prévenez les clients.', 'broche', { ids: st.short.map((x) => x.id) });
+  if (st.unmet > 0) add('alert', 'short:' + today, `Il manque ${chickenWord(st.unmet)} pour les commandes d’aujourd’hui`, 'Dès ' + hm(Math.min(...st.short.map((x) => x.t))) + '. Lancez une fournée ou prévenez les clients.', 'broche', { ids: st.short.map((x) => x.id) });
 
   const late = orders.filter((o) => ['todo', 'ready'].includes(o.status) && o.slot + cfg.orders.lateAfter <= clock.min);
   if (late.length) add('alert', 'late', `${plural(late.length, 'client')} pas encore venu${late.length > 1 ? 's' : ''}`, names(late) + `. Remis en vente ${cfg.orders.releaseAfter} min après l’heure.`, 'commandes', { ids: late.map((o) => o.id) });
@@ -39,8 +39,8 @@ export function tasks(s, now, clock, caps) {
   const lines = batchesOf(s, today).map((b) => timeline(s, b, clock));
   for (const b of lines.filter((b) => b.late)) add('alert', 'launch:' + b.id, `La fournée de ${hm(lines.find((x) => x.id === b.id).start)} n’est pas lancée`, `${b.n} poulets prévus. Chaque minute décale les commandes qui en dépendent.`, 'broche', { act: { do: 'batch.start', id: b.id } });
   if (!cfg.broche.auto) for (const b of lines.filter((b) => b.st === 'planned' && !b.late && b.start - clock.min <= 10)) add('todo', 'launch:' + b.id, `Fournée de ${b.n} poulets à lancer à ${hm(b.start)}`, 'Sortie prévue à ' + hm(b.out) + '.', 'broche', { act: { do: 'batch.start', id: b.id } });
-  if (open && st.free <= cfg.broche.low * 4 && !st.turning && lines.some((b) => b.st === 'out')) add('todo', 'low', st.free > 0 ? `Plus que ${chickens(st.free)} poulet(s) libre(s)` : 'Plus aucun poulet libre', 'Aucune fournée ne tourne en ce moment.', 'broche');
-  if (st.stale > 0) add('info', 'stale', `${chickens(st.stale)} poulet(s) sortis depuis plus de ${Math.round(cfg.broche.keep / 60)} h`, 'Ils ne sont plus proposés aux commandes. Déclarez-les en perte ou vendez-les au comptoir.', 'broche');
+  if (open && st.free <= cfg.broche.low * 4 && !st.turning && lines.some((b) => b.st === 'out')) add('todo', 'low', st.free > 0 ? `Plus que ${chickenWord(st.free)} libre(s)` : 'Plus aucun poulet libre', 'Aucune fournée ne tourne en ce moment.', 'broche');
+  if (st.stale > 0) add('info', 'stale', `${chickenWord(st.stale)} sortis depuis plus de ${Math.round(cfg.broche.keep / 60)} h`, 'Ils ne sont plus proposés aux commandes. Déclarez-les en perte ou vendez-les au comptoir.', 'broche');
 
   // tomorrow and after: orders the plan cannot serve
   for (let i = 1; i <= 3; i++) {

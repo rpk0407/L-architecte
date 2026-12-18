@@ -49,7 +49,7 @@ const S = {
   left: obj({ id: id(), left: int({ min: 0, max: 999 }) }),
   avail: obj({ on: bool(), day: opt(day()) }),
   item: obj({ id: opt(id()), name: opt(str({ min: 1, max: 80 })), price: opt(int({ min: 0, max: 100000 })), cat: opt(oneOf(CATEGORIES)), unit: opt(str({ max: 20 })), fixed: opt(bool()), orderable: opt(bool()), quarters: opt(int({ min: 0, max: 40 })),
-    allergens: opt(arr(str({ max: 30 }), { max: 14 })), active: opt(bool()), order: opt(int({ min: 0, max: 999 })), from: opt(day()), until: opt(day()), notice: opt(int({ min: 0, max: 720 })),
+    allergens: opt(arr(str({ max: 30 }), { max: 14 })), active: opt(bool()), order: opt(int({ min: 0, max: 999 })), from: V.clearable(day()), until: V.clearable(day()), notice: opt(int({ min: 0, max: 720 })),
     menu: opt(oneOf(['evenement'])), group: opt(str({ max: 60 })) }),
   pause: obj({ minutes: int({ min: 0, max: 1440 }), why: opt(str({ max: 80 })) }),
   exception: obj({ day: day(), closed: opt(bool()), hours: opt(ranges()), label: opt(str({ max: 60 })) }),
@@ -75,7 +75,7 @@ const S = {
   pin: obj({ id: id(), pin: str({ min: 4, max: 6, pattern: /^\d+$/ }) }),
   setup: obj({ key: str({ min: 1, max: 200 }), name: str({ min: 1, max: 60 }), email: str({ min: 3, max: 190, lower: true }), password: str({ min: 1, max: 200 }), phone: opt(str({ max: 30 })) }),
   password: obj({ current: opt(str({ max: 200 })), next: str({ min: 1, max: 200 }) }),
-  clientNote: obj({ note: opt(str({ max: 600 })), name: opt(str({ max: 60 })), email: opt(str({ max: 190, lower: true })) }),
+  clientNote: obj({ note: V.clearable(str({ max: 600 })), name: opt(str({ max: 60 })), email: opt(str({ max: 190, lower: true })) }),
   clientFlag: obj({ blocked: opt(bool()), optin: opt(bool()), forgive: opt(bool()) }),
   dismiss: obj({ key: str({ min: 1, max: 80 }) }),
   device: obj({ label: opt(str({ max: 40 })) })
@@ -258,6 +258,11 @@ export function createApp(rt) {
         staff: o.client ? null : staff, caps: o.client ? new Set() : caps, origin, secret: rt.linkSecret, rid: rid || undefined
       });
       const out = await m.route.fn({ req, url, q: url.searchParams, params: m.params, body, s, now, staff, caps, cookies, ip: clientIp(req), run });
+      if (write) {
+        // a confirmation leaves with the answer, not a minute later; a slow provider never holds the page more than 2.5 s
+        const leaving = rt.flush && rt.flush();
+        if (leaving) await Promise.race([leaving, new Promise((ok) => setTimeout(ok, 2500))]);
+      }
       if (write || path === '/v1/pulse' || path === '/public/vitrine') rt.kick();
       return out instanceof Response ? out : json(out ?? { ok: true });
     } catch (e) { return errorResponse(e); }

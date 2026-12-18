@@ -85,6 +85,16 @@ export const delivered = {
     return { ok: true };
   }
 };
+/** Taken by one sender for two minutes: with several server instances awake at once, only the first one sends. */
+export const claim = {
+  name: 'msg.claim',
+  run(s, i, ctx) {
+    const m = s.outbox.get(i.id);
+    if (!m || m.status !== 'queued' || m.due > ctx.now || (m.lock && m.lock > ctx.now)) return { ok: false };
+    ctx.emit('msg.claimed', { id: m.id, until: ctx.now + 120000 });
+    return { ok: true };
+  }
+};
 /** A message that no longer makes sense (its order was cancelled before it left). */
 export const drop = { name: 'msg.drop', run(s, i, ctx) { const m = s.outbox.get(i.id); if (m && m.status === 'queued') ctx.emit('msg.dropped', { id: m.id }); return { ok: true }; } };
 export { chickens };

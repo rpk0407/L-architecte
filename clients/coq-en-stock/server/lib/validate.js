@@ -39,6 +39,8 @@ export const arr = (item, { min = 0, max = 100 } = {}) => ({
   }
 });
 export const opt = (s) => ({ optional: true, parse(x, p) { return x === undefined || x === null || x === '' ? undefined : s.parse(x, p); } });
+/** Optional, and an empty string means "erase what was there" (a note, a date). */
+export const clearable = (s) => ({ optional: true, parse(x, p) { return x === undefined || x === null ? undefined : x === '' ? '' : s.parse(x, p); } });
 /** A map with free keys (item ids) and one schema for the values. */
 export const map = (value, { max = 100 } = {}) => ({
   parse(x, p) {

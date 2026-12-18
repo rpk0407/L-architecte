@@ -1,6 +1,6 @@
 // @ts-check
 // The words sent to clients and to the managers. One place, so the tone stays the house's: short, polite, no jargon.
-import { hm, euro, isMobile, isEmail, hmac, plural, chickens } from '../lib/util.js';
+import { hm, euro, isMobile, isEmail, hmac, plural, chickens, chickenWord } from '../lib/util.js';
 import { dayWord, dayLabel, tsOf, localParts } from '../lib/time.js';
 
 /** The signed code a client's link carries: "CQ-7K2P.3fa9…". Only the server can make it. */
@@ -60,7 +60,7 @@ export function digestText(s, day, f) {
   const lines = [`Bonjour, voici ${dayLabel(day)} chez ${sign(s)}.`, ''];
   lines.push(`Commandes déjà prises pour aujourd’hui : ${f.orders} (${euro(f.expected)}).`);
   lines.push(`Poulets réservés : ${chickens(f.reservedAll)} sur ${chickens(f.planned)} prévus à la broche.`);
-  if (f.unmet) lines.push(`Attention : il manque ${chickens(f.unmet)} poulet(s) pour honorer les commandes. Ajoutez une fournée.`);
+  if (f.unmet) lines.push(`Attention : il manque ${chickenWord(f.unmet)} pour honorer les commandes. Ajoutez une fournée.`);
   if (f.pending) lines.push(`${plural(f.pending, 'commande')} en attente de votre confirmation.`);
   if (f.inquiries) lines.push(`${plural(f.inquiries, 'demande')} de réception à traiter.`);
   if (f.events.length) lines.push('', 'Réceptions à venir :', ...f.events.map((e) => `· ${e}`));

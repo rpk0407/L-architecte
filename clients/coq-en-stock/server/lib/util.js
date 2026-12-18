@@ -62,6 +62,8 @@ export const euro = (cents) => (Math.round(cents) / 100).toFixed(2).replace('.',
 export const hm = (min) => Math.floor(min / 60) + 'h' + (min % 60 ? String(min % 60).padStart(2, '0') : '');
 /** Quarters of a chicken as the team says it: 4 → "1", 6 → "1,5", 1 → "0,25" */
 export const chickens = (quarters) => String(Math.round(quarters * 25) / 100).replace('.', ',');
+/** "1 poulet", "2,5 poulets": French takes the plural from two. */
+export const chickenWord = (quarters) => chickens(quarters) + (quarters >= 8 ? ' poulets' : ' poulet');
 export const plural = (n, word, many = word + 's') => n + ' ' + (n > 1 ? many : word);
 
 /** Seeded generator (Park–Miller): the demonstration's history only. */

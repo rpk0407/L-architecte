@@ -223,3 +223,19 @@ test('the figures of a day and of a period add up, and the CSV opens in a spread
   assert.ok(csv.j.replace(/^\ufeff/, '').startsWith('"Jour";"Commandes"')); assert.match(csv.j, /"2026-12-15";"2";"2";"41,80"/);
   assert.equal((await t.owner.get('/v1/report?from=2026-12-16&to=2026-12-15')).error.code, 'range');
 });
+
+test('a note on a client and an article’s dates can be emptied again', async () => {
+  const t = await shop();
+  await t.order();
+  const c = (await t.owner.get('/v1/clients')).j.clients[0];
+  await t.owner.post('/v1/clients/' + c.id + '/note', { note: 'Aime bien doré' });
+  assert.equal((await t.owner.get('/v1/clients/' + c.id)).j.client.note, 'Aime bien doré');
+  await t.owner.post('/v1/clients/' + c.id + '/note', { note: '' });
+  assert.equal((await t.owner.get('/v1/clients/' + c.id)).j.client.note || '', '');
+  const made = await t.owner.post('/v1/items', { name: 'Chapon de Noël', cat: 'rotisserie', price: 8900, orderable: true, from: '2026-12-20', until: '2026-12-24' });
+  assert.equal(made.status, 200, JSON.stringify(made.j));
+  const again = await t.owner.post('/v1/items', { id: made.j.id, name: 'Chapon de Noël', cat: 'rotisserie', price: 8900, orderable: true, from: '', until: '' });
+  assert.equal(again.status, 200, JSON.stringify(again.j));
+  const it = (await t.owner.get('/v1/items')).j.items.find((x) => x.id === made.j.id);
+  assert.deepEqual([it.from || '', it.until || ''], ['', '']);
+});

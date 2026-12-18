@@ -1,6 +1,6 @@
 # Les cas gérés
 
-Chaque ligne ci-dessous est une règle écrite dans `server/`. Les tests de `tests/` en couvrent l'essentiel (62
+Chaque ligne ci-dessous est une règle écrite dans `server/`. Les tests de `tests/` en couvrent l'essentiel (67
 tests), pas chaque ligne une à une. Les valeurs chiffrées sont des réglages : la boutique les change depuis le
 Comptoir.
 
@@ -91,6 +91,7 @@ Comptoir.
 |---|---|
 | Confirmation, rappel du matin, « c'est prêt », changement, annulation, refus | Envoyés seuls, chacun activable dans les réglages |
 | La nuit (21h–8h) | Rien ne part ; le message attend le matin |
+| Deux serveurs éveillés au même instant | Le message est réservé avant l'envoi : un seul SMS part |
 | L'envoi échoue | Trois essais (2 puis 10 min), puis « échec » visible dans le Comptoir avec la raison |
 | Résumé du matin | E-mail aux gérants à 8h30 les jours d'ouverture : commandes, fournées, réceptions de la semaine, la veille |
 | Pas de clé d'envoi configurée | Les messages sont enregistrés et marqués « simulés » ; rien ne part |

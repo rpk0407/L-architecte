@@ -163,8 +163,9 @@ const R = {
   'device.revoked'(s, d) { const x = s.devices.get(d.id); if (x) { x.revoked = true; s.byDeviceHash.delete(x.hash); } },
 
   'msg.queued'(s, d, e, pii) { s.outbox.set(d.id, { id: d.id, kind: d.kind, channel: d.channel, ref: d.ref || '', cid: d.cid || null, due: d.due || e.at, to: pii.to || '', subject: pii.subject || '', text: pii.text || '', status: 'queued', tries: 0, at: e.at }); },
-  'msg.sent'(s, d, e) { const m = s.outbox.get(d.id); if (m) { m.status = 'sent'; m.sentAt = e.at; m.sim = !!d.sim; m.tries += 1; } },
-  'msg.failed'(s, d) { const m = s.outbox.get(d.id); if (m) { m.tries += 1; m.error = d.error || ''; if (d.final) m.status = 'failed'; else m.due = d.retryAt; } },
+  'msg.claimed'(s, d) { const m = s.outbox.get(d.id); if (m) m.lock = d.until; },
+  'msg.sent'(s, d, e) { const m = s.outbox.get(d.id); if (m) { delete m.lock; m.status = 'sent'; m.sentAt = e.at; m.sim = !!d.sim; m.tries += 1; } },
+  'msg.failed'(s, d) { const m = s.outbox.get(d.id); if (m) { delete m.lock; m.tries += 1; m.error = d.error || ''; if (d.final) m.status = 'failed'; else m.due = d.retryAt; } },
   'msg.dropped'(s, d) { const m = s.outbox.get(d.id); if (m) m.status = 'dropped'; },
 
   'task.dismissed'(s, d) { s.dismissed.set(d.key, d.day); },
