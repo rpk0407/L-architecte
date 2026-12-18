@@ -322,7 +322,8 @@
       const img = $('img', v);
       const b = document.createElement('button');
       b.type = 'button';
-      b.setAttribute('aria-label', `${$('.plaque', v).textContent} : ${img.alt}`);
+      const plaque = $('.plaque', v);
+      b.setAttribute('aria-label', plaque ? `${plaque.textContent} : ${img.alt}` : img.alt);
       b.innerHTML = `<img src="${img.getAttribute('src').replace('.webp', '-sm.webp')}" alt="" loading="lazy" decoding="async">`;
       b.addEventListener('click', () => show(i, true));
       rail.appendChild(b);
