@@ -12,7 +12,8 @@
 <link rel="stylesheet" href="css/style.css">
 <style>
 .suivi{max-width:460px;min-height:100svh;margin:0 auto;padding:28px 20px calc(40px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
-.suivi__tete{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px}
+.suivi__tete{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.suivi .pages{margin:0 0 26px;padding:0;border-bottom:1px solid var(--filet);border-top-color:var(--filet)}
 .suivi__tete img{width:52px;height:auto}
 .suivi__titre{margin:0 0 18px;font-family:var(--serif);font-weight:300;font-variation-settings:"SOFT" 100,"opsz" 144;font-size:38px;line-height:1;letter-spacing:-.03em}
 .suivi__titre em{font-style:italic;font-variation-settings:"SOFT" 100,"WONK" 1,"opsz" 144;color:var(--porte-ombre)}
@@ -34,6 +35,7 @@
     <a href="index.html" aria-label="Coq en Stock, retour au site"><img src="img/logo-coq.svg" width="67" height="64" alt=""></a>
     <span class="etat" data-etat><i></i><span data-etat-court></span></span>
   </header>
+  <nav class="pages" aria-label="Les pages du site"><a href="index.html">Accueil</a><a href="traiteur.html">Traiteur</a><a href="traiteur.html#plateaux">Plateaux repas</a><a class="pages__equipe" href="comptoir/index.html">Équipe</a></nav>
   <div data-page aria-live="polite"><p class="suivi__note">Un instant, on retrouve votre commande…</p></div>
   <footer class="suivi__pied">Coq en Stock · 95 rue de la République, 13002 Marseille · <a href="tel:+33491911840">04 91 91 18 40</a></footer>
 </main>
