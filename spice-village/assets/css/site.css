@@ -1050,7 +1050,7 @@ html.has-dialog { overflow: hidden; }
   .volet img { object-position: var(--pos-m, var(--pos, 50% 50%)); }
   /* The first photo is a wide one: it glides slowly from one edge to the other, as on the Kashmir Village site */
   .volet--pano img, .volet--pano.est-vu img { left: 0; right: auto; width: auto; max-width: none; height: 100%; object-fit: fill; --course: calc(100% - 100vw); transform: translateX(calc(var(--course) * -.2)); transition: none; }
-  .hero.joue .volet--pano.est-vu img { animation: pano var(--duree, 11s) cubic-bezier(.45, .05, .55, .95) forwards; }
+  .hero.joue .volet--pano.est-vu img { animation: pano var(--duree, 11s) cubic-bezier(.6, .02, .4, .98) forwards; }
   .volet::after { display: none; }
   .volet figcaption { left: 16px; right: 16px; top: calc(118px + env(safe-area-inset-top, 0px)); gap: 12px; }
   .volet__mot { font-size: 10.6vw; max-width: 13ch; }
