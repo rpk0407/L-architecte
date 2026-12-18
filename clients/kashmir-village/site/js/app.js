@@ -139,7 +139,7 @@
     annoncer(service === "midi" ? "Tarif du midi" : "Tarif du soir");
   });
 
-  /* ───────── Les deux verbes (Entrez, Revenez) prennent toute la place qu'on leur laisse ───────── */
+  /* ───────── Les verbes (Entrez, À volonté, Revenez) prennent toute la place qu'on leur laisse ───────── */
   const verbes = $$("[data-verbe]");
   function ajuster() {
     for (const v of verbes) {
@@ -536,9 +536,9 @@
   const MOTS = {
     avant:   (s) => ({ titre: "Le buffet ouvre dans", mot: "On dresse le buffet.", phrase: `Ouverture à ${heure(s.ouvre)}.`, cta: s.nom === "Midi" ? "ce midi" : "ce soir" }),
     bientot: (s) => ({ titre: "Le buffet ouvre dans", mot: "C’est presque l’heure.", phrase: `On ouvre à ${heure(s.ouvre)}.`, cta: s.nom === "Midi" ? "ce midi" : "ce soir" }),
-    ouvert:  (s) => ({ titre: "Buffet ouvert, encore", mot: "C’est servi.", phrase: `C’est servi, jusqu’à ${heure(s.ferme)}.`, cta: s.nom === "Midi" ? "ce midi" : "ce soir" }),
+    ouvert:  (s) => ({ titre: "Buffet ouvert, encore", mot: "C’est servi.", phrase: `Jusqu’à ${heure(s.ferme)}.`, cta: s.nom === "Midi" ? "ce midi" : "ce soir" }),
     // dans la dernière heure d'un service, on ne réserve plus pour lui : le bouton passe au suivant
-    dernier: (s) => ({ titre: "Le service finit dans", mot: "Dernier tour de buffet.", phrase: `Dernier tour, on ferme à ${heure(s.ferme)}.`, cta: s.nom === "Midi" ? "ce soir" : "demain midi" }),
+    dernier: (s) => ({ titre: "Le service finit dans", mot: "Dernier tour de buffet.", phrase: `On ferme à ${heure(s.ferme)}.`, cta: s.nom === "Midi" ? "ce soir" : "demain midi" }),
     ferme:   (s) => ({ titre: "Le buffet rouvre dans", mot: "À demain midi.", phrase: `On rouvre demain à ${heure(s.ouvre)}.`, cta: "demain midi" }),
   };
   function peindreMontre(p) {
@@ -568,21 +568,18 @@
     }
   }
 
-  /* ───────── La lueur suit la main ; la lampe du mot suit le défilement ───────── */
-  const lueur = $(".lueur"), motScene = $("[data-mot]");
+  /* ───────── La lueur suit la main ───────── */
+  const lueur = $(".lueur");
   if (!calme && matchMedia("(hover:hover)").matches) addEventListener("pointermove", (e) => {
     lueur.style.setProperty("--x", `${e.clientX}px`); lueur.style.setProperty("--y", `${e.clientY}px`); lueur.classList.add("est-la");
   }, { passive: true });
-  let motPrevu = false;
-  const peindreMot = () => { motPrevu = false; const r = motScene.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return; motScene.style.setProperty("--p", borne((innerHeight - r.top) / (innerHeight + r.height)).toFixed(3)); };
-  if (!calme) addEventListener("scroll", () => { if (!motPrevu) { motPrevu = true; requestAnimationFrame(peindreMot); } }, { passive: true });
 
   /* ───────── Ce que la réservation a besoin de savoir ───────── */
   window.KVapp = { maintenant, enMinutes, heure, euros, prix, typeJour, tarifs: T, service: () => service, calme, rouler };
 
   /* ───────── Mise en route ───────── */
   peindre(); setInterval(peindre, 60_000);
-  battre(); setInterval(battre, 1000); setInterval(() => peindreMontre(phase()), 30_000); peindreMot();
+  battre(); setInterval(battre, 1000); setInterval(() => peindreMontre(phase()), 30_000);
   placer(); montrer(0);
   ajuster(); montrerVolet(0);
   const entrer = () => { if (document.body.classList.contains("est-entre")) return; document.body.classList.add("est-entre"); surDefilement(); };
@@ -595,7 +592,7 @@
   // Titres, cartes et chiffres montent en place en arrivant, avec un léger décalage entre voisins
   if ("IntersectionObserver" in window && !calme) {
     const ioM = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("est-monte"); ioM.unobserve(e.target); } }), { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
-    $$("main .titre, .mot__cols p, .etals__chapo, .comptoirs, .regles li, .maison__phrase, .vignettes, .reperes li, .devise, .avis__source, .themes, .paquet, .appel, .horaires, .faq").forEach((x) => {
+    $$("main .titre, .mot__tete, .etals__chapo, .comptoirs, .regles li, .maison__phrase, .vignettes, .reperes li, .devise, .avis__source, .themes, .paquet, .appel, .horaires, .faq").forEach((x) => {
       const rang = [...x.parentElement.children].indexOf(x);
       x.style.setProperty("--d", `${Math.min(rang, 4) * 0.08}s`); x.classList.add("a-monter"); ioM.observe(x);
     });
