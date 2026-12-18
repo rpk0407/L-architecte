@@ -24,20 +24,25 @@ window.KV = {
     soir: { nom: "Soir", ouvre: "18:30", ferme: "23:00", premiereTable: "18:30", derniereTable: "22:00" },
   },
 
-  // [À CONFIRMER] Seule grille complète trouvée : une publication de juillet 2024.
-  // D'après la grille publiée en juillet 2024 : « formule à volonté comprenant 1 naan (hors boisson) ».
-  // Semaine : midi du lundi au vendredi, soir du lundi au jeudi. Week-end : midi samedi, dimanche et jours fériés ;
-  // soir du vendredi au dimanche, jours fériés et veilles de jours fériés. Montants et règles [À CONFIRMER].
+  // Tarifs adultes, relevés le 18/12/2026. Le site officiel du restaurant n'affiche aucun tarif courant
+  // (sa « carte » est l'affiche du réveillon). Grille en vigueur d'après les publications qui citent le restaurant :
+  // 18,90 € le midi dès septembre 2025 ; 18,90 / 25,90 € en décembre 2025 (collaboration commerciale) ;
+  // grille complète 18,90 / 25,90 / 23,90 / 26,90 € en février, juin et décembre 2026.
+  // L'ancienne grille (16,90 / 23,90 / 20,90 / 25,90 €, publiée par le restaurant en juillet 2024) n'a plus cours.
+  // Jours : semaine = midi du lundi au vendredi, soir du lundi au jeudi ; week-end = midi samedi, dimanche et jours
+  // fériés, soir du vendredi au dimanche, jours fériés et veilles (règle de juillet 2024, [À CONFIRMER]).
+  // Tarif enfant et « 1 naan compris, hors boisson » : valeurs de juillet 2024, aucune source plus récente. [À CONFIRMER]
   tarifs: {
-    semaine: { midi: 16.9, soir: 23.9 },
-    weekend: { midi: 20.9, soir: 25.9 },
+    semaine: { midi: 18.9, soir: 25.9 },
+    weekend: { midi: 23.9, soir: 26.9 },
     enfant: 12.9,
     fortMidi: [6, 0],     // jours de la semaine au tarif week-end, le midi (0 = dimanche)
     fortSoir: [5, 6, 0],  // et le soir : dès le vendredi
     feries: true,         // les jours fériés au tarif week-end
     veilles: true,        // les veilles de jours fériés aussi, le soir
-    // Vacances scolaires au tarif week-end : à la main du patron, depuis l'écran de l'équipe. [À CONFIRMER]
-    vacances: [{ nom: "Vacances de Noël", du: "2026-12-19", au: "2027-01-03" }],
+    // Vacances scolaires au tarif week-end : aucune source ne le dit, donc aucune période par défaut.
+    // Le patron peut en ajouter depuis l'écran de l'équipe.
+    vacances: [],
     naanSup: null,        // prix d'un naan supplémentaire : inconnu [À CONFIRMER]
   },
 
