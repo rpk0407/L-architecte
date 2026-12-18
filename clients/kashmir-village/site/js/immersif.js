@@ -126,7 +126,7 @@
   function peindreTour() {
     const p = borne((scrollY - tour.offsetTop) / (tour.offsetHeight - innerHeight)) * N; // 0 → N
     images.forEach((im, i) => {
-      im.style.setProperty("--r", i === 0 ? 1 : borne((p - i + 0.55) / 0.55).toFixed(3)); // le rideau se lève dans la deuxième moitié du pas
+      im.style.setProperty("--r", i === 0 ? 1 : borne((p - i + 0.45) / 0.45).toFixed(3)); // la photo suivante se fond dans la deuxième moitié du pas
       im.style.setProperty("--s", borne(p - i).toFixed(3));
     });
     $("[data-fil]").style.setProperty("--p", (p / N).toFixed(4));
