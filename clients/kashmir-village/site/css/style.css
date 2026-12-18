@@ -993,12 +993,14 @@ html[data-service="midi"] .carte-avis{background:#fff}
 
 /* Le mot de la maison : la même écriture qu'« Entrez » et « Revenez », posée sur le sol de la page */
 .mot{padding:clamp(44px,8vh,96px) 0 clamp(8px,2vh,24px)}
-.mot__tete{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,46ch);align-items:end;gap:clamp(16px,4vw,60px);padding-bottom:clamp(14px,3vh,30px);margin-bottom:clamp(14px,3vh,30px);border-bottom:1px solid var(--filet)}
-.mot__phase{display:flex;align-items:center;color:var(--accent);font-weight:700;font-size:13px;font-stretch:112%;letter-spacing:.1em;text-transform:uppercase}
-.mot__phase .carreau{box-shadow:inset 0 0 0 1.5px var(--accent)}
-[data-ouvert="oui"] .mot__phase .carreau{background:var(--accent);box-shadow:0 0 0 3px rgba(191,154,91,.3)}
-.mot__phrase{font-size:clamp(17px,1.4vw,20px);line-height:1.45;color:var(--texte)}
-.mot__phrase span{color:var(--doux)}
+/* une seule ligne au-dessus du mot : à gauche où en est le service, à droite ce que « à volonté » veut dire */
+.mot__tete{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px clamp(20px,4vw,60px);padding-bottom:clamp(14px,2.4vh,22px);margin-bottom:clamp(14px,3vh,30px);border-bottom:1px solid var(--filet)}
+.mot__etat{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
+.mot__etat .carreau{align-self:center;margin-right:0;box-shadow:inset 0 0 0 1.5px var(--accent)}
+[data-ouvert="oui"] .mot__etat .carreau{background:var(--accent);box-shadow:0 0 0 3px rgba(191,154,91,.3)}
+.mot__phase{color:var(--accent);font-weight:700;font-size:13px;font-stretch:112%;letter-spacing:.1em;text-transform:uppercase}
+.mot__heure{font-size:15px;color:var(--doux)}
+.mot__phrase{font-size:clamp(16px,1.25vw,18px);line-height:1.45;color:var(--texte)}
 .mot .verbe{padding-top:.2em;color:var(--texte)}
 
 /* Le comptoir en fond de la table tournante */
@@ -1016,7 +1018,7 @@ html[data-service="midi"] .carte-avis{background:#fff}
   .accroche .accroche__btn{padding:0 1.05em;font-size:15.5px}
   .accroche__btn .fleche{display:none}
   .mot{padding:38px 0 18px}
-  .mot__tete{grid-template-columns:1fr;gap:12px}
+  .mot__tete{display:grid;gap:10px}
   .mot .verbe{padding-top:.06em}
 }
 @media (prefers-reduced-motion:reduce){.lueur{display:none}.etals__fond img{transition:none}}

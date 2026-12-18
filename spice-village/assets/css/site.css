@@ -584,12 +584,13 @@ main > section { scroll-margin-top: 0; }
 }
 /* À volonté: the word of the house, written like « Revenez », on the green of the menu sheet */
 .mot { padding-bottom: clamp(30px, 4vw, 60px); }
-.mot__tete { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 46ch); align-items: end; gap: clamp(16px, 4vw, 60px); padding-bottom: clamp(14px, 2.4vh, 26px); border-bottom: 1px solid rgba(236, 217, 174, .22); }
-.mot__phase { display: flex; align-items: center; gap: 12px; margin: 0; color: var(--gold-300); }
-.mot__phase .pill__dot { flex: none; }
-.mot__phase.pill--soon .pill__dot { background: var(--gold-300); animation: none; box-shadow: 0 0 0 3px rgba(220, 192, 138, .25); }
+.mot__tete { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px clamp(20px, 4vw, 60px); padding-bottom: clamp(14px, 2.4vh, 22px); border-bottom: 1px solid rgba(236, 217, 174, .22); }
+.mot__etat { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin: 0; }
+.mot__etat .pill__dot { flex: none; align-self: center; }
+.mot__etat.pill--soon .pill__dot { background: var(--gold-300); animation: none; box-shadow: 0 0 0 3px rgba(220, 192, 138, .25); }
+.mot__phase { color: var(--gold-300); }
+.mot__heure { font-size: .9375rem; color: var(--cream-200); }
 .mot__phrase { margin: 0; font-size: 1.0625rem; line-height: 1.5; color: var(--cream-50); }
-.mot__phrase span { color: var(--cream-200); }
 .mot .verbe { padding-top: .2em; color: var(--cream-50); }
 .carte {
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); border-radius: var(--radius-xl); overflow: hidden;
@@ -1088,7 +1089,7 @@ html.has-dialog { overflow: hidden; }
   .accroche__etat .t-court { display: inline; }
   .accroche__compte { margin-left: 0; font-size: .75rem; }
   .accroche__btn { min-height: 50px; padding: 0 18px; font-size: .6875rem; letter-spacing: .12em; white-space: nowrap; }
-  .mot__tete { grid-template-columns: 1fr; gap: 10px; }
+  .mot__tete { display: grid; gap: 10px; }
   .mot .verbe { padding-top: .12em; }
   .hero__mot { font-size: calc((100vw - 32px) / 3.95); line-height: .86; padding-bottom: .06em; }
   .hero__ligne { display: block; width: max-content; }
