@@ -107,6 +107,11 @@ i{font-style:normal}
 .volet::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(11,4,32,.5) 0,rgba(11,4,32,0) 26%,rgba(11,4,32,0) 46%,rgba(11,4,32,.8) 100%)}
 .volet__mot{position:absolute;left:var(--g);top:calc(var(--tete) + clamp(28px,6vh,64px));z-index:2;max-width:13ch;font-family:var(--serif);font-weight:300;font-style:italic;font-variation-settings:"SOFT" 100,"WONK" 1,"opsz" 144;font-size:clamp(30px,3.6vw,60px);line-height:1;letter-spacing:-.02em;text-wrap:balance;opacity:0;transform:translateY(18px)}
 .volet.est-vu .volet__mot{opacity:1;transform:none;transition:opacity .7s .55s,transform .9s var(--souple) .55s}
+/* Le premier volet signe la maison : l'adresse en petit, la devise de la porte en grand */
+.volet--marque .volet__mot{max-width:16ch;font-style:normal;font-variation-settings:"SOFT" 100,"WONK" 0,"opsz" 144;font-size:clamp(34px,4.4vw,76px);line-height:.98;letter-spacing:-.03em}
+.volet--marque .volet__mot em{font-style:italic;font-variation-settings:"SOFT" 100,"WONK" 1,"opsz" 144}
+.volet__mot small{display:block;margin-bottom:clamp(12px,1.6vh,20px);font-family:var(--sans);font-style:normal;font-size:12px;font-weight:600;font-stretch:90%;letter-spacing:.16em;text-transform:uppercase;line-height:1.3}
+.volet--marque::before{background:linear-gradient(270deg,rgba(11,4,32,.62) 0,rgba(11,4,32,.34) 16%,rgba(11,4,32,0) 34%),linear-gradient(180deg,rgba(11,4,32,.66) 0,rgba(11,4,32,.18) 34%,rgba(11,4,32,0) 50%,rgba(11,4,32,.8) 100%)}
 .affiche__fil{position:absolute;left:var(--g);right:var(--g);bottom:0;z-index:4;display:flex;gap:4px;height:3px}
 .affiche__fil i{position:relative;flex:1;background:rgba(255,246,234,.26);overflow:hidden}
 .affiche__fil i::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,var(--ficelle) 0 7px,var(--papier) 7px 14px);transform:scaleX(0);transform-origin:left}
@@ -452,6 +457,8 @@ i{font-style:normal}
   .affiche__volets{position:relative;height:100svh;min-height:540px;overflow:hidden}
   .volet img{object-position:var(--pos-m,var(--pos,50% 50%))}
   .volet__mot{top:calc(var(--tete) + 34px);font-size:9.6vw;max-width:11ch}
+  .volet--marque .volet__mot{font-size:10.4vw;max-width:12ch}
+  .volet--marque::before{background:linear-gradient(180deg,rgba(11,4,32,.7) 0,rgba(11,4,32,.2) 34%,rgba(11,4,32,0) 50%,rgba(11,4,32,.8) 100%)}
   .affiche__fil{top:calc(var(--tete) + 6px);bottom:auto}
   .affiche__index{display:none}
   .affiche__bas{position:static;display:block;padding:0}

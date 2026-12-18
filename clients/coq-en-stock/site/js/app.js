@@ -68,6 +68,7 @@
       var r = b.getBoundingClientRect(), ratio = (+im.getAttribute('width')) / (+im.getAttribute('height'));
       if (!r.width || !r.height || !ratio) return;
       var course = Math.round(r.height * ratio - r.width), oui = !calme && course > r.width * .12;
+      course = Math.round(course * (+b.getAttribute('data-course') || 1));
       b.classList.toggle('est-pano', oui);
       b.style.setProperty('--course', (oui ? course : 0) + 'px');
       if (b.hasAttribute('data-volet')) {
