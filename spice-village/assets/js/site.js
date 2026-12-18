@@ -38,14 +38,21 @@
   const eur = (n) => new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' }).format(n);
 
   const parisFmt = new Intl.DateTimeFormat('en-GB', {
-    timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+    timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23',
   });
+  let decalage = 0;
   function parisNow() {
     const p = {};
-    parisFmt.formatToParts(new Date()).forEach((x) => { p[x.type] = x.value; });
+    parisFmt.formatToParts(new Date(Date.now() + decalage)).forEach((x) => { p[x.type] = x.value; });
     const base = day({ y: +p.year, m: +p.month, d: +p.day }, 0);
     base.min = (+p.hour % 24) * 60 + (+p.minute);
+    base.sec = base.min * 60 + (+p.second);
     return base;
+  }
+  // To preview another time of day: ?heure=19:58 shows the site as it is at that time in Cabriès, and the clock runs on from there
+  {
+    const m = /^(\d{1,2}):(\d{2})(?::(\d{2}))?$/.exec(new URLSearchParams(location.search).get('heure') || '');
+    if (m) decalage = ((+m[1]) * 3600 + (+m[2]) * 60 + (+(m[3] || 0)) - parisNow().sec) * 1000;
   }
   function day(b, k) {
     const t = new Date(Date.UTC(b.y, b.m - 1, b.d + k));
@@ -655,6 +662,65 @@
   surDefilement();
   majIle();
   setInterval(majIle, 30000);
+
+  /* ------------------------------------------------------------------
+     The hour of the service. The hero counts down to the opening, then to the end
+     of the service, and its button books the next service that can still be booked.
+     When a service opens or ends under the visitor's eyes, the status, the price
+     and the island follow at once.
+     ------------------------------------------------------------------ */
+  const hTitre = $('[data-h-titre]'), hCompte = $('[data-h-compte]'), accroche = $('.accroche');
+  const hms = (s) => [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60].map((n) => String(n).padStart(2, '0')).join(':');
+  function phase() {
+    const now = parisNow(), today = HOURS[now.dow];
+    for (const [o, c] of today) {
+      if (now.min >= o && now.min < c) { const reste = c * 60 - now.sec; return { nom: reste <= 3600 ? 'dernier' : 'ouvert', o, c, reste }; }
+    }
+    const later = today.find(([o]) => now.min < o);
+    if (later) { const reste = later[0] * 60 - now.sec; return { nom: reste <= 1800 ? 'bientot' : 'avant', o: later[0], c: later[1], reste }; }
+    for (let k = 1; k < 8; k++) {
+      const dd = day(now, k), h = HOURS[dd.dow];
+      if (h.length) return { nom: 'ferme', o: h[0][0], jour: k === 1 ? 'demain' : DOW_FULL[dd.dow] };
+    }
+    return { nom: 'ferme', o: 720, jour: 'demain' };
+  }
+  // titre: next to the countdown (court on phones); mot and phrase: the line above « À volonté »
+  const MOTS = {
+    avant: (p) => ({ titre: 'Le buffet ouvre dans', court: 'Ouvre dans', mot: 'On dresse le buffet.', phrase: `Ouverture à ${hh(p.o)}.` }),
+    bientot: (p) => ({ titre: 'Le buffet ouvre dans', court: 'Ouvre dans', mot: 'C’est presque l’heure.', phrase: `On ouvre à ${hh(p.o)}.` }),
+    ouvert: (p) => ({ titre: 'Buffet ouvert, encore', court: 'Ouvert, encore', mot: 'C’est servi.', phrase: `Jusqu’à ${hh(p.c)}.` }),
+    dernier: (p) => ({ titre: 'Le service finit dans', court: 'Finit dans', mot: 'Dernier tour de buffet.', phrase: `On ferme à ${hh(p.c)}.` }),
+    ferme: (p) => ({ titre: `Ouvre ${p.jour} à ${hh(p.o)}`, court: `Ouvre ${p.jour} à ${hh(p.o)}`, mot: `À ${p.jour} midi.`, phrase: `On rouvre ${p.jour} à ${hh(p.o)}.` }),
+  };
+  // “ce midi”, “demain soir”, “mardi midi”: the service the button books
+  function pourQuand(s) {
+    const part = s.dinner ? 'soir' : 'midi';
+    if (s.k === 0) return `ce ${part}`;
+    return `${s.k === 1 ? 'demain' : DOW_FULL[s.dd.dow]} ${part}`;
+  }
+  let cle = '';
+  function battre() {
+    const p = phase(), s = next(), quand = s ? pourQuand(s) : '';
+    if (hCompte) hCompte.textContent = p.reste != null ? hms(p.reste) : '';
+    const c = `${p.nom}|${p.o}|${p.jour || ''}|${quand}`;
+    if (c === cle) return;
+    const premiere = !cle, nouvellePhase = cle.split('|')[0] !== p.nom;
+    cle = c;
+    const t = MOTS[p.nom](p);
+    root.dataset.phase = p.nom;
+    if (hTitre) hTitre.innerHTML = `<span class="t-long">${t.titre}</span><span class="t-court">${t.court}</span>`;
+    $$('[data-h-mot]').forEach((x) => { x.textContent = t.mot; });
+    $$('[data-h-phrase]').forEach((x) => { x.textContent = t.phrase; });
+    $$('[data-cta]').forEach((x) => { x.innerHTML = quand ? `Réserver <span class="pour">pour </span>${quand}` : 'Réserver une table'; });
+    if (premiere) return;
+    renderStatus(); renderAccroche(); majIle();
+    if (nouvellePhase) {
+      if (!reduce && accroche) rejouer(accroche, 'bascule');
+      annoncer(t.mot);
+    }
+  }
+  battre();
+  setInterval(battre, 1000);
 
   /* ------------------------------------------------------------------
      Floating “Réserver une table”

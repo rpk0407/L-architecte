@@ -301,6 +301,11 @@ main > section { scroll-margin-top: 0; }
 .accroche__btn svg { transition: transform var(--dur-2) var(--ease-out); }
 .accroche__btn:hover svg { transform: translateX(4px); }
 @keyframes swap { from { opacity: 0; transform: translateY(8px); } }
+/* The hour of the service: the time left counts down next to the status; the pill rings once when a service opens or ends */
+.accroche__compte { margin-left: -3px; font: 700 .8125rem/1 var(--font-text); font-variant-numeric: tabular-nums; letter-spacing: .04em; color: var(--cream-50); }
+.accroche__compte:empty, .accroche__etat .t-court { display: none; }
+.accroche.bascule { animation: bascule 1.6s var(--ease-out); }
+@keyframes bascule { from { box-shadow: 0 0 0 0 rgba(220, 192, 138, .7), 0 24px 50px -28px rgba(0, 0, 0, .8); } to { box-shadow: 0 0 0 22px rgba(220, 192, 138, 0), 0 24px 50px -28px rgba(0, 0, 0, .8); } }
 
 .hero__mot {
   margin: 0; font: 400 min(calc((100vw - 2 * var(--hx)) / 6.6), 25vh)/.84 var(--font-display); letter-spacing: -.02em;
@@ -577,6 +582,15 @@ main > section { scroll-margin-top: 0; }
     radial-gradient(70% 55% at 50% 38%, rgba(196, 165, 101, .13), rgba(196, 165, 101, 0) 72%),
     linear-gradient(180deg, var(--green-950), var(--green-900) 55%, var(--green-950));
 }
+/* À volonté: the word of the house, written like « Revenez », on the green of the menu sheet */
+.mot { padding-bottom: clamp(30px, 4vw, 60px); }
+.mot__tete { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 46ch); align-items: end; gap: clamp(16px, 4vw, 60px); padding-bottom: clamp(14px, 2.4vh, 26px); border-bottom: 1px solid rgba(236, 217, 174, .22); }
+.mot__phase { display: flex; align-items: center; gap: 12px; margin: 0; color: var(--gold-300); }
+.mot__phase .pill__dot { flex: none; }
+.mot__phase.pill--soon .pill__dot { background: var(--gold-300); animation: none; box-shadow: 0 0 0 3px rgba(220, 192, 138, .25); }
+.mot__phrase { margin: 0; font-size: 1.0625rem; line-height: 1.5; color: var(--cream-50); }
+.mot__phrase span { color: var(--cream-200); }
+.mot .verbe { padding-top: .2em; color: var(--cream-50); }
 .carte {
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); border-radius: var(--radius-xl); overflow: hidden;
   box-shadow: 0 0 0 1px rgba(196, 165, 101, .55), 0 70px 120px -60px rgba(0, 0, 0, .85), 0 30px 60px -40px rgba(0, 0, 0, .5);
@@ -1068,8 +1082,14 @@ html.has-dialog { overflow: hidden; }
   .accroche__prix { flex-direction: column; align-items: flex-start; gap: 3px; }
   .accroche__prix b { font-size: 1.6rem; }
   .accroche__unite { font-size: .75rem; }
-  .accroche__etat { display: none; }
-  .accroche__btn { min-height: 50px; padding: 0 20px; font-size: .6875rem; letter-spacing: .16em; }
+  .accroche__info { min-width: 0; }
+  .accroche__unite, .accroche__etat .pill__dot, .accroche__etat .t-long, .accroche__btn svg, .accroche__btn .pour { display: none; }
+  .accroche__etat { gap: 6px; font-size: .75rem; }
+  .accroche__etat .t-court { display: inline; }
+  .accroche__compte { margin-left: 0; font-size: .75rem; }
+  .accroche__btn { min-height: 50px; padding: 0 18px; font-size: .6875rem; letter-spacing: .12em; white-space: nowrap; }
+  .mot__tete { grid-template-columns: 1fr; gap: 10px; }
+  .mot .verbe { padding-top: .12em; }
   .hero__mot { font-size: calc((100vw - 32px) / 3.95); line-height: .86; padding-bottom: .06em; }
   .hero__ligne { display: block; width: max-content; }
 
@@ -1136,6 +1156,8 @@ html.has-dialog { overflow: hidden; }
 @media (max-width: 380px) {
   .fiche dd small { white-space: normal; }
   .hdr__word { display: none; }
+  .accroche { gap: 8px; padding-left: 14px; }
+  .accroche__btn { padding: 0 14px; letter-spacing: .08em; }
 }
 @keyframes pano { from { transform: translateX(0); } to { transform: translateX(calc(var(--course) * -1)); } }
 
