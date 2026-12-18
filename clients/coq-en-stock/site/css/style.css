@@ -299,6 +299,8 @@ i{font-style:normal}
 .receptions__texte{position:relative;z-index:1;padding:var(--g) var(--g) clamp(40px,6vw,88px)}
 .receptions__texte .label{margin-bottom:16px}
 .receptions__texte .corps{margin:22px 0 28px;color:rgba(255,246,234,.82)}
+.receptions__liens{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px}
+.receptions__liens .lien{margin-left:6px;white-space:nowrap}
 
 /* ───── 9. La maison ───── */
 .maison{display:grid;grid-template-columns:repeat(12,1fr);gap:var(--g);align-items:start;padding:clamp(64px,8vw,128px) var(--g)}
@@ -404,6 +406,14 @@ i{font-style:normal}
 .fin__mot em{font-style:italic;font-variation-settings:"SOFT" 100,"WONK" 1,"opsz" 144;color:var(--porte-ombre)}
 .fin__quand{margin:10px 0 0;font-size:15px}
 .fin__maquette{margin-top:22px;padding:14px 16px;background:var(--fiche);font-size:14px}
+.fin__code{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-top:18px;padding-top:16px;border-top:1px solid var(--filet);font-size:14px}
+.fin__code b{margin-left:6px;font-size:16px;letter-spacing:.08em;font-variant-numeric:tabular-nums}
+.fin__code a{text-decoration:underline;text-underline-offset:3px}
+.panier__attente{margin:0 0 22px;padding:14px 16px;background:var(--fiche);font-size:14px;line-height:1.4}
+.panier__attente a{text-decoration:underline;white-space:nowrap}
+.panier__alerte{margin:0 0 12px;padding:12px 14px;border-left:2px solid var(--encre);background:var(--fiche);font-size:14px;line-height:1.4}
+.creneaux button:disabled{border-style:dashed;color:var(--doux);text-decoration:line-through;opacity:.55;cursor:default}
+.creneaux button:disabled:hover{border-color:var(--filet)}
 .fin__maquette a{text-decoration:underline}
 .panier__pied{padding:16px 24px calc(20px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--filet)}
 .panier__total{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:14px}

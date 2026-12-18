@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Votre commande · Coq en Stock</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#FFF6EA">
+<link rel="icon" href="img/logo-coq.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/fraunces-latin-full-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+<style>
+.suivi{max-width:460px;min-height:100svh;margin:0 auto;padding:28px 20px calc(40px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
+.suivi__tete{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px}
+.suivi__tete img{width:52px;height:auto}
+.suivi__titre{margin:0 0 18px;font-family:var(--serif);font-weight:300;font-variation-settings:"SOFT" 100,"opsz" 144;font-size:38px;line-height:1;letter-spacing:-.03em}
+.suivi__titre em{font-style:italic;font-variation-settings:"SOFT" 100,"WONK" 1,"opsz" 144;color:var(--porte-ombre)}
+.suivi__mot{margin:12px 0 0;font-size:15px}
+.suivi__actions{display:grid;gap:8px;margin-top:18px}
+.suivi__actions--2{grid-template-columns:1fr 1fr}
+.suivi__actions .btn{padding:0 10px}
+.suivi__note{margin-top:18px;padding:14px 16px;background:var(--fiche);font-size:14px;line-height:1.45}
+.suivi__note a{text-decoration:underline;white-space:nowrap}
+.suivi__pied{margin-top:auto;padding-top:36px;font-size:13px;color:var(--doux)}
+.suivi__pied a{text-decoration:underline;text-underline-offset:3px}
+.suivi .ticket.est-clos .ticket__heure{opacity:.35;text-decoration:line-through;text-decoration-thickness:2px}
+.suivi [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main class="suivi">
+  <header class="suivi__tete">
+    <a href="index.html" aria-label="Coq en Stock, retour au site"><img src="img/logo-coq.svg" width="67" height="64" alt=""></a>
+    <span class="etat" data-etat><i></i><span data-etat-court></span></span>
+  </header>
+  <div data-page aria-live="polite"><p class="suivi__note">Un instant, on retrouve votre commande…</p></div>
+  <footer class="suivi__pied">Coq en Stock · 95 rue de la République, 13002 Marseille · <a href="tel:+33491911840">04 91 91 18 40</a></footer>
+</main>
+<script src="js/api.js"></script>
+<script src="js/commande.js"></script>
+</body>
+</html>

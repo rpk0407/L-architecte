@@ -192,7 +192,11 @@
     <p class="label">Réceptions</p>
     <h2 class="titre" id="t-receptions">Vous recevez, <em>on rôtit.</em></h2>
     <p class="corps">Buffets, plateaux et grandes tablées, pour l’entreprise ou la famille. Dites-nous combien vous êtes, on compose avec vous.</p>
-    <a class="btn btn--clair" href="tel:+33491911840">Parler de votre réception</a>
+    <div class="receptions__liens">
+      <a class="btn btn--clair" href="traiteur.html">La carte traiteur</a>
+      <a class="btn" href="traiteur.html#plateaux">Plateaux repas entreprise</a>
+      <a class="lien" href="tel:+33491911840">ou parlons-en&nbsp;: 04 91 91 18 40</a>
+    </div>
   </div>
 </section>
 
@@ -250,13 +254,13 @@
     <div class="carte__groupe">
       <h3><span>04</span>Le traiteur<small>La vitrine change chaque jour · prix au comptoir</small></h3>
       <ul>
-        <li data-photo="poulet-olives"><b>Poulet aux olives et poivrons</b><span class="prix"></span></li>
-        <li data-photo="gratin"><b>Gratin de pommes de terre</b><span class="prix"></span></li>
-        <li data-photo="ratatouille"><b>Ratatouille</b><span class="prix"></span></li>
-        <li data-photo="puree"><b>Purée maison</b><span class="prix"></span></li>
-        <li data-photo="aubergines"><b>Aubergines gratinées</b><span class="prix"></span></li>
-        <li data-photo="epinards"><b>Épinards à la crème</b><span class="prix"></span></li>
-        <li data-photo="pois-chiches"><b>Salade de pois chiches</b><span class="prix"></span></li>
+        <li data-photo="poulet-olives" data-plat><b>Poulet aux olives et poivrons</b><span class="prix"></span></li>
+        <li data-photo="gratin" data-plat><b>Gratin de pommes de terre</b><span class="prix"></span></li>
+        <li data-photo="ratatouille" data-plat><b>Ratatouille</b><span class="prix"></span></li>
+        <li data-photo="puree" data-plat><b>Purée maison</b><span class="prix"></span></li>
+        <li data-photo="aubergines" data-plat><b>Aubergines gratinées</b><span class="prix"></span></li>
+        <li data-photo="epinards" data-plat><b>Épinards à la crème</b><span class="prix"></span></li>
+        <li data-photo="pois-chiches" data-plat><b>Salade de pois chiches</b><span class="prix"></span></li>
       </ul>
     </div>
     <div class="carte__groupe">
@@ -364,11 +368,11 @@
         </div>
       </div>
       <label class="champ">Votre prénom<input type="text" autocomplete="given-name" data-prenom maxlength="40"></label>
-      <label class="champ">Votre téléphone <small>pour vous prévenir si besoin</small><input type="tel" inputmode="tel" autocomplete="tel" data-tel maxlength="20"></label>
+      <label class="champ">Votre téléphone <small>pour confirmer et vous prévenir si besoin</small><input type="tel" inputmode="tel" autocomplete="tel" data-tel maxlength="20"></label>
     </div>
     <div data-vue="3" hidden>
       <div class="ticket">
-        <p class="label">Réservé au comptoir</p>
+        <p class="label" data-fin-label>Réservé au comptoir</p>
         <p class="ticket__heure" data-fin-heure></p>
         <p class="fin__mot">À tout à l’heure, <em data-fin-prenom></em></p>
         <p class="fin__quand" data-fin-quand></p>
@@ -379,16 +383,19 @@
         <button class="btn" type="button" data-agenda>Ajouter à mon agenda</button>
         <a class="btn" href="https://www.google.com/maps/dir/?api=1&destination=95+rue+de+la+R%C3%A9publique+13002+Marseille" target="_blank" rel="noopener">Itinéraire</a>
       </div>
-      <p class="fin__maquette">Ceci est une maquette&nbsp;: la commande n’est pas envoyée à la boutique. Pour commander aujourd’hui, appelez le <a href="tel:+33491911840">04 91 91 18 40</a>.</p>
+      <p class="fin__code">Votre code <b data-fin-code></b><a class="lien" data-fin-lien href="commande.html">Modifier ou annuler</a></p>
+      <p class="fin__maquette" data-fin-demo>Démonstration&nbsp;: cette commande reste dans la boutique d’essai, elle n’arrive pas chez Coq en Stock. Pour commander aujourd’hui, appelez le <a href="tel:+33491911840">04 91 91 18 40</a>.</p>
     </div>
   </div>
   <footer class="panier__pied">
+    <p class="panier__alerte" data-alerte role="alert" hidden></p>
     <p class="panier__total"><span class="label">Total</span><b data-total>0,00&nbsp;€</b></p>
     <button class="btn btn--plein btn--large" type="button" data-suite>Choisir l’heure du retrait</button>
     <button class="lien panier__retour" type="button" data-retour hidden>Revenir au sac</button>
   </footer>
 </aside>
 
+<script src="js/api.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

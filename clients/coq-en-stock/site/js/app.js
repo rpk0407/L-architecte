@@ -1,4 +1,5 @@
-/* Coq en Stock — maquette. Aucune dépendance, aucun envoi : la commande reste dans la page. */
+/* Coq en Stock — le site. Aucune dépendance. La page se dessine seule, puis demande à la boutique (js/api.js) ce qui est
+   vrai maintenant : ouvert ou fermé, les prix, ce qui est épuisé, la carte du jour, les créneaux encore libres. */
 (function () {
   'use strict';
   document.documentElement.classList.add('js');
@@ -6,6 +7,8 @@
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var calme = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var euro = function (n) { return n.toFixed(2).replace('.', ',') + ' €'; };
+  var Coq = window.Coq, boutique = null; /* la dernière vitrine reçue du serveur */
+  var propre = function (t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var heure = function (m) { var h = Math.floor(m / 60), r = m % 60; return h + 'h' + (r ? (r < 10 ? '0' : '') + r : ''); };
 
   /* ───── Les données : la carte et les horaires relevés sur le site et la vitrine ───── */
@@ -36,6 +39,7 @@
 
   /* ───── Ouvert, fermé, et jusqu'à quand ───── */
   function etat() {
+    if (boutique) return { ouvert: boutique.shop.open, court: boutique.shop.short, long: boutique.shop.long };
     var t = paris(), plages = HORAIRES[t.jour], i;
     for (i = 0; i < plages.length; i++) {
       if (t.min >= plages[i][0] && t.min < plages[i][1]) return { ouvert: true, court: 'Ouvert', long: 'Ouvert jusqu’à ' + heure(plages[i][1]) };
@@ -223,10 +227,10 @@
   })();
 
   /* ───── La journée de la maison ───── */
-  (function () {
+  function peindreFrise(plages) {
     var frise = $('[data-frise]'); if (!frise) return;
-    var t = paris(), plages = HORAIRES[t.jour], liste = $('[data-frise-temps]');
-    if (!plages.length) { frise.hidden = true; return; }
+    var t = boutique ? { min: boutique.now.min } : paris(), liste = $('[data-frise-temps]');
+    frise.hidden = !plages.length; if (!plages.length) return;
     var debut = plages[0][0] - 30, fin = plages[plages.length - 1][1] + 30, duree = fin - debut;
     var pc = function (m) { return ((m - debut) / duree * 100).toFixed(2) + '%'; };
     var arrets = ['transparent 0'];
@@ -235,17 +239,27 @@
     var temps = []; plages.forEach(function (p) { temps.push(p[0], p[1]); });
     liste.innerHTML = temps.map(function (m) { return '<li style="--x:' + pc(m) + '">' + heure(m) + '</li>'; }).join('');
     var rep = $('[data-maintenant]');
-    if (t.min >= debut && t.min <= fin) { rep.hidden = false; rep.style.setProperty('--x', pc(t.min)); }
-  })();
+    rep.hidden = !(t.min >= debut && t.min <= fin); if (!rep.hidden) rep.style.setProperty('--x', pc(t.min));
+  }
+  peindreFrise(HORAIRES[paris().jour]);
 
   /* ───── Le sac ───── */
   var sac = {}, etape = 1, retrait = { jour: null, creneau: null }, coupe = 'Entier';
+  /* jours : les créneaux reçus du serveur pour ce sac · essai : le numéro de la tentative, gardé tant qu'elle n'a pas de réponse · commande : la réponse */
+  var jours = null, tour = 0, essai = null, envoi = false, commande = null, souci = '';
   try { var garde = JSON.parse(sessionStorage.getItem('sac') || '{}'); Object.keys(garde).forEach(function (k) { if (CARTE[k] && garde[k] > 0) sac[k] = garde[k]; }); } catch (e) {}
   var articles = function (n) { return n + (n > 1 ? ' articles' : ' article'); };
   var panier = $('[data-panier]'), voile = $('[data-voile]'), dernierFocus = null;
   function total() { return Object.keys(sac).reduce(function (s, k) { return s + sac[k] * CARTE[k].prix; }, 0); }
   function nombre() { return Object.keys(sac).reduce(function (s, k) { return s + sac[k]; }, 0); }
-  function ajouter(k, q) { sac[k] = (sac[k] || 0) + (q || 1); if (sac[k] <= 0) delete sac[k]; peindreSac(); }
+  function ajouter(k, q) {
+    q = q || 1;
+    if (q > 0 && CARTE[k].epuise) return;
+    var max = boutique ? boutique.limits.maxPerLine : 10;
+    sac[k] = Math.min(max, (sac[k] || 0) + q); if (sac[k] <= 0) delete sac[k];
+    jours = null; souci = ''; peindreSac();
+  }
+  function lignesSac() { return Object.keys(sac).map(function (k) { return { k: k, q: sac[k] }; }); }
 
   function peindreSac() {
     var cles = Object.keys(sac), n = nombre();
@@ -272,41 +286,48 @@
     b.hidden = !n || !panier.hidden;
     $('[data-sacbar-n]').textContent = articles(n); $('[data-sacbar-total]').textContent = euro(total());
   }
-  function creneaux(decalage) {
-    var t = paris(), j = (t.jour + decalage) % 7, plages = HORAIRES[j], out = [];
-    plages.forEach(function (p) {
-      for (var m = p[0] + 30; m <= p[1] - 15; m += 15) if (decalage > 0 || m >= t.min + 20) out.push(m);
-    });
-    return out;
+  /* Les créneaux viennent du serveur : il sait l'heure, les fermetures, les créneaux pleins et les poulets déjà promis. */
+  function chargerCreneaux() {
+    var moi = ++tour;
+    return Coq.api('POST', '/public/slots', { lines: lignesSac() }).then(function (r) { if (moi !== tour) return; jours = r.days; }, function (e) { if (moi !== tour) return; jours = []; souci = e.message; })
+      .then(function () { if (moi === tour && etape === 2) peindreEtape(); });
   }
+  function jourChoisi() { return (jours || []).filter(function (j) { return j.day === retrait.jour; })[0] || null; }
+  function attente(texte) { return '<p class="panier__attente">' + texte + '</p>'; }
   function peindreRetrait() {
-    var t = paris(), jours = [];
-    for (var d = 0; d < 7 && jours.length < 3; d++) if (creneaux(d).length) jours.push(d);
-    if (retrait.jour === null || jours.indexOf(retrait.jour) < 0) { retrait.jour = jours[0]; retrait.creneau = null; }
-    $('[data-jours]').innerHTML = jours.map(function (d) {
-      var nom = d === 0 ? 'Aujourd’hui' : d === 1 ? 'Demain' : JOURS[(t.jour + d) % 7];
-      return '<button type="button" role="radio" aria-checked="' + (d === retrait.jour) + '" data-jour="' + d + '">' + nom.charAt(0).toUpperCase() + nom.slice(1) + '</button>';
+    var barre = $('[data-jours]'), zone = $('[data-creneaux]'), tel = '<a href="tel:+33491911840">04 91 91 18 40</a>';
+    $('[data-decoupe]').hidden = !sac.entier;
+    if (!jours) { barre.innerHTML = ''; zone.innerHTML = attente('Un instant, on regarde la broche…'); return; }
+    var ferme = boutique && !boutique.online.on && !boutique.online.paused;
+    var visibles = jours.filter(function (j) { return j.slots.length || j.problems.length; }).slice(0, 3);
+    if (ferme || !visibles.length) { barre.innerHTML = ''; retrait.creneau = null; zone.innerHTML = attente((ferme ? propre(boutique.online.message) : 'Pas de créneau en ligne pour le moment.') + ' Le plus simple : ' + tel + '.'); return; }
+    var libre = function (j) { return !j.problems.length && !(boutique && boutique.online.paused && j.day === boutique.now.day) && j.slots.some(function (x) { return x.ok; }); };
+    if (!jourChoisi() || visibles.indexOf(jourChoisi()) < 0) { retrait.jour = (visibles.filter(libre)[0] || visibles[0]).day; retrait.creneau = null; }
+    var j = jourChoisi(), pause = boutique && boutique.online.paused && j.day === boutique.now.day;
+    barre.innerHTML = visibles.map(function (x) {
+      return '<button type="button" role="radio" aria-checked="' + (x.day === retrait.jour) + '" data-jour="' + x.day + '">' + propre(x.label.split(' ')[0]) + '</button>';
     }).join('');
-    var tous = creneaux(retrait.jour), groupe = function (titre, liste) {
-      return !liste.length ? '' : '<p class="creneaux__titre">' + titre + '</p><div class="creneaux" role="radiogroup" aria-label="' + titre + '">' + liste.map(function (m) {
-        return '<button type="button" role="radio" aria-checked="' + (m === retrait.creneau) + '" data-creneau="' + m + '">' + heure(m) + '</button>';
+    if (!j.slots.some(function (x) { return x.m === retrait.creneau && x.ok; }) || pause) retrait.creneau = null;
+    var groupe = function (titre, liste) {
+      return !liste.length ? '' : '<p class="creneaux__titre">' + titre + '</p><div class="creneaux" role="radiogroup" aria-label="' + titre + '">' + liste.map(function (x) {
+        return '<button type="button" role="radio" aria-checked="' + (x.m === retrait.creneau) + '" data-creneau="' + x.m + '"' + (x.ok && !pause ? '' : ' disabled aria-label="' + heure(x.m) + ', complet"') + '>' + heure(x.m) + '</button>';
       }).join('') + '</div>';
     };
-    $('[data-creneaux]').innerHTML = groupe('Pour le déjeuner', tous.filter(function (m) { return m < 900; })) + groupe('Pour le soir', tous.filter(function (m) { return m >= 900; }));
-    $('[data-decoupe]').hidden = !sac.entier;
+    var mot = '';
+    if (j.problems.length) mot = j.problems.map(function (x) { return propre(x.name) + (x.why === 'left' ? ' : il n’en reste pas assez' : ' : épuisé') + ' ' + propre(j.label.toLowerCase()) + '.'; }).join(' ') + ' Choisissez un autre jour, ou retirez-le du sac.';
+    else if (pause) mot = propre(boutique.online.message) + ' Vous pouvez réserver pour un autre jour, ou appeler le ' + tel + '.';
+    else if (!j.slots.length) mot = 'Plus de créneau ' + propre(j.label.toLowerCase()) + '.';
+    else if (!libre(j)) mot = 'Plus de créneau ' + propre(j.label.toLowerCase()) + ' pour ce sac. Essayez un autre jour, ou appelez le ' + tel + '.';
+    zone.innerHTML = (mot ? attente(mot) : '') + (j.problems.length ? '' : groupe('Pour le déjeuner', j.slots.filter(function (x) { return x.m < 900; })) + groupe('Pour le soir', j.slots.filter(function (x) { return x.m >= 900; })));
   }
-  function pret() { return retrait.creneau !== null && !!$('[data-prenom]').value.trim(); }
-  function quand() {
-    var t = paris(), d = retrait.jour;
-    return d === 0 ? 'aujourd’hui' : d === 1 ? 'demain' : JOURS[(t.jour + d) % 7];
-  }
+  function pret() { return retrait.creneau !== null && !!$('[data-prenom]').value.trim() && $('[data-tel]').value.replace(/\D/g, '').length >= 10; }
+  function quand(c) { var j = (jours || []).filter(function (x) { return x.day === (c ? c.day : retrait.jour); })[0]; return j ? j.label.toLowerCase() : ''; }
   /* Le rendez-vous dans l'agenda : un fichier .ics, fabriqué dans la page */
   function agenda() {
-    var p = {}, z = function (n) { return (n < 10 ? '0' : '') + n; };
-    new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit' })
-      .formatToParts(new Date(Date.now() + retrait.jour * 864e5)).forEach(function (x) { p[x.type] = x.value; });
-    var jour = p.year + p.month + p.day, m = retrait.creneau, hm = function (v) { return z(Math.floor(v / 60)) + z(v % 60) + '00'; };
-    var quoi = Object.keys(sac).map(function (k) { return sac[k] + ' x ' + CARTE[k].nom; }).join(', ');
+    if (!commande) return;
+    var z = function (n) { return (n < 10 ? '0' : '') + n; };
+    var jour = commande.day.replace(/-/g, ''), m = commande.slot, hm = function (v) { return z(Math.floor(v / 60)) + z(v % 60) + '00'; };
+    var quoi = commande.lines.map(function (l) { return l.q + ' x ' + l.n; }).join(', ') + ' · code ' + commande.code;
     var ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Coq en Stock//Retrait//FR', 'BEGIN:VEVENT', 'UID:' + jour + hm(m) + '@coqenstock', 'DTSTAMP:' + jour + 'T' + hm(m),
       'DTSTART;TZID=Europe/Paris:' + jour + 'T' + hm(m), 'DTEND;TZID=Europe/Paris:' + jour + 'T' + hm(m + 15), 'SUMMARY:Retrait Coq en Stock',
       'LOCATION:95 rue de la République\\, 13002 Marseille', 'DESCRIPTION:' + quoi.replace(/,/g, '\\,'), 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
@@ -320,19 +341,40 @@
     $('[data-panier-titre]').textContent = etape === 3 ? 'C’est noté' : 'Votre sac';
     retour.hidden = etape !== 2; pied.hidden = false;
     if (etape === 1) { suite.textContent = 'Choisir l’heure du retrait'; suite.disabled = !nombre(); }
-    if (etape === 2) { peindreRetrait(); suite.textContent = 'Réserver · ' + euro(total()); suite.disabled = !pret(); }
-    if (etape === 3) {
-      var d = retrait.jour, nom = quand(), prenom = $('[data-prenom]').value.trim();
-      $('[data-fin-heure]').textContent = heure(retrait.creneau);
-      $('[data-fin-prenom]').textContent = prenom ? prenom + '.' : 'à bientôt.';
-      $('.fin__mot').firstChild.textContent = d === 0 ? 'À tout à l’heure, ' : 'À ' + nom + ', ';
-      $('[data-fin-quand]').textContent = 'Retrait ' + nom + ' à ' + heure(retrait.creneau) + ', au comptoir, 95 rue de la République.';
-      $('[data-fin-lignes]').innerHTML = Object.keys(sac).map(function (k) {
-        return '<li><span>' + sac[k] + ' × ' + CARTE[k].nom + (k === 'entier' && coupe !== 'Entier' ? ' · découpé' : '') + '</span><span>' + euro(sac[k] * CARTE[k].prix) + '</span></li>';
+    var alerte = $('[data-alerte]'); alerte.hidden = etape !== 2 || !souci; alerte.textContent = souci;
+    if (etape === 2) { peindreRetrait(); suite.textContent = envoi ? 'Un instant…' : 'Réserver · ' + euro(total()); suite.disabled = envoi || !pret(); }
+    if (etape === 3 && commande) {
+      var c = commande, nom = quand(c), attend = c.status === 'pending';
+      $('[data-panier-titre]').textContent = attend ? 'Bien reçu' : 'C’est noté';
+      $('[data-fin-label]').textContent = attend ? 'En attente de notre confirmation' : 'Réservé au comptoir';
+      $('[data-fin-heure]').textContent = heure(c.slot);
+      $('[data-fin-prenom]').textContent = c.name ? c.name + '.' : 'à bientôt.';
+      $('.fin__mot').firstChild.textContent = nom === 'aujourd’hui' ? 'À tout à l’heure, ' : 'À ' + nom + ', ';
+      $('[data-fin-quand]').textContent = attend ? 'Pour une commande de cette taille, on vous confirme très vite par SMS. Retrait demandé ' + nom + ' à ' + heure(c.slot) + '.'
+        : 'Retrait ' + nom + ' à ' + heure(c.slot) + ', au comptoir, 95 rue de la République.';
+      $('[data-fin-lignes]').innerHTML = c.lines.map(function (l) {
+        return '<li><span>' + l.q + ' × ' + propre(l.n) + (l.k === 'entier' && coupe !== 'Entier' ? ' · découpé' : '') + '</span><span>' + euro(l.q * l.p / 100) + '</span></li>';
       }).join('');
-      $('[data-fin-total]').textContent = euro(total());
+      $('[data-fin-total]').textContent = euro(c.total / 100);
+      $('[data-fin-code]').textContent = c.code; $('[data-fin-lien]').href = 'commande.html?c=' + encodeURIComponent(c.token);
+      $('[data-fin-demo]').hidden = !Coq.demo();
       suite.textContent = 'Fermer'; suite.disabled = false; pied.hidden = true;
     }
+  }
+  /* La réservation part au serveur. Sans réponse (réseau coupé), le même numéro de tentative repart : jamais deux commandes. */
+  function reserver() {
+    if (envoi || !pret()) return;
+    envoi = true; souci = ''; essai = essai || Coq.numero(); peindreEtape();
+    Coq.api('POST', '/public/orders', { lines: lignesSac(), day: retrait.jour, slot: retrait.creneau, name: $('[data-prenom]').value.trim(), phone: $('[data-tel]').value.trim(), cut: coupe === 'Entier' ? 'entier' : 'decoupe' }, { rid: essai })
+      .then(function (r) {
+        envoi = false; essai = null; commande = r; etape = 3; peindreEtape(); $('.panier__corps').scrollTop = 0; rafraichir();
+      }, function (e) {
+        envoi = false; souci = e.message;
+        if (e.status >= 400 && e.status < 500) essai = null;                       /* refusée pour de bon : la prochaine est une autre tentative */
+        if (e.status === 409 || e.status === 403) { if (/^(stock|full|past|slot|day|items|paused|offline)$/.test(e.code)) retrait.creneau = null; rafraichir(); chargerCreneaux(); }
+        peindreEtape();
+        if (e.code === 'phone') $('[data-tel]').focus(); if (e.code === 'name') $('[data-prenom]').focus();
+      });
   }
   function ouvrir() {
     dernierFocus = document.activeElement; etape = etape === 3 ? 1 : etape;
@@ -341,7 +383,7 @@
   }
   function fermer() {
     panier.hidden = true; voile.hidden = true; document.body.style.overflow = '';
-    if (etape === 3) { sac = {}; etape = 1; retrait = { jour: null, creneau: null }; peindreSac(); }
+    if (etape === 3) { sac = {}; etape = 1; retrait = { jour: null, creneau: null }; jours = null; commande = null; souci = ''; peindreSac(); }
     peindreBarre();
     if (dernierFocus) dernierFocus.focus();
   }
@@ -352,39 +394,49 @@
     var b = e.target.closest('button'); if (!b) return;
     if (b.hasAttribute('data-plus')) ajouter(b.getAttribute('data-plus'), 1);
     if (b.hasAttribute('data-moins')) ajouter(b.getAttribute('data-moins'), -1);
-    if (b.hasAttribute('data-jour')) { retrait.jour = +b.getAttribute('data-jour'); retrait.creneau = null; peindreEtape(); }
-    if (b.hasAttribute('data-creneau')) { retrait.creneau = +b.getAttribute('data-creneau'); peindreEtape(); }
-    if (b.hasAttribute('data-retour')) { etape = 1; peindreEtape(); }
+    if (b.hasAttribute('data-jour')) { retrait.jour = b.getAttribute('data-jour'); retrait.creneau = null; souci = ''; peindreEtape(); }
+    if (b.hasAttribute('data-creneau')) { retrait.creneau = +b.getAttribute('data-creneau'); souci = ''; peindreEtape(); }
+    if (b.hasAttribute('data-retour')) { etape = 1; souci = ''; peindreEtape(); }
     if (b.hasAttribute('data-coupe')) { coupe = b.getAttribute('data-coupe'); $$('[data-coupe]').forEach(function (x) { x.setAttribute('aria-checked', String(x === b)); }); }
     if (b.hasAttribute('data-agenda')) agenda();
-    if (b.hasAttribute('data-suite')) { if (etape === 3) fermer(); else { etape += 1; if (etape === 3) versComptoir(); peindreEtape(); $('.panier__corps').scrollTop = 0; } }
+    if (b.hasAttribute('data-suite')) {
+      if (etape === 3) fermer();
+      else if (etape === 2) reserver();
+      else { etape = 2; souci = ''; jours = null; peindreEtape(); chargerCreneaux(); $('.panier__corps').scrollTop = 0; }
+    }
   });
 
-  /* La maquette du Comptoir (même navigateur) lit cette liste : rien ne part ailleurs. */
-  function versComptoir() {
-    try {
-      var p = {}, liste = JSON.parse(localStorage.getItem('coq-commandes') || '[]');
-      new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit' })
-        .formatToParts(new Date(Date.now() + retrait.jour * 864e5)).forEach(function (x) { p[x.type] = x.value; });
-      liste.push({ id: Date.now(), date: p.year + '-' + p.month + '-' + p.day, creneau: retrait.creneau, prenom: $('[data-prenom]').value.trim(), tel: $('[data-tel]').value.trim(), lignes: JSON.parse(JSON.stringify(sac)), coupe: coupe });
-      localStorage.setItem('coq-commandes', JSON.stringify(liste.slice(-40)));
-    } catch (e) {}
-  }
-  /* Et dans l'autre sens : la carte du jour publiée depuis le Comptoir. */
-  (function () {
-    var v; try { v = JSON.parse(localStorage.getItem('coq-vitrine') || 'null'); } catch (e) {}
-    if (!v) return;
-    $$('.carte li[data-photo]').forEach(function (li) {
-      var nom = $('b', li).textContent, e = (v.plats || {})[nom], prix = $('.prix', li), cle = $('[data-ajout]', li);
-      if (e && e.on === false) { li.classList.add('est-absent'); prix.textContent = 'Pas aujourd’hui'; }
-      else if (e && e.prix) prix.textContent = /€/.test(e.prix) ? e.prix : e.prix + ' €';
-      if (cle && (v.fixes || {})[cle.getAttribute('data-ajout')] && v.fixes[cle.getAttribute('data-ajout')].on === false) { li.classList.add('est-absent'); prix.textContent = 'Épuisé'; cle.hidden = true; }
+  /* ───── La boutique, telle qu'elle est maintenant : prix, épuisés, carte du jour, ouvert ou fermé ───── */
+  var repeindreTable = function () {};
+  function peindrePrix() {
+    Object.keys(CARTE).forEach(function (k) {
+      var p = CARTE[k];
+      $$('[data-ajout="' + k + '"]').forEach(function (b) {
+        var fiche = b.closest('.produit'), ligne = b.closest('li');
+        if (fiche) { $('.produit__prix', fiche).textContent = p.epuise ? 'Épuisé aujourd’hui' : euro(p.prix); b.hidden = !!p.epuise; }
+        else if (ligne && $('.prix', ligne)) { $('.prix', ligne).textContent = p.epuise ? 'Épuisé' : euro(p.prix); ligne.classList.toggle('est-absent', !!p.epuise); b.hidden = !!p.epuise; }
+        else b.disabled = !!p.epuise;
+      });
     });
-    $$('[data-vitrine] figure').forEach(function (f) { var e = (v.plats || {})[$('figcaption', f).lastChild.textContent.trim()]; if (e && e.on === false) f.hidden = true; });
-    Object.keys(v.fixes || {}).forEach(function (k) { if (v.fixes[k].on === false && CARTE[k]) CARTE[k].epuise = true; });
-  })();
+  }
+  function peindreCarteDuJour(c) {
+    var plats = {}; (c.plats || []).forEach(function (p) { plats[p.name] = p; });
+    var mot = function (nom) { var p = plats[nom]; return !c.published ? { absent: false, prix: '' } : !p ? { absent: true, prix: 'Pas aujourd’hui' } : !p.on ? { absent: true, prix: 'Épuisé' } : { absent: false, prix: p.price ? euro(p.price / 100) : '' }; };
+    $$('.carte li[data-plat]').forEach(function (li) { var m = mot($('b', li).textContent); li.classList.toggle('est-absent', m.absent); $('.prix', li).textContent = m.prix; });
+    $$('[data-vitrine] figure').forEach(function (f) { f.hidden = mot($('figcaption', f).lastChild.textContent.trim()).absent; });
+  }
+  function appliquer(v) {
+    boutique = v;
+    (v.items || []).forEach(function (it) { var p = CARTE[it.id]; if (p) { p.prix = it.price / 100; p.epuise = !it.on; } });
+    Object.keys(sac).forEach(function (k) { if (CARTE[k].epuise && etape === 1) delete sac[k]; });
+    afficherEtat(); peindreFrise(v.today || []); peindrePrix(); peindreCarteDuJour(v.carte || {}); repeindreTable();
+    if (etape !== 3) peindreSac();
+  }
+  function rafraichir() { if (Coq && document.visibilityState !== 'hidden') Coq.api('GET', '/public/vitrine').then(appliquer, function () {}); }
+  rafraichir(); setInterval(rafraichir, 60000);
+  document.addEventListener('visibilitychange', rafraichir);
 
-  $('[data-prenom]').addEventListener('input', function () { if (etape === 2) $('[data-suite]').disabled = !pret(); });
+  [$('[data-prenom]'), $('[data-tel]')].forEach(function (c) { c.addEventListener('input', function () { if (etape === 2) $('[data-suite]').disabled = envoi || !pret(); }); });
 
   /* ───── Le rayon, et la photo qui vole jusqu'au sac ───── */
   function voler(depuis) {
@@ -405,8 +457,8 @@
     rayon.innerHTML = Object.keys(CARTE).filter(function (k) { return CARTE[k].rayon; }).map(function (k) {
       var p = CARTE[k];
       return '<article class="produit" data-reveal><div class="produit__photo"><img src="' + p.photo + '" alt="" loading="lazy">' +
-        (p.epuise ? '' : '<button class="plus" type="button" data-ajout="' + k + '" aria-label="Ajouter ' + p.nom + ' au sac"><span aria-hidden="true">+</span></button>') + '</div>' +
-        '<span class="produit__marque">Coq en Stock</span><h3 class="produit__nom">' + p.nom + '</h3><p class="produit__prix">' + (p.epuise ? 'Épuisé aujourd’hui' : euro(p.prix)) + '</p></article>';
+        '<button class="plus" type="button" data-ajout="' + k + '" aria-label="Ajouter ' + p.nom + ' au sac"><span aria-hidden="true">+</span></button></div>' +
+        '<span class="produit__marque">Coq en Stock</span><h3 class="produit__nom">' + p.nom + '</h3><p class="produit__prix">' + euro(p.prix) + '</p></article>';
     }).join('');
     if (lignes) lignes.innerHTML = Object.keys(CARTE).filter(function (k) { return !CARTE[k].rayon; }).map(function (k) {
       var p = CARTE[k];
@@ -436,6 +488,7 @@
       boutons.forEach(function (b) { b.setAttribute('aria-checked', String(+b.getAttribute('data-n') === n)); });
     }
     boutons.forEach(function (b) { b.addEventListener('click', function () { n = +b.getAttribute('data-n'); peindre(); }); });
+    repeindreTable = peindre;
     $('[data-compo-ajouter]').addEventListener('click', function () { TABLES[n].forEach(function (x) { ajouter(x[0], x[1]); }); voler(null); ouvrir(); });
     peindre();
   })();
