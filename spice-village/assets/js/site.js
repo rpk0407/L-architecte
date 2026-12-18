@@ -405,7 +405,7 @@
       if (mot) mot.classList.add('est-pose');
       show(0);
     };
-    if (root.classList.contains('intro-on') && !reduce) setTimeout(enter, 2300); else requestAnimationFrame(enter);
+    if (root.classList.contains('intro-on') && !reduce) setTimeout(enter, 1750); else requestAnimationFrame(enter);
   }
 
   // Every “Réserver” button opens the booking sheet, set for the next service.

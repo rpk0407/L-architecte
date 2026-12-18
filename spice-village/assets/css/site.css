@@ -82,11 +82,20 @@ main > section { scroll-margin-top: 0; }
    ========================================================================== */
 .intro { display: none; }
 .intro-on .intro {
-  position: fixed; inset: 0; z-index: 120; display: grid; place-items: center;
-  background: radial-gradient(60% 50% at 50% 50%, #12291e 0%, var(--green-950) 70%);
-  animation: intro-out .8s var(--ease-in-out) 2s forwards;
+  position: fixed; inset: 0; z-index: 120; display: grid; place-items: center; pointer-events: none;
+  animation: intro-out .01s linear 2.8s forwards;
 }
-.intro__sign { display: grid; justify-items: center; gap: 18px; }
+/* the two doors: they part onto the first photo, as on the Kashmir Village site */
+.intro-on .intro::before, .intro-on .intro::after {
+  content: ""; position: absolute; top: 0; bottom: 0; width: 50.5%; background: var(--green-950);
+  animation: intro-door-l 1s cubic-bezier(.7, 0, .2, 1) 1.7s forwards;
+}
+.intro-on .intro::before { left: 0; border-right: 1px solid rgba(236, 217, 174, .4); }
+.intro-on .intro::after { right: 0; border-left: 1px solid rgba(236, 217, 174, .4); animation-name: intro-door-r; }
+@keyframes intro-door-l { to { transform: translateX(-101%); } }
+@keyframes intro-door-r { to { transform: translateX(101%); } }
+.intro__sign { position: relative; z-index: 1; display: grid; justify-items: center; gap: 18px; animation: intro-sign-out .45s var(--ease-out) 1.55s forwards; }
+@keyframes intro-sign-out { to { opacity: 0; transform: scale(1.04); } }
 .intro__neon { font-size: clamp(3.6rem, 2rem + 7vw, 8rem); line-height: 1; transform: rotate(-5deg); }
 .intro__neon span { display: inline-block; opacity: 0; animation: neon-on 1.1s steps(1, end) forwards; }
 .intro__neon span + span { animation-delay: .45s; }
