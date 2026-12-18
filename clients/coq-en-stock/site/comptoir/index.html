@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0B0420">
+<title>Le Comptoir · Coq en Stock</title>
+<link rel="icon" href="../img/logo-coq.svg">
+<link rel="stylesheet" href="comptoir.css">
+</head>
+<body class="est-ferme">
+
+<!-- ═════ L'entrée ═════ -->
+<div class="entree" data-entree>
+  <div class="entree__carte">
+    <p class="entree__marque"><img src="../img/logo-coq-blanc.svg" width="50" height="48" alt=""><span><b>Le Comptoir</b><small data-e-boutique>Coq en Stock</small></span></p>
+    <div data-e-corps><p class="entree__attente" role="status">Ouverture du Comptoir…</p></div>
+  </div>
+</div>
+
+<aside class="cote">
+  <a class="cote__marque" href="#accueil"><img src="../img/logo-coq-blanc.svg" width="50" height="48" alt=""><span><b>Le Comptoir</b><small>Coq en Stock</small></span></a>
+  <nav class="cote__nav" aria-label="Le Comptoir">
+    <p class="cote__titre">Le service</p>
+    <a href="#accueil" data-onglet="accueil"><span>Accueil</span></a>
+    <a href="#commandes" data-onglet="commandes"><span>Commandes</span><b class="pastille" data-nb="commandes" hidden></b></a>
+    <a href="#broche" data-onglet="broche"><span>La broche</span><b class="pastille" data-nb="broche" hidden></b></a>
+    <a href="#carte" data-onglet="carte"><span>Carte du jour</span><b class="pastille pastille--douce" data-nb="carte" hidden></b></a>
+    <p class="cote__titre">La maison</p>
+    <a href="#receptions" data-onglet="receptions" data-cap="inquiries.read"><span>Réceptions</span><b class="pastille" data-nb="receptions" hidden></b></a>
+    <a href="#clients" data-onglet="clients" data-cap="clients.read"><span>Clients</span></a>
+    <a href="#chiffres" data-onglet="chiffres" data-cap="figures.read"><span>Chiffres</span></a>
+    <a href="#messages" data-onglet="messages" data-cap="messages.read"><span>Messages</span><b class="pastille" data-nb="messages" hidden></b></a>
+    <a href="#reglages" data-onglet="reglages" data-cap="settings.write hours.write team.write"><span>Réglages</span><b class="pastille pastille--douce" data-nb="reglages" hidden></b></a>
+  </nav>
+  <a class="cote__site" href="../index.html">Voir le site client</a>
+  <a class="cote__qui" href="#plus" data-onglet="plus"><b data-moi-initiales>·</b><span><span data-moi-nom>…</span><small data-moi-role></small></span></a>
+</aside>
+
+<main class="corps" id="corps">
+  <p class="demo" data-demo hidden>Démonstration · boutique fictive : aucun message n’est envoyé, rien n’est encaissé.</p>
+
+  <!-- ═════ Accueil ═════ -->
+  <section data-vue="accueil" aria-labelledby="t-accueil">
+    <header class="tete">
+      <div>
+        <h1 id="t-accueil" data-date>…</h1>
+        <p class="tete__sous"><i class="point" data-point></i><span data-etat>…</span></p>
+      </div>
+      <dl class="tuiles" data-a-tuiles></dl>
+    </header>
+    <p class="actions">
+      <button class="btn btn--plein" type="button" data-a="nouvelle">+ Nouvelle commande</button>
+      <button class="btn" type="button" data-a="pause-ouvrir" data-cap="orders.pause">Pause des commandes en ligne</button>
+      <button class="btn" type="button" data-a="retard-ouvrir">On a du retard</button>
+    </p>
+    <div class="deux">
+      <div>
+        <h2 class="label">À traiter</h2>
+        <ul class="taches" data-taches></ul>
+        <h2 class="label">À la broche</h2>
+        <div data-broche-mini></div>
+      </div>
+      <div>
+        <h2 class="label">Prochain retrait</h2>
+        <div data-prochain></div>
+        <h2 class="label">Les retraits qui suivent</h2>
+        <ul class="liste" data-suivants></ul>
+        <p class="apres"><a class="lien" href="#commandes">Toutes les commandes</a></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════ Commandes ═════ -->
+  <section data-vue="commandes" aria-labelledby="t-commandes" hidden>
+    <header class="tete">
+      <div><h1 id="t-commandes">Commandes</h1><p class="tete__sous" data-c-sous>Les retraits, dans l’ordre des créneaux.</p></div>
+      <button class="btn btn--plein" type="button" data-a="nouvelle">+ Nouvelle commande</button>
+    </header>
+    <div class="jours" data-jours role="group" aria-label="Choisir le jour"></div>
+    <form class="recherche" data-f="chercher" role="search">
+      <label class="sr" for="q-commandes">Chercher une commande</label>
+      <input id="q-commandes" name="q" type="search" placeholder="Prénom, numéro ou code" autocomplete="off" enterkeyhint="search">
+      <button class="btn" type="submit">Chercher</button>
+    </form>
+    <div data-trouvees hidden></div>
+    <p class="filtres" role="group" aria-label="Filtrer les commandes" data-filtres></p>
+    <ul class="liste liste--large" data-commandes></ul>
+  </section>
+
+  <!-- ═════ La broche ═════ -->
+  <section data-vue="broche" aria-labelledby="t-broche" hidden>
+    <header class="tete">
+      <div><h1 id="t-broche">La broche</h1><p class="tete__sous" data-b-sous>Ce qui tourne, ce qui sort, ce qu’il reste à vendre.</p></div>
+      <p class="tete__actions" data-cap="broche.write">
+        <button class="btn btn--plein" type="button" data-a="fournee-lancer">+ Lancer une fournée</button>
+        <button class="btn" type="button" data-a="fournee-prevoir">Prévoir une fournée</button>
+      </p>
+    </header>
+    <div class="jours" data-jours role="group" aria-label="Choisir le jour"></div>
+    <dl class="tuiles tuiles--5" data-b-tuiles></dl>
+    <div data-b-comptoir></div>
+    <div data-b-manque></div>
+    <h2 class="label">Les fournées</h2>
+    <ul class="fournees" data-fournees></ul>
+  </section>
+
+  <!-- ═════ Carte du jour ═════ -->
+  <section data-vue="carte" aria-labelledby="t-carte" hidden>
+    <header class="tete">
+      <div><h1 id="t-carte">Carte du jour</h1><p class="tete__sous" data-k-sous>Ce que vous cochez ici s’affiche sur le site.</p></div>
+      <button class="btn btn--plein" type="button" data-a="carte-publier" data-cap="carte.write">Publier sur le site</button>
+    </header>
+    <div class="jours" data-jours role="group" aria-label="Choisir le jour"></div>
+    <h2 class="label">La vitrine du traiteur</h2>
+    <ul class="plats" data-plats></ul>
+    <h2 class="label">La carte fixe</h2>
+    <ul class="plats plats--fixes" data-fixes></ul>
+    <div data-catalogue data-cap="catalog.write"></div>
+  </section>
+
+  <!-- ═════ Réceptions ═════ -->
+  <section data-vue="receptions" aria-labelledby="t-receptions" hidden>
+    <header class="tete">
+      <div><h1 id="t-receptions">Réceptions</h1><p class="tete__sous">Buffets, grandes tablées, commandes d’entreprise : de la demande au jour J.</p></div>
+      <button class="btn btn--plein" type="button" data-a="demande-nouvelle" data-cap="inquiries.write">+ Nouvelle demande</button>
+    </header>
+    <p class="filtres" role="group" aria-label="Filtrer les demandes" data-r-filtres></p>
+    <ul class="fiches" data-receptions></ul>
+  </section>
+
+  <!-- ═════ Clients ═════ -->
+  <section data-vue="clients" aria-labelledby="t-clients" hidden>
+    <header class="tete">
+      <div><h1 id="t-clients">Clients</h1><p class="tete__sous">Ceux qui ont commandé, du plus récent au plus ancien.</p></div>
+    </header>
+    <form class="recherche" data-f="clients-chercher" role="search">
+      <label class="sr" for="q-clients">Chercher un client</label>
+      <input id="q-clients" name="q" type="search" placeholder="Prénom ou numéro" autocomplete="off" enterkeyhint="search">
+      <button class="btn" type="submit">Chercher</button>
+    </form>
+    <ul class="liste liste--clients" data-clients></ul>
+  </section>
+
+  <!-- ═════ Chiffres ═════ -->
+  <section data-vue="chiffres" aria-labelledby="t-chiffres" hidden>
+    <header class="tete">
+      <div><h1 id="t-chiffres">Chiffres</h1><p class="tete__sous">Le Comptoir n’est pas une caisse : ces montants sont ceux des commandes remises.</p></div>
+      <a class="btn" data-csv hidden download>Exporter en CSV</a>
+    </header>
+    <p class="filtres" role="group" aria-label="Période" data-x-periodes></p>
+    <div data-chiffres><p class="vide">Chargement…</p></div>
+  </section>
+
+  <!-- ═════ Messages ═════ -->
+  <section data-vue="messages" aria-labelledby="t-messages" hidden>
+    <header class="tete">
+      <div><h1 id="t-messages">Messages</h1><p class="tete__sous" data-m-sous>Ce que le Comptoir a écrit aux clients et à la maison.</p></div>
+    </header>
+    <ul class="fiches fiches--messages" data-messages></ul>
+  </section>
+
+  <!-- ═════ Réglages ═════ -->
+  <section data-vue="reglages" aria-labelledby="t-reglages" hidden>
+    <header class="tete">
+      <div><h1 id="t-reglages">Réglages</h1><p class="tete__sous">Chaque partie s’enregistre séparément. Rien ne change tant que vous n’avez pas enregistré.</p></div>
+    </header>
+    <div class="plis" data-reglages></div>
+  </section>
+
+  <!-- ═════ Plus : le reste du Comptoir sur téléphone, et son propre compte ═════ -->
+  <section data-vue="plus" aria-labelledby="t-plus" hidden>
+    <header class="tete">
+      <div><h1 id="t-plus" data-plus-titre>Mon compte</h1><p class="tete__sous" data-plus-sous></p></div>
+    </header>
+    <nav class="plus__nav" aria-label="Le reste du Comptoir">
+      <a href="#receptions" data-cap="inquiries.read">Réceptions<b class="pastille" data-nb="receptions" hidden></b></a>
+      <a href="#clients" data-cap="clients.read">Clients</a>
+      <a href="#chiffres" data-cap="figures.read">Chiffres</a>
+      <a href="#messages" data-cap="messages.read">Messages<b class="pastille" data-nb="messages" hidden></b></a>
+      <a href="#reglages" data-cap="settings.write hours.write team.write">Réglages<b class="pastille pastille--douce" data-nb="reglages" hidden></b></a>
+      <a href="../index.html">Voir le site client</a>
+    </nav>
+    <div data-compte></div>
+  </section>
+</main>
+
+<nav class="bas" aria-label="Le Comptoir">
+  <a href="#accueil" data-onglet="accueil">Accueil</a>
+  <a href="#commandes" data-onglet="commandes">Commandes<b class="pastille" data-nb="commandes" hidden></b></a>
+  <a href="#broche" data-onglet="broche">Broche<b class="pastille" data-nb="broche" hidden></b></a>
+  <a href="#carte" data-onglet="carte">Carte<b class="pastille pastille--douce" data-nb="carte" hidden></b></a>
+  <a href="#plus" data-onglet="plus">Plus<b class="pastille" data-nb="plus" hidden></b></a>
+</nav>
+
+<dialog class="boite" data-boite aria-labelledby="t-boite">
+  <form method="dialog" data-form novalidate>
+    <header class="boite__tete"><h2 id="t-boite" data-boite-titre tabindex="-1"></h2><button class="boite__fermer" type="button" data-a="fermer" aria-label="Fermer">Fermer</button></header>
+    <div class="boite__corps" data-boite-corps></div>
+    <p class="boite__erreur" data-boite-erreur role="alert" hidden></p>
+    <p class="boite__actions" data-boite-actions></p>
+  </form>
+</dialog>
+<div class="toasts" data-toasts role="status" aria-live="polite"></div>
+
+<script src="../js/api.js"></script>
+<script src="comptoir.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "name": "coq-en-stock",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node server/http/node.js",
+    "test": "node --test --test-reporter=spec \"tests/*.test.js\"",
+    "build:demo": "node scripts/build-demo.mjs"
+  },
+  "dependencies": { "pg": "8.23.1" }
+}

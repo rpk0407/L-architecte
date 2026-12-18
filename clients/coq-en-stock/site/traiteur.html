@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Carte traiteur · buffet, cocktail, événement · Coq en Stock</title>
+<meta name="description" content="La carte traiteur de Coq en Stock : salades, quiches, viandes froides, fromages, charcuterie, pièces cocktail, desserts, vins. Plateaux repas entreprise. Livraison incluse à Marseille.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0B0420">
+<link rel="icon" href="img/logo-coq.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/fraunces-latin-full-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/instrument-sans-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/traiteur.css">
+</head>
+<body class="t">
+<a class="skip" href="#carte">Aller à la carte</a>
+
+<header class="t-tete">
+  <a class="t-tete__retour" href="index.html#receptions">← <span>Le site</span></a>
+  <a class="t-tete__logo" href="index.html" aria-label="Coq en Stock, retour au site"><img src="img/logo-coq-blanc.svg" width="67" height="64" alt=""></a>
+  <a class="t-tete__tel" href="tel:+33491911840">04 91 91 18 40</a>
+</header>
+
+<main>
+  <section class="t-haut">
+    <img src="img/buffet.webp" width="1376" height="803" alt="Un buffet dressé, des invités en arrière-plan">
+    <div class="t-haut__texte">
+      <p class="label">Carte traiteur</p>
+      <h1 class="titre">Buffet, cocktail, <em>événement.</em></h1>
+      <p class="corps">Composez votre demande à la carte, ou choisissez les plateaux repas. On vous rappelle pour confirmer le devis. <span data-livraison>Livraison incluse.</span></p>
+      <div class="t-haut__liens">
+        <a class="btn btn--clair" href="#carte">La carte</a>
+        <a class="btn" href="#plateaux">Plateaux repas</a>
+      </div>
+    </div>
+  </section>
+
+  <nav class="t-rubriques" aria-label="Les rubriques de la carte" data-rubriques></nav>
+
+  <section class="t-carte" id="carte" aria-label="La carte traiteur" data-carte>
+    <p class="t-attente">Un instant, on sort la carte…</p>
+  </section>
+
+  <section class="t-plateau" id="plateaux" aria-labelledby="t-plateau" data-plateau hidden>
+    <div class="t-plateau__tete">
+      <p class="label">Pour l’entreprise</p>
+      <h2 class="titre titre--2" id="t-plateau">Le plateau <em>repas.</em></h2>
+      <p class="t-plateau__prix"><b data-plateau-prix></b><span>le plateau</span></p>
+      <p class="t-plateau__formule" data-plateau-formule></p>
+    </div>
+    <div class="t-plateau__choix">
+      <label class="champ">L’entrée<select data-choix="e"></select></label>
+      <label class="champ">Le plat chaud<select data-choix="p"></select></label>
+      <label class="champ">Le dessert<select data-choix="d"></select></label>
+      <label class="champ">La boisson<select data-choix="b"></select></label>
+      <div class="t-plateau__ajout">
+        <span class="qte"><button type="button" data-plateau-moins aria-label="Un plateau de moins">−</button><span data-plateau-n>1</span><button type="button" data-plateau-plus aria-label="Un plateau de plus">+</button></span>
+        <button class="btn btn--plein" type="button" data-plateau-ajouter>Ajouter à ma demande</button>
+      </div>
+    </div>
+    <ol class="t-marche">
+      <li><b>Vous commandez</b><span data-marche-delai>24 à 48 heures avant.</span></li>
+      <li><b>On vous livre</b><span>Votre repas, le jour J.</span></li>
+      <li><b>On repasse</b><span>Récupérer les plats et les ustensiles réutilisables.</span></li>
+    </ol>
+  </section>
+
+  <footer class="t-pied">
+    <p>Coq en Stock · 95 rue de la République, 13002 Marseille</p>
+    <p><a href="tel:+33491911840">04 91 91 18 40</a> · <a href="index.html">coqenstock.com</a></p>
+    <p class="t-pied__note">Prix TTC, indiqués par la maison. Le devis confirmé par l’équipe fait foi.</p>
+  </footer>
+</main>
+
+<button class="sacbar t-barre" type="button" data-barre hidden><span class="label">Votre demande</span><span data-barre-n></span><b data-barre-total></b><span class="sacbar__go">Demander</span></button>
+
+<div class="voile" data-voile hidden></div>
+<aside class="panier" data-panier aria-labelledby="t-panier" role="dialog" aria-modal="true" hidden>
+  <header class="panier__tete">
+    <h2 id="t-panier" data-panier-titre>Votre demande</h2>
+    <button type="button" class="fermer" data-fermer aria-label="Fermer">×</button>
+    <ol class="etapes" data-etapes aria-hidden="true"><li>La demande</li><li>La livraison</li><li>Bien reçu</li></ol>
+  </header>
+  <div class="panier__corps">
+    <div data-vue="1">
+      <p class="panier__vide" data-vide>Votre demande est vide. Ajoutez des lignes de la carte ou des plateaux.</p>
+      <ul class="panier__lignes t-lignes" data-lignes></ul>
+    </div>
+    <div data-vue="2" hidden>
+      <p class="panier__lieu">Dites-nous où et quand. On vous rappelle sous 24 heures ouvrées pour confirmer.</p>
+      <div class="t-deux">
+        <label class="champ">Le jour<input type="date" data-jour required></label>
+        <label class="champ">L’heure <small>souhaitée</small><select data-heure><option value="">À convenir</option></select></label>
+      </div>
+      <div class="t-deux">
+        <label class="champ">Combien de personnes<input type="number" inputmode="numeric" min="1" max="2000" data-convives></label>
+        <label class="champ">Votre prénom<input type="text" autocomplete="given-name" maxlength="40" data-prenom></label>
+      </div>
+      <label class="champ">L’adresse de livraison<input type="text" autocomplete="street-address" maxlength="160" data-adresse></label>
+      <label class="champ">Votre téléphone <small>pour confirmer le devis</small><input type="tel" inputmode="tel" autocomplete="tel" maxlength="20" data-tel></label>
+      <label class="champ">Un mot pour nous <small>allergies, accès, facture…</small><textarea rows="3" maxlength="1200" data-mot></textarea></label>
+    </div>
+    <div data-vue="3" hidden>
+      <div class="ticket">
+        <p class="label">Demande enregistrée</p>
+        <p class="ticket__heure t-code" data-fin-code></p>
+        <p class="fin__mot">Merci, <em data-fin-prenom></em></p>
+        <p class="fin__quand" data-fin-quand></p>
+        <ul class="ticket__lignes" data-fin-lignes></ul>
+        <p class="ticket__total"><span class="label">Estimation</span><b data-fin-total></b></p>
+      </div>
+      <p class="fin__maquette" data-fin-suite>On vous rappelle sous 24 heures ouvrées pour confirmer le devis et la livraison. Rien n’est à régler maintenant.</p>
+      <p class="fin__maquette" data-fin-demo hidden>Démonstration&nbsp;: cette demande reste dans la boutique d’essai, elle n’arrive pas chez Coq en Stock. Pour une vraie demande, appelez le <a href="tel:+33491911840">04 91 91 18 40</a>.</p>
+    </div>
+  </div>
+  <footer class="panier__pied">
+    <p class="panier__alerte" data-alerte role="alert" hidden></p>
+    <p class="panier__total"><span class="label">Estimation</span><b data-total>0,00&nbsp;€</b></p>
+    <button class="btn btn--plein btn--large" type="button" data-suite>Continuer</button>
+    <button class="lien panier__retour" type="button" data-retour hidden>Revenir à la demande</button>
+  </footer>
+</aside>
+
+<script src="js/api.js"></script>
+<script src="js/traiteur.js"></script>
+</body>
+</html>
