@@ -147,6 +147,8 @@
   (function () {
     var tete = $('[data-tete]'), barre = $('.barre'), affiche = $('[data-affiche]'), peau = $('[data-peau]'), paras = $$('[data-para]'), ruban = $('[data-ruban]');
     var faits = $$('.peau__faits li'), y0 = 0, attente = false;
+    var fil = $('[data-convictions]'), chaps = $$('[data-chap]'), filLiens = fil ? $$('a', fil) : [], borneFil = $('[data-ruban]');
+    if (fil) fil.hidden = false;
     var borne = function (v) { return Math.max(0, Math.min(1, v)); };
     var doux = function (v) { return v * v * (3 - 2 * v); };
     function lire() {
@@ -157,6 +159,12 @@
       if (y < y0 - 6) tete.classList.remove('est-cachee');
       if (barre) barre.classList.toggle('est-la', y > fin);
       y0 = y;
+      if (fil) {
+        var ici = 0; chaps.forEach(function (s) { if (s.getBoundingClientRect().top < h * .55) ici = +s.getAttribute('data-chap'); });
+        var finFil = borneFil ? borneFil.getBoundingClientRect().top < h * .6 : false;
+        fil.classList.toggle('est-la', ici > 0 && !finFil);
+        filLiens.forEach(function (l) { var oui = +l.getAttribute('data-chapitre') === ici; l.classList.toggle('est-ici', oui); if (oui) l.setAttribute('aria-current', 'true'); else l.removeAttribute('aria-current'); });
+      }
       tete.style.setProperty('--lu', borne(y / (document.documentElement.scrollHeight - h)).toFixed(4));
       if (peau && !calme) {
         var r = peau.getBoundingClientRect(), course = r.height - h, a = borne(-r.top / course);
@@ -166,6 +174,7 @@
         faits.forEach(function (f, i) { f.style.setProperty('--o', doux(borne((a - .4 - i * .13) / .1)).toFixed(4)); });
         peau.style.setProperty('--b', doux(borne((a - .82) / .1)).toFixed(4));
         peau.classList.toggle('est-finie', a > .86);
+        tete.classList.toggle('est-nuit', r.top < h * .5 && r.bottom > 80);
       }
       carteDefile(h);
       if (!calme) {
