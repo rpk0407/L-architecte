@@ -1156,10 +1156,15 @@ html.has-dialog { overflow: hidden; }
 
 @media (max-width: 380px) {
   .fiche dd small { white-space: normal; }
-  .hdr__word { display: none; }
+  .hdr__word { width: 68px; }
+  .hdr__brand { gap: 7px; }
+  .hdr__brand img:first-child { width: 30px; }
+  .ile__etat { min-width: 0; }
   .accroche { gap: 8px; padding-left: 14px; }
   .accroche__btn { padding: 0 14px; letter-spacing: .08em; }
 }
+/* only the very smallest screens keep the monogram alone: the status needs the room */
+@media (max-width: 339px) { .hdr__word { display: none; } }
 @keyframes pano { from { transform: translateX(0); } to { transform: translateX(calc(var(--course) * -1)); } }
 
 /* ---------- Reduced motion: everything visible, nothing moves ---------- */
