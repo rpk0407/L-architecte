@@ -175,6 +175,29 @@
     var panos = $$('[data-pano="defile"]');
     var fil = $('[data-convictions]'), chaps = $$('[data-chap]'), filLiens = fil ? $$('a', fil) : [], borneFil = $('[data-ruban]');
     if (fil) fil.hidden = false;
+    /* les rubriques : dans chaque menu, la dernière dont le haut est passé s'allume */
+    var onglets = $('[data-onglets]'), actives = '';
+    var menus = $$('[data-nav]').map(function (n) {
+      return $$('a[href^="#"]', n).map(function (a) { return { a: a, s: $(a.getAttribute('href')) }; }).filter(function (l) { return l.s; });
+    });
+    var etroit = function () { return window.innerWidth <= 760; };
+    function rubriques(y, h) {
+      var seuil = tete.offsetHeight + (etroit() && onglets ? onglets.offsetHeight : 0) + 70;
+      var bout = y + h >= document.documentElement.scrollHeight - 4;
+      var ici = menus.map(function (m) {
+        var n = -1; m.forEach(function (l, i) { if (l.s.getBoundingClientRect().top <= seuil) n = i; });
+        return bout ? m.length - 1 : n;
+      });
+      if (ici.join() === actives) return;
+      actives = ici.join();
+      menus.forEach(function (m, k) { m.forEach(function (l, i) { l.a.setAttribute('aria-current', String(i === ici[k])); }); });
+      var o = onglets && $('a[aria-current="true"]', onglets);
+      if (o && onglets.scrollWidth > onglets.clientWidth) onglets.scrollTo({ left: o.offsetLeft - 16, behavior: calme ? 'auto' : 'smooth' });
+    }
+    /* un onglet touché ne garde pas le focus : sinon l'en-tête ne se retirerait plus en descendant */
+    if (onglets) onglets.addEventListener('click', function (ev) {
+      var a = ev.target.closest('a'); if (a && ev.detail) a.blur();
+    });
     var borne = function (v) { return Math.max(0, Math.min(1, v)); };
     var doux = function (v) { return v * v * (3 - 2 * v); };
     function lire() {
@@ -185,6 +208,7 @@
       if (y < y0 - 6) tete.classList.remove('est-cachee');
       if (barre) barre.classList.toggle('est-la', y > fin);
       y0 = y;
+      rubriques(y, h);
       if (fil) {
         var ici = 0; chaps.forEach(function (s) { if (s.getBoundingClientRect().top < h * .55) ici = +s.getAttribute('data-chap'); });
         var finFil = borneFil ? borneFil.getBoundingClientRect().top < h * .6 : false;
