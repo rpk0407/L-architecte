@@ -289,7 +289,7 @@
     var cles = Object.keys(sac), n = nombre();
     $$('[data-compte]').forEach(function (c) { c.textContent = n; });
     $('[data-vide]').hidden = !!cles.length;
-    try { sessionStorage.setItem('sac', JSON.stringify(sac)); } catch (e) {}
+    try { sessionStorage.setItem('sac', JSON.stringify(etape === 3 ? {} : sac)); } catch (e) {}
     $('[data-lignes]').innerHTML = cles.map(function (k) {
       return '<li><img src="' + CARTE[k].photo + '" alt="" width="52" height="52"><div><b>' + CARTE[k].nom + '</b><small>' + euro(CARTE[k].prix) + '</small></div>' +
         '<span class="qte"><button type="button" data-moins="' + k + '" aria-label="Retirer un ' + CARTE[k].nom + '">−</button><span>' + sac[k] + '</span><button type="button" data-plus="' + k + '" aria-label="Ajouter un ' + CARTE[k].nom + '">+</button></span>' +
@@ -391,7 +391,7 @@
     envoi = true; souci = ''; essai = essai || Coq.numero(); peindreEtape();
     Coq.api('POST', '/public/orders', { lines: lignesSac(), day: retrait.jour, slot: retrait.creneau, name: $('[data-prenom]').value.trim(), phone: $('[data-tel]').value.trim(), cut: coupe === 'Entier' ? 'entier' : 'decoupe' }, { rid: essai })
       .then(function (r) {
-        envoi = false; essai = null; commande = r; etape = 3; peindreEtape(); $('.panier__corps').scrollTop = 0; rafraichir();
+        envoi = false; essai = null; commande = r; etape = 3; try { sessionStorage.removeItem('sac'); } catch (e) {} peindreEtape(); $('.panier__corps').scrollTop = 0; rafraichir();
       }, function (e) {
         envoi = false; souci = e.message;
         if (e.status >= 400 && e.status < 500) essai = null;                       /* refusée pour de bon : la prochaine est une autre tentative */
