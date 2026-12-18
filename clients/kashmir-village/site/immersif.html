@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="fr" data-phase="ferme">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kashmir Village — la visite</title>
+<meta name="description" content="Kashmir Village, buffet à volonté à Marseille, la Valentine. La visite en images.">
+<meta name="theme-color" content="#050807">
+<meta name="robots" content="noindex, nofollow">
+<link rel="preload" href="fonts/bodoni-moda-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/anek-latin-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="img/tablee.webp" as="image" type="image/webp">
+<link rel="stylesheet" href="css/immersif.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+
+<!-- La lueur : une lumière chaude qui suit la main, sur toute la page -->
+<div class="lueur" aria-hidden="true"></div>
+
+<header class="tete">
+  <a class="logo" href="index.html" aria-label="Kashmir Village, le site complet"></a>
+  <p class="tete__etat"><i class="temoin"></i><span data-etat>Buffet à volonté</span></p>
+  <a class="btn btn--plein" href="index.html#reserver"><span data-cta>Réserver</span></a>
+</header>
+
+<main>
+
+<!-- ═════ 1. Le seuil : trois tablées qui se relaient, la photo suit la main, l'horloge du service ═════ -->
+<section class="seuil" data-scene="seuil" aria-labelledby="t-seuil">
+  <div class="seuil__photos" data-parallaxe aria-hidden="true">
+    <img class="est-la" src="img/tablee.webp" alt="" fetchpriority="high" style="--pos:52% 40%">
+    <img src="img/famille-grand.webp" alt="" loading="lazy" style="--pos:50% 46%">
+    <img src="img/amis-grand.webp" alt="" loading="lazy" style="--pos:50% 40%">
+  </div>
+  <div class="seuil__voile" aria-hidden="true"></div>
+
+  <div class="seuil__centre">
+    <p class="sur" data-monte>Buffet à volonté · Marseille, la Valentine</p>
+    <h1 class="geant" id="t-seuil"><span class="ligne"><span data-mot-seuil>Entrez.</span></span></h1>
+    <p class="seuil__phrase" data-monte><span data-phrase>Le buffet vous attend.</span></p>
+    <a class="btn btn--plein btn--grand" href="index.html#reserver" data-monte><span data-cta>Réserver une table</span><span class="fleche" aria-hidden="true">→</span></a>
+  </div>
+
+  <!-- L'horloge du service : l'heure de Marseille, ce qu'il reste avant ou pendant le service -->
+  <aside class="horloge" aria-live="off" aria-label="L'heure du service">
+    <div class="horloge__texte">
+      <p class="horloge__titre" data-h-titre>Le buffet ouvre dans</p>
+      <p class="horloge__compte" data-h-compte>00:00:00</p>
+      <p class="horloge__mot" data-h-mot>On dresse le buffet.</p>
+    </div>
+    <div class="cadran" data-cadran aria-hidden="true"><i class="aig aig--h"></i><i class="aig aig--m"></i></div>
+  </aside>
+
+  <p class="seuil__bas"><span>Faites défiler</span><i></i></p>
+</section>
+
+<!-- ═════ 2. Le mot : la sauce remplit les lettres, la braise suit le défilement ═════ -->
+<section class="mot" data-scene="mot" aria-labelledby="t-mot">
+  <div class="braise" aria-hidden="true"></div>
+  <div class="mot__in">
+    <h2 class="plein" id="t-mot" aria-label="À volonté."><span aria-hidden="true">À volonté.</span></h2>
+    <div class="mot__cols">
+      <p data-monte>Un seul prix. Vous vous servez vous-même, autant de fois que vous voulez.</p>
+      <p data-monte><b data-prix>—</b> par adulte, <span data-quand>ce soir</span>. <span class="doux">Enfant&nbsp;: <span data-prix-enfant>—</span>.</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- ═════ 3. Le tour du buffet : on défile, les comptoirs passent dans l'arche ═════ -->
+<section class="tour" data-scene="tour" aria-labelledby="t-tour">
+  <div class="tour__fixe">
+    <div class="tour__gauche">
+      <p class="sur">Le tour du buffet</p>
+      <h2 class="titre" id="t-tour"><span data-n>7</span> comptoirs, un seul prix.</h2>
+      <ol class="comptoirs" data-comptoirs></ol>
+    </div>
+    <div class="tour__droite">
+      <div class="arche" data-arche aria-hidden="true"></div>
+      <div class="assiette" data-assiette aria-hidden="true"><img alt=""></div>
+      <p class="tour__rang" aria-hidden="true"><b data-rang>01</b><span>/ <span data-total>07</span></span></p>
+    </div>
+    <div class="tour__fil" aria-hidden="true"><i data-fil></i></div>
+  </div>
+</section>
+
+<!-- ═════ 4. Les usages : quatre cartes, quatre fenêtres sur le grill ═════ -->
+<section class="usages" data-scene="usages" aria-labelledby="t-usages">
+  <div class="usages__fond" aria-hidden="true"></div>
+  <div class="usages__in">
+    <p class="sur">Les usages du Village</p>
+    <h2 class="titre" id="t-usages">Comment ça se passe.</h2>
+    <ol class="fenetres" data-fenetres>
+      <li><b>On se lève, on se sert.</b><span>Personne ne prend la commande&nbsp;: le buffet est à vous.</span></li>
+      <li><b>Une assiette propre à chaque tour.</b><span>Autant de tours que vous voulez. Le prix ne bouge pas.</span></li>
+      <li><b>Petites portions, plusieurs tours.</b><span>Prenez ce que vous mangez, et revenez.</span></li>
+      <li><b>On finit à la fontaine.</b><span>Chocolat pour tout le monde.</span></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ═════ 5. Le mur : la salle est dans le noir, c'est vous qui tenez la lumière ═════ -->
+<section class="mur" data-scene="mur" aria-labelledby="t-mur">
+  <div class="mur__tete">
+    <p class="sur">La maison</p>
+    <h2 class="titre" id="t-mur">Promenez la lumière.</h2>
+    <p class="doux"><span class="souris">Passez la souris sur les photos.</span><span class="doigt">Glissez le doigt sur les photos.</span></p>
+  </div>
+  <div class="mur__cadre" data-mur>
+    <div class="mur__grille" data-grille>
+      <img src="img/treille.webp" alt="La salle sous les feuilles" loading="lazy">
+      <img src="img/kv/10-brochette-mains.jpg" alt="Une brochette partagée" loading="lazy">
+      <img src="img/kv/20-mur-entree.jpg" alt="Le nom de la maison peint en doré" loading="lazy">
+      <img src="img/kv/12-butter-chicken.jpg" alt="Un poulet en sauce" loading="lazy">
+      <img src="img/famille.webp" alt="Une famille à table" loading="lazy">
+      <img src="img/kv/13-louche-chocolat.jpg" alt="Le chocolat coule sur une glace" loading="lazy">
+      <img src="img/kv/17-naan-brochettes.jpg" alt="Un naan et des brochettes" loading="lazy">
+      <img src="img/kv/06-allee.jpg" alt="L'allée du buffet" loading="lazy">
+      <img src="img/kv/24-cocktail-fraise.jpg" alt="Un cocktail de fruits" loading="lazy">
+      <img src="img/kv/08-makis-soleil.jpg" alt="Des makis au soleil" loading="lazy">
+      <img src="img/kv/22-fontaine-fruits.jpg" alt="La fontaine de chocolat et les fruits" loading="lazy">
+      <img src="img/kv/18-grande-table-soir.jpg" alt="La grande table, le soir" loading="lazy">
+    </div>
+  </div>
+</section>
+
+<!-- ═════ 6. La sortie ═════ -->
+<section class="sortie" data-scene="sortie" aria-labelledby="t-sortie">
+  <img class="sortie__photo" src="img/kv/18-grande-table-soir.jpg" alt="" loading="lazy">
+  <div class="sortie__in">
+    <p class="sur"><span data-h-mot2>La table est mise.</span></p>
+    <h2 class="geant geant--or" id="t-sortie"><span class="ligne"><span>Revenez.</span></span></h2>
+    <div class="sortie__actions">
+      <a class="btn btn--plein btn--grand" href="index.html#reserver"><span data-cta>Réserver une table</span><span class="fleche" aria-hidden="true">→</span></a>
+      <a class="btn btn--trait btn--grand" data-tel href="tel:+33491913417">04&nbsp;91&nbsp;91&nbsp;34&nbsp;17</a>
+    </div>
+    <dl class="pratique">
+      <div><dt>Midi</dt><dd data-h-midi>11h45 – 15h</dd></div>
+      <div><dt>Soir</dt><dd data-h-soir>18h30 – 23h</dd></div>
+      <div><dt>Adresse</dt><dd data-adresse>252 route des Trois Lucs, 13011 Marseille</dd></div>
+    </dl>
+    <p class="sortie__lien"><a href="index.html">Voir le site complet&nbsp;: tarifs, avis, accès</a></p>
+  </div>
+</section>
+
+</main>
+
+<script src="js/data.js"></script>
+<script src="js/tarifs.js"></script>
+<script src="js/immersif.js"></script>
+</body>
+</html>
