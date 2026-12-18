@@ -14,15 +14,27 @@ const secrets = {
 };
 // the key carries the shape of the shop: a browser that kept an older demonstration starts a fresh one
 const KEY = 'coq-demo-2';
+/** The browser's storage when it allows it; otherwise (embedded page, private window, storage full) the same thing kept
+ *  in memory for this page: the demonstration still runs, it just starts again on the next page. */
+function storageOr(kind) {
+  const mem = new Map(); let real = null;
+  try { real = globalThis[kind]; real.setItem('coq:essai', '1'); real.removeItem('coq:essai'); } catch { real = null; }
+  return {
+    getItem(k) { if (mem.has(k)) return mem.get(k); try { return real ? real.getItem(k) : null; } catch { return null; } },
+    setItem(k, v) { v = String(v); if (real) { try { real.setItem(k, v); mem.delete(k); return; } catch { /* full: keep it here */ } } mem.set(k, v); },
+    removeItem(k) { mem.delete(k); try { if (real) real.removeItem(k); } catch { /* nothing to remove */ } }
+  };
+}
+const local = storageOr('localStorage'), session = storageOr('sessionStorage');
 let rtP = null;
 
 /** @param {{ origin: string, offset?: number }} o offset: milliseconds added to the clock (?heure=11:40) */
 export function start(o) {
   if (!rtP) {
     rtP = (async () => {
-      const clock = () => Date.now() + (o.offset || 0), store = browserStore(KEY), today = localParts(clock()).day;
+      const clock = () => Date.now() + (o.offset || 0), store = browserStore(KEY, /** @type {any} */ (local)), today = localParts(clock()).day;
       // a new day starts a new demonstration: yesterday's "day in progress" would be stale
-      if (localStorage.getItem(KEY + ':day') !== today) { await store.reset(); localStorage.setItem(KEY + ':day', today); }
+      if (local.getItem(KEY + ':day') !== today) { await store.reset(); local.setItem(KEY + ':day', today); }
       const rt = await buildRuntime({ store, mode: 'demo', secrets, origin: o.origin, clock, secureCookies: false, inPage: true });
       setInterval(() => { rt.kick(); }, 30000);
       return rt;
@@ -31,7 +43,7 @@ export function start(o) {
   return rtP;
 }
 const jarKey = KEY + ':jar';
-function jar() { try { return JSON.parse(sessionStorage.getItem(jarKey) || '{}'); } catch { return {}; } }
+function jar() { try { return JSON.parse(session.getItem(jarKey) || '{}'); } catch { return {}; } }
 
 /** One API call, answered in the page. Same shape as fetch's: { status, headers, body }. */
 export async function request(method, path, body, headers = {}) {
@@ -39,7 +51,7 @@ export async function request(method, path, body, headers = {}) {
   const req = new Request('http://coq.demo/api' + path, { method, headers: { 'content-type': 'application/json', 'x-cookie': Object.entries(cookies).map(([k, v]) => k + '=' + v).join('; '), ...headers }, body: body == null || method === 'GET' ? undefined : JSON.stringify(body) });
   const res = await rt.app.handle(req);
   const set = res.headers.get('x-set-cookie');
-  if (set) { const [pair, ...attrs] = set.split('; '), i = pair.indexOf('='); if (attrs.includes('Max-Age=0') || !pair.slice(i + 1)) delete cookies[pair.slice(0, i)]; else cookies[pair.slice(0, i)] = pair.slice(i + 1); sessionStorage.setItem(jarKey, JSON.stringify(cookies)); }
+  if (set) { const [pair, ...attrs] = set.split('; '), i = pair.indexOf('='); if (attrs.includes('Max-Age=0') || !pair.slice(i + 1)) delete cookies[pair.slice(0, i)]; else cookies[pair.slice(0, i)] = pair.slice(i + 1); session.setItem(jarKey, JSON.stringify(cookies)); }
   return res;
 }
-export async function reset() { const rt = await rtP; await rt.reseed(); sessionStorage.removeItem(jarKey); }
+export async function reset() { const rt = await rtP; await rt.reseed(); session.removeItem(jarKey); }
