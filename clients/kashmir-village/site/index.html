@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="fr" data-service="soir">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kashmir Village — Entrez. Buffet-grill à Marseille, la Valentine</title>
+<meta name="description" content="Kashmir Village, buffet-grill à Marseille, la Valentine. Buffet à volonté, grill à la braise, fontaine de chocolat. Tarifs du midi, du soir et du week-end, réservation en ligne. Ouvert tous les jours.">
+<meta name="theme-color" content="#0B0E0C">
+<meta name="robots" content="noindex, nofollow">
+<meta property="og:title" content="Kashmir Village — Entrez.">
+<meta property="og:description" content="Buffet-grill à Marseille, la Valentine. Un seul prix, midi et soir, tous les jours.">
+<meta property="og:type" content="restaurant">
+<meta property="og:locale" content="fr_FR">
+<link rel="preload" href="fonts/bodoni-moda-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/anek-latin-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="img/tablee.webp" as="image" type="image/webp" media="(min-width:721px)">
+<link rel="preload" href="img/tablee-pano.webp" as="image" type="image/webp" media="(max-width:720px)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2397502F'/%3E%3Crect x='22' y='22' width='20' height='20' rx='3' fill='%23F4F0E8'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+<script>document.documentElement.classList.add('js');</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Restaurant","name":"Kashmir Village",
+ "address":{"@type":"PostalAddress","streetAddress":"252 route des Trois Lucs à la Valentine","postalCode":"13011","addressLocality":"Marseille","addressCountry":"FR"},
+ "telephone":"+33491913417","servesCuisine":["Grillades","Cuisines du monde"],"acceptsReservations":true,
+ "openingHoursSpecification":[
+  {"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],"opens":"11:45","closes":"15:00"},
+  {"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],"opens":"18:30","closes":"23:00"}]}
+</script>
+</head>
+<body>
+
+<a class="skip" href="#tarifs">Aller aux tarifs</a>
+
+<!-- L'île : le nom, les six rubriques, l'heure qu'il est au Village, et le bouton pour réserver. -->
+<header class="ile" data-ile>
+  <div class="ile__barre">
+    <a class="ile__nom" href="#entrez" aria-label="Kashmir Village, retour en haut"><span class="logo" aria-hidden="true"></span></a>
+    <nav class="nav" aria-label="Les rubriques" data-nav>
+      <a href="#tarifs">Tarifs</a>
+      <a href="#reserver">Réserver</a>
+      <a href="#buffet">Le buffet</a>
+      <a href="#photos">Photos</a>
+      <a href="#avis">Avis</a>
+      <a href="#venir">Venir</a>
+    </nav>
+    <button class="ile__etat" type="button" data-ile-bouton aria-expanded="false" aria-controls="ile-volet">
+      <i class="carreau"></i><span class="ile__texte" data-ile-texte>Ouvert tous les jours</span><i class="ile__signe" aria-hidden="true"></i>
+    </button>
+    <button class="btn btn--clair ile__reserver" type="button" data-reserver>Réserver</button>
+  </div>
+  <div class="cadran" data-cadran aria-hidden="true"></div>
+  <!-- Sur téléphone, les rubriques tiennent sous le nom, une fois l'ouverture passée -->
+  <nav class="onglets" aria-label="Les rubriques" data-nav data-onglets>
+    <a href="#tarifs">Tarifs</a>
+    <a href="#reserver">Réserver</a>
+    <a href="#buffet">Buffet</a>
+    <a href="#photos">Photos</a>
+    <a href="#avis">Avis</a>
+    <a href="#venir">Venir</a>
+  </nav>
+  <div class="ile__volet" id="ile-volet" data-ile-volet inert>
+    <div class="ile__dedans">
+      <nav class="plan" aria-label="Aller à" data-nav>
+        <a href="#tarifs"><b>Tarifs</b><span>Midi, soir, week-end, enfants</span></a>
+        <a href="#reserver"><b>Réserver</b><span>Votre table en une minute</span></a>
+        <a href="#buffet"><b>Le buffet</b><span>Sept comptoirs, à volonté</span></a>
+        <a href="#photos"><b>Photos</b><span>La salle, les tablées</span></a>
+        <a href="#avis"><b>Avis</b><span>Ce qu’en disent les clients</span></a>
+        <a href="#venir"><b>Venir</b><span>Adresse, horaires, questions</span></a>
+      </nav>
+      <div class="ile__jour">
+        <dl class="fiche">
+          <div><dt data-jour>Aujourd’hui</dt><dd data-etat-texte>Ouvert tous les jours</dd></div>
+          <div>
+            <dt><span class="choix" role="group" aria-label="Choisir le service">
+              <button type="button" data-service-btn="midi" aria-pressed="false">Midi</button><button type="button" data-service-btn="soir" aria-pressed="true">Soir</button>
+            </span></dt>
+            <dd><b data-prix-adulte>—</b> par adulte</dd>
+          </div>
+          <div><dt>Enfants</dt><dd><b data-prix-enfant>—</b>, offert avant 3 ans</dd></div>
+        </dl>
+        <div class="ile__actions">
+          <button class="btn btn--clair btn--grand" type="button" data-reserver>Réserver une table</button>
+          <a class="btn btn--filet btn--grand" href="tel:+33491913417">Appeler</a>
+          <a class="btn btn--filet btn--grand" href="https://maps.app.goo.gl/EXqF7v6ve6XKN3Y3A" target="_blank" rel="noopener">Itinéraire</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<!-- ═════════ L'ouverture : six images qui se relaient, comme une story ═════════ -->
+<section class="entrez" id="entrez" aria-labelledby="v-entrez">
+  <!-- L'ouverture : cinq volets, cinq raisons de venir. Celui qu'on choisit s'ouvre ; sur téléphone, on les feuillette du pouce. -->
+  <div class="affiche" data-affiche>
+    <div class="affiche__volets" role="group" aria-label="Kashmir Village en six images">
+      <button class="volet volet--pano est-vu" type="button" data-volet data-duree="11000" data-vers="#reserver" style="--pos:36% 50%">
+        <picture>
+          <source media="(max-width:720px)" srcset="img/tablee-pano.webp" width="1760" height="983">
+          <img src="img/tablee.webp" width="2400" height="1340" fetchpriority="high" alt="Une tablée : deux amis rient en mangeant, les mains se tendent vers le pain, les grillades et les plats en sauce">
+        </picture>
+        <span class="plaque">La tablée</span>
+        <span class="volet__mot">À volonté, à plusieurs.</span>
+      </button>
+      <button class="volet" type="button" data-volet data-vers="#photos" style="--pos:44% 50%;--pos-m:57% 50%">
+        <img src="img/amis.webp" width="1448" height="1034" alt="Deux amies rient à table ; l’une fait goûter une bouchée à l’autre">
+        <span class="plaque">Entre amis</span>
+        <span class="volet__mot">«&nbsp;Goûte ça.&nbsp;»</span>
+      </button>
+      <button class="volet" type="button" data-volet data-vers="#buffet" style="--pos:60% 62%">
+        <img src="img/table-midi.webp" width="1043" height="1392" alt="Un pain sorti du four, des brochettes rouges et jaunes sur l’assiette au nom de la maison">
+        <span class="plaque">Les plats</span>
+        <span class="volet__mot">Grillé à la braise, cuit au four.</span>
+      </button>
+      <button class="volet" type="button" data-volet data-vers="#buffet" style="--pos:40% 40%">
+        <img src="img/fontaine.webp" width="1190" height="1587" alt="La fontaine de chocolat ; une main approche une crêpe du chocolat qui coule">
+        <span class="plaque">Le dessert</span>
+        <span class="volet__mot">Une fontaine de chocolat.</span>
+      </button>
+      <button class="volet" type="button" data-volet data-vers="#photos" style="--pos:50% 62%">
+        <img src="img/treille.webp" width="1219" height="1609" alt="La salle : un plafond de lattes d’où pendent lierre et feuilles, des tables de marbre, des fauteuils de velours vert">
+        <span class="plaque">La salle</span>
+        <span class="volet__mot">On mange sous les feuilles.</span>
+      </button>
+      <button class="volet" type="button" data-volet data-vers="#buffet" style="--pos:50% 30%">
+        <img src="img/cocktails.webp" width="1220" height="1489" alt="Deux cocktails de fruits devant le nom Kashmir Village peint en doré">
+        <span class="plaque">Le bar</span>
+        <span class="volet__mot">Des cocktails de fruits frais.</span>
+      </button>
+    </div>
+    <div class="affiche__fil" data-fil aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="affiche__bas">
+      <h1 class="verbe" id="v-entrez" data-verbe><button type="button" data-ordre="entrez" aria-label="Entrez." title="Voir la carte"><span>Entrez<i class="point" style="--img:url(../img/signee.webp);--pos:46% 60%"></i></span></button></h1>
+      <div class="accroche" data-accroche>
+        <p class="accroche__info">
+          <span class="accroche__prix"><b data-prix-maintenant>—</b> <span class="accroche__unite">par adulte, <span data-quand>ce soir</span></span></span>
+          <span class="accroche__etat"><i class="carreau"></i><span data-etat-texte>Ouvert tous les jours</span>&nbsp;· tout le buffet à volonté</span>
+        </p>
+        <button class="btn accroche__btn" type="button" data-reserver>Réserver une table <span class="fleche" aria-hidden="true">→</span></button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═════════ La carte : les tarifs à gauche, votre table à droite. Ce qu'on choisit à droite se lit à gauche. ═════════ -->
+<section class="carte-zone" aria-label="Les tarifs et la réservation">
+  <div class="wrap">
+    <div class="carte">
+
+      <div class="carte__page carte__tarifs" id="tarifs">
+        <header class="carte__tete">
+          <span class="logo carte__logo" role="img" aria-label="Kashmir Village"></span>
+          <p class="carte__sur">La carte</p>
+          <h2 class="carte__titre">Buffet à volonté</h2>
+          <p class="carte__chapo">Un seul prix par personne. Tous les comptoirs, autant de fois que vous voulez.</p>
+        </header>
+        <div class="rubriques" data-carte-tarifs></div>
+        <section class="rubrique">
+          <h3><span>Compris dans le prix</span></h3>
+          <ul class="inclus">
+            <li>Tous les comptoirs, à volonté</li>
+            <li>Le grill à la braise, à la demande</li>
+            <li><b>1 naan par personne</b>, sorti du four</li>
+            <li>Les desserts et la fontaine de chocolat</li>
+          </ul>
+        </section>
+        <section class="rubrique">
+          <h3><span>En supplément</span></h3>
+          <p class="ligne"><span class="ligne__quoi"><b>Boissons</b><small>eaux, sodas, cocktails de fruits frais</small></span><i class="ligne__points"></i><span class="ligne__mot">à la carte</span></p>
+          <p class="ligne"><span class="ligne__quoi"><b>Naan supplémentaire</b><small>le premier est compris</small></span><i class="ligne__points"></i><span class="ligne__mot" data-naan-sup>payant</span></p>
+        </section>
+        <p class="carte__note" data-tarif-jour></p>
+        <p class="carte__note" data-tarif-regles></p>
+      </div>
+
+      <div class="carte__page carte__table" id="reserver">
+        <header class="carte__tete">
+          <span class="carte__medaille" style="--img:url(../img/table-soir.webp)" aria-hidden="true"></span>
+          <p class="carte__sur">Réserver</p>
+          <h2 class="carte__titre">Votre table</h2>
+          <p class="carte__chapo">Dites combien, quel jour, quelle heure. L’addition se calcule sous vos yeux.</p>
+        </header>
+        <div class="x" data-express>
+          <p class="x__secours"><button class="btn btn--clair btn--grand" type="button" data-reserver>Réserver une table</button></p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- Le ruban : ce que la maison promet, en une ligne qui passe -->
+<div class="ruban" aria-hidden="true"><div class="ruban__fil"><div><span>Buffet à volonté</span><i class="point" style="--img:url(../img/signee.webp);--pos:46% 60%"></i><span>Grill à la braise</span><i class="point" style="--img:url(../img/plat-brochettes.webp);--pos:50% 50%"></i><span>1 naan sorti du four</span><i class="point" style="--img:url(../img/pain.webp);--pos:50% 50%"></i><span>Fontaine de chocolat</span><i class="point" style="--img:url(../img/coulee.webp);--pos:50% 62%"></i><span>Cocktails de fruits frais</span><i class="point" style="--img:url(../img/plat-cocktail.webp);--pos:50% 50%"></i><span>Ouvert 7 jours sur 7</span><i class="point" style="--img:url(../img/plat-sauce.webp);--pos:50% 50%"></i></div><div><span>Buffet à volonté</span><i class="point" style="--img:url(../img/signee.webp);--pos:46% 60%"></i><span>Grill à la braise</span><i class="point" style="--img:url(../img/plat-brochettes.webp);--pos:50% 50%"></i><span>1 naan sorti du four</span><i class="point" style="--img:url(../img/pain.webp);--pos:50% 50%"></i><span>Fontaine de chocolat</span><i class="point" style="--img:url(../img/coulee.webp);--pos:50% 62%"></i><span>Cocktails de fruits frais</span><i class="point" style="--img:url(../img/plat-cocktail.webp);--pos:50% 50%"></i><span>Ouvert 7 jours sur 7</span><i class="point" style="--img:url(../img/plat-sauce.webp);--pos:50% 50%"></i></div></div></div>
+
+<!-- ═════════ Le buffet : la table tourne, un comptoir à la fois ═════════ -->
+<section class="section section--buffet" id="buffet" aria-labelledby="t-buffet">
+  <div class="scene etals nuit">
+    <div class="etals__tete wrap">
+      <p class="surtitre">Servez-vous.</p>
+      <h2 class="titre" id="t-buffet">Le buffet&nbsp;: <span data-n-comptoirs>7</span> comptoirs, un seul prix.</h2>
+      <p class="etals__chapo">Ici, on ne commande pas. On se lève. Faites tourner la table pour voir ce qui vous attend.</p>
+    </div>
+    <div class="comptoirs wrap" role="tablist" aria-label="Les comptoirs" data-comptoirs></div>
+    <div class="plateau" data-plateau>
+      <div class="plateau__cercle" aria-hidden="true"></div>
+      <div class="plateau__assiettes" data-assiettes></div>
+      <span class="tag tag--or plateau__tag" data-c-tag aria-hidden="true"></span>
+      <button class="rond plateau__fleche plateau__fleche--g" type="button" data-tourner="-1" aria-label="Comptoir précédent">←</button>
+      <button class="rond plateau__fleche plateau__fleche--d" type="button" data-tourner="1" aria-label="Comptoir suivant">→</button>
+    </div>
+    <div class="etals__bas wrap" role="tabpanel" id="comptoir" tabindex="0" data-comptoir>
+      <div class="comptoir">
+        <p class="comptoir__rang" data-c-rang></p>
+        <h3 class="comptoir__titre" data-c-titre></h3>
+        <p class="comptoir__phrase" data-c-phrase></p>
+      </div>
+      <div class="comptoir__carte">
+        <ul class="plats" data-plats></ul>
+        <p class="comptoir__compris" data-c-compris></p>
+      </div>
+    </div>
+    <div class="wrap">
+      <p class="surtitre regles__titre">Les usages du Village</p>
+      <ol class="regles">
+        <li><b>On se lève, on se sert.</b><span>Personne ne prend la commande&nbsp;: le buffet est à vous.</span></li>
+        <li><b>Une assiette propre à chaque tour.</b><span>Autant de tours que vous voulez. Le prix ne bouge pas.</span></li>
+        <li><b>Peu, et souvent.</b><span>Ce qui est pris est mangé. Mieux vaut revenir.</span></li>
+        <li><b>On finit à la fontaine.</b><span>Chocolat pour tout le monde. Les enfants y vont deux fois.</span></li>
+      </ol>
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="appel">
+      <p><b data-prix-adulte>—</b>par adulte, tout le buffet à volonté. <span data-etat-texte>Ouvert tous les jours</span>.</p>
+      <div class="appel__actions">
+        <button class="btn btn--grand" type="button" data-reserver>Réserver une table</button>
+        <a class="tel" href="tel:+33491913417">04&nbsp;91&nbsp;91&nbsp;34&nbsp;17</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═════════ Le Village : deux tablées en grand, quatre médailles, cinq verbes ═════════ -->
+<section class="section maison" id="photos" aria-labelledby="t-maison">
+  <div class="wrap maison__tete">
+    <div>
+      <p class="surtitre">Restez.</p>
+      <h2 class="titre" id="t-maison">Bienvenue au Village.</h2>
+    </div>
+    <div class="maison__droite">
+      <p class="maison__phrase">Un plafond de treillis, du lierre jusqu’aux épaules, des tables de marbre et des fauteuils de velours. On vient pour le buffet. On reste pour la salle.</p>
+      <div class="vignettes" role="group" aria-label="Le Village en photos">
+        <button type="button" data-photo data-legende="Entre amis. On pique chez le voisin, on fait goûter, on repart chercher la même chose." style="--pos:50% 35%"><img src="img/amis.webp" width="1448" height="1034" loading="lazy" alt="Deux amies rient à table ; l’une fait goûter une bouchée à l’autre"></button>
+        <button type="button" data-photo data-legende="En famille. Les enfants connaissent le chemin de la fontaine avant vous." style="--pos:60% 40%"><img src="img/famille.webp" width="1161" height="1355" loading="lazy" alt="Une famille de quatre attablée dans la lumière du soir : les parents trinquent, les enfants rient"></button>
+        <button type="button" data-photo data-legende="La salle. Un plafond de lattes, du lierre, des tables de marbre et des fauteuils de velours." style="--pos:50% 55%"><img src="img/treille.webp" width="1219" height="1609" loading="lazy" alt="La salle : un plafond de lattes d’où pendent du lierre et des feuilles orangées, des tables de marbre, des fauteuils de velours vert"></button>
+        <button type="button" data-photo data-legende="La grande table. Jusqu’à vingt convives, sous la lampe de rotin." style="--pos:50% 62%"><img src="img/table-soir.webp" width="1043" height="1391" loading="lazy" alt="La grande table dressée pour douze, sous une lampe de rotin, contre le mur orangé"></button>
+        <button type="button" data-photo data-legende="La fontaine de chocolat. Le dernier tour est sucré." style="--pos:60% 42%"><img src="img/fontaine-fruits.webp" width="1080" height="1588" loading="lazy" alt="La fontaine de chocolat, entourée de fruits frais"></button>
+        <button type="button" data-photo data-legende="Le bar. Des cocktails de fruits frais, devant le nom de la maison." style="--pos:50% 34%"><img src="img/cocktails.webp" width="1220" height="1489" loading="lazy" alt="Deux cocktails de fruits devant le nom Kashmir Village peint en doré"></button>
+        <button class="vignettes__tout" type="button" data-voir-photo="0">Voir les 6 photos <span class="fleche" aria-hidden="true">→</span></button>
+      </div>
+    </div>
+  </div>
+
+  <figure class="enseigne enseigne--amis" data-enseigne>
+    <div class="enseigne__cadre" style="--pos:50% 30%;--pos-m:53% 40%"><picture><source media="(max-width:720px)" srcset="img/amis.webp" width="1448" height="1034"><img src="img/amis-grand.webp" width="2200" height="1571" loading="lazy" alt="Deux amies rient à table ; l’une fait goûter une bouchée à l’autre"></picture></div>
+    <figcaption class="enseigne__texte">
+      <span class="plaque">Entre amis</span>
+      <span class="enseigne__mot">«&nbsp;Goûte&nbsp;ça.&nbsp;»</span>
+      <span class="enseigne__ligne">Chacun revient avec son assiette, et personne ne mange que la sienne. La moitié finit au milieu de la table.</span>
+      <span class="enseigne__actions"><button class="btn btn--clair btn--grand" type="button" data-reserver data-preset='{"adultes":4}'>Venir entre amis <span class="fleche" aria-hidden="true">→</span></button></span>
+    </figcaption>
+    <button class="rond enseigne__voir" type="button" data-voir-photo="0" aria-label="Voir la photo en grand"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 10V4h6M20 14v6h-6M4 4l6.5 6.5M20 20l-6.5-6.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <span class="enseigne__fil" aria-hidden="true"></span>
+  </figure>
+
+  <div class="wrap">
+    <ul class="reperes" aria-label="Kashmir Village en quatre repères">
+      <li><span class="reperes__titre">Ouvert</span><b>7&nbsp;jours sur&nbsp;7</b><span class="reperes__note">Midi et soir</span></li>
+      <li><span class="reperes__titre">Le buffet</span><b><span data-n-comptoirs data-compter>7</span>&nbsp;comptoirs</b><span class="reperes__note">Du grill aux desserts, tout à volonté</span></li>
+      <li><span class="reperes__titre">La grande table</span><b>Jusqu’à <span data-max-table data-compter>20</span></b><span class="reperes__note">convives, sur réservation</span></li>
+      <li><a href="#avis"><span class="reperes__titre">Sur Google</span><b><span data-cinq data-compter>—</span>&nbsp;avis</b><span class="reperes__note">à cinq étoiles · les lire <span class="fleche" aria-hidden="true">→</span></span></a></li>
+    </ul>
+  </div>
+
+  <figure class="enseigne enseigne--famille" data-enseigne>
+    <div class="enseigne__cadre" style="--pos:50% 42%;--pos-m:57% 38%"><picture><source media="(max-width:720px)" srcset="img/famille.webp" width="1161" height="1355"><img src="img/famille-grand.webp" width="1900" height="1684" loading="lazy" alt="Une famille de quatre attablée dans la lumière du soir : les parents trinquent, les enfants rient"></picture></div>
+    <figcaption class="enseigne__texte">
+      <span class="plaque">En famille</span>
+      <span class="enseigne__mot">«&nbsp;Je peux y&nbsp;retourner&nbsp;?&nbsp;»</span>
+      <span class="enseigne__ligne"><b class="enseigne__reponse">Oui, autant de fois qu’ils veulent.</b> <span class="enseigne__suite">Les enfants remplissent eux-mêmes leur assiette, et tout le monde finit à la fontaine de chocolat.</span></span>
+      <span class="enseigne__fait">Tarif enfant <b data-prix-enfant>—</b>, offert avant 3&nbsp;ans.</span>
+      <span class="enseigne__actions"><button class="btn btn--clair btn--grand" type="button" data-reserver data-preset='{"adultes":2,"enfants":2}'>Venir en famille <span class="fleche" aria-hidden="true">→</span></button></span>
+    </figcaption>
+    <button class="rond enseigne__voir" type="button" data-voir-photo="1" aria-label="Voir la photo en grand"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 10V4h6M20 14v6h-6M4 4l6.5 6.5M20 20l-6.5-6.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <span class="enseigne__fil" aria-hidden="true"></span>
+  </figure>
+
+  <div class="wrap">
+    <p class="devise" data-devise aria-label="Entrez. Servez-vous. Resservez-vous. Restez. Revenez.">
+      <a href="#entrez">Entrez.</a> <a href="#buffet">Servez-vous.</a> <a href="#tarifs">Resservez-vous.</a> <a href="#photos">Restez.</a> <a href="#venir">Revenez.</a>
+    </p>
+  </div>
+</section>
+
+<!-- ═════════ Les avis : un paquet de cartes qu'on fait passer du doigt ═════════ -->
+<section class="section avis-zone" id="avis" aria-labelledby="t-avis">
+  <div class="avis wrap">
+    <div class="avis__note">
+      <p class="surtitre">Ils en parlent</p>
+      <p class="avis__etoiles" data-etoiles aria-hidden="true"><i>★</i><i>★</i><i>★</i><i>★</i><i>★</i></p>
+      <h2 class="titre" id="t-avis"><b data-cinq data-compter>—</b> fois cinq étoiles.</h2>
+      <p class="avis__source">Sur <span data-avis-total>—</span> avis Google. <a href="https://maps.app.goo.gl/EXqF7v6ve6XKN3Y3A" target="_blank" rel="noopener">Les lire sur Google&nbsp;↗</a></p>
+      <p class="themes__titre">Ce qu’ils retiennent</p>
+      <div class="themes" role="group" aria-label="Ce qu’ils retiennent" data-themes></div>
+    </div>
+    <div class="paquet" data-paquet tabindex="0" aria-roledescription="carrousel" aria-label="Avis Google. Glissez une carte, ou utilisez les flèches, pour passer à la suivante.">
+      <div class="paquet__cartes" data-paquet-cartes></div>
+      <div class="paquet__bas">
+        <button class="rond" type="button" data-paquet-aller="-1" aria-label="Avis précédent">←</button>
+        <p class="paquet__rang" data-paquet-rang>1 / 4</p>
+        <span class="paquet__fil" aria-hidden="true"><i data-paquet-fil></i></span>
+        <button class="rond" type="button" data-paquet-aller="1" aria-label="Avis suivant">→</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═════════ Venir, et revenir ═════════ -->
+<section class="venir terre" id="venir" aria-labelledby="v-revenez">
+  <div class="sortie wrap">
+    <div class="sortie__adresse">
+      <p class="surtitre">Venir</p>
+      <button class="adresse" type="button" data-copier="252 route des Trois Lucs à la Valentine, 13011 Marseille" title="Copier l’adresse">252, route des Trois-Lucs<br>à la Valentine<br>Marseille 11<sup>e</sup></button>
+      <div class="chemin" role="img" aria-label="Le 252 se trouve sur la route qui relie les Trois-Lucs à la Valentine">
+        <span>Les Trois-Lucs</span><i></i><b>252</b><i></i><span>La Valentine</span>
+      </div>
+      <p class="sortie__texte">Dans la zone commerciale de la Valentine. Salle climatisée, accessible en fauteuil roulant.</p>
+      <div class="sortie__actions">
+        <button class="btn btn--clair btn--grand" type="button" data-reserver>Réserver une table</button>
+        <a class="btn btn--filet btn--grand" href="https://maps.app.goo.gl/EXqF7v6ve6XKN3Y3A" target="_blank" rel="noopener">Ouvrir l’itinéraire</a>
+      </div>
+      <a class="tel tel--grand" href="tel:+33491913417">04&nbsp;91&nbsp;91&nbsp;34&nbsp;17</a>
+    </div>
+    <div class="sortie__pratique">
+      <dl class="horaires">
+        <dt>Tous les jours</dt>
+        <dd data-h="midi"><span>Midi</span><span>11h45 – 15h</span></dd>
+        <dd data-h="soir"><span>Soir</span><span>18h30 – 23h</span></dd>
+      </dl>
+      <div class="faq">
+        <details><summary>Faut-il réserver&nbsp;?</summary><p>Le week-end, la salle se remplit vite&nbsp;: réservez. En ligne jusqu’à vingt convives, par téléphone au-delà.</p></details>
+        <details><summary>Les boissons sont-elles comprises&nbsp;?</summary><p>Non. Le prix couvre tout le buffet, le grill, les desserts et un naan par personne. Les boissons et les naans supplémentaires sont à la carte.</p></details>
+        <details><summary>Peut-on emporter ce qu’on n’a pas fini&nbsp;?</summary><p>Le buffet se déguste sur place. Peu, et souvent&nbsp;: refaites un tour.</p></details>
+        <details><summary>La salle est-elle accessible en fauteuil roulant&nbsp;?</summary><p>Oui. Dites-le à la réservation, la table sera choisie en conséquence.</p></details>
+      </div>
+    </div>
+  </div>
+  <h2 class="verbe" id="v-revenez" data-verbe><button type="button" data-reserver aria-label="Revenez. Réserver une table" title="Réserver une table"><span>Revenez<i class="point" style="--img:url(../img/signee.webp);--pos:46% 60%"></i></span></button></h2>
+</section>
+
+</main>
+
+<footer class="pied nuit">
+  <div class="wrap pied__grille">
+    <p class="pied__nom"><span class="logo" role="img" aria-label="Kashmir Village"></span></p>
+    <ul>
+      <li><a href="https://www.instagram.com/kashmir.village/" target="_blank" rel="noopener">Instagram</a></li>
+      <li><a href="https://www.facebook.com/kashmirvillage/" target="_blank" rel="noopener">Facebook</a></li>
+      <li><a href="#venir">Mentions légales</a></li>
+      <li data-equipe><a href="equipe.html">Écran de l’équipe (aperçu)</a></li>
+      <li><a href="#venir">Allergènes et origine des viandes</a></li>
+    </ul>
+    <p class="pied__maquette">Maquette de travail. Prix, liste des plats et certaines informations pratiques à confirmer avec le restaurant.</p>
+  </div>
+</footer>
+
+<!-- La visionneuse : une photo en grand, la suivante d'un geste -->
+<dialog class="visio" data-visio aria-label="Photo en grand">
+  <figure class="visio__cadre">
+    <img data-visio-img alt="">
+    <figcaption><span data-visio-rang></span><span data-visio-mot></span></figcaption>
+  </figure>
+  <button class="rond visio__fleche visio__fleche--g" type="button" data-visio-aller="-1" aria-label="Photo précédente">←</button>
+  <button class="rond visio__fleche visio__fleche--d" type="button" data-visio-aller="1" aria-label="Photo suivante">→</button>
+  <button class="rond visio__fermer" type="button" data-visio-fermer aria-label="Fermer">×</button>
+</dialog>
+
+<!-- Barre fixe sur téléphone -->
+<div class="barre" data-barre>
+  <a class="barre__tel" href="tel:+33491913417" aria-label="Appeler le restaurant">
+    <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M6.6 10.800c1.400 2.800 3.800 5.100 6.600 6.600l2.200-2.200c.300-.300.700-.400 1-.200 1.100.400 2.300.600 3.600.600.600 0 1 .400 1 1V20c0 .600-.400 1-1 1C10.600 21 3 13.400 3 4c0-.600.400-1 1-1h3.500c.600 0 1 .400 1 1 0 1.300.200 2.500.600 3.600.100.300 0 .700-.200 1z"/></svg>
+  </a>
+  <button class="btn btn--clair barre__btn" type="button" data-reserver>Réserver une table <span class="barre__prix" data-prix-maintenant>—</span></button>
+</div>
+
+<!-- La réservation -->
+<dialog class="resa" data-resa aria-labelledby="resa-titre">
+  <form class="resa__cadre" method="dialog" novalidate data-resa-form>
+    <div class="resa__photo"><img src="img/table-soir.webp" width="1043" height="1391" alt="La grande table dressée sous la lampe de rotin, contre le mur orangé"></div>
+    <header class="resa__tete">
+      <p class="resa__etape" data-resa-etape>Étape 1 sur 3</p>
+      <h2 id="resa-titre" data-resa-titre>Combien serez-vous&nbsp;?</h2>
+      <button class="resa__fermer" type="button" data-resa-fermer aria-label="Fermer la réservation">×</button>
+    </header>
+    <div class="resa__corps" data-resa-corps></div>
+    <footer class="resa__pied">
+      <div class="ticket" data-ticket aria-live="polite"></div>
+      <div class="resa__boutons">
+        <button class="btn btn--sombre-filet" type="button" data-resa-retour hidden>Retour</button>
+        <button class="btn btn--sombre btn--grand" type="button" data-resa-suite>Continuer <span aria-hidden="true">→</span></button>
+      </div>
+      <p class="resa__maquette" data-resa-maquette>Maquette&nbsp;: aucune réservation n’est transmise au restaurant.</p>
+    </footer>
+  </form>
+</dialog>
+
+<script src="js/data.js"></script>
+<script src="js/tarifs.js"></script>
+<script src="js/app.js"></script>
+<script src="js/reservation.js"></script>
+</body>
+</html>
