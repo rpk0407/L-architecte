@@ -1022,3 +1022,115 @@ html[data-service="midi"] .carte-avis{background:#fff}
   .mot .verbe{padding-top:.06em}
 }
 @media (prefers-reduced-motion:reduce){.lueur{display:none}.etals__fond img{transition:none}}
+
+/* ───────── Fait maison : la cuisine en scène. La section tient l'écran pendant que trois plats sortent.
+   Sans la scène (pas de script, mouvement réduit), une photo et les trois plats, posés. ───────── */
+.cuisine__in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(30px,6vw,110px);align-items:center}
+.cuisine__photos{position:relative;aspect-ratio:4/5;border-radius:var(--r-xl);overflow:hidden;background:var(--encre);box-shadow:0 40px 80px -44px rgba(0,0,0,.75)}
+.cuisine__photo{position:absolute;inset:0;margin:0;opacity:0;transition:opacity .9s var(--souple)}
+.cuisine__photo.est-active{opacity:1}
+.cuisine__photo img{width:100%;height:100%;object-fit:cover;transform:scale(calc(1 + var(--zoom,0) * .1));transform-origin:50% 60%}
+.cuisine__photo .tag{left:auto;right:16px;top:16px;transform:rotate(2.5deg)}
+.cuisine__photos::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(7,10,8,0) 55%,rgba(7,10,8,.7) 100%)}
+.cuisine__compte{position:absolute;left:clamp(18px,2.4vw,30px);bottom:clamp(20px,2.6vw,32px);z-index:2;display:flex;align-items:baseline;gap:8px;color:var(--marbre)}
+.cuisine__compte b{font-family:var(--serif);font-weight:900;font-size:clamp(46px,5vw,78px);line-height:.9;letter-spacing:-.03em;font-feature-settings:"lnum"}
+.cuisine__compte span{font-weight:700;font-size:13px;letter-spacing:.12em;color:var(--laiton)}
+.cuisine__fil{position:absolute;left:0;right:0;bottom:0;z-index:2;height:4px;background:rgba(244,240,232,.18)}
+.cuisine__fil i{display:block;height:100%;background:var(--laiton);transform-origin:left;transform:scaleX(var(--p,1))}
+.cuisine__texte .titre{margin-top:10px;font-size:clamp(40px,5.2vw,86px);line-height:.94}
+.cuisine__phrase{margin-top:clamp(14px,2.4vh,22px);max-width:36ch;font-size:1.08em;color:var(--doux)}
+.cuisine__etapes{margin-top:clamp(22px,4vh,40px);border-top:1px solid var(--filet)}
+.cuisine__etapes li{border-bottom:1px solid var(--filet)}
+.cuisine__etapes button{display:grid;grid-template-columns:clamp(52px,5vw,72px) minmax(0,1fr);gap:16px;align-items:baseline;width:100%;padding:clamp(14px,2.2vh,20px) 0;text-align:left}
+.cuisine__etapes b{font-family:var(--serif);font-weight:900;font-size:clamp(32px,3vw,46px);line-height:.9;letter-spacing:-.03em;color:var(--accent);font-feature-settings:"lnum";transition:color .5s,transform .6s var(--pose)}
+.cuisine__nom{display:block;font-family:var(--serif);font-weight:800;font-size:clamp(22px,1.9vw,30px);line-height:1.05;letter-spacing:-.02em;transition:color .5s}
+.cuisine__dit{display:block;margin-top:6px;max-width:46ch;color:var(--doux)}
+/* la scène : la piste donne le défilement, la scène reste à l'écran */
+.cuisine--scene{padding-block:0}
+.cuisine--scene .cuisine__piste{height:300svh}
+.cuisine--scene .cuisine__scene{position:sticky;top:0;height:100svh;display:grid;align-items:center;padding:clamp(84px,12vh,112px) 0 clamp(20px,4vh,44px)}
+.cuisine--scene .cuisine__photos{aspect-ratio:auto;height:min(74svh,760px)}
+.cuisine--scene .cuisine__etapes li:not(.est-active) b{opacity:.35}
+.cuisine--scene .cuisine__etapes li:not(.est-active) .cuisine__nom{opacity:.42}
+.cuisine--scene .cuisine__etapes li .cuisine__dit{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .6s var(--souple),opacity .6s}
+.cuisine--scene .cuisine__etapes li .cuisine__dit>*{overflow:hidden}
+.cuisine--scene .cuisine__etapes li.est-active .cuisine__dit{grid-template-rows:1fr;opacity:1}
+.cuisine--scene .cuisine__etapes li.est-active b{transform:translateX(6px)}
+@media (max-width:860px){
+  .cuisine__in{grid-template-columns:1fr;gap:28px}
+  .cuisine--scene .cuisine__scene{align-items:start;padding-top:132px}
+  .cuisine--scene .cuisine__in{gap:16px}
+  .cuisine--scene .cuisine__photos{height:36svh;border-radius:var(--r-l)}
+  .cuisine--scene .cuisine__texte .titre{font-size:clamp(32px,8.4vw,44px)}
+  .cuisine--scene .cuisine__phrase{display:none}
+  .cuisine--scene .cuisine__etapes{margin-top:12px}
+  .cuisine--scene .cuisine__etapes button{padding:10px 0}
+}
+
+/* ───────── Fêtez : les anniversaires et les groupes. On compose la fête ; la réservation s'ouvre déjà réglée. ───────── */
+.fete .verbe{padding-top:.1em}
+.fete__scene{padding-block:clamp(40px,7vh,84px)}
+.fete__tete{max-width:980px}
+.fete__titre{margin-top:10px;font-size:clamp(36px,4.8vw,78px);line-height:.96}
+.fete__titre [data-fete-quoi]{display:inline-block}
+.fete__titre [data-fete-quoi].change{animation:fete-change .6s var(--pose)}
+@keyframes fete-change{from{opacity:0;transform:translateY(.2em);filter:blur(4px)}}
+.fete__chapo{margin-top:clamp(14px,2.4vh,22px);max-width:48ch;font-size:1.08em;color:var(--doux)}
+.atelier{display:grid;gap:clamp(14px,1.6vw,22px);margin-top:clamp(28px,5vh,56px)}
+.atelier:has(.planif:not([hidden])){grid-template-columns:minmax(0,4fr) minmax(0,7fr)}
+.planif{display:grid;align-content:start;gap:clamp(20px,3vh,28px);padding:clamp(22px,2.4vw,34px);border-radius:var(--r-l);background:var(--carte);box-shadow:inset 0 0 0 1px var(--filet)}
+.planif__bloc{margin:0;padding:0;border:0;min-width:0}
+.planif .surtitre{display:block;margin-bottom:12px;padding:0}
+.planif__chips{display:flex;flex-wrap:wrap;gap:8px}
+.pchip{position:relative;cursor:pointer}
+.pchip input{position:absolute;inset:0;margin:0;opacity:0;cursor:pointer}
+.pchip span{display:inline-flex;align-items:center;min-height:42px;padding:0 16px;border-radius:999px;font-weight:600;font-size:15px;box-shadow:inset 0 0 0 1.5px var(--filet);transition:background .3s var(--souple),color .3s,box-shadow .3s}
+.pchip:hover span{box-shadow:inset 0 0 0 1.5px var(--accent)}
+.pchip input:checked+span{background:var(--marbre);color:var(--encre);box-shadow:none}
+.pchip input:focus-visible+span{outline:3px solid var(--laiton);outline-offset:3px}
+.planif__nb{text-align:center}
+.planif__compteur{display:flex;align-items:center;justify-content:center;gap:18px}
+.planif__chiffre{min-width:2ch;font-family:var(--serif);font-weight:900;font-size:clamp(64px,6vw,92px);line-height:.9;letter-spacing:-.04em;font-feature-settings:"lnum";color:var(--marbre)}
+.planif__chiffre.saute{animation:fete-saute .35s var(--pose)}
+@keyframes fete-saute{40%{transform:scale(1.12)}}
+.planif__curseur{width:100%;margin-top:16px;accent-color:var(--laiton)}
+.planif__unite{margin-top:4px;color:var(--doux)}
+.fete__offres{display:grid;grid-auto-rows:1fr;gap:clamp(12px,1.4vw,18px)}
+.offre{position:relative;display:grid;grid-template-columns:clamp(92px,9vw,130px) minmax(0,1fr);gap:clamp(16px,2vw,30px);align-items:center;padding:clamp(18px,2.2vw,28px) clamp(20px,2.4vw,34px);border-radius:var(--r-l);background:var(--carte);box-shadow:inset 0 0 0 1px var(--filet);overflow:hidden;isolation:isolate;transition:background .6s var(--souple),color .6s,transform .7s var(--pose),box-shadow .6s}
+.offre__chiffre{justify-self:center;font-family:var(--serif);font-weight:900;font-size:clamp(52px,5vw,80px);line-height:.85;letter-spacing:-.04em;font-feature-settings:"lnum";color:var(--laiton);transition:color .6s}
+.offre__chiffre sup,.offre__chiffre small{font-size:.42em;letter-spacing:0}
+.offre__chiffre sup{vertical-align:1.05em}
+.offre__chiffre small{font-style:italic;font-weight:600}
+.offre__chiffre--mot{font-size:clamp(44px,4vw,64px)}
+.offre__corps{display:grid;gap:6px}
+.offre__titre{font-family:var(--serif);font-weight:800;font-size:clamp(22px,1.9vw,30px);line-height:1.05;letter-spacing:-.02em}
+.offre__texte{color:var(--doux);transition:color .6s}
+.offre__etat{margin-top:4px;font-weight:700;font-size:13px;font-stretch:112%;letter-spacing:.1em;text-transform:uppercase;color:var(--laiton);transition:color .6s}
+.offre__jauge{display:block;width:min(100%,320px);height:4px;border-radius:4px;background:rgba(244,240,232,.16);overflow:hidden}
+.offre__jauge i{display:block;height:100%;background:var(--laiton);transform-origin:left;transform:scaleX(var(--p,0));transition:transform .5s var(--souple)}
+/* le gâteau offert : la carte passe au laiton, et les confettis tombent */
+.offre--gateau.est-offert{background:var(--laiton);color:var(--encre);box-shadow:0 30px 70px -38px rgba(191,154,91,.9);transform:translateX(6px)}
+.offre--gateau.est-offert :is(.offre__chiffre,.offre__etat,.offre__texte){color:var(--encre)}
+.offre--gateau.est-offert .offre__jauge{background:rgba(11,14,12,.18)}
+.offre--gateau.est-offert .offre__jauge i{background:var(--encre)}
+.offre__confettis{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.offre__confettis i{position:absolute;top:-16px;left:var(--x);width:var(--s);height:calc(var(--s) * .45);border-radius:2px;background:var(--c);opacity:0;animation:fete-pluie var(--d) var(--souple) var(--t) forwards}
+@keyframes fete-pluie{0%{opacity:0;transform:translate3d(0,0,0) rotate(0)}12%{opacity:1}100%{opacity:0;transform:translate3d(var(--dx),260px,0) rotate(var(--r))}}
+.fete__demande{display:grid;justify-items:center;gap:18px;margin-top:clamp(28px,5vh,52px);text-align:center}
+.fete__resume{max-width:52ch;min-height:2.9em;font-family:var(--serif);font-weight:600;font-style:italic;font-size:clamp(20px,1.7vw,26px);line-height:1.35}
+.fete__resume .surtitre{display:block;margin-bottom:8px;font-family:var(--sans);font-style:normal}
+.fete__resume b{font-weight:800;color:var(--laiton)}
+.fete__actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:14px 26px}
+.fete__note{max-width:56ch;color:var(--doux);font-size:.95em}
+@media (max-width:1100px){.atelier:has(.planif:not([hidden])){grid-template-columns:1fr}}
+@media (max-width:620px){
+  .offre{grid-template-columns:auto minmax(0,1fr);padding:18px}
+  .offre__chiffre{font-size:46px}
+}
+@media (prefers-reduced-motion:reduce){
+  .cuisine__photo,.offre,.offre__jauge i{transition:none}
+  .offre__confettis{display:none}
+  .fete__titre [data-fete-quoi].change,.planif__chiffre.saute{animation:none}
+}
+/* Zenchef : la dernière étape de la réservation, dans la fenêtre */
+.resa__zenchef{display:block;width:100%;height:min(62svh,600px);margin-top:14px;border:0;border-radius:var(--r);background:#fff}

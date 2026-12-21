@@ -323,11 +323,31 @@
   suite.addEventListener("click", () => {
     if (r.annulee || r.etape === 3) return dlg.close();
     if (r.etape === 1 && !r.heure) { const m = $("[data-manque]", corps); m.hidden = false; m.scrollIntoView({ block: "nearest" }); return; }
+    if (r.etape === 1 && KV.reservation.mode === "zenchef") return versZenchef();
     if (r.etape === 2 && !verifier()) return;
     if (r.etape === 2) enregistrer();
     r.etape++; peindre();
     if (r.etape === 3) peindreX();
   });
+  /* En ligne (mode « zenchef ») : une fois la tablée, le jour et l'heure choisis, la réservation se termine sur le module
+     du restaurant, déjà réglé (personnes, jour). Au-delà de la limite en ligne, on appelle : rien n'est perdu en chemin. */
+  function versZenchef() {
+    const url = `https://bookings.zenchef.com/results?rid=${encodeURIComponent(KV.reservation.zenchefRid)}&lang=fr&pax=${total()}&day=${r.date}`;
+    const anniv = r.envies.has("Anniversaire");
+    if (groupe()) {
+      titre.textContent = "Votre groupe";
+      corps.innerHTML = `<p class="alerte" role="status"><b>${total()} personnes, ${quandLong().toLowerCase()}.</b> Au-delà de ${MAX} convives, on organise la table ensemble${anniv ? ", avec le gâteau et le décor" : ""}.</p>
+        <p class="suite"><a class="btn btn--plein btn--grand" href="${KV.telHref}">Appeler le ${KV.tel}</a></p>`;
+    } else {
+      titre.textContent = "Dernière étape";
+      corps.innerHTML = `<p class="resa__note">${total()} personnes, ${quandLong().toLowerCase()}&nbsp;: c’est réglé. Laissez vos coordonnées sur le module de réservation du restaurant${anniv ? ", et indiquez « anniversaire » dans la note" : ""}.</p>
+        <iframe class="resa__zenchef" src="${url}" title="Réservation Kashmir Village, avec Zenchef"></iframe>
+        <p class="suite"><a class="btn btn--trait" href="${url}" target="_blank" rel="noopener">Ouvrir dans un nouvel onglet <span aria-hidden="true">↗</span></a></p>`;
+    }
+    r.etape = 3; retour.hidden = true;
+    suite.firstChild.textContent = "Fermer "; suite.querySelector("span").hidden = true;
+    titre.focus?.();
+  }
   retour.addEventListener("click", () => { r.etape--; peindre(); });
   $("[data-resa-form]").addEventListener("submit", (e) => { e.preventDefault(); suite.click(); });
   if (KV.reservation.mode !== "demo") $("[data-resa-maquette]").hidden = true;
