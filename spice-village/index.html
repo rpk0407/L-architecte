@@ -59,6 +59,7 @@
 <!-- Icons -->
 <svg width="0" height="0" class="sr-only" aria-hidden="true" focusable="false">
   <symbol id="i-wifi" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M2.5 9a14 14 0 0 1 19 0M5.8 12.4a9.2 9.2 0 0 1 12.4 0M9.2 15.8a4.4 4.4 0 0 1 5.6 0"/><circle cx="12" cy="19" r="1.3" fill="currentColor"/></symbol>
+  <symbol id="i-cake" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20.5h16M5 20.5v-6.5a1.5 1.5 0 0 1 1.5-1.5h11a1.5 1.5 0 0 1 1.5 1.5v6.5"/><path d="M5 16.2c1.2 1 2.3 1 3.5 0s2.3-1 3.5 0 2.3 1 3.5 0 2.3-1 3.5 0"/><path d="M12 12.5V9"/><path d="M12 6.8c-.9-.8-.9-1.9 0-3.3.9 1.4.9 2.5 0 3.3Z"/></g></symbol>
   <symbol id="i-sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></g></symbol>
   <symbol id="i-key" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V9l8-5 8 5v11"/><path d="M9.5 20v-5.5h5V20"/></g></symbol>
   <symbol id="i-snow" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 2.5v19M3.8 7.2l16.4 9.6M3.8 16.8l16.4-9.6M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5"/></g></symbol>
@@ -114,6 +115,7 @@
       <nav class="hdr__nav" aria-label="Navigation principale">
         <a href="#tarifs" data-nav>Tarifs</a>
         <a href="#buffet" data-nav>Le buffet</a>
+        <a href="#anniversaires" data-nav>Anniversaires</a>
         <a href="#galerie" data-nav>Galerie</a>
         <a href="#infos" data-nav>Horaires</a>
         <a href="#acces" data-nav>Accès</a>
@@ -141,16 +143,17 @@
     </div>
     <div class="cadran" data-cadran aria-hidden="true"></div>
     <!-- On phones, the sections sit under the name once the opening is behind you -->
-    <nav class="onglets" aria-label="Les rubriques" data-onglets><a href="#tarifs" data-nav>Tarifs</a><a href="#buffet" data-nav>Buffet</a><a href="#moments" data-nav>Le Village</a><a href="#galerie" data-nav>Galerie</a><a href="#infos" data-nav>Horaires</a><a href="#acces" data-nav>Accès</a></nav>
+    <nav class="onglets" aria-label="Les rubriques" data-onglets><a href="#tarifs" data-nav>Tarifs</a><a href="#buffet" data-nav>Buffet</a><a href="#maison" data-nav>Fait maison</a><a href="#anniversaires" data-nav>Anniversaires</a><a href="#galerie" data-nav>Galerie</a><a href="#infos" data-nav>Horaires</a><a href="#acces" data-nav>Accès</a></nav>
     <div class="ile__volet" id="ile-volet" data-ile-volet inert>
       <div class="ile__dedans"><div class="ile__grille">
         <nav class="plan" aria-label="Aller à">
           <a href="#tarifs" data-nav style="--i:0"><b>Les tarifs</b><span>Midi, soir, enfants · votre table</span></a>
-          <a href="#buffet" data-nav style="--i:1"><b>Le buffet</b><span>Six comptoirs, à volonté</span></a>
-          <a href="#moments" data-nav style="--i:2"><b>Le Village</b><span>Les tablées, le bar</span></a>
-          <a href="#galerie" data-nav style="--i:3"><b>Galerie</b><span>Le soir, la salle</span></a>
-          <a href="#infos" data-nav style="--i:4"><b>Horaires</b><span>Du mardi au dimanche</span></a>
-          <a href="#acces" data-nav style="--i:5"><b>Accès</b><span>Cabriès, itinéraire, téléphone</span></a>
+          <a href="#maison" data-nav style="--i:1"><b>Fait maison</b><span>Préparé sur place, chaque jour</span></a>
+          <a href="#buffet" data-nav style="--i:2"><b>Le buffet</b><span>Six escales, à volonté</span></a>
+          <a href="#anniversaires" data-nav style="--i:3"><b>Anniversaires</b><span>Groupes, gâteau offert, décor inclus</span></a>
+          <a href="#galerie" data-nav style="--i:4"><b>Galerie</b><span>Le soir, la salle</span></a>
+          <a href="#infos" data-nav style="--i:5"><b>Horaires</b><span>Du mardi au dimanche</span></a>
+          <a href="#acces" data-nav style="--i:6"><b>Accès</b><span>Cabriès, itinéraire, téléphone</span></a>
         </nav>
         <div class="ile__jour">
           <dl class="fiche">
@@ -365,8 +368,44 @@
     <div class="village__photos">
       <figure class="frame grade vp vp--1" data-curtain data-profondeur="4"><img src="assets/img/salle-cerisiers.webp" srcset="assets/img/salle-cerisiers-sm.webp 800w, assets/img/salle-cerisiers.webp 1030w" sizes="(max-width: 900px) 92vw, 46vw" width="1030" height="811" loading="lazy" decoding="async" alt="La salle sous les cerisiers en fleurs, avec ses tables en marbre et ses fauteuils en velours vert."></figure>
       <figure class="frame grade vp vp--2" data-curtain data-profondeur="5.5"><img src="assets/img/entree-fontaine-sm.webp" width="800" height="1263" loading="lazy" decoding="async" alt="L’entrée : une fontaine noire à étages entre des cerisiers en fleurs et des poteaux à cordon rouge."><div class="corners"></div></figure>
-      <figure class="frame grade vp vp--3" data-curtain data-profondeur="5"><img src="assets/img/naan-assiette-sm.webp" width="800" height="1259" loading="lazy" decoding="async" alt="Deux mains déchirent un naan doré dans une assiette Spice Village."></figure>
+      <figure class="frame grade vp vp--3" data-curtain data-profondeur="5"><img src="assets/img/desserts-fruits-sm.webp" width="800" height="1050" loading="lazy" decoding="async" alt="Une main choisit une tartelette au chocolat, à côté d’une assiette de pastèque et d’ananas."></figure>
     </div>
+  </div>
+</section>
+
+<!-- ============ FAIT MAISON: a day in the kitchen, told by scroll. The scene holds still while three
+     dishes come out one after the other: the photo changes, the steam rises, the step lights up.
+     Without script or with reduced motion: one photo and the three steps, all visible. ============ -->
+<section class="maison surface-night grain feuille" id="maison" aria-labelledby="maison-title" data-maison>
+  <div class="maison__piste" data-maison-piste>
+  <div class="maison__scene">
+  <div class="container maison__in">
+    <div class="maison__photos">
+      <div class="maison__cadre frame grade">
+        <figure class="maison__photo est-active" data-maison-photo><img src="assets/img/naan-assiette.webp" srcset="assets/img/naan-assiette-sm.webp 800w, assets/img/naan-assiette.webp 1030w" sizes="(max-width: 899px) 92vw, 44vw" width="1030" height="1621" loading="lazy" decoding="async" alt="Deux mains déchirent un naan doré, tout juste sorti du four, dans une assiette Spice Village."></figure>
+        <figure class="maison__photo" data-maison-photo><img src="assets/img/chef-assiette.webp" srcset="assets/img/chef-assiette-sm.webp 800w, assets/img/chef-assiette.webp 1220w" sizes="(max-width: 899px) 92vw, 44vw" width="1220" height="1482" loading="lazy" decoding="async" alt="En cuisine, un cuisinier pose une assiette de brochettes tout juste grillées."></figure>
+        <figure class="maison__photo" data-maison-photo><img src="assets/img/butter-chicken.webp" srcset="assets/img/butter-chicken-sm.webp 800w, assets/img/butter-chicken.webp 1030w" sizes="(max-width: 899px) 92vw, 44vw" width="1030" height="1590" loading="lazy" decoding="async" alt="Un butter chicken mijoté, nappé de sauce et parsemé de coriandre."></figure>
+        <div class="maison__vapeur" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="corners"></div>
+        <p class="maison__compte" aria-hidden="true"><b data-maison-no>01</b><span>/&nbsp;03</span></p>
+      </div>
+      <div class="maison__sceau" aria-hidden="true"><div class="stamp" data-maison-sceau><svg class="stamp__ring" viewBox="0 0 148 148"><text><textPath href="#circ" textLength="362" lengthAdjust="spacing">Fait maison · Chaque jour · Sur place ·</textPath></text></svg><img src="assets/img/logo-monogram.webp" alt=""></div></div>
+    </div>
+    <div class="maison__texte">
+      <header class="fil" data-reveal>
+        <p class="t-eyebrow shead__eyebrow">Fait maison</p>
+        <h2 class="t-h2" id="maison-title">Préparé ici, <span class="t-accent gold">chaque jour</span></h2>
+        <p class="t-lead maison__lead">De nombreux mets sont préparés sur place, au jour le jour, pour garantir une saveur authentique.</p>
+      </header>
+      <ol class="maison__etapes" role="list" data-maison-etapes>
+        <li class="est-active"><button type="button" data-maison-etape="0" aria-current="step"><b>01</b><span><span class="maison__titre">Le naan</span><span class="maison__dit">Cuit au four, sur place, et servi chaud.</span></span></button></li>
+        <li><button type="button" data-maison-etape="1"><b>02</b><span><span class="maison__titre">Les grillades</span><span class="maison__dit">Marinées et grillées dans nos cuisines.</span></span></button></li>
+        <li><button type="button" data-maison-etape="2"><b>03</b><span><span class="maison__titre">Les currys</span><span class="maison__dit">Mijotés au jour le jour, à saucer sans compter.</span></span></button></li>
+      </ol>
+      <div class="maison__jauge" aria-hidden="true"><i data-maison-jauge></i></div>
+    </div>
+  </div>
+  </div>
   </div>
 </section>
 
@@ -509,6 +548,87 @@
   </div>
 </section>
 
+<!-- ============ ANNIVERSAIRES & GROUPES: compose the party. The neon names the occasion; the number of guests
+     moves the three promises (the cake unlocks beyond 20, the decor is always there, the earliest date is
+     48 h away); the request is ready to call, text or book. Without script: the three promises and the phone. ============ -->
+<section class="fete surface-green grain feuille" id="anniversaires" aria-labelledby="fete-title" data-fete>
+  <div class="container">
+    <header class="shead shead--center fil" data-reveal>
+      <p class="t-neon fete__neon" aria-hidden="true" data-fete-neon>Joyeux anniversaire</p>
+      <p class="t-eyebrow shead__eyebrow">Groupes &amp; événements</p>
+      <h2 class="t-h2" id="fete-title">Vos fêtes, <span class="t-accent gold">au Village</span></h2>
+      <p class="t-lead shead__lead">Anniversaires, repas de famille, sorties entre collègues&nbsp;: réunissez tout le monde autour du buffet, on s’occupe du reste.</p>
+    </header>
+
+    <div class="atelier" data-reveal>
+      <form class="planif" data-planif hidden aria-label="Composer votre fête">
+        <fieldset class="planif__bloc">
+          <legend class="t-eyebrow">L’occasion</legend>
+          <div class="planif__chips">
+            <label class="pchip"><input type="radio" name="occasion" value="anniv" checked><span>Un anniversaire</span></label>
+            <label class="pchip"><input type="radio" name="occasion" value="famille"><span>En famille</span></label>
+            <label class="pchip"><input type="radio" name="occasion" value="collegues"><span>Entre collègues</span></label>
+            <label class="pchip"><input type="radio" name="occasion" value="autre"><span>Une autre fête</span></label>
+          </div>
+        </fieldset>
+        <div class="planif__bloc planif__nb">
+          <p class="t-eyebrow" id="planif-nb-label">Vous serez</p>
+          <div class="planif__compteur">
+            <button type="button" class="rond" data-planif-moins aria-label="Une personne de moins"><svg aria-hidden="true"><use href="#i-minus"/></svg></button>
+            <output class="planif__chiffre" data-planif-nb aria-live="polite" aria-labelledby="planif-nb-label">16</output>
+            <button type="button" class="rond" data-planif-plus aria-label="Une personne de plus"><svg aria-hidden="true"><use href="#i-plus"/></svg></button>
+          </div>
+          <input class="planif__curseur" type="range" min="2" max="60" value="16" data-planif-curseur aria-labelledby="planif-nb-label">
+          <p class="planif__unite">personnes</p>
+        </div>
+        <fieldset class="planif__bloc">
+          <legend class="t-eyebrow">Sur demande</legend>
+          <div class="planif__chips">
+            <label class="pchip"><input type="checkbox" name="extra" value="Animation figurine"><span>Animation figurine</span></label>
+            <label class="pchip"><input type="checkbox" name="extra" value="Une autre prestation"><span>Une autre prestation</span></label>
+          </div>
+        </fieldset>
+      </form>
+
+      <ul class="fete__offres" role="list">
+        <li class="offre offre--gateau" data-offre-gateau>
+          <span class="offre__chiffre">20<sup>+</sup></span>
+          <h3>Le gâteau offert</h3>
+          <p>Un gâteau au choix, offert au-delà de 20&nbsp;personnes.</p>
+          <p class="offre__etat" data-offre-gateau-etat hidden></p>
+          <span class="offre__jauge" aria-hidden="true" hidden><i data-offre-gateau-jauge></i></span>
+          <div class="corners"></div>
+          <div class="offre__petales" aria-hidden="true" data-offre-petales></div>
+        </li>
+        <li class="offre offre--decor">
+          <span class="offre__icone"><svg aria-hidden="true"><use href="#i-cake"/></svg></span>
+          <h3>Le décor inclus</h3>
+          <p>Une décoration spéciale anniversaire pour votre table, sans supplément.</p>
+          <p class="offre__etat offre__etat--on" data-offre-decor hidden>Inclus, quelle que soit la tablée</p>
+          <div class="corners"></div>
+        </li>
+        <li class="offre">
+          <span class="offre__chiffre">48<small>h</small></span>
+          <h3>Réservez à l’avance</h3>
+          <p>Au moins 48&nbsp;heures avant, pour que tout soit prêt à votre arrivée.</p>
+          <p class="offre__etat" data-offre-date hidden></p>
+          <div class="corners"></div>
+        </li>
+      </ul>
+    </div>
+
+    <div class="fete__demande" data-reveal>
+      <p class="fete__resume" data-fete-resume aria-live="polite"><span class="t-eyebrow">Sur demande</span>Animation figurine, et toute autre prestation disponible&nbsp;: parlez-nous de votre fête.</p>
+      <div class="fete__ctas">
+        <a class="btn btn--gold" href="tel:+33744229136" data-fete-appel><svg aria-hidden="true"><use href="#i-phone"/></svg>Organiser ma fête</a>
+        <a class="btn btn--light" href="sms:+33744229136" data-fete-sms hidden><svg aria-hidden="true"><use href="#i-mail"/></svg>Envoyer ma demande</a>
+        <a class="btn btn--light" href="https://bookings.zenchef.com/results?rid=381308" target="_blank" rel="noopener" data-fete-resa>Réserver une table</a>
+      </div>
+      <p class="fete__note" data-fete-note>Au-delà de 10&nbsp;personnes, la réservation se fait par téléphone&nbsp;: 07&nbsp;44&nbsp;22&nbsp;91&nbsp;36.</p>
+    </div>
+  </div>
+</section>
+
 <!-- ============ LE SOIR + GALERIE (new) ============ -->
 <section class="night surface-night" id="galerie" aria-labelledby="night-title">
   <div class="spot" data-spot data-banniere>
@@ -537,7 +657,7 @@
       <li class="g g--tall"><button type="button" class="frame grade" data-full="assets/img/neon-guirlande.webp"><img src="assets/img/neon-guirlande-sm.webp" width="800" height="1041" loading="lazy" decoding="async" alt="L’enseigne néon Spice Village, encadrée par la trompe de l’éléphant et une guirlande de fleurs."></button></li>
       <li class="g g--wide"><button type="button" class="frame grade" data-full="assets/img/salle-cerisiers.webp"><img src="assets/img/salle-cerisiers-sm.webp" width="800" height="630" loading="lazy" decoding="async" alt="Cerisiers en fleurs au-dessus des tables rondes en marbre."></button></li>
       <li class="g"><button type="button" class="frame grade" data-full="assets/img/sushi-assiette.webp"><img src="assets/img/sushi-assiette-sm.webp" width="800" height="1229" loading="lazy" decoding="async" alt="Assiette de makis, citron et salade de chou, au soleil."></button></li>
-      <li class="g"><button type="button" class="frame grade" data-full="assets/img/chef-assiette.webp"><img src="assets/img/chef-assiette-sm.webp" width="800" height="972" loading="lazy" decoding="async" alt="Un cuisinier pose une assiette de brochettes grillées sur le comptoir."></button></li>
+      <li class="g"><button type="button" class="frame grade" data-full="assets/img/sushi-avocat.webp"><img src="assets/img/sushi-avocat-sm.webp" width="800" height="1062" loading="lazy" decoding="async" alt="Makis à l’avocat, sésame noir et sauce relevée."></button></li>
       <li class="g"><button type="button" class="frame grade" data-full="assets/img/buffet-sushi.webp"><img src="assets/img/buffet-sushi-sm.webp" width="800" height="970" loading="lazy" decoding="async" alt="Plateaux de makis et de california au buffet." style="object-position: center 70%"></button></li>
       <li class="g"><button type="button" class="frame grade" data-full="assets/img/grill-brochettes.webp"><img src="assets/img/grill-brochettes-sm.webp" width="800" height="1057" loading="lazy" decoding="async" alt="Brochettes sur le grill, la fumée s’élève."></button></li>
     </ul>
@@ -580,6 +700,7 @@
             <li class="chip"><svg aria-hidden="true"><use href="#i-wifi"/></svg>Wifi</li>
             <li class="chip"><svg aria-hidden="true"><use href="#i-sun"/></svg>Terrasse</li>
             <li class="chip"><svg aria-hidden="true"><use href="#i-key"/></svg>Privatisation</li>
+            <li class="chip"><svg aria-hidden="true"><use href="#i-cake"/></svg>Anniversaires</li>
             <li class="chip"><svg aria-hidden="true"><use href="#i-snow"/></svg>Climatisation</li>
           </ul></dd></div>
           <div><dt>Moyens de paiement</dt><dd><ul class="chips" role="list">
