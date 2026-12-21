@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Kashmir Village, buffet indien & pakistanais à volonté à Marseille</title>
-<meta name="description" content="Buffet à volonté indien et pakistanais à La Valentine, Marseille — mezze, tandoor, currys, naan, large choix végétarien et vegan. Midi et soir, du mardi au dimanche. Réservation en ligne.">
+<meta name="description" content="Buffet à volonté indien et pakistanais à La Valentine, Marseille — mezze, tandoor, currys, naan, large choix végétarien et vegan, fait maison chaque jour. Anniversaires et groupes. Midi et soir, du mardi au dimanche. Réservation en ligne.">
 <meta name="theme-color" content="#1B2A4A">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/playfair-display-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
@@ -63,7 +63,7 @@
       <a href="#tarifs">Prix</a>
       <a href="#buffet">Le buffet</a>
       <a href="#salle">La salle</a>
-      <a href="#soir">Le soir</a>
+      <a href="#anniversaires">Anniversaires</a>
       <a href="#infos">Horaires</a>
     </nav>
     <a class="pastille" href="#tarifs" data-pastille>
@@ -74,16 +74,18 @@
   </div>
   <div class="ile__fil" data-fil aria-hidden="true"><i data-fil-midi></i><i data-fil-soir></i><b data-fil-now></b></div>
   <nav class="ile__onglets" aria-label="Rubriques" data-onglets>
-    <a href="#tarifs">Prix</a><a href="#buffet">Le buffet</a><a href="#salle">La salle</a><a href="#soir">Le soir</a><a href="#infos">Horaires</a>
+    <a href="#tarifs">Prix</a><a href="#maison">Fait maison</a><a href="#buffet">Le buffet</a><a href="#salle">La salle</a><a href="#anniversaires">Anniversaires</a><a href="#infos">Horaires</a>
   </nav>
   <div class="ile__volet" id="ile-volet" data-ile-volet inert>
     <div class="ile__dedans"><div class="ile__grille">
       <nav class="plan" aria-label="Aller à">
         <a href="#tarifs" style="--i:0"><b>Les prix</b><span>Midi, soir, enfants</span></a>
-        <a href="#buffet" style="--i:1"><b>Le buffet</b><span>Six escales, à volonté</span></a>
-        <a href="#salle" style="--i:2"><b>La salle</b><span>Block-print et cuivre</span></a>
-        <a href="#soir" style="--i:3"><b>Le soir</b><span>Le safran s’ouvre</span></a>
-        <a href="#infos" style="--i:4"><b>Horaires</b><span>Adresse, votre table</span></a>
+        <a href="#maison" style="--i:1"><b>Fait maison</b><span>Préparé sur place, chaque jour</span></a>
+        <a href="#buffet" style="--i:2"><b>Le buffet</b><span>Six escales, à volonté</span></a>
+        <a href="#salle" style="--i:3"><b>La salle</b><span>Block-print et cuivre</span></a>
+        <a href="#soir" style="--i:4"><b>Le soir</b><span>Le safran s’ouvre</span></a>
+        <a href="#anniversaires" style="--i:5"><b>Anniversaires</b><span>Gâteau offert, décor inclus</span></a>
+        <a href="#infos" style="--i:6"><b>Horaires</b><span>Adresse, votre table</span></a>
       </nav>
       <div class="ile__jour">
         <dl class="fiche">
@@ -214,6 +216,23 @@
 </section>
 </div>
 
+<!-- 2 bis. Fait maison. La promesse du restaurant, en grand, avant de longer le buffet. -->
+<section class="maison" id="maison" aria-labelledby="t-maison" data-service="midi">
+  <div class="maison__in">
+    <div class="maison__tete monte">
+      <p class="surtitre"><svg class="boteh" aria-hidden="true"><use href="#boteh"/></svg>Fait maison</p>
+      <h2 id="t-maison" class="t-geant">Préparé ici, <em>au jour le jour</em></h2>
+      <p class="chapo">De nombreux mets sont préparés sur place, au jour le jour, pour garantir une saveur authentique.</p>
+    </div>
+    <svg class="sceau" viewBox="0 0 160 160" aria-hidden="true"><defs><path id="sceau-cercle" d="M80 80m-62 0a62 62 0 1 1 124 0a62 62 0 1 1-124 0"/></defs><text><textPath href="#sceau-cercle" textLength="384" lengthAdjust="spacing">Fait maison · Chaque jour · Sur place ·</textPath></text><use href="#boteh" x="58" y="50" width="44" height="56"/></svg>
+    <ol class="maison__liste" role="list">
+      <li class="monte"><span aria-hidden="true">01</span><h3>Le naan</h3><p>Cuit au four, sur place, et servi chaud.</p></li>
+      <li class="monte"><span aria-hidden="true">02</span><h3>Le tandoor</h3><p>Brochettes marinées, cuites pendant tout le service.</p></li>
+      <li class="monte"><span aria-hidden="true">03</span><h3>Les currys</h3><p>Sauces mijotées chaque jour, à saucer sans compter.</p></li>
+    </ol>
+  </div>
+</section>
+
 <!-- 3. Le buffet. On le longe : la page tient, les six escales passent, les médaillons tournent sur le rail. -->
 <section class="buffet" id="buffet" aria-labelledby="t-buffet" data-service="midi" data-buffet>
   <div class="buffet__epingle" data-buffet-epingle>
@@ -298,9 +317,9 @@
     <h2 id="t-salle" class="t-1">Block-print, noyer <em>et cuivre chaud</em></h2>
     <p>Des tissus imprimés à la planche, du bois de noyer, des cuivres patinés et le motif cachemire qui court sur les murs. Une salle chaleureuse, pensée pour les grandes tablées comme pour les dîners à deux.</p>
     <ul class="services" aria-label="Sur place">
-      <li><svg class="boteh" aria-hidden="true"><use href="#boteh"/></svg>Terrasse</li><li><svg class="boteh" aria-hidden="true"><use href="#boteh"/></svg>Climatisation</li><li><svg class="boteh" aria-hidden="true"><use href="#boteh"/></svg>Wifi</li><li><svg class="boteh" aria-hidden="true"><use href="#boteh"/></svg>Privatisation</li>
+      <li><svg class="boteh" aria-hidden="true"><use href="#boteh"/></svg>Terrasse</li><li><svg class="boteh" aria-hidden="true"><use href="#boteh"/></svg>Climatisation</li><li><svg class="boteh" aria-hidden="true"><use href="#boteh"/></svg>Wifi</li><li><svg class="boteh" aria-hidden="true"><use href="#boteh"/></svg>Privatisation</li><li><svg class="boteh" aria-hidden="true"><use href="#boteh"/></svg>Anniversaires</li>
     </ul>
-    <p class="petit">Un anniversaire, toute la salle&nbsp;? Appelez le <a class="lien" href="tel:+33491913417">04&nbsp;91&nbsp;91&nbsp;34&nbsp;17</a>.</p>
+    <p class="petit">Un anniversaire, un groupe&nbsp;? <a class="lien" href="#anniversaires">Gâteau offert et décor inclus</a>.</p>
   </div>
   <figure class="cliche cliche--a" data-rideau data-profondeur="-0.06">
     <img src="assets/img/salle-tablee.svg" width="1400" height="1050" loading="lazy" decoding="async"
@@ -345,6 +364,28 @@
       <p class="petit">Par adulte, prix provisoires à confirmer. Jours fériés et leurs veilles au prix du week-end.</p>
       <p><a class="btn btn--or" href="https://bookings.zenchef.com/results?rid=RID_A_CONFIRMER&amp;lang=fr" target="_blank" rel="noopener" data-book data-book-soir><span data-soir-btn>Réserver un soir</span><svg aria-hidden="true"><use href="#fleche"/></svg></a></p>
     </div>
+  </div>
+</section>
+
+<!-- 6 bis. Anniversaires et groupes. Trois promesses, puis le téléphone : les grandes tablées réservent par appel. -->
+<section class="fete" id="anniversaires" aria-labelledby="t-fete" data-service="soir">
+  <div class="fete__tete monte">
+    <p class="surtitre surtitre--nuit"><svg class="boteh" aria-hidden="true"><use href="#boteh"/></svg>Groupes &amp; événements</p>
+    <h2 id="t-fete" class="t-1">Votre anniversaire, <em>au Village</em></h2>
+    <p class="fete__chapo">Anniversaires, repas de famille, sorties entre collègues&nbsp;: réunissez tout le monde autour du buffet, on s’occupe du reste.</p>
+  </div>
+  <ul class="fete__offres" role="list">
+    <li class="monte"><span class="fete__chiffre">20<sup>+</sup></span><h3>Le gâteau offert</h3><p>Un gâteau au choix, offert au-delà de 20&nbsp;personnes.</p></li>
+    <li class="monte fete__safran"><span class="fete__icone"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20.5h16M5 20.5v-6.5a1.5 1.5 0 0 1 1.5-1.5h11a1.5 1.5 0 0 1 1.5 1.5v6.5"/><path d="M5 16.2c1.2 1 2.3 1 3.5 0s2.3-1 3.5 0 2.3 1 3.5 0 2.3-1 3.5 0"/><path d="M12 12.5V9"/><path d="M12 6.8c-.9-.8-.9-1.9 0-3.3.9 1.4.9 2.5 0 3.3Z"/></g></svg></span><h3>Le décor inclus</h3><p>Une décoration spéciale anniversaire pour votre table, sans supplément.</p></li>
+    <li class="monte"><span class="fete__chiffre">48<small>&nbsp;h</small></span><h3>Réservez à l’avance</h3><p>Au moins 48&nbsp;heures avant, pour que tout soit prêt à votre arrivée.</p></li>
+  </ul>
+  <div class="fete__demande monte">
+    <p><span class="surtitre surtitre--nuit">Sur demande</span>Animation figurine, et toute autre prestation disponible&nbsp;: parlez-nous de votre fête.</p>
+    <div class="fete__actions">
+      <a class="btn btn--or" href="tel:+33491913417">Organiser ma fête<svg aria-hidden="true"><use href="#fleche"/></svg></a>
+      <a class="btn btn--ligne" href="https://bookings.zenchef.com/results?rid=RID_A_CONFIRMER&amp;lang=fr" target="_blank" rel="noopener" data-book>Réserver une table</a>
+    </div>
+    <p class="petit fete__note">Au-delà de 10&nbsp;personnes, la réservation se fait par téléphone&nbsp;: 04&nbsp;91&nbsp;91&nbsp;34&nbsp;17.</p>
   </div>
 </section>
 

@@ -30,7 +30,7 @@ kashmir-village/
     img/       (placeholders SVG + motif + bloom)
 ```
 
-Sections (une seule page) : 1. Ouverture (photo + statut + prix + Réserver) · 2. Les prix (jours + bascule Midi/Soir + prix qui roule + tableau) · 3. Le buffet (6 escales qui défilent, rail à médaillons) · 4. La salle (le jour, photos en rideau, pétales) · 5. Le seuil (crème→or→indigo, « le safran s'épanouit ») · 6. Le soir (sommet, le boteh de safran s'épanouit) · 7. Votre table (calculateur + horaires + adresse + famille) · 8. Pied.
+Sections (une seule page) : 1. Ouverture (photo + statut + prix + Réserver) · 2. Les prix (jours + bascule Midi/Soir + prix qui roule + tableau) · 2 bis. Fait maison (la phrase du restaurant, le sceau qui tourne, trois plats faits sur place) · 3. Le buffet (6 escales qui défilent, rail à médaillons) · 4. La salle (le jour, photos en rideau, pétales) · 5. Le seuil (crème→or→indigo, « le safran s'épanouit ») · 6. Le soir (sommet, le boteh de safran s’épanouit) · 6 bis. Anniversaires (gâteau au choix offert au-delà de 20 personnes, décor inclus, réservation 48 h avant, animation figurine sur demande, appel) · 7. Votre table (calculateur + horaires + adresse + famille) · 8. Pied.
 
 ## 3. Réservation Zenchef — à faire (1 ligne)
 
@@ -40,7 +40,7 @@ Le `rid` Zenchef de Kashmir Village **n'est pas encore connu**. Tout passe par u
 const ZENCHEF_RID = 'RID_A_CONFIRMER';
 ```
 
-Dès que le vrai `rid` est fourni : remplacer cette seule valeur dans `site.js`. **Puis** remplacer la chaîne `RID_A_CONFIRMER` partout dans `index.html` (6 liens `href`, le JSON-LD et le `<noscript>`) par le même identifiant — un simple rechercher/remplacer. Les boutons « Réserver » s'affichent et fonctionnent déjà (ils ouvrent la page Zenchef avec le jour et le nombre de couverts préremplis).
+Dès que le vrai `rid` est fourni : remplacer cette seule valeur dans `site.js`. **Puis** remplacer la chaîne `RID_A_CONFIRMER` partout dans `index.html` (7 liens `href`, le JSON-LD et le `<noscript>`) par le même identifiant — un simple rechercher/remplacer. Les boutons « Réserver » s'affichent et fonctionnent déjà (ils ouvrent la page Zenchef avec le jour et le nombre de couverts préremplis).
 
 ## 4. Ce que le propriétaire doit encore fournir
 
@@ -65,7 +65,7 @@ Chaque emplacement est un **placeholder SVG teinté au boteh**, au **bon ratio**
 | `hero-salle.svg` | La salle | 4:3 | Ouverture (photo 3) |
 | `buffet-grill.svg` | Tandoor & grillades | 3:4 | Buffet 02 |
 | `buffet-curry.svg` | Currys mijotés | 3:4 | Buffet 03 |
-| `buffet-naan.svg` | Naan & biryani | 3:4 | Buffet 04 |
+| `buffet-naan.svg` | Naan & biryani | 3:4 | Buffet 04  **Priorité : une vraie photo du naan de Kashmir Village.** Les photos de naan de Spice Village ne conviennent pas : l’assiette et le tablier portent le logo Spice. |
 | `buffet-veg.svg` | Plats végétariens | 3:4 | Buffet 05 |
 | `buffet-dessert.svg` | Desserts & fruits | 3:4 | Buffet 06 |
 | `salle-tablee.svg` | **Des amis** qui partagent | 4:3 | Salle (grande) |
