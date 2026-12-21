@@ -914,6 +914,8 @@ html.has-dialog { overflow: hidden; }
 .field input:focus, .field textarea:focus { outline: none; border-color: var(--green-600); box-shadow: 0 0 0 4px rgba(46, 86, 65, .14); }
 .modal__actions { display: flex; justify-content: flex-end; }
 .modal__done { display: grid; gap: 10px; padding: 22px; border-radius: var(--radius-lg); background: var(--cream-100); }
+.modal__done[hidden] { display: none; }
+.modal__in.is-offline .modal__lead { display: none; }
 .modal__done .t-h3 { color: var(--green-800); }
 .modal__done a { color: var(--green-800); font-weight: 700; }
 .modal__in.is-sent .fields, .modal__in.is-sent .modal__actions, .modal__in.is-sent .modal__legal,
