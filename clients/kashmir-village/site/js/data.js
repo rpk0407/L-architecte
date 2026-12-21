@@ -55,7 +55,7 @@ window.KV = {
     { id: "sauces", tag: "À la louche", enseigne: "Les plats en sauce", phrase: "Mijotés, gardés bien chauds. On se sert à la louche.",
       plats: ["Poulet, sauce orangée", "Poulet aux poivrons", "Curry doux", "Boulettes en sauce"], photo: "img/plat-sauce.webp", grande: "img/kv/16-buffet-louche.jpg" },
     { id: "four", tag: "1 naan compris", enseigne: "Le four", phrase: "Le pain sort gonflé du four, taché de brun. Un par convive.",
-      plats: ["Pain nature", "Pain au fromage"], photo: "img/plat-pain.webp", grande: "img/kv/19-naan-pile.jpg" },
+      plats: ["Pain nature", "Pain au fromage"], photo: "img/plat-naan.webp", grande: "img/kv/19-naan-dechire.jpg" },
     { id: "froid", tag: "Pour commencer léger", enseigne: "Le frais", phrase: "Makis, salades, entrées fraîches : de quoi commencer léger.",
       plats: ["Makis", "Californias", "Houmous", "Taboulé au persil"], photo: "img/plat-makis.webp", grande: "img/kv/09-comptoir-sushi.jpg" },
     { id: "wok", tag: "Ça saute", enseigne: "Le wok", phrase: "Crevettes, nouilles et légumes sautés, côte à côte sur le buffet.",
