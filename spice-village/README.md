@@ -43,3 +43,7 @@ python3 -m http.server 4321
 ## Visuels Instagram
 
 Les fichiers `social/spice-village-*-4x5.jpg` (publication, 1080×1350) et `*-9x16.jpg` (story, 1080×1920) reprennent les affiches du site. Pour les modifier, éditez `social/template.html`, ouvrez-le via le serveur local avec `?ad=groupe&fmt=post` ou `&fmt=story`, puis refaites une capture.
+
+## Mise en ligne
+
+SEO, cookies, Zenchef, pages légales et déploiement : voir `outils-restaurants/README.md`. Après tout changement de prix, d’horaires ou de config : `node outils-restaurants/configurer.mjs spice-village`.

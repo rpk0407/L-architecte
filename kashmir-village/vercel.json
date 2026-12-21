@@ -1,9 +1,79 @@
 {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "buildCommand": "",
   "installCommand": "",
   "outputDirectory": ".",
+  "cleanUrls": true,
+  "redirects": [
+    {
+      "source": "/anniversaire",
+      "destination": "/#anniversaires",
+      "permanent": false
+    },
+    {
+      "source": "/anniversaire/",
+      "destination": "/#anniversaires",
+      "permanent": false
+    },
+    {
+      "source": "/groupes",
+      "destination": "/#anniversaires",
+      "permanent": false
+    },
+    {
+      "source": "/groupes/",
+      "destination": "/#anniversaires",
+      "permanent": false
+    }
+  ],
   "headers": [
-    { "source": "/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] }
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self' 'sha256-LVkiwO2KUhfbDBae1ZfRACRO8GyIbNTipsrLzYwYUhY=' https://sdk.zenchef.com https://*.zenchef.com https://www.googletagmanager.com; style-src 'self' 'unsafe-inline' https://*.zenchef.com; img-src 'self' data: https:; font-src 'self' https://*.zenchef.com; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://*.zenchef.com; frame-src https://bookings.zenchef.com https://*.zenchef.com https://www.openstreetmap.org https://www.googletagmanager.com; object-src 'none'; base-uri 'self'; form-action 'self' https://*.zenchef.com; frame-ancestors 'self'; upgrade-insecure-requests"
+        },
+        {
+          "key": "Strict-Transport-Security",
+          "value": "max-age=63072000; includeSubDomains; preload"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
+        }
+      ]
+    },
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=604800, stale-while-revalidate=86400"
+        }
+      ]
+    },
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    }
   ]
 }

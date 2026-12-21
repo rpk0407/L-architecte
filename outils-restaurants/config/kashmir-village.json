@@ -1,0 +1,68 @@
+{
+  "dossier": "kashmir-village",
+  "nom": "Kashmir Village",
+  "url": "",
+  "titre": "Kashmir Village · Buffet indien & pakistanais à volonté à Marseille (La Valentine)",
+  "description": "Buffet à volonté indien et pakistanais à La Valentine, Marseille : mezze, tandoor, currys, naan, large choix végétarien et vegan, fait maison chaque jour. Anniversaires et groupes. Midi et soir, du mardi au dimanche.",
+  "accroche": "Un seul prix ouvre tout le buffet, des mezze à la vallée des épices.",
+  "image": "assets/img/og-kashmir-village.jpg",
+  "imageAlt": "Kashmir Village, buffet indien et pakistanais à volonté à Marseille : une tablée d’amis autour du buffet.",
+  "logo": "assets/img/icon-512.png",
+  "couleurTheme": "#1B2A4A",
+  "couleurFond": "#F6EFE1",
+  "icones": {
+    "favicon": "assets/favicon.svg",
+    "appleTouch": "assets/img/apple-touch-icon.png",
+    "192": "assets/img/icon-192.png",
+    "512": "assets/img/icon-512.png"
+  },
+  "telephone": "+33491913417",
+  "telephoneAffiche": "04 91 91 34 17",
+  "adresse": { "rue": "252 Route des Trois Lucs", "codePostal": "13011", "ville": "Marseille", "region": "Provence-Alpes-Côte d’Azur", "pays": "FR" },
+  "geo": null,
+  "cuisines": ["Indienne", "Pakistanaise", "Libanaise", "Végétarienne", "Buffet à volonté"],
+  "fourchettePrix": "€€",
+  "menuPdf": "",
+  "reseaux": [],
+  "horaires": [
+    { "jours": ["Tuesday", "Wednesday", "Thursday", "Friday"], "ouvre": "12:00", "ferme": "14:30" },
+    { "jours": ["Tuesday", "Wednesday", "Thursday", "Friday"], "ouvre": "19:00", "ferme": "22:30" },
+    { "jours": ["Saturday"], "ouvre": "12:00", "ferme": "15:00" },
+    { "jours": ["Saturday"], "ouvre": "19:00", "ferme": "23:00" },
+    { "jours": ["Sunday"], "ouvre": "12:00", "ferme": "15:00" },
+    { "jours": ["Sunday"], "ouvre": "19:00", "ferme": "22:30" }
+  ],
+  "zenchef": {
+    "rid": "",
+    "rpid": "",
+    "mode": "page",
+    "maxEnLigne": 10
+  },
+  "mesure": { "gtm": "", "ga4": "" },
+  "contact": { "endpoint": "" },
+  "redirections": {
+    "/reserver": "zenchef",
+    "/reservation": "zenchef",
+    "/anniversaire": "/#anniversaires",
+    "/groupes": "/#anniversaires"
+  },
+  "exclusDuDeploiement": ["NOTES.md"],
+  "theme": {
+    "fond": "#0F1A30", "texte": "#BFC4D4", "titre": "#FBF5E6", "accent": "#E7B65C", "surAccent": "#172338", "trait": "rgba(231,182,92,.4)",
+    "policeTexte": "\"Lato\", system-ui, sans-serif", "policeTitre": "\"Playfair Display\", Georgia, serif",
+    "polices": ["assets/fonts/lato-latin-400-normal.woff2", "assets/fonts/lato-latin-700-normal.woff2", "assets/fonts/playfair-display-latin-400-italic.woff2"],
+    "page": "#F6EFE1", "encre": "#172338", "lien": "#9A5B10"
+  },
+  "legal": {
+    "raisonSociale": "",
+    "formeJuridique": "",
+    "capital": "",
+    "siege": "",
+    "rcs": "",
+    "siret": "",
+    "tva": "",
+    "directeurPublication": "",
+    "email": "",
+    "hebergeur": "Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis · vercel.com"
+  }
+}

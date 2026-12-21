@@ -1,9 +1,235 @@
 {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "buildCommand": "",
   "installCommand": "",
   "outputDirectory": ".",
+  "cleanUrls": true,
+  "redirects": [
+    {
+      "source": "/reserver",
+      "destination": "https://bookings.zenchef.com/results?rid=381308&lang=fr",
+      "permanent": false
+    },
+    {
+      "source": "/reserver/",
+      "destination": "https://bookings.zenchef.com/results?rid=381308&lang=fr",
+      "permanent": false
+    },
+    {
+      "source": "/reservation",
+      "destination": "https://bookings.zenchef.com/results?rid=381308&lang=fr",
+      "permanent": false
+    },
+    {
+      "source": "/reservation/",
+      "destination": "https://bookings.zenchef.com/results?rid=381308&lang=fr",
+      "permanent": false
+    },
+    {
+      "source": "/menu",
+      "destination": "https://userdocs.zenchef.com/381308/5Z1kQfRJRtPO1mVSjvqVDnz70QRLEdEiBlBOSVEu.pdf",
+      "permanent": false
+    },
+    {
+      "source": "/menu/",
+      "destination": "https://userdocs.zenchef.com/381308/5Z1kQfRJRtPO1mVSjvqVDnz70QRLEdEiBlBOSVEu.pdf",
+      "permanent": false
+    },
+    {
+      "source": "/carte",
+      "destination": "https://userdocs.zenchef.com/381308/5Z1kQfRJRtPO1mVSjvqVDnz70QRLEdEiBlBOSVEu.pdf",
+      "permanent": false
+    },
+    {
+      "source": "/carte/",
+      "destination": "https://userdocs.zenchef.com/381308/5Z1kQfRJRtPO1mVSjvqVDnz70QRLEdEiBlBOSVEu.pdf",
+      "permanent": false
+    },
+    {
+      "source": "/anniversaire",
+      "destination": "/#anniversaires",
+      "permanent": false
+    },
+    {
+      "source": "/anniversaire/",
+      "destination": "/#anniversaires",
+      "permanent": false
+    },
+    {
+      "source": "/groupes",
+      "destination": "/#anniversaires",
+      "permanent": false
+    },
+    {
+      "source": "/groupes/",
+      "destination": "/#anniversaires",
+      "permanent": false
+    },
+    {
+      "source": "/en",
+      "destination": "https://bookings.zenchef.com/results?rid=381308&lang=en",
+      "permanent": false
+    },
+    {
+      "source": "/en/",
+      "destination": "https://bookings.zenchef.com/results?rid=381308&lang=en",
+      "permanent": false
+    },
+    {
+      "source": "/es",
+      "destination": "https://bookings.zenchef.com/results?rid=381308&lang=es",
+      "permanent": false
+    },
+    {
+      "source": "/es/",
+      "destination": "https://bookings.zenchef.com/results?rid=381308&lang=es",
+      "permanent": false
+    },
+    {
+      "source": "/it",
+      "destination": "https://bookings.zenchef.com/results?rid=381308&lang=it",
+      "permanent": false
+    },
+    {
+      "source": "/it/",
+      "destination": "https://bookings.zenchef.com/results?rid=381308&lang=it",
+      "permanent": false
+    },
+    {
+      "source": "/de",
+      "destination": "https://bookings.zenchef.com/results?rid=381308&lang=de",
+      "permanent": false
+    },
+    {
+      "source": "/de/",
+      "destination": "https://bookings.zenchef.com/results?rid=381308&lang=de",
+      "permanent": false
+    },
+    {
+      "source": "/pt",
+      "destination": "https://bookings.zenchef.com/results?rid=381308&lang=pt",
+      "permanent": false
+    },
+    {
+      "source": "/pt/",
+      "destination": "https://bookings.zenchef.com/results?rid=381308&lang=pt",
+      "permanent": false
+    },
+    {
+      "source": "/nl",
+      "destination": "https://bookings.zenchef.com/results?rid=381308&lang=nl",
+      "permanent": false
+    },
+    {
+      "source": "/nl/",
+      "destination": "https://bookings.zenchef.com/results?rid=381308&lang=nl",
+      "permanent": false
+    },
+    {
+      "source": "/ru",
+      "destination": "https://bookings.zenchef.com/results?rid=381308&lang=ru",
+      "permanent": false
+    },
+    {
+      "source": "/ru/",
+      "destination": "https://bookings.zenchef.com/results?rid=381308&lang=ru",
+      "permanent": false
+    },
+    {
+      "source": "/cs",
+      "destination": "https://bookings.zenchef.com/results?rid=381308&lang=cs",
+      "permanent": false
+    },
+    {
+      "source": "/cs/",
+      "destination": "https://bookings.zenchef.com/results?rid=381308&lang=cs",
+      "permanent": false
+    },
+    {
+      "source": "/ja",
+      "destination": "https://bookings.zenchef.com/results?rid=381308&lang=ja",
+      "permanent": false
+    },
+    {
+      "source": "/ja/",
+      "destination": "https://bookings.zenchef.com/results?rid=381308&lang=ja",
+      "permanent": false
+    },
+    {
+      "source": "/zh",
+      "destination": "https://bookings.zenchef.com/results?rid=381308&lang=zh",
+      "permanent": false
+    },
+    {
+      "source": "/zh/",
+      "destination": "https://bookings.zenchef.com/results?rid=381308&lang=zh",
+      "permanent": false
+    },
+    {
+      "source": "/el",
+      "destination": "https://bookings.zenchef.com/results?rid=381308&lang=el",
+      "permanent": false
+    },
+    {
+      "source": "/el/",
+      "destination": "https://bookings.zenchef.com/results?rid=381308&lang=el",
+      "permanent": false
+    }
+  ],
   "headers": [
-    { "source": "/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] }
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self' 'sha256-WBEcd89yaWdfCBGExhKihQk2IZ8TCyWzNdj2nxKFduI=' https://sdk.zenchef.com https://*.zenchef.com https://www.googletagmanager.com; style-src 'self' 'unsafe-inline' https://*.zenchef.com; img-src 'self' data: https:; font-src 'self' https://*.zenchef.com; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://*.zenchef.com; frame-src https://bookings.zenchef.com https://*.zenchef.com https://www.openstreetmap.org https://www.googletagmanager.com; object-src 'none'; base-uri 'self'; form-action 'self' https://*.zenchef.com; frame-ancestors 'self'; upgrade-insecure-requests"
+        },
+        {
+          "key": "Strict-Transport-Security",
+          "value": "max-age=63072000; includeSubDomains; preload"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
+        }
+      ]
+    },
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=604800, stale-while-revalidate=86400"
+        }
+      ]
+    },
+    {
+      "source": "/(.*)",
+      "missing": [
+        {
+          "type": "host",
+          "value": "www.spicevillage.fr"
+        }
+      ],
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    }
   ]
 }
