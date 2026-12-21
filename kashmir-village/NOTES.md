@@ -30,7 +30,7 @@ kashmir-village/
     img/       (placeholders SVG + motif + bloom)
 ```
 
-Sections (une seule page) : 1. Ouverture (photo + statut + prix + Réserver) · 2. Les prix (jours + bascule Midi/Soir + prix qui roule + tableau) · 2 bis. Fait maison (la phrase du restaurant, le sceau qui tourne, trois plats faits sur place) · 3. Le buffet (6 escales qui défilent, rail à médaillons) · 4. La salle (le jour, photos en rideau, pétales) · 5. Le seuil (crème→or→indigo, « le safran s'épanouit ») · 6. Le soir (sommet, le boteh de safran s’épanouit) · 6 bis. Anniversaires (gâteau au choix offert au-delà de 20 personnes, décor inclus, réservation 48 h avant, animation figurine sur demande, appel) · 7. Votre table (calculateur + horaires + adresse + famille) · 8. Pied.
+Sections (une seule page) : 1. Ouverture (photo + statut + prix + Réserver) · 2. Les prix (jours + bascule Midi/Soir + prix qui roule + tableau) · 2 bis. Fait maison (scène au scroll : la phrase s’encre de safran, la route de cuivre relie trois plats, le grand numéro roule, le sceau tourne) · 3. Le buffet (6 escales qui défilent, rail à médaillons) · 4. La salle (le jour, photos en rideau, pétales) · 5. Le seuil (crème→or→indigo, « le safran s'épanouit ») · 6. Le soir (sommet, le boteh de safran s’épanouit) · 6 bis. Anniversaires (on compose la fête : occasion, nombre de convives qui roule, au-delà de 20 le gâteau passe au safran et le safran s’épanouit, décor inclus, date au plus tôt à 48 h, animation figurine sur demande, appel ou réservation en ligne jusqu’à 10) · 7. Votre table (calculateur + horaires + adresse + famille) · 8. Pied.
 
 ## 3. Réservation Zenchef — à faire (1 ligne)
 

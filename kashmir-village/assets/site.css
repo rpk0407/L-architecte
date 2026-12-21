@@ -579,58 +579,145 @@ address { font-style: normal; font-size: var(--t-l); line-height: 1.45; }
 .motion .monte.est-vue { opacity: 1; transform: none; }
 
 /* ---------- Sans mouvement : la même page, immobile et complète ---------- */
-/* ---------- 2 bis. Fait maison : la promesse en grand, le sceau qui tourne, trois plats faits ici ---------- */
-.maison { --focus: var(--lapis); position: relative; background: var(--papier-2); padding: var(--s9) var(--pad); overflow: hidden; }
+/* ---------- 2 bis. Fait maison : la phrase s'encre de safran, la route de cuivre relie trois plats ----------
+   Sans la scène (pas de script, mouvement réduit), c'est une section posée : tout est lisible, rien ne bouge. */
+.maison { --focus: var(--lapis); position: relative; background: var(--papier-2); }
 .maison::before { content: ""; position: absolute; inset: 0; background: url("img/boteh-cream.svg") 0 0 / 120px auto; opacity: .16; pointer-events: none; }
+.maison__scene { position: relative; padding: var(--s9) var(--pad); overflow: hidden; }
 .maison__in { position: relative; max-width: 1280px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s7) var(--s8); align-items: center; }
+.maison__fond { position: absolute; right: -2%; bottom: -12%; font: 400 clamp(12rem, 6rem + 22vw, 26rem)/.8 var(--serif); color: rgba(154, 91, 16, .07); pointer-events: none; user-select: none; }
+.maison__fond .roule__r { color: inherit; }
+.maison__tete { position: relative; }
 .maison__tete .chapo { margin-top: var(--s5); max-width: 34ch; }
-.sceau { width: clamp(150px, 16vw, 210px); color: var(--or-d); overflow: visible; }
-.sceau text { font: 900 10.5px/1 var(--sans); letter-spacing: .3em; text-transform: uppercase; fill: currentColor; }
+.maison .mot { transition: color .5s ease; }
+.sceau { position: relative; width: clamp(150px, 16vw, 210px); color: var(--or-d); overflow: visible; }
+.sceau text { font: 900 10.5px/1 var(--sans); letter-spacing: .3em; text-transform: uppercase; fill: currentColor; transform-box: view-box; transform-origin: 50% 50%; transform: rotate(var(--tour, 0deg)); }
 .sceau use { color: var(--or-2); }
-.motion .sceau text { transform-box: view-box; transform-origin: 50% 50%; animation: sceau 30s linear infinite; }
-@keyframes sceau { to { transform: rotate(360deg); } }
-.maison__liste { grid-column: 1 / -1; list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid rgba(154, 91, 16, .35); }
-.maison__liste li { padding: var(--s5) var(--s5) var(--s4) 0; }
-.maison__liste li + li { padding-left: var(--s5); border-left: 1px solid rgba(154, 91, 16, .2); }
-.maison__liste span { display: block; font: 400 2.25rem/1 var(--serif); color: var(--or-d); margin-bottom: var(--s3); }
-.maison__liste h3 { font-size: var(--t-3); font-family: var(--ital); font-style: italic; font-weight: 400; }
-.maison__liste p { margin-top: var(--s2); color: var(--encre-2); max-width: 30ch; }
+/* la route : une ligne de cuivre, trois médaillons */
+.route { position: relative; grid-column: 1 / -1; }
+.route__ligne { position: absolute; left: 22px; right: 22px; top: 22px; height: 2px; background: rgba(176, 105, 60, .22); border-radius: 2px; }
+.route__ligne i { display: block; height: 100%; background: linear-gradient(90deg, var(--cuivre), var(--or-2)); transform-origin: 0 50%; transform: scaleX(var(--p, 1)); }
+.route__etapes { position: relative; list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s5); }
+.route__etapes button { all: unset; box-sizing: border-box; display: grid; justify-items: start; gap: 6px; width: 100%; cursor: pointer; }
+.route__etapes button:focus-visible { outline: 2px solid var(--lapis); outline-offset: 6px; border-radius: 10px; }
+.medaillon { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: var(--papier); color: var(--or-2); box-shadow: inset 0 0 0 1.5px var(--cuivre); transition: background .5s ease, color .5s ease, transform .6s var(--ease), box-shadow .5s ease; }
+.medaillon svg { width: 20px; height: 25px; }
+.route__no { margin-top: var(--s3); font: 400 2.25rem/1 var(--serif); color: var(--or-d); transition: color .5s ease; }
+.route__titre { font: italic 400 var(--t-3)/1.1 var(--ital); color: var(--encre); transition: color .5s ease; }
+.route__dit { max-width: 30ch; color: var(--encre-2); }
+/* la scène : la piste donne le défilement, la scène reste à l'écran */
+.maison--scene .maison__piste { height: 300svh; }
+.maison--scene .maison__scene { position: sticky; top: 0; height: 100svh; display: grid; align-items: center; padding-top: clamp(88px, 12vh, 120px); padding-bottom: var(--s6); }
+.maison--scene .mot { color: rgba(23, 35, 56, .16); }
+.maison--scene em .mot { color: rgba(154, 91, 16, .2); }
+.maison--scene .mot.est-encre { color: var(--encre); }
+.maison--scene em .mot.est-encre { color: var(--or-d); }
+.maison--scene .route__etapes li:not(.est-atteinte) .medaillon { background: transparent; color: rgba(176, 105, 60, .45); }
+.maison--scene .route__etapes li.est-atteinte .medaillon { background: var(--or-2); color: var(--papier); box-shadow: 0 0 0 6px rgba(217, 138, 31, .16); }
+.maison--scene .route__etapes li.est-active .medaillon { transform: scale(1.18); }
+.maison--scene .route__etapes li:not(.est-active) :is(.route__no, .route__titre) { color: rgba(23, 35, 56, .32); }
+.maison--scene .route__etapes li .route__dit { opacity: 0; transform: translateY(8px); transition: opacity .5s ease, transform .5s var(--ease); }
+.maison--scene .route__etapes li.est-active .route__dit { opacity: 1; transform: none; }
 @media (max-width: 799px) {
-  .maison__in { grid-template-columns: 1fr; }
-  .sceau { position: absolute; top: -8px; right: 0; width: 112px; opacity: .9; }
-  .maison__tete { padding-right: 96px; }
-  .maison__liste { grid-template-columns: 1fr; }
-  .maison__liste li + li { padding-left: 0; border-left: 0; border-top: 1px solid rgba(154, 91, 16, .2); }
+  .maison__in { grid-template-columns: 1fr; gap: var(--s6); }
+  .sceau { position: absolute; top: -8px; right: 0; width: 104px; }
+  .maison__tete { padding-right: 88px; }
+  .route__ligne { left: 22px; right: auto; top: 22px; bottom: 22px; width: 2px; height: auto; }
+  .route__ligne i { width: 100%; height: 100%; transform-origin: 50% 0; transform: scaleY(var(--p, 1)); }
+  .route__etapes { grid-template-columns: 1fr; gap: var(--s4); }
+  .route__etapes button { grid-template-columns: 46px minmax(0, 1fr); column-gap: var(--s4); row-gap: 2px; align-items: center; }
+  .medaillon { grid-row: 1 / span 3; align-self: start; }
+  .route__no { display: none; }
+  .route__dit { grid-column: 2; }
+  .maison--scene .maison__scene { padding-top: 112px; align-items: start; }
+  .maison--scene .maison__tete .chapo { display: none; }
+  .maison--scene .route__etapes li .route__dit { display: none; }
+  .maison--scene .route__etapes li.est-active .route__dit { display: block; }
 }
 
-/* ---------- 6 bis. Anniversaires : trois promesses sur l'indigo, celle du milieu en safran ---------- */
+/* ---------- 6 bis. Anniversaires : composez la fête ---------- */
 .fete { --focus: var(--or); position: relative; background: var(--nuit); color: var(--creme); padding: var(--s9) var(--pad); overflow: hidden; }
 .fete::before { content: ""; position: absolute; inset: 0; background: url("img/boteh-indigo.svg") 0 0 / 140px auto; opacity: .14; pointer-events: none; }
 .fete > * { position: relative; max-width: 1280px; margin-left: auto; margin-right: auto; }
+.fete [hidden] { display: none !important; }
 .fete__tete { text-align: center; }
 .fete__tete .surtitre { justify-content: center; }
 .fete__tete h2 { color: #FBF5E6; }
+.fete__tete h2 [data-fete-quoi] { display: inline-block; }
+.fete__tete h2 [data-fete-quoi].change { animation: change .6s var(--ease); }
+@keyframes change { from { opacity: 0; transform: translateY(.25em); filter: blur(4px); } }
 .fete__chapo { margin: var(--s5) auto 0; max-width: 46ch; font-size: var(--t-l); line-height: 1.5; color: var(--creme-2); }
-.fete__offres { list-style: none; padding: 0; margin-top: var(--s8); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s4); }
-.fete__offres li { display: grid; justify-items: center; align-content: start; gap: var(--s2); padding: var(--s7) var(--s5); text-align: center; border-radius: var(--r3); background: rgba(241, 234, 217, .04); box-shadow: inset 0 0 0 1px rgba(231, 182, 92, .35); }
-.fete__chiffre { font: 400 clamp(3.25rem, 2.4rem + 2.6vw, 4.75rem)/1 var(--serif); color: var(--or); }
+.atelier { margin-top: var(--s8); display: grid; gap: var(--s4); }
+.atelier:has(.planif:not([hidden])) { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); }
+/* le carnet */
+.planif { display: grid; align-content: start; gap: var(--s5); padding: var(--s6); border-radius: var(--r3); background: var(--indigo); box-shadow: inset 0 0 0 1px rgba(231, 182, 92, .3), 0 30px 60px -40px rgba(0, 0, 0, .8); }
+.planif__bloc { margin: 0; padding: 0; border: 0; min-width: 0; }
+.planif legend.surtitre, .planif p.surtitre { margin-bottom: var(--s3); padding: 0; }
+.planif__chips { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.pchip { position: relative; cursor: pointer; }
+.pchip input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.pchip span { display: inline-flex; align-items: center; min-height: 42px; padding: 0 16px; border-radius: 999px; font-weight: 700; font-size: .875rem; color: var(--creme); box-shadow: inset 0 0 0 1px rgba(231, 182, 92, .45); transition: background .25s, color .25s, box-shadow .25s; }
+.pchip:hover span { box-shadow: inset 0 0 0 1.5px var(--or); }
+.pchip input:checked + span { background: var(--or); color: var(--encre); box-shadow: none; }
+.pchip input:focus-visible + span { outline: 2px solid var(--or); outline-offset: 3px; }
+.planif__nb { text-align: center; }
+.planif__nb .surtitre { justify-content: center; }
+.planif__compteur { display: flex; align-items: center; justify-content: center; gap: var(--s4); }
+.rond { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; border: 0; background: transparent; color: var(--creme); font: 400 1.5rem/1 var(--sans); box-shadow: inset 0 0 0 1px rgba(231, 182, 92, .55); transition: background .2s, transform .2s var(--ease); }
+.rond:hover { background: rgba(231, 182, 92, .14); }
+.rond:active { transform: scale(.92); }
+.planif__chiffre { min-width: 2ch; font: 400 clamp(3.75rem, 3rem + 2vw, 5rem)/1 var(--serif); color: var(--or); }
+.planif__curseur { width: 100%; margin-top: var(--s4); accent-color: var(--or-2); }
+.planif__unite { margin-top: var(--s1); font-size: var(--t-s); color: var(--creme-2); }
+/* les promesses */
+.fete__offres { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s4); }
+.offre { position: relative; display: grid; justify-items: center; align-content: start; gap: var(--s2); padding: var(--s7) var(--s5); text-align: center; border-radius: var(--r3); background: rgba(241, 234, 217, .04); box-shadow: inset 0 0 0 1px rgba(231, 182, 92, .35); overflow: hidden; isolation: isolate; transition: background .6s ease, box-shadow .6s ease, transform .6s var(--ease); }
+.fete__chiffre { font: 400 clamp(3.25rem, 2.4rem + 2.6vw, 4.75rem)/1 var(--serif); color: var(--or); transition: color .6s; }
 .fete__chiffre sup, .fete__chiffre small { font-size: .42em; }
 .fete__chiffre sup { vertical-align: 1em; }
 .fete__chiffre small { font-family: var(--ital); font-style: italic; }
-.fete__icone { display: grid; place-items: center; width: clamp(3.25rem, 2.4rem + 2.6vw, 4.75rem); aspect-ratio: 1; border-radius: 50%; background: var(--nuit); color: var(--or); }
+.fete__icone { display: grid; place-items: center; width: clamp(3.25rem, 2.4rem + 2.6vw, 4.75rem); aspect-ratio: 1; border-radius: 50%; background: linear-gradient(135deg, #F0C878, #E2962B 55%, #C97E1A); color: var(--encre); box-shadow: 0 0 0 8px rgba(231, 182, 92, .12); }
 .fete__icone svg { width: 54%; height: 54%; }
-.fete__offres h3 { margin-top: var(--s3); font: italic 400 var(--t-3)/1.1 var(--ital); color: #FBF5E6; }
-.fete__offres p { max-width: 26ch; font-size: var(--t-s); color: var(--creme-2); }
-.fete__offres .fete__safran { background: linear-gradient(135deg, #F0C878 0%, #E2962B 55%, #C97E1A 100%); box-shadow: 0 30px 70px -40px rgba(226, 150, 43, .9); }
-.fete__safran h3 { color: var(--encre); }
-.fete__safran p { color: var(--encre); }
+.offre h3 { margin-top: var(--s3); font: italic 400 var(--t-3)/1.1 var(--ital); color: #FBF5E6; transition: color .6s; }
+.offre p { max-width: 26ch; font-size: var(--t-s); color: var(--creme-2); transition: color .6s; }
+.offre .offre__etat { margin-top: var(--s2); font: 900 .75rem/1.4 var(--sans); letter-spacing: .16em; text-transform: uppercase; color: var(--or); max-width: none; }
+.offre__jauge { width: min(100%, 300px); height: 3px; border-radius: 3px; background: rgba(231, 182, 92, .2); overflow: hidden; }
+.offre__jauge i { display: block; height: 100%; background: var(--or); transform-origin: 0 50%; transform: scaleX(var(--p, 0)); transition: transform .5s var(--ease); }
+/* le gâteau offert : la carte passe au safran, le safran s'épanouit, les pétales tombent */
+.offre__bloom { position: absolute; z-index: -1; right: -18%; bottom: -30%; width: 70%; opacity: 0; transform: scale(.2) rotate(-60deg); transition: opacity .8s ease, transform 1.4s var(--ease); pointer-events: none; }
+.offre--gateau.est-offert { background: linear-gradient(135deg, #F0C878 0%, #E2962B 55%, #C97E1A 100%); box-shadow: 0 30px 70px -40px rgba(226, 150, 43, .9); }
+.offre--gateau.est-offert :is(.fete__chiffre, h3, p, .offre__etat) { color: var(--encre); }
+.offre--gateau.est-offert .offre__jauge { background: rgba(23, 35, 56, .2); }
+.offre--gateau.est-offert .offre__jauge i { background: var(--encre); }
+.offre--gateau.est-offert .offre__bloom { opacity: .5; transform: none; }
+.offre__petales { position: absolute; inset: 0; pointer-events: none; }
+.offre__petales span { position: absolute; top: -28px; left: var(--x); width: var(--s); height: calc(var(--s) * 1.25); color: var(--c); opacity: 0; animation: pluie var(--d) var(--ease) var(--t) forwards; }
+.offre__petales svg { width: 100%; height: 100%; }
+@keyframes pluie { 0% { opacity: 0; transform: translate3d(0, 0, 0) rotate(0); } 12% { opacity: 1; } 100% { opacity: 0; transform: translate3d(var(--dx), 380px, 0) rotate(var(--r)); } }
+/* à côté du carnet, les promesses deviennent trois rangs */
+.atelier:has(.planif:not([hidden])) .fete__offres { grid-template-columns: 1fr; grid-auto-rows: 1fr; }
+.atelier:has(.planif:not([hidden])) .offre { grid-template-columns: clamp(96px, 9vw, 132px) minmax(0, 1fr); justify-items: start; align-content: center; text-align: left; column-gap: var(--s6); row-gap: var(--s1); padding: var(--s5) var(--s6); }
+.atelier:has(.planif:not([hidden])) .offre > :is(.fete__chiffre, .fete__icone) { grid-row: 1 / span 4; align-self: center; justify-self: center; }
+.atelier:has(.planif:not([hidden])) .offre h3 { margin-top: 0; }
+.atelier:has(.planif:not([hidden])) .offre p { max-width: 46ch; }
+.atelier:has(.planif:not([hidden])) .offre .offre__etat { max-width: none; }
+.atelier:has(.planif:not([hidden])) .offre__bloom { right: -6%; bottom: -60%; width: 40%; }
+/* la demande */
 .fete__demande { margin-top: var(--s8); display: grid; justify-items: center; gap: var(--s5); text-align: center; }
-.fete__demande > p:first-child { font: italic 400 var(--t-l)/1.45 var(--ital); max-width: 40ch; color: #FBF5E6; }
-.fete__demande .surtitre { justify-content: center; margin-bottom: var(--s2); font-style: normal; }
+.fete__resume { font: italic 400 var(--t-l)/1.45 var(--ital); max-width: 44ch; color: #FBF5E6; min-height: 2.9em; }
+.fete__resume .surtitre { justify-content: center; margin-bottom: var(--s2); font-style: normal; }
+.fete__resume b { font-weight: 400; color: var(--or); }
 .fete__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s3); }
 .fete__note { color: var(--creme-2); }
+@media (max-width: 1099px) {
+  .atelier:has(.planif:not([hidden])) { grid-template-columns: 1fr; }
+}
 @media (max-width: 799px) {
-  .fete__offres { grid-template-columns: 1fr; max-width: 440px; margin-left: auto; margin-right: auto; }
+  .fete__offres { grid-template-columns: 1fr; }
+  .offre, .atelier:has(.planif:not([hidden])) .offre { grid-template-columns: auto minmax(0, 1fr); justify-items: start; text-align: left; column-gap: var(--s5); row-gap: var(--s1); padding: var(--s5); }
+  .offre > :is(.fete__chiffre, .fete__icone) { grid-row: 1 / span 4; align-self: center; }
+  .offre h3 { margin-top: 0; }
+  .planif { padding: var(--s5); }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -216,20 +216,29 @@
 </section>
 </div>
 
-<!-- 2 bis. Fait maison. La promesse du restaurant, en grand, avant de longer le buffet. -->
-<section class="maison" id="maison" aria-labelledby="t-maison" data-service="midi">
+<!-- 2 bis. Fait maison. La page tient pendant que la phrase s'encre de safran et que la route de cuivre
+     relie trois plats faits ici, un médaillon après l'autre. Sans mouvement : tout est posé, rien ne bouge. -->
+<section class="maison" id="maison" aria-labelledby="t-maison" data-service="midi" data-maison>
+  <div class="maison__piste" data-maison-piste>
+  <div class="maison__scene">
   <div class="maison__in">
-    <div class="maison__tete monte">
+    <span class="maison__fond" aria-hidden="true" data-maison-no>01</span>
+    <div class="maison__tete">
       <p class="surtitre"><svg class="boteh" aria-hidden="true"><use href="#boteh"/></svg>Fait maison</p>
-      <h2 id="t-maison" class="t-geant">Préparé ici, <em>au jour le jour</em></h2>
+      <h2 id="t-maison" class="t-geant" data-maison-titre><span class="mot">Préparé</span> <span class="mot">ici,</span> <em><span class="mot">au</span> <span class="mot">jour</span> <span class="mot">le</span> <span class="mot">jour</span></em></h2>
       <p class="chapo">De nombreux mets sont préparés sur place, au jour le jour, pour garantir une saveur authentique.</p>
     </div>
-    <svg class="sceau" viewBox="0 0 160 160" aria-hidden="true"><defs><path id="sceau-cercle" d="M80 80m-62 0a62 62 0 1 1 124 0a62 62 0 1 1-124 0"/></defs><text><textPath href="#sceau-cercle" textLength="384" lengthAdjust="spacing">Fait maison · Chaque jour · Sur place ·</textPath></text><use href="#boteh" x="58" y="50" width="44" height="56"/></svg>
-    <ol class="maison__liste" role="list">
-      <li class="monte"><span aria-hidden="true">01</span><h3>Le naan</h3><p>Cuit au four, sur place, et servi chaud.</p></li>
-      <li class="monte"><span aria-hidden="true">02</span><h3>Le tandoor</h3><p>Brochettes marinées, cuites pendant tout le service.</p></li>
-      <li class="monte"><span aria-hidden="true">03</span><h3>Les currys</h3><p>Sauces mijotées chaque jour, à saucer sans compter.</p></li>
-    </ol>
+    <svg class="sceau" viewBox="0 0 160 160" aria-hidden="true" data-maison-sceau><defs><path id="sceau-cercle" d="M80 80m-62 0a62 62 0 1 1 124 0a62 62 0 1 1-124 0"/></defs><text><textPath href="#sceau-cercle" textLength="384" lengthAdjust="spacing">Fait maison · Chaque jour · Sur place ·</textPath></text><use href="#boteh" x="58" y="50" width="44" height="56"/></svg>
+    <div class="route">
+      <div class="route__ligne" aria-hidden="true"><i data-maison-ligne></i></div>
+      <ol class="route__etapes" role="list" data-maison-etapes>
+        <li class="est-active"><button type="button" data-maison-etape="0" aria-current="step"><span class="medaillon" aria-hidden="true"><svg><use href="#boteh"/></svg></span><span class="route__no" aria-hidden="true">01</span><span class="route__titre">Le naan</span><span class="route__dit">Cuit au four, sur place, et servi chaud.</span></button></li>
+        <li><button type="button" data-maison-etape="1"><span class="medaillon" aria-hidden="true"><svg><use href="#boteh"/></svg></span><span class="route__no" aria-hidden="true">02</span><span class="route__titre">Le tandoor</span><span class="route__dit">Brochettes marinées, cuites pendant tout le service.</span></button></li>
+        <li><button type="button" data-maison-etape="2"><span class="medaillon" aria-hidden="true"><svg><use href="#boteh"/></svg></span><span class="route__no" aria-hidden="true">03</span><span class="route__titre">Les currys</span><span class="route__dit">Sauces mijotées chaque jour, à saucer sans compter.</span></button></li>
+      </ol>
+    </div>
+  </div>
+  </div>
   </div>
 </section>
 
@@ -367,25 +376,78 @@
   </div>
 </section>
 
-<!-- 6 bis. Anniversaires et groupes. Trois promesses, puis le téléphone : les grandes tablées réservent par appel. -->
-<section class="fete" id="anniversaires" aria-labelledby="t-fete" data-service="soir">
+<!-- 6 bis. Anniversaires et groupes : composez la fête. L'occasion change le titre ; le nombre de convives roule et
+     fait bouger les trois promesses (au-delà de 20, le gâteau passe au safran et le safran s'épanouit) ; la date au
+     plus tôt est à 48 h ; la demande est prête à appeler, ou à réserver en ligne jusqu'à 10. Sans script : les promesses et le téléphone. -->
+<section class="fete" id="anniversaires" aria-labelledby="t-fete" data-service="soir" data-fete>
   <div class="fete__tete monte">
     <p class="surtitre surtitre--nuit"><svg class="boteh" aria-hidden="true"><use href="#boteh"/></svg>Groupes &amp; événements</p>
-    <h2 id="t-fete" class="t-1">Votre anniversaire, <em>au Village</em></h2>
+    <h2 id="t-fete" class="t-1"><span data-fete-quoi>Votre anniversaire</span>, <em>au Village</em></h2>
     <p class="fete__chapo">Anniversaires, repas de famille, sorties entre collègues&nbsp;: réunissez tout le monde autour du buffet, on s’occupe du reste.</p>
   </div>
-  <ul class="fete__offres" role="list">
-    <li class="monte"><span class="fete__chiffre">20<sup>+</sup></span><h3>Le gâteau offert</h3><p>Un gâteau au choix, offert au-delà de 20&nbsp;personnes.</p></li>
-    <li class="monte fete__safran"><span class="fete__icone"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20.5h16M5 20.5v-6.5a1.5 1.5 0 0 1 1.5-1.5h11a1.5 1.5 0 0 1 1.5 1.5v6.5"/><path d="M5 16.2c1.2 1 2.3 1 3.5 0s2.3-1 3.5 0 2.3 1 3.5 0 2.3-1 3.5 0"/><path d="M12 12.5V9"/><path d="M12 6.8c-.9-.8-.9-1.9 0-3.3.9 1.4.9 2.5 0 3.3Z"/></g></svg></span><h3>Le décor inclus</h3><p>Une décoration spéciale anniversaire pour votre table, sans supplément.</p></li>
-    <li class="monte"><span class="fete__chiffre">48<small>&nbsp;h</small></span><h3>Réservez à l’avance</h3><p>Au moins 48&nbsp;heures avant, pour que tout soit prêt à votre arrivée.</p></li>
-  </ul>
+
+  <div class="atelier monte">
+    <form class="planif" data-planif hidden aria-label="Composer votre fête">
+      <fieldset class="planif__bloc">
+        <legend class="surtitre surtitre--nuit">L’occasion</legend>
+        <div class="planif__chips">
+          <label class="pchip"><input type="radio" name="occasion" value="anniv" checked><span>Un anniversaire</span></label>
+          <label class="pchip"><input type="radio" name="occasion" value="famille"><span>En famille</span></label>
+          <label class="pchip"><input type="radio" name="occasion" value="collegues"><span>Entre collègues</span></label>
+          <label class="pchip"><input type="radio" name="occasion" value="autre"><span>Une autre fête</span></label>
+        </div>
+      </fieldset>
+      <div class="planif__bloc planif__nb">
+        <p class="surtitre surtitre--nuit" id="planif-nb-label">Vous serez</p>
+        <div class="planif__compteur">
+          <button type="button" class="rond" data-planif-moins aria-label="Une personne de moins">−</button>
+          <output class="planif__chiffre roule" data-planif-nb aria-labelledby="planif-nb-label">16</output>
+          <button type="button" class="rond" data-planif-plus aria-label="Une personne de plus">+</button>
+        </div>
+        <input class="planif__curseur" type="range" min="2" max="60" value="16" data-planif-curseur aria-labelledby="planif-nb-label">
+        <p class="planif__unite">personnes</p>
+      </div>
+      <fieldset class="planif__bloc">
+        <legend class="surtitre surtitre--nuit">Sur demande</legend>
+        <div class="planif__chips">
+          <label class="pchip"><input type="checkbox" name="extra" value="Animation figurine"><span>Animation figurine</span></label>
+          <label class="pchip"><input type="checkbox" name="extra" value="Une autre prestation"><span>Une autre prestation</span></label>
+        </div>
+      </fieldset>
+    </form>
+
+    <ul class="fete__offres" role="list">
+      <li class="offre offre--gateau" data-offre-gateau>
+        <span class="fete__chiffre">20<sup>+</sup></span>
+        <h3>Le gâteau offert</h3>
+        <p>Un gâteau au choix, offert au-delà de 20&nbsp;personnes.</p>
+        <p class="offre__etat" data-offre-gateau-etat hidden></p>
+        <span class="offre__jauge" aria-hidden="true" hidden><i data-offre-gateau-jauge></i></span>
+        <img class="offre__bloom" src="assets/img/bloom.svg" width="600" height="600" alt="" aria-hidden="true" loading="lazy" decoding="async">
+        <div class="offre__petales" aria-hidden="true" data-offre-petales></div>
+      </li>
+      <li class="offre">
+        <span class="fete__icone"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20.5h16M5 20.5v-6.5a1.5 1.5 0 0 1 1.5-1.5h11a1.5 1.5 0 0 1 1.5 1.5v6.5"/><path d="M5 16.2c1.2 1 2.3 1 3.5 0s2.3-1 3.5 0 2.3 1 3.5 0 2.3-1 3.5 0"/><path d="M12 12.5V9"/><path d="M12 6.8c-.9-.8-.9-1.9 0-3.3.9 1.4.9 2.5 0 3.3Z"/></g></svg></span>
+        <h3>Le décor inclus</h3>
+        <p>Une décoration spéciale anniversaire pour votre table, sans supplément.</p>
+        <p class="offre__etat" data-offre-decor hidden>Inclus, quelle que soit la tablée</p>
+      </li>
+      <li class="offre">
+        <span class="fete__chiffre">48<small>&nbsp;h</small></span>
+        <h3>Réservez à l’avance</h3>
+        <p>Au moins 48&nbsp;heures avant, pour que tout soit prêt à votre arrivée.</p>
+        <p class="offre__etat" data-offre-date hidden></p>
+      </li>
+    </ul>
+  </div>
+
   <div class="fete__demande monte">
-    <p><span class="surtitre surtitre--nuit">Sur demande</span>Animation figurine, et toute autre prestation disponible&nbsp;: parlez-nous de votre fête.</p>
+    <p class="fete__resume" data-fete-resume aria-live="polite"><span class="surtitre surtitre--nuit">Sur demande</span>Animation figurine, et toute autre prestation disponible&nbsp;: parlez-nous de votre fête.</p>
     <div class="fete__actions">
       <a class="btn btn--or" href="tel:+33491913417">Organiser ma fête<svg aria-hidden="true"><use href="#fleche"/></svg></a>
-      <a class="btn btn--ligne" href="https://bookings.zenchef.com/results?rid=RID_A_CONFIRMER&amp;lang=fr" target="_blank" rel="noopener" data-book>Réserver une table</a>
+      <a class="btn btn--ligne" href="https://bookings.zenchef.com/results?rid=RID_A_CONFIRMER&amp;lang=fr" target="_blank" rel="noopener" data-fete-resa>Réserver une table</a>
     </div>
-    <p class="petit fete__note">Au-delà de 10&nbsp;personnes, la réservation se fait par téléphone&nbsp;: 04&nbsp;91&nbsp;91&nbsp;34&nbsp;17.</p>
+    <p class="petit fete__note" data-fete-note>Au-delà de 10&nbsp;personnes, la réservation se fait par téléphone&nbsp;: 04&nbsp;91&nbsp;91&nbsp;34&nbsp;17.</p>
   </div>
 </section>
 

@@ -807,6 +807,145 @@
     railActif(innerWidth / 2);
   }
 
+  /* ---------- 2 bis. Fait maison : la page tient, la phrase s'encre de safran, la route de cuivre se trace ----------
+     Un médaillon s'allume à chaque plat ; le grand numéro roule ; le sceau tourne avec la main. Un plat se clique. */
+  const maison = $('[data-maison]');
+  if (maison) {
+    const piste = $('[data-maison-piste]', maison);
+    const mots = $$('.mot', maison);
+    const etapes = $$('[data-maison-etapes] li', maison);
+    const ligne = $('[data-maison-ligne]', maison), sceau = $('[data-maison-sceau]', maison), fondNo = $('[data-maison-no]', maison);
+    let actif = -1;
+    const montrer = (i) => {
+      if (i === actif) return;
+      actif = i;
+      etapes.forEach((li, k) => {
+        li.classList.toggle('est-active', k === i);
+        li.classList.toggle('est-atteinte', k <= i);
+        const b = $('button', li);
+        if (k === i) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+      });
+      if (fondNo) roule(fondNo, `0${i + 1}`);
+    };
+    if (fondNo) fondNo.classList.add('roule');
+    if (motion && 'IntersectionObserver' in window) {
+      maison.classList.add('maison--scene');
+      let raf = 0, dedans = false;
+      const peindre = () => {
+        raf = 0;
+        const r = piste.getBoundingClientRect();
+        const p = clamp(-r.top / Math.max(1, r.height - innerHeight));
+        // la phrase s'encre sur le premier quart, puis la route se trace d'un plat à l'autre
+        const encre = clamp(p / 0.22) * mots.length;
+        mots.forEach((m, k) => m.classList.toggle('est-encre', k < encre));
+        const q = clamp((p - 0.12) / 0.8);
+        montrer(Math.min(2, Math.floor(q * 3)));
+        if (ligne) ligne.style.setProperty('--p', q.toFixed(3));
+        if (sceau) sceau.style.setProperty('--tour', `${(p * 280).toFixed(1)}deg`);
+      };
+      const demander = () => { if (dedans && !raf) raf = requestAnimationFrame(peindre); };
+      new IntersectionObserver(([e]) => { dedans = e.isIntersecting; demander(); }).observe(piste);
+      addEventListener('scroll', demander, { passive: true });
+      addEventListener('resize', demander);
+      etapes.forEach((li, k) => $('button', li).addEventListener('click', () => {
+        const top = piste.getBoundingClientRect().top + scrollY;
+        const course = piste.offsetHeight - innerHeight;
+        scrollTo({ top: top + course * (0.12 + 0.8 * ((k + 0.5) / 3)), behavior: 'smooth' });
+      }));
+      peindre();
+    } else {
+      montrer(0);
+      etapes.forEach((li) => li.classList.add('est-atteinte'));
+      etapes.forEach((li, k) => $('button', li).addEventListener('click', () => montrer(k)));
+    }
+  }
+
+  /* ---------- 6 bis. Anniversaires : composez la fête ----------
+     L'occasion change le titre ; le nombre roule ; au-delà de 20, le gâteau passe au safran, le safran s'épanouit
+     et les pétales tombent ; la date au plus tôt est à 48 h ; réservation en ligne jusqu'à 10, au-delà par téléphone. */
+  const fete = $('[data-fete]');
+  const planif = fete && $('[data-planif]', fete);
+  if (planif) {
+    planif.hidden = false;
+    const SEUIL = 20;
+    const OCC = {
+      anniv: { titre: 'Votre anniversaire', dit: 'Un anniversaire' },
+      famille: { titre: 'Votre repas de famille', dit: 'Un repas de famille' },
+      collegues: { titre: 'Votre repas d’équipe', dit: 'Un repas entre collègues' },
+      autre: { titre: 'Votre fête', dit: 'Une fête' },
+    };
+    const quoi = $('[data-fete-quoi]', fete), nbOut = $('[data-planif-nb]', planif), curseur = $('[data-planif-curseur]', planif);
+    const gateau = $('[data-offre-gateau]', fete), gEtat = $('[data-offre-gateau-etat]', fete), gJauge = $('[data-offre-gateau-jauge]', fete);
+    const dateEl = $('[data-offre-date]', fete), decor = $('[data-offre-decor]', fete), boite = $('[data-offre-petales]', fete);
+    const resume = $('[data-fete-resume]', fete), resa = $('[data-fete-resa]', fete), note = $('[data-fete-note]', fete);
+    [gEtat, gJauge.parentElement, dateEl, decor].forEach((el) => { el.hidden = false; });
+    let nb = +curseur.value, offert = nb > SEUIL;
+
+    // le premier service qui commence au moins 48 heures après maintenant, à l'heure de Marseille
+    function auPlusTot() {
+      const now = parisNow(), min = now.min + 48 * 60;
+      for (let k = 2; k < 20; k++) {
+        const dd = day(now, k);
+        const h = HOURS[dd.dow] || [];
+        for (let i = 0; i < h.length; i++) if (k * 1440 + h[i][0] >= min) return { dd, k, soir: i === 1, h: h[i] };
+      }
+      return null;
+    }
+    const plusTot = auPlusTot();
+    if (plusTot) dateEl.textContent = `Au plus tôt : ${dateLongue(plusTot.dd)}, ${plusTot.soir ? 'le soir' : 'le midi'}`; else dateEl.hidden = true;
+
+    function pluie() {
+      if (!motion) return;
+      boite.textContent = '';
+      const C = ['var(--encre)', 'var(--indigo)', '#FBF5E6', 'var(--cuivre)'];
+      for (let n = 0; n < 20; n++) {
+        const sp = document.createElement('span');
+        sp.style.cssText = `--x:${(Math.random() * 94).toFixed(1)}%;--s:${(10 + Math.random() * 12).toFixed(0)}px;--d:${(1.8 + Math.random() * 1.6).toFixed(2)}s;--t:${(Math.random() * 0.5).toFixed(2)}s;--dx:${(Math.random() * 80 - 40).toFixed(0)}px;--r:${(Math.random() * 540 - 270).toFixed(0)}deg;--c:${C[n % C.length]}`;
+        sp.innerHTML = '<svg viewBox="0 0 120 150"><use href="#boteh"/></svg>';
+        boite.append(sp);
+      }
+    }
+    const occasion = () => OCC[planif.elements.occasion.value] || OCC.anniv;
+    const extras = () => $$('input[name="extra"]:checked', planif).map((x) => x.value);
+
+    function rendre() {
+      const o = occasion(), x = extras();
+      roule(nbOut, String(nb));
+      curseur.value = nb;
+      if (quoi.textContent !== o.titre) {
+        quoi.textContent = o.titre;
+        if (motion) { quoi.classList.remove('change'); void quoi.offsetWidth; quoi.classList.add('change'); }
+      }
+      const etait = offert;
+      offert = nb > SEUIL;
+      gateau.classList.toggle('est-offert', offert);
+      const manque = SEUIL + 1 - nb;
+      gEtat.textContent = offert ? 'Offert pour votre tablée' : `Encore ${manque} ${manque > 1 ? 'personnes' : 'personne'} et il est offert`;
+      gJauge.style.setProperty('--p', Math.min(1, nb / (SEUIL + 1)).toFixed(3));
+      if (offert && !etait) pluie();
+      const parts = [`<b>${o.dit}</b> pour <b>${nb}${NB}personnes</b>`, offert ? 'gâteau au choix offert' : null, 'décor anniversaire inclus'];
+      if (x.length) parts.push(x.map((v) => v.toLowerCase()).join(' et '));
+      const des = plusTot ? `, dès le ${dateLongue(plusTot.dd).replace(/^\S+ /, '')}` : '';
+      resume.innerHTML = `<span class="surtitre surtitre--nuit">Votre demande</span>${parts.filter(Boolean).join(', ')}${des}.`;
+      const enLigne = nb <= MAX_ONLINE;
+      resa.hidden = !enLigne;
+      resa.textContent = `Réserver pour ${nb} en ligne`;
+      note.textContent = enLigne ? `Pour le gâteau, le décor ou une animation, appelez-nous : ${TEL_AFF}.` : `Au-delà de 10 personnes, la réservation se fait par téléphone : ${TEL_AFF}.`;
+    }
+    const regler = (v) => { const n = Math.min(60, Math.max(2, v)); if (n !== nb) { nb = n; rendre(); } };
+    $('[data-planif-moins]', planif).addEventListener('click', () => regler(nb - 1));
+    $('[data-planif-plus]', planif).addEventListener('click', () => regler(nb + 1));
+    curseur.addEventListener('input', () => regler(+curseur.value));
+    planif.addEventListener('change', (e) => { if (e.target !== curseur) rendre(); });
+    planif.addEventListener('submit', (e) => e.preventDefault());
+    resa.addEventListener('click', (e) => {
+      if (!canDialog || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault();
+      openBooking(plusTot ? { pax: nb, iso: plusTot.dd.iso, resume: `${nb} personnes, ${dateLongue(plusTot.dd)}, ${plusTot.soir ? 'le soir' : 'le midi'}` } : { pax: nb });
+    });
+    rendre();
+  }
+
   renderEtat();
   setInterval(() => { renderEtat(); }, 30000);
 })();
