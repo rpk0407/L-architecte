@@ -1138,6 +1138,63 @@ html.has-dialog { overflow: hidden; }
   100% { transform: translateX(calc(var(--course) * -.36 + 14vw)) scale(1); }
 }
 
+/* ==========================================================================
+   Fait maison: the owner's promise, proved by the naan. A tall photo, a cook
+   at work tucked into its corner, the turning seal, then three dishes made here.
+   ========================================================================== */
+.maison { padding-block: var(--section-y); padding-bottom: calc(var(--section-y) + var(--r-feuille)); }
+.maison__in { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: clamp(40px, 7vw, 120px); align-items: center; }
+.maison__photos { position: relative; padding: 0 14% 12% 0; }
+.maison__grande { aspect-ratio: 4 / 5; box-shadow: var(--shadow-lift); }
+.maison__grande > img { object-position: 50% 45%; }
+.maison__petite { position: absolute; right: 0; bottom: 0; width: 42%; aspect-ratio: 4 / 5; z-index: 2; --frame-r: var(--radius-md); outline: 6px solid var(--green-950); box-shadow: var(--shadow-lift); }
+.maison__sceau { position: absolute; top: -28px; right: 4%; z-index: 3; }
+.maison__sceau .stamp { width: 124px; background: var(--green-950); border-radius: 50%; }
+.maison__texte .t-h2 { color: var(--cream-50); }
+.maison__lead { margin-top: var(--s-5); color: var(--cream-200); max-width: 34ch; }
+.maison__etapes { margin-top: clamp(32px, 5vh, 52px); border-top: 1px solid rgba(196, 165, 101, .35); }
+.maison__etapes li { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 18px; align-items: baseline; padding: 20px 0; border-bottom: 1px solid rgba(196, 165, 101, .2); }
+.maison__etapes b { font: 400 2rem/1 var(--font-display); color: var(--gold-500); }
+.maison__etapes h3 { font: 400 1.5rem/1.1 var(--font-display); color: var(--cream-50); }
+.maison__etapes p { margin-top: 6px; font-size: var(--fs-small); line-height: 1.5; color: var(--cream-200); }
+@media (max-width: 899px) {
+  .maison__in { grid-template-columns: 1fr; }
+  .maison__photos { padding: 0 10% 14% 0; max-width: 560px; }
+  .maison__sceau .stamp { width: 96px; }
+}
+
+/* ==========================================================================
+   Anniversaires: the neon says it first, three promises carry the offer,
+   the phone closes it (big groups book by phone).
+   ========================================================================== */
+.moments { padding-bottom: calc(var(--section-y) + var(--r-feuille)); }
+.fete { padding-block: var(--section-y); }
+.fete__neon { font-size: clamp(2.75rem, 1.6rem + 4.4vw, 5.25rem); line-height: 1.1; margin-bottom: var(--s-5); transform: rotate(-4deg); }
+.js .fete [data-reveal].is-in .fete__neon { animation: allume 1.6s steps(1, end) .2s both; }
+@keyframes allume { 0%, 12%, 22% { opacity: .25; } 8%, 18%, 30%, 100% { opacity: 1; } }
+.fete .t-h2 { color: var(--cream-50); }
+.fete__offres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(14px, 2vw, 24px); margin-top: var(--s-9); }
+.offre { position: relative; display: grid; justify-items: center; align-content: start; gap: 10px; padding: clamp(32px, 4vw, 48px) 28px; text-align: center; border-radius: var(--radius-lg); background: rgba(244, 237, 219, .05); border: 1px solid rgba(196, 165, 101, .3); }
+.offre__chiffre { font: 400 clamp(3.5rem, 2.6rem + 2.6vw, 5rem)/1 var(--font-display); color: var(--gold-300); }
+.offre__chiffre sup, .offre__chiffre small { font-size: .45em; vertical-align: .9em; margin-left: 2px; }
+.offre__chiffre small { vertical-align: baseline; font-family: var(--font-accent); font-style: italic; }
+.offre__icone { display: grid; place-items: center; width: clamp(3.5rem, 2.6rem + 2.6vw, 5rem); aspect-ratio: 1; border-radius: 50%; background: var(--green-900); color: var(--gold-300); }
+.offre__icone svg { width: 54%; height: 54%; }
+.offre h3 { margin-top: 8px; font: 400 1.625rem/1.1 var(--font-display); color: var(--cream-50); }
+.offre p { max-width: 26ch; font-size: var(--fs-small); line-height: 1.55; color: var(--cream-200); }
+.offre--or { background: var(--gold-500); border-color: var(--gold-500); box-shadow: 0 30px 70px -36px rgba(196, 165, 101, .8); }
+.offre--or h3 { color: var(--green-900); }
+.offre--or p { color: var(--green-800); }
+.offre--or .corners { border-color: rgba(25, 51, 40, .35); }
+.fete__demande { display: grid; justify-items: center; gap: var(--s-5); margin-top: var(--s-8); text-align: center; }
+.fete__demande > p:first-child { font: italic 400 var(--fs-lead)/1.45 var(--font-accent); color: var(--cream-50); max-width: 40ch; }
+.fete__demande .t-eyebrow { display: block; margin-bottom: 10px; font-style: normal; color: var(--gold-300); }
+.fete__ctas { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.fete__note { font-size: .875rem; color: var(--cream-300); }
+@media (max-width: 899px) {
+  .fete__offres { grid-template-columns: 1fr; max-width: 460px; margin-inline: auto; }
+}
+
 /* ---------- Reduced motion: everything visible, nothing moves ---------- */
 @media (prefers-reduced-motion: reduce) {
   .js .volets, .js .hero__ligne, .js .hero__mot .point, .volet__mot { opacity: 1 !important; transform: none !important; }
@@ -1150,4 +1207,5 @@ html.has-dialog { overflow: hidden; }
   .recule { transform: none !important; }
   .voile { display: none; }
   .js .village__text .w { opacity: 1; }
+  .fete__neon { animation: none !important; }
 }
