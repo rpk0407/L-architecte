@@ -61,11 +61,11 @@ Chaque emplacement est un **placeholder SVG teinté au boteh**, au **bon ratio**
 | Fichier (`assets/img/`) | Sujet attendu | Ratio | Où |
 |---|---|---|---|
 | `hero-tablee.svg` | **Des gens** attablés, plats partagés | 16:9 | Ouverture (photo 1, LCP) |
-| `hero-tandoor.svg` | Naan sortant du tandoor | 5:6 | Ouverture (photo 2) |
+| `hero-tandoor.webp` | ✅ Photo réelle : le naan au four (recadrée depuis la photo de Spice Village, sans le logo du tablier) | 5:6 | Ouverture (photo 2) |
 | `hero-salle.svg` | La salle | 4:3 | Ouverture (photo 3) |
 | `buffet-grill.svg` | Tandoor & grillades | 3:4 | Buffet 02 |
 | `buffet-curry.svg` | Currys mijotés | 3:4 | Buffet 03 |
-| `buffet-naan.svg` | Naan & biryani | 3:4 | Buffet 04  **Priorité : une vraie photo du naan de Kashmir Village.** Les photos de naan de Spice Village ne conviennent pas : l’assiette et le tablier portent le logo Spice. |
+| `buffet-naan.webp` | ✅ Photo réelle : le naan déchiré (recadrée depuis la photo de Spice Village, sans le logo de l’assiette) | 3:4 | Buffet 04 |
 | `buffet-veg.svg` | Plats végétariens | 3:4 | Buffet 05 |
 | `buffet-dessert.svg` | Desserts & fruits | 3:4 | Buffet 06 |
 | `salle-tablee.svg` | **Des amis** qui partagent | 4:3 | Salle (grande) |
