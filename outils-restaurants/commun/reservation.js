@@ -21,7 +21,7 @@
     if (!(conf.mesure && conf.mesure.gtm) && typeof w.gtag === 'function') w.gtag('event', event, params || {});
   };
   const section = (el) => { const s = el.closest('section[id], header, footer, dialog'); return s ? (s.id || s.tagName.toLowerCase()) : 'page'; };
-  const RESA = '[data-book], [data-fete-resa], a[href*="bookings.zenchef.com/results"]';
+  const RESA = '[data-book], [data-fete-resa], [data-reserver], a[href*="bookings.zenchef.com/results"]';
 
   // Mesure des actions (aucun effet sans outil de mesure accepté)
   document.addEventListener('click', (e) => {

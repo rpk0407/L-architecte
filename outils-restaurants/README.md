@@ -1,11 +1,12 @@
 # Spice Village & Kashmir Village : mise en ligne et Zenchef
 
-Deux sites statiques (`spice-village/`, `kashmir-village/`), une config par restaurant, une commande qui prépare tout.
+Deux sites statiques (`spice-village/` et `clients/kashmir-village/site/`, les versions en ligne), une config par restaurant, une commande qui prépare tout.
 
 ```bash
 node outils-restaurants/configurer.mjs --tous          # applique les deux configs
 node outils-restaurants/configurer.mjs --tous --zip    # + archives prêtes à envoyer : outils-restaurants/dist/*.zip
-node outils-restaurants/servir.mjs spice-village 4321  # le site en local, servi comme en production (en-têtes, CSP, redirections)
+node outils-restaurants/servir.mjs spice-village 4321                 # le site en local, servi comme en production
+node outils-restaurants/servir.mjs clients/kashmir-village/site 4322  # (en-têtes, CSP, redirections)
 node outils-restaurants/generer-images.mjs             # images de partage et icônes (si la photo ou le nom changent)
 ```
 
@@ -15,7 +16,7 @@ La commande liste ce qui manque encore (domaine, identifiant Zenchef, mentions l
 
 | | |
 |---|---|
-| **Réservation** | Tous les boutons « Réserver » ouvrent la page Zenchef du restaurant, préremplie (personnes, jour), dans une fenêtre du site. Sans identifiant Zenchef, ils appellent le restaurant : aucun lien mort. Au-delà de 10 personnes, c’est par téléphone, comme Zenchef le demande. |
+| **Réservation** | **Spice** : les boutons « Réserver » ouvrent la page Zenchef du restaurant (rid 381308), préremplie (personnes, jour), dans une fenêtre du site ; au-delà de 10 personnes, par téléphone. **Kashmir** : le parcours du site (convives, jour, heure) se termine sur le module Zenchef du restaurant (rid 364187), déjà réglé ; au-delà de 20 personnes, on appelle. Sans identifiant Zenchef, les boutons appellent le restaurant : aucun lien mort. |
 | **Liens courts** (QR codes, Instagram, Google) | `/reserver`, `/reservation`, `/menu`, `/carte` (Spice), `/anniversaire`, `/groupes`. |
 | **Anciennes pages traduites** de spicevillage.fr (`/en/`, `/es/`… 11 langues) | Redirigées vers le module Zenchef dans la langue : aucun visiteur étranger ne tombe sur une erreur. |
 | **SEO** | Titre, description, canonique, Open Graph et Twitter (image 1200×630 dédiée), données structurées schema.org `Restaurant` (adresse, horaires, cuisines, menu, `ReserveAction` vers Zenchef) et `WebSite`, `robots.txt`, `sitemap.xml`, manifeste, icônes, page 404. Hors du domaine de production (aperçus Vercel), tout est en `noindex` automatiquement. |
@@ -26,12 +27,12 @@ La commande liste ce qui manque encore (domaine, identifiant Zenchef, mentions l
 
 ## Mise en ligne, pas à pas
 
-1. **Remplir les configs** (`outils-restaurants/config/*.json`) : bloc `legal` (raison sociale, SIRET, etc.). Pour Kashmir : `url` (le domaine), `zenchef.rid` et `zenchef.rpid`, et, si besoin, `reseaux`, `menuPdf`.
+1. **Remplir les configs** (`outils-restaurants/config/*.json`) : bloc `legal` (raison sociale, SIRET, etc.). Pour Kashmir : vérifier `url` (www.kashmirvillagemarseille.fr, avec ou sans « www » selon le domaine réel), ajouter `zenchef.rpid`, puis `"prixConfirmes": true` quand les prix sont validés (retire la mention « Maquette de travail »).
    - `rid` : le numéro dans le lien de réservation Zenchef (`…/results?rid=381308`).
    - `rpid` : l’identifiant public (`rpid_…`), dans Zenchef › Paramètres › Widget › Intégration sur votre site web.
-2. **Kashmir** : confirmer prix et horaires (`kashmir-village/assets/site.js`, objets `PRIX`, `PRIX_JEUNES`, `HOURS`, et `config › horaires`), remplacer les photos provisoires (liste dans `kashmir-village/NOTES.md`).
+2. **Kashmir** : confirmer prix, horaires et plats dans `clients/kashmir-village/site/js/data.js` (tout ce qui est marqué `[À CONFIRMER]`), et `config › horaires`.
 3. `node outils-restaurants/configurer.mjs --tous --zip`, puis vérifier en local avec `servir.mjs`.
-4. **Héberger** : un projet Vercel par site, dossier racine `spice-village` ou `kashmir-village` (le `vercel.json` généré s’applique tel quel). Autre hébergeur : envoyer l’archive `dist/<site>.zip` ; les en-têtes de `vercel.json` sont alors à reporter dans sa configuration.
+4. **Héberger** : un projet Vercel par site, dossier racine `spice-village` ou `clients/kashmir-village/site` (le `vercel.json` généré s’applique tel quel). Autre hébergeur : envoyer l’archive `dist/<site>.zip` ; les en-têtes de `vercel.json` sont alors à reporter dans sa configuration.
 5. **Domaine** : ajouter `www.` et le domaine nu dans Vercel (le nu redirige vers `www`), puis pointer les DNS. ⚠️ spicevillage.fr est aujourd’hui servi par le site Zenchef (Zensite) : demander d’abord à Zenchef de détacher le domaine du Zensite (message prêt ci-dessous), puis basculer les DNS.
 6. **Zenchef** (interface) : déclarer la nouvelle adresse du site ; coller l’identifiant GTM dans le suivi d’audience (pour que les réservations faites dans le module remontent dans le même GA4) ; vérifier que « Réserver avec Google » est actif.
 7. **Google** : Search Console (ajouter le domaine, envoyer `sitemap.xml`) ; fiche Google Business Profile : site = le domaine, lien de réservation = `https://<domaine>/reserver`, menu = `/menu`. Contrôler avec le test des résultats enrichis et PageSpeed Insights.
@@ -51,9 +52,9 @@ Classées de la plus utile à la plus ambitieuse. Ce qui n’a pas pu être vér
 ## Message pour le support Zenchef
 
 > Bonjour,
-> Nous mettons en ligne un nouveau site pour Spice Village (rid 381308) et Kashmir Village, hébergé hors Zenchef. Pourriez-vous :
-> 1. détacher le domaine www.spicevillage.fr du site Zenchef (Zensite) à la date convenue, en gardant le module de réservation actif ;
-> 2. nous confirmer le rid et le rpid de Kashmir Village, et activer le widget pour les deux établissements ;
+> Nous mettons en ligne un nouveau site pour Spice Village (rid 381308) et Kashmir Village (rid 364187), hébergés hors Zenchef. Pourriez-vous :
+> 1. détacher les domaines www.spicevillage.fr et www.kashmirvillagemarseille.fr du site Zenchef (Zensite), s’ils y sont, à la date convenue, en gardant le module de réservation actif ;
+> 2. nous confirmer le rpid de Kashmir Village, et activer le widget pour les deux établissements ;
 > 3. nous dire si le module (SDK ou page `bookings.zenchef.com/results`) accepte d’autres paramètres de préremplissage que `pax` et `day` (heure, commentaire) ;
 > 4. nous dire s’il est possible de recevoir en ligne des demandes de groupe (au-delà de 10 personnes) à confirmer par le restaurant ;
 > 5. nous confirmer que « Réserver avec Google » est actif pour les deux établissements, et où renseigner l’identifiant Google Tag Manager.

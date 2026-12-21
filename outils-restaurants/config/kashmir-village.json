@@ -1,57 +1,58 @@
 {
-  "dossier": "kashmir-village",
+  "dossier": "clients/kashmir-village/site",
+  "dossierCommun": "commun",
   "nom": "Kashmir Village",
-  "url": "",
-  "titre": "Kashmir Village · Buffet indien & pakistanais à volonté à Marseille (La Valentine)",
-  "description": "Buffet à volonté indien et pakistanais à La Valentine, Marseille : mezze, tandoor, currys, naan, large choix végétarien et vegan, fait maison chaque jour. Anniversaires et groupes. Midi et soir, du mardi au dimanche.",
-  "accroche": "Un seul prix ouvre tout le buffet, des mezze à la vallée des épices.",
-  "image": "assets/img/og-kashmir-village.jpg",
-  "imageAlt": "Kashmir Village, buffet indien et pakistanais à volonté à Marseille : une tablée d’amis autour du buffet.",
-  "logo": "assets/img/icon-512.png",
-  "couleurTheme": "#1B2A4A",
-  "couleurFond": "#F6EFE1",
+  "url": "https://www.kashmirvillagemarseille.fr/",
+  "titre": "Kashmir Village · Buffet à volonté et grill à Marseille, la Valentine",
+  "description": "Kashmir Village, buffet-grill à Marseille, la Valentine. Buffet à volonté, grill à la braise, naan sorti du four, fontaine de chocolat, fait maison chaque jour. Anniversaires et groupes. Ouvert tous les jours, midi et soir. Réservation en ligne.",
+  "accroche": "Entrez. Un seul prix, tout le buffet à volonté, midi et soir, tous les jours.",
+  "image": "img/og-kashmir-village.jpg",
+  "imageAlt": "Une tablée d’amis autour du buffet de Kashmir Village : naan, grillades et plats en sauce.",
+  "logo": "img/icon-512.png",
+  "couleurTheme": "#0B0E0C",
+  "couleurFond": "#F4F0E8",
   "icones": {
-    "favicon": "assets/favicon.svg",
-    "appleTouch": "assets/img/apple-touch-icon.png",
-    "192": "assets/img/icon-192.png",
-    "512": "assets/img/icon-512.png"
+    "favicon": "img/favicon.svg",
+    "appleTouch": "img/apple-touch-icon.png",
+    "192": "img/icon-192.png",
+    "512": "img/icon-512.png"
   },
   "telephone": "+33491913417",
   "telephoneAffiche": "04 91 91 34 17",
-  "adresse": { "rue": "252 Route des Trois Lucs", "codePostal": "13011", "ville": "Marseille", "region": "Provence-Alpes-Côte d’Azur", "pays": "FR" },
+  "adresse": { "rue": "252 route des Trois Lucs à la Valentine", "codePostal": "13011", "ville": "Marseille", "region": "Provence-Alpes-Côte d’Azur", "pays": "FR" },
   "geo": null,
-  "cuisines": ["Indienne", "Pakistanaise", "Libanaise", "Végétarienne", "Buffet à volonté"],
+  "cuisines": ["Buffet à volonté", "Grillades", "Indienne", "Pakistanaise", "Cuisines du monde"],
   "fourchettePrix": "€€",
   "menuPdf": "",
-  "reseaux": [],
+  "reseaux": ["https://www.instagram.com/kashmir.village/", "https://www.facebook.com/kashmirvillage/"],
   "horaires": [
-    { "jours": ["Tuesday", "Wednesday", "Thursday", "Friday"], "ouvre": "12:00", "ferme": "14:30" },
-    { "jours": ["Tuesday", "Wednesday", "Thursday", "Friday"], "ouvre": "19:00", "ferme": "22:30" },
-    { "jours": ["Saturday"], "ouvre": "12:00", "ferme": "15:00" },
-    { "jours": ["Saturday"], "ouvre": "19:00", "ferme": "23:00" },
-    { "jours": ["Sunday"], "ouvre": "12:00", "ferme": "15:00" },
-    { "jours": ["Sunday"], "ouvre": "19:00", "ferme": "22:30" }
+    { "jours": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], "ouvre": "11:45", "ferme": "15:00" },
+    { "jours": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], "ouvre": "18:30", "ferme": "23:00" }
   ],
   "zenchef": {
-    "rid": "",
+    "rid": "364187",
     "rpid": "",
     "mode": "page",
-    "maxEnLigne": 10
+    "maxEnLigne": 20
   },
   "mesure": { "gtm": "", "ga4": "" },
   "contact": { "endpoint": "" },
+  "prixConfirmes": false,
   "redirections": {
     "/reserver": "zenchef",
     "/reservation": "zenchef",
     "/anniversaire": "/#anniversaires",
-    "/groupes": "/#anniversaires"
+    "/groupes": "/#anniversaires",
+    "/fait-maison": "/#fait-maison"
   },
-  "exclusDuDeploiement": ["NOTES.md"],
+  "jamaisIndexer": ["/equipe.html", "/equipe"],
+  "cache": ["/img/(.*)", "/fonts/(.*)", "/css/(.*)", "/js/(.*)", "/commun/(.*)"],
+  "exclusDuDeploiement": [".gitignore"],
   "theme": {
-    "fond": "#0F1A30", "texte": "#BFC4D4", "titre": "#FBF5E6", "accent": "#E7B65C", "surAccent": "#172338", "trait": "rgba(231,182,92,.4)",
-    "policeTexte": "\"Lato\", system-ui, sans-serif", "policeTitre": "\"Playfair Display\", Georgia, serif",
-    "polices": ["assets/fonts/lato-latin-400-normal.woff2", "assets/fonts/lato-latin-700-normal.woff2", "assets/fonts/playfair-display-latin-400-italic.woff2"],
-    "page": "#F6EFE1", "encre": "#172338", "lien": "#9A5B10"
+    "fond": "#0B0E0C", "texte": "#D2D8D2", "titre": "#F4F0E8", "accent": "#BF9A5B", "surAccent": "#0B0E0C", "trait": "rgba(244,240,232,.2)",
+    "policeTexte": "\"Anek Latin\", system-ui, sans-serif", "policeTitre": "\"Bodoni Moda\", Georgia, serif",
+    "polices": ["fonts/anek-latin-latin-wdth-normal.woff2", "fonts/bodoni-moda-latin-opsz-normal.woff2"],
+    "page": "#F4F0E8", "encre": "#0B0E0C", "lien": "#75551A"
   },
   "legal": {
     "raisonSociale": "",

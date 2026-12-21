@@ -31,29 +31,26 @@ const CARTES = [
       <div class="bas"><div><div class="nom">Spice Village</div><div class="sous">Buffet à volonté · Cabriès</div></div><img class="mono" src="${f('spice-village/assets/img/logo-monogram.webp')}"></div>`,
   },
   {
-    sortie: 'kashmir-village/assets/img/og-kashmir-village.jpg',
+    sortie: 'clients/kashmir-village/site/img/og-kashmir-village.jpg',
     html: `
       <style>
-        @font-face { font-family: P; src: url(${f('kashmir-village/assets/fonts/playfair-display-latin-400-italic.woff2')}); font-style: italic; }
-        @font-face { font-family: L; src: url(${f('kashmir-village/assets/fonts/lato-latin-900-normal.woff2')}); font-weight: 900; }
-        body { margin: 0; width: 1200px; height: 630px; display: grid; grid-template-columns: 1fr 560px; background: #1B2A4A; overflow: hidden; }
-        .texte { position: relative; padding: 64px 56px; display: flex; flex-direction: column; justify-content: space-between; color: #F1EAD9;
-          background: #1B2A4A url(${f('kashmir-village/assets/img/boteh-indigo.svg')}) 0 0 / 120px auto; }
-        .texte::before { content: ""; position: absolute; inset: 0; background: rgba(27,42,74,.82); }
-        .texte > * { position: relative; }
-        .sur { font: 900 18px/1 L, sans-serif; letter-spacing: .22em; text-transform: uppercase; color: #E7B65C; }
-        .nom { font: italic 400 96px/.95 P, serif; color: #FBF5E6; }
-        .nom em { color: #E7B65C; }
-        .sous { font: italic 400 30px/1.3 P, serif; color: #BFC4D4; }
-        img { width: 100%; height: 100%; object-fit: cover; object-position: 58% 40%; }
+        @font-face { font-family: B; src: url(${f('clients/kashmir-village/site/fonts/bodoni-moda-latin-opsz-normal.woff2')}); font-weight: 400 900; }
+        @font-face { font-family: N; src: url(${f('clients/kashmir-village/site/fonts/anek-latin-latin-wdth-normal.woff2')}); font-weight: 100 800; }
+        body { margin: 0; width: 1200px; height: 630px; position: relative; overflow: hidden; background: #0B0E0C; }
+        img.photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 36% 50%; }
+        .voile { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(7,10,8,.35) 0, rgba(7,10,8,0) 30%, rgba(7,10,8,0) 45%, rgba(7,10,8,.9) 100%); }
+        .logo { position: absolute; left: 56px; top: 44px; width: 190px; aspect-ratio: 1.6; background: #F4F0E8; -webkit-mask: url(${f('clients/kashmir-village/site/img/kv/logo.svg')}) center/contain no-repeat; }
+        .bas { position: absolute; left: 56px; right: 56px; bottom: 46px; display: flex; align-items: flex-end; justify-content: space-between; color: #F4F0E8; }
+        .mot { font: 900 118px/.85 B, serif; letter-spacing: -.04em; }
+        .sous { margin-bottom: 10px; font: 700 21px/1.25 N, sans-serif; letter-spacing: .1em; text-transform: uppercase; text-align: right; color: #BF9A5B; }
       </style>
-      <div class="texte"><div class="sur">Buffet à volonté · Marseille</div><div class="nom">Kashmir<br><em>Village</em></div><div class="sous">Indien & pakistanais, fait maison chaque jour</div></div>
-      <img src="${f('kashmir-village/assets/img/hero-tablee.webp')}">`,
+      <img class="photo" src="${f('clients/kashmir-village/site/img/tablee.webp')}"><div class="voile"></div><div class="logo"></div>
+      <div class="bas"><div class="mot">Entrez.</div><div class="sous">Buffet à volonté<br>Marseille · la Valentine</div></div>`,
   },
 ];
 
 const ICONES = [
-  { svg: 'kashmir-village/assets/favicon.svg', tailles: { 'kashmir-village/assets/img/apple-touch-icon.png': 180, 'kashmir-village/assets/img/icon-192.png': 192, 'kashmir-village/assets/img/icon-512.png': 512 } },
+  { svg: 'clients/kashmir-village/site/img/favicon.svg', tailles: { 'clients/kashmir-village/site/img/apple-touch-icon.png': 180, 'clients/kashmir-village/site/img/icon-192.png': 192, 'clients/kashmir-village/site/img/icon-512.png': 512 } },
 ];
 
 const TMP = mkdtempSync(join(tmpdir(), 'og-'));

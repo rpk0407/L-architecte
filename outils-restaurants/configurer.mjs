@@ -10,7 +10,7 @@
    - index.html : le bloc SEO de <head> (titre, description, canonique, Open Graph, Twitter, icônes, données
      structurées schema.org), la config lue par les scripts, l'identifiant Zenchef partout, les liens légaux,
      « Gérer mes cookies », le plan chargé seulement sur demande, le module officiel Zenchef (mode « sdk ») ;
-   - assets/commun/ : consentement et réservation (copiés depuis outils-restaurants/commun) ;
+   - assets/commun/ (ou « dossierCommun ») : consentement et réservation (copiés depuis outils-restaurants/commun) ;
    - les pages légales, la page 404, robots.txt, sitemap.xml, site.webmanifest ;
    - vercel.json : en-têtes de sécurité (dont une CSP calculée sur les scripts réels), cache, redirections,
      et « noindex » partout sauf sur le domaine de production ; .vercelignore. */
@@ -40,6 +40,7 @@ function configurer(nomSite) {
   const hote = url ? new URL(url).host : '';
   const abs = (p) => (url ? new URL(p.replace(/^\//, ''), url).href : p);
   const z = conf.zenchef || {};
+  const C = conf.dossierCommun || 'assets/commun';
   const zenchefUrl = (lang = 'fr') => `https://bookings.zenchef.com/results?rid=${encodeURIComponent(z.rid)}&lang=${lang}`;
 
   if (!url) alertes.push('Domaine inconnu (« url ») : pas de canonique, pas de sitemap, et le site reste en noindex partout.');
@@ -53,12 +54,12 @@ function configurer(nomSite) {
   if (mode === 'sdk' && !codeSdk) { alertes.push(`Mode « sdk » demandé mais ${fichierSdk} est vide ou absent : mode « page » conservé.`); mode = 'page'; }
 
   /* ---------- assets/commun ---------- */
-  mkdirSync(join(D, 'assets/commun'), { recursive: true });
+  mkdirSync(join(D, C), { recursive: true });
   const t = conf.theme;
   const vars = `:root { --cs-fond: ${t.fond}; --cs-texte: ${t.texte}; --cs-titre: ${t.titre}; --cs-accent: ${t.accent}; --cs-sur-accent: ${t.surAccent}; --cs-trait: ${t.trait}; --cs-police-texte: ${t.policeTexte}; --cs-police-titre: ${t.policeTitre}; }\n`;
-  writeFileSync(join(D, 'assets/commun/consentement.css'), `/* Généré par outils-restaurants/configurer.mjs */\n${vars}${readFileSync(join(ICI, 'commun/consentement.css'), 'utf8')}`);
-  for (const f of ['consentement.js', 'reservation.js']) copyFileSync(join(ICI, 'commun', f), join(D, 'assets/commun', f));
-  writeFileSync(join(D, 'assets/commun/pages.css'), cssPages(conf));
+  writeFileSync(join(D, C, 'consentement.css'), `/* Généré par outils-restaurants/configurer.mjs */\n${vars}${readFileSync(join(ICI, 'commun/consentement.css'), 'utf8')}`);
+  for (const f of ['consentement.js', 'reservation.js']) copyFileSync(join(ICI, 'commun', f), join(D, C, f));
+  writeFileSync(join(D, C, 'pages.css'), cssPages(conf));
 
   /* ---------- index.html ---------- */
   const pIndex = join(D, 'index.html');
@@ -68,13 +69,13 @@ function configurer(nomSite) {
   if (!html.includes('<!-- seo:debut -->')) {
     html = html
       .replace(/\s*<title>[\s\S]*?<\/title>/, '')
-      .replace(/\s*<meta name="(description|theme-color|twitter:[^"]+)"[^>]*>/g, '')
+      .replace(/\s*<meta name="(description|theme-color|robots|twitter:[^"]+)"[^>]*>/g, '')
       .replace(/\s*<meta property="og:[^"]+"[^>]*>/g, '')
       .replace(/\s*<link rel="(canonical|icon|apple-touch-icon|manifest)"[^>]*>/g, '')
       .replace(/\s*<script type="application\/ld\+json">[\s\S]*?<\/script>/, '')
       .replace(/(<meta name="viewport"[^>]*>)/, '$1\n<!-- seo:debut -->\n<!-- seo:fin -->');
   }
-  html = html.replace(/<!-- seo:debut -->[\s\S]*?<!-- seo:fin -->/, `<!-- seo:debut -->\n${blocSeo(conf, { url, abs, mode, zenchefUrl })}\n<!-- seo:fin -->`);
+  html = html.replace(/<!-- seo:debut -->[\s\S]*?<!-- seo:fin -->/, `<!-- seo:debut -->\n${blocSeo(conf, { url, abs, mode, zenchefUrl, C })}\n<!-- seo:fin -->`);
 
   // 2. l'identifiant Zenchef partout (liens, page de réservation)
   if (z.rid) html = html.replace(/([?;&])rid=[A-Za-z0-9_]+/g, `$1rid=${z.rid}`);
@@ -85,10 +86,15 @@ function configurer(nomSite) {
     .replace(/<a href="[^"]*"([^>]*)>(Protection des données|Données personnelles)<\/a>/g, '<a href="/politique-de-confidentialite/"$1>$2</a>')
     .replace(/<a href="[^"]*"([^>]*)>Cookies<\/a>/g, '<a href="/politique-cookies/"$1>Cookies</a>')
     .replace(/<a href="[^"]*"([^>]*)>Accessibilité<\/a>/g, '<a href="/accessibilite/"$1>Accessibilité</a>');
+  if (!html.includes('/politique-de-confidentialite/')) html = html.replace(/(<li><a href="\/mentions-legales\/"[^>]*>Mentions légales<\/a><\/li>)/, '$1\n      <li><a href="/politique-de-confidentialite/">Données personnelles</a></li>');
+  if (!html.includes('/accessibilite/')) html = html.replace(/(<li><a href="\/politique-de-confidentialite\/"[^>]*>[^<]+<\/a><\/li>)/, '$1\n      <li><a href="/accessibilite/">Accessibilité</a></li>');
   if (!html.includes('>Cookies</a>')) html = html.replace(/(<li><a href="\/politique-de-confidentialite\/"[^>]*>[^<]+<\/a><\/li>)/, '$1\n    <li><a href="/politique-cookies/">Cookies</a></li>');
   if (!html.includes('data-consentement-ouvrir')) html = html.replace(/(<li><a href="\/politique-cookies\/"[^>]*>Cookies<\/a><\/li>)/, '$1\n    <li><a href="/politique-cookies/" data-consentement-ouvrir hidden>Gérer mes cookies</a></li>');
   // les anciennes versions traduites du site : redirigées (vercel.json) vers le module Zenchef dans la langue
   if (url) html = html.replace(new RegExp(`https://${hote.replace(/\./g, '\\.')}/([a-z]{2})/`, 'g'), '/$1/');
+
+  if (conf.prixConfirmes) html = html.replace(/\s*<p class="pied__maquette">[\s\S]*?<\/p>/, '');
+  else if (html.includes('pied__maquette')) alertes.push('Prix et informations pratiques à confirmer : la mention « Maquette de travail » reste en pied de page (« prixConfirmes »: true pour la retirer).');
 
   // 4. le plan : chargé sur un clic, ou avec l'accord « contenus de tiers »
   if (!html.includes('data-contenu-tiers')) {
@@ -111,6 +117,14 @@ function configurer(nomSite) {
     let s = readFileSync(p, 'utf8');
     s = s.replace(/([?&])rid=[0-9]+/g, `$1rid=${z.rid}`).replace(/const ZENCHEF_RID = '[^']*';/, `const ZENCHEF_RID = '${z.rid}';`);
     writeFileSync(p, s);
+  }
+
+  const pData = join(D, 'js/data.js');
+  if (existsSync(pData)) {
+    let d = readFileSync(pData, 'utf8');
+    d = d.replace(/reservation: \{ mode: "[a-z]+", zenchefRid: [^,]+,/, `reservation: { mode: "${z.rid ? 'zenchef' : 'demo'}", zenchefRid: ${z.rid ? JSON.stringify(z.rid) : 'null'},`);
+    if (z.maxEnLigne) d = d.replace(/maxEnLigne: \d+/, `maxEnLigne: ${z.maxEnLigne}`);
+    writeFileSync(pData, d);
   }
 
   /* ---------- pages légales, 404 ---------- */
@@ -173,7 +187,8 @@ function configurer(nomSite) {
         { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()' },
         { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
       ] },
-      { source: '/assets/(.*)', headers: [{ key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=86400' }] },
+      ...(conf.jamaisIndexer || []).map((source) => ({ source, headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] })),
+      ...(conf.cache || ['/assets/(.*)']).map((source) => ({ source, headers: [{ key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=86400' }] })),
       // jamais indexé ailleurs que sur le domaine de production (aperçus Vercel, ancien domaine…)
       url
         ? { source: '/(.*)', missing: [{ type: 'host', value: hote }], headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] }
@@ -187,7 +202,7 @@ function configurer(nomSite) {
   if (args.includes('--zip')) {
     const dist = join(ICI, 'dist');
     mkdirSync(dist, { recursive: true });
-    const zip = join(dist, `${conf.dossier}.zip`);
+    const zip = join(dist, `${nomSite}.zip`);
     rmSync(zip, { force: true });
     const exclus = (conf.exclusDuDeploiement || []).flatMap((x) => ['-x', `${x}`, '-x', `${x}/*`]);
     execFileSync('zip', ['-qr', zip, '.', '-x', '.vercelignore', ...exclus], { cwd: D });
@@ -199,7 +214,7 @@ function configurer(nomSite) {
 }
 
 /* ---------- Le bloc SEO ---------- */
-function blocSeo(conf, { url, abs, mode, zenchefUrl }) {
+function blocSeo(conf, { url, abs, mode, zenchefUrl, C }) {
   const z = conf.zenchef || {};
   const ic = conf.icones;
   const img = abs(conf.image);
@@ -250,11 +265,11 @@ function blocSeo(conf, { url, abs, mode, zenchefUrl }) {
     `<link rel="icon" href="${ic.favicon}"${ic.favicon.endsWith('.svg') ? ' type="image/svg+xml"' : ' type="image/png"'}>`,
     `<link rel="apple-touch-icon" href="${ic.appleTouch}">`,
     `<link rel="manifest" href="site.webmanifest">`,
-    `<link rel="stylesheet" href="assets/commun/consentement.css">`,
+    `<link rel="stylesheet" href="${C}/consentement.css">`,
     `<script type="application/ld+json">\n${JSON.stringify(graphe, null, 2)}\n</script>`,
     `<script type="application/json" id="config-site">${JSON.stringify(configSite)}</script>`,
-    `<script src="assets/commun/consentement.js" defer></script>`,
-    `<script src="assets/commun/reservation.js" defer></script>`,
+    `<script src="${C}/consentement.js" defer></script>`,
+    `<script src="${C}/reservation.js" defer></script>`,
   ];
   return L.filter(Boolean).join('\n');
 }
@@ -330,8 +345,8 @@ function page(conf, titre, corps, { noindex, canon } = {}) {
 <title>${esc(titre)} · ${esc(conf.nom)}</title>
 ${noindex ? '<meta name="robots" content="noindex, follow">\n' : ''}${canon && /^https?:/.test(canon) ? `<link rel="canonical" href="${canon}">\n` : ''}<meta name="theme-color" content="${esc(conf.couleurTheme)}">
 <link rel="icon" href="/${conf.icones.favicon}">
-<link rel="stylesheet" href="/assets/commun/pages.css">
-${avecCookies ? `<link rel="stylesheet" href="/assets/commun/consentement.css">\n<script type="application/json" id="config-site">${JSON.stringify({ nom: conf.nom, telephone: conf.telephone, mesure: conf.mesure })}</script>\n<script src="/assets/commun/consentement.js" defer></script>\n` : ''}</head>
+<link rel="stylesheet" href="/${conf.dossierCommun || 'assets/commun'}/pages.css">
+${avecCookies ? `<link rel="stylesheet" href="/${conf.dossierCommun || 'assets/commun'}/consentement.css">\n<script type="application/json" id="config-site">${JSON.stringify({ nom: conf.nom, telephone: conf.telephone, mesure: conf.mesure })}</script>\n<script src="/${conf.dossierCommun || 'assets/commun'}/consentement.js" defer></script>\n` : ''}</head>
 <body>
 <header class="tete"><a href="/" class="tete__nom">${esc(conf.nom)}</a><a class="bouton bouton--petit" href="${resa}">Réserver</a></header>
 <main class="corps">
@@ -347,9 +362,9 @@ ${avecCookies ? `<link rel="stylesheet" href="/assets/commun/consentement.css">\
 function cssPages(conf) {
   const t = conf.theme;
   const polices = t.polices.map((f) => {
-    const fam = /abril/.test(f) ? 'Abril Fatface' : /playfair/.test(f) ? 'Playfair Display' : 'Lato';
+    const fam = /abril/.test(f) ? 'Abril Fatface' : /playfair/.test(f) ? 'Playfair Display' : /bodoni/.test(f) ? 'Bodoni Moda' : /anek/.test(f) ? 'Anek Latin' : 'Lato';
     const style = /italic/.test(f) ? 'italic' : 'normal';
-    const poids = /-700-/.test(f) ? 700 : 400;
+    const poids = /bodoni|anek/.test(f) ? '100 900' : /-700-/.test(f) ? 700 : 400; // polices variables : toute la plage
     return `@font-face { font-family: "${fam}"; src: url("/${f}") format("woff2"); font-style: ${style}; font-weight: ${poids}; font-display: swap; }`;
   }).join('\n');
   return `/* Généré par outils-restaurants/configurer.mjs : pages légales et 404 */
