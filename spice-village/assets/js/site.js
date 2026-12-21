@@ -38,14 +38,21 @@
   const eur = (n) => new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' }).format(n);
 
   const parisFmt = new Intl.DateTimeFormat('en-GB', {
-    timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+    timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23',
   });
+  let decalage = 0;
   function parisNow() {
     const p = {};
-    parisFmt.formatToParts(new Date()).forEach((x) => { p[x.type] = x.value; });
+    parisFmt.formatToParts(new Date(Date.now() + decalage)).forEach((x) => { p[x.type] = x.value; });
     const base = day({ y: +p.year, m: +p.month, d: +p.day }, 0);
     base.min = (+p.hour % 24) * 60 + (+p.minute);
+    base.sec = base.min * 60 + (+p.second);
     return base;
+  }
+  // To preview another time of day: ?heure=19:58 shows the site as it is at that time in Cabriès, and the clock runs on from there
+  {
+    const m = /^(\d{1,2}):(\d{2})(?::(\d{2}))?$/.exec(new URLSearchParams(location.search).get('heure') || '');
+    if (m) decalage = ((+m[1]) * 3600 + (+m[2]) * 60 + (+(m[3] || 0)) - parisNow().sec) * 1000;
   }
   function day(b, k) {
     const t = new Date(Date.UTC(b.y, b.m - 1, b.d + k));
@@ -200,16 +207,89 @@
     if (iso) u += `&day=${iso}`;
     return u;
   }
-  function openBooking({ pax, svc }) {
-    const url = bookUrl(pax, svc && svc.dd.iso);
-    if (!sheet || !canDialog) { window.open(url, '_blank', 'noopener'); return; }
-    if (frame.getAttribute('src') !== url) {
-      loading.classList.remove('is-done');
-      frame.src = url;
-    }
+  // Step 1, on this site: who comes, which day, which service, and what it will cost.
+  // Step 2, on the restaurant's Zenchef page, already set for that table: the hour and the contact details.
+  const prep = sheet && $('[data-book-prep]', sheet);
+  const PRIX_TABLE = { teen: 18.90, kid: 12.90, baby: 0 };
+  const LIGNES = [['adult', 'Adultes', '13 ans et plus'], ['teen', 'Ados', '10 à 12 ans'], ['kid', 'Enfants', '3 à 9 ans'], ['baby', 'Petits', 'moins de 3 ans']];
+  const MAX_PREP = 30;
+  const svcPour = (k) => (libre(k, table.dinner) ? table.dinner : libre(k, !table.dinner) ? !table.dinner : null);
+  const tableDit = () => { table.touchee = true; document.dispatchEvent(new CustomEvent('sv:table')); };
+
+  function peindrePrep(garde) {
+    const now = parisNow();
+    const debut = libre(0, false) || libre(0, true) ? 0 : 1;
+    if (table.k < debut || table.k >= debut + 14 || svcPour(table.k) === null) { const s = upcoming(1)[0]; if (s) { table.k = s.k; table.dinner = s.dinner; } }
+    table.dinner = svcPour(table.k);
+    const dd = day(now, table.k), pa = adultPrice(dd, table.dinner), pax = tablePax(), groupe = pax > MAX_ONLINE;
+    const prix = { adult: pa, ...PRIX_TABLE };
+    const somme = LIGNES.reduce((t, [k]) => t + table[k] * prix[k], 0);
+    const defile = $('.bp__jours', prep) ? $('.bp__jours', prep).scrollLeft : 0;
+    const compte = ([k, nom, age]) => `
+      <div class="bp__compte"><span><b>${nom}</b><small>${age} · ${prix[k] ? eur(prix[k]) : 'gratuit'}</small></span>
+        <span class="bp__pas"><button type="button" data-bp-pas="${k}" data-d="-1" aria-label="Un de moins : ${nom}" ${table[k] <= (k === 'adult' ? 1 : 0) ? 'disabled' : ''}>−</button>
+        <output aria-label="${nom}">${table[k]}</output>
+        <button type="button" data-bp-pas="${k}" data-d="1" aria-label="Un de plus : ${nom}" ${pax >= MAX_PREP ? 'disabled' : ''}>+</button></span></div>`;
+    const jours = Array.from({ length: 14 }, (_, j) => {
+      const k = debut + j, d = day(now, k), sv = svcPour(k), ferme = sv === null;
+      return `<button type="button" class="bp__jour" data-bp-jour="${k}" aria-pressed="${k === table.k}" ${ferme ? 'disabled' : ''} aria-label="${DOW_FULL[d.dow]} ${d.d} ${MONTHS_FULL[d.m - 1]}${ferme ? ', fermé' : ''}">
+        <span>${k === 0 ? 'auj.' : DOW[d.dow]}</span><b>${d.d}</b><em>${ferme ? 'fermé' : eur(adultPrice(d, sv))}</em></button>`;
+    }).join('');
+    const service = (soir) => {
+      const h = HOURS[dd.dow][soir ? 1 : 0];
+      return `<button type="button" class="bp__svc" data-bp-svc="${soir ? 'soir' : 'midi'}" aria-pressed="${soir === table.dinner}" ${libre(table.k, soir) ? '' : 'disabled'}>
+        <b>${soir ? 'Soir' : 'Midi'}</b><span>${h ? `${hh(h[0])} – ${hh(h[1])}` : 'fermé'}</span><em>${h ? `${eur(adultPrice(dd, soir))} par adulte` : ''}</em></button>`;
+    };
+    const quand = `${DOW_FULL[dd.dow]} ${dd.d} ${MONTHS_FULL[dd.m - 1]}, ${table.dinner ? 'le soir' : 'le midi'}`;
+    prep.innerHTML = `
+      <div class="bp__corps">
+        <h3>Combien serez-vous&nbsp;?</h3>
+        <div class="bp__comptes">${LIGNES.map(compte).join('')}</div>
+        <h3>Quel jour&nbsp;?</h3>
+        <div class="bp__jours">${jours}</div>
+        <h3>Midi ou soir&nbsp;?</h3>
+        <div class="bp__svcs">${service(false)}${service(true)}</div>
+        ${groupe ? `<p class="bp__groupe"><b>Plus de ${MAX_ONLINE} personnes : réservation par téléphone.</b> Indiquez au restaurant&nbsp;: ${pax} personnes, ${quand}.</p>` : ''}
+      </div>
+      <div class="bp__pied">
+        <p class="bp__total"><span>${pax} ${pax > 1 ? 'personnes' : 'personne'} · ${quand}<small>À régler sur place, hors boissons</small></span><b>${eur(somme)}</b></p>
+        ${groupe
+          ? `<a class="btn btn--gold bp__go" href="tel:${PHONE}">Appeler le 07 44 22 91 36</a>`
+          : `<button class="btn btn--gold bp__go" type="button" data-bp-go>Choisir l’heure<svg aria-hidden="true"><use href="#i-arrow"/></svg></button>`}
+      </div>`;
+    $('.bp__jours', prep).scrollLeft = defile;
+    if (garde) { const el = $(garde, prep); if (el) el.focus({ preventScroll: true }); }
+  }
+  function etape(n) {
+    sheet.dataset.step = n;
+    $$('[data-book-step]', sheet).forEach((li) => { li.classList.toggle('is-on', +li.dataset.bookStep === n); });
+  }
+  function versZenchef() {
+    const pax = tablePax(), svc = tableSvc(), url = bookUrl(pax, svc.dd.iso);
+    if (frame.getAttribute('src') !== url) { loading.classList.remove('is-done'); frame.src = url; }
     newtab.href = url;
-    const who = pax ? `${pax} ${pax > 1 ? 'personnes' : 'personne'}` : 'Votre réservation';
-    summary.textContent = svc ? `${who} · ${svcLong(svc)}` : who;
+    summary.textContent = `${pax} ${pax > 1 ? 'personnes' : 'personne'} · ${svcLong(svc)}`;
+    etape(2);
+  }
+  if (prep) {
+    prep.addEventListener('click', (e) => {
+      const pas = e.target.closest('[data-bp-pas]'), jour = e.target.closest('[data-bp-jour]'), svc = e.target.closest('[data-bp-svc]');
+      if (pas) {
+        const k = pas.dataset.bpPas;
+        table[k] = clamp(table[k] + +pas.dataset.d, k === 'adult' ? 1 : 0, MAX_PREP);
+        if (tablePax() > MAX_PREP) table[k]--;
+        tableDit(); peindrePrep(`[data-bp-pas="${k}"][data-d="${pas.dataset.d}"]:not(:disabled), [data-bp-pas="${k}"]:not(:disabled)`);
+      } else if (jour && !jour.disabled) { table.k = +jour.dataset.bpJour; tableDit(); peindrePrep(`[data-bp-jour="${table.k}"]`); }
+      else if (svc && !svc.disabled) { table.dinner = svc.dataset.bpSvc === 'soir'; tableDit(); peindrePrep(`[data-bp-svc="${svc.dataset.bpSvc}"]`); }
+      else if (e.target.closest('[data-bp-go]')) versZenchef();
+    });
+    $('[data-book-edit]', sheet).addEventListener('click', () => { etape(1); peindrePrep(); });
+  }
+  // direct: the table was already set on the menu card, so the sheet opens on step 2
+  function openBooking({ direct } = {}) {
+    if (!sheet || !canDialog || !prep) { window.open(bookUrl(tablePax(), tableSvc().dd.iso), '_blank', 'noopener'); return; }
+    if (!table.touchee) { const s = upcoming(1)[0]; if (s) { table.k = s.k; table.dinner = s.dinner; } }
+    if (direct && tablePax() <= MAX_ONLINE) versZenchef(); else { etape(1); peindrePrep(); }
     openDialog(sheet);
   }
 
@@ -249,7 +329,8 @@
       const img = $('img', v);
       const b = document.createElement('button');
       b.type = 'button';
-      b.setAttribute('aria-label', `${$('.plaque', v).textContent} : ${img.alt}`);
+      const plaque = $('.plaque', v);
+      b.setAttribute('aria-label', plaque ? `${plaque.textContent} : ${img.alt}` : img.alt);
       b.innerHTML = `<img src="${img.getAttribute('src').replace('.webp', '-sm.webp')}" alt="" loading="lazy" decoding="async">`;
       b.addEventListener('click', () => show(i, true));
       rail.appendChild(b);
@@ -332,7 +413,7 @@
       if (mot) mot.classList.add('est-pose');
       show(0);
     };
-    if (root.classList.contains('intro-on') && !reduce) setTimeout(enter, 2300); else requestAnimationFrame(enter);
+    if (root.classList.contains('intro-on') && !reduce) setTimeout(enter, 1750); else requestAnimationFrame(enter);
   }
 
   // Every “Réserver” button opens the booking sheet, set for the next service.
@@ -340,10 +421,8 @@
     if (!canDialog || e.metaKey || e.ctrlKey || e.shiftKey) return;
     e.preventDefault();
     // once the visitor has set a table on the menu card, every button books that table
-    const pax = table.touchee ? tablePax() : 2;
     fermerIle();
-    if (pax > MAX_ONLINE) { location.href = `tel:${PHONE}`; return; }
-    openBooking({ pax, svc: table.touchee ? tableSvc() : next() });
+    openBooking();
   }));
 
   /* ------------------------------------------------------------------
@@ -583,6 +662,65 @@
   surDefilement();
   majIle();
   setInterval(majIle, 30000);
+
+  /* ------------------------------------------------------------------
+     The hour of the service. The hero counts down to the opening, then to the end
+     of the service, and its button books the next service that can still be booked.
+     When a service opens or ends under the visitor's eyes, the status, the price
+     and the island follow at once.
+     ------------------------------------------------------------------ */
+  const hTitre = $('[data-h-titre]'), hCompte = $('[data-h-compte]'), accroche = $('.accroche');
+  const hms = (s) => [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60].map((n) => String(n).padStart(2, '0')).join(':');
+  function phase() {
+    const now = parisNow(), today = HOURS[now.dow];
+    for (const [o, c] of today) {
+      if (now.min >= o && now.min < c) { const reste = c * 60 - now.sec; return { nom: reste <= 3600 ? 'dernier' : 'ouvert', o, c, reste }; }
+    }
+    const later = today.find(([o]) => now.min < o);
+    if (later) { const reste = later[0] * 60 - now.sec; return { nom: reste <= 1800 ? 'bientot' : 'avant', o: later[0], c: later[1], reste }; }
+    for (let k = 1; k < 8; k++) {
+      const dd = day(now, k), h = HOURS[dd.dow];
+      if (h.length) return { nom: 'ferme', o: h[0][0], jour: k === 1 ? 'demain' : DOW_FULL[dd.dow] };
+    }
+    return { nom: 'ferme', o: 720, jour: 'demain' };
+  }
+  // titre: next to the countdown (court on phones); mot and phrase: the line above « À volonté »
+  const MOTS = {
+    avant: (p) => ({ titre: 'Le buffet ouvre dans', court: 'Ouvre dans', mot: 'On dresse le buffet.', phrase: `Ouverture à ${hh(p.o)}.` }),
+    bientot: (p) => ({ titre: 'Le buffet ouvre dans', court: 'Ouvre dans', mot: 'C’est presque l’heure.', phrase: `On ouvre à ${hh(p.o)}.` }),
+    ouvert: (p) => ({ titre: 'Buffet ouvert, encore', court: 'Ouvert, encore', mot: 'C’est servi.', phrase: `Jusqu’à ${hh(p.c)}.` }),
+    dernier: (p) => ({ titre: 'Le service finit dans', court: 'Finit dans', mot: 'Dernier tour de buffet.', phrase: `On ferme à ${hh(p.c)}.` }),
+    ferme: (p) => ({ titre: `Ouvre ${p.jour} à ${hh(p.o)}`, court: `Ouvre ${p.jour} à ${hh(p.o)}`, mot: `À ${p.jour} midi.`, phrase: `On rouvre ${p.jour} à ${hh(p.o)}.` }),
+  };
+  // “ce midi”, “demain soir”, “mardi midi”: the service the button books
+  function pourQuand(s) {
+    const part = s.dinner ? 'soir' : 'midi';
+    if (s.k === 0) return `ce ${part}`;
+    return `${s.k === 1 ? 'demain' : DOW_FULL[s.dd.dow]} ${part}`;
+  }
+  let cle = '';
+  function battre() {
+    const p = phase(), s = next(), quand = s ? pourQuand(s) : '';
+    if (hCompte) hCompte.textContent = p.reste != null ? hms(p.reste) : '';
+    const c = `${p.nom}|${p.o}|${p.jour || ''}|${quand}`;
+    if (c === cle) return;
+    const premiere = !cle, nouvellePhase = cle.split('|')[0] !== p.nom;
+    cle = c;
+    const t = MOTS[p.nom](p);
+    root.dataset.phase = p.nom;
+    if (hTitre) hTitre.innerHTML = `<span class="t-long">${t.titre}</span><span class="t-court">${t.court}</span>`;
+    $$('[data-h-mot]').forEach((x) => { x.textContent = t.mot; });
+    $$('[data-h-phrase]').forEach((x) => { x.textContent = t.phrase; });
+    $$('[data-cta]').forEach((x) => { x.innerHTML = quand ? `Réserver <span class="pour">pour </span>${quand}` : 'Réserver une table'; });
+    if (premiere) return;
+    renderStatus(); renderAccroche(); majIle();
+    if (nouvellePhase) {
+      if (!reduce && accroche) rejouer(accroche, 'bascule');
+      annoncer(t.mot);
+    }
+  }
+  battre();
+  setInterval(battre, 1000);
 
   /* ------------------------------------------------------------------
      Floating “Réserver une table”
@@ -1270,8 +1408,9 @@
     bouton.addEventListener('click', () => {
       if (tablePax() > MAX_ONLINE) { location.href = `tel:${PHONE}`; return; }
       fermerIle();
-      openBooking({ pax: tablePax(), svc: tableSvc() });
+      openBooking({ direct: true });
     });
+    document.addEventListener('sv:table', peindre); // the booking sheet changed the table
 
     peindre();
     ici();
@@ -1346,158 +1485,5 @@
         btn.disabled = false;
       }
     });
-  }
-  /* ------------------------------------------------------------------
-     Fait maison: a day in the kitchen, told by scroll. The scene holds
-     while three dishes come out: the photo changes and leans in, the
-     steam rises, the seal turns, the step lights up. A step can be
-     clicked. Reduced motion: one photo, three steps, nothing moves.
-     ------------------------------------------------------------------ */
-  const maison = $('[data-maison]');
-  if (maison) {
-    const piste = $('[data-maison-piste]', maison);
-    const photos = $$('[data-maison-photo]', maison);
-    const etapes = $$('[data-maison-etapes] li', maison);
-    const no = $('[data-maison-no]', maison), jauge = $('[data-maison-jauge]', maison), sceau = $('[data-maison-sceau]', maison);
-    let actif = 0;
-    const montrer = (i) => {
-      if (i === actif) return;
-      actif = i;
-      photos.forEach((f, k) => f.classList.toggle('est-active', k === i));
-      etapes.forEach((li, k) => {
-        li.classList.toggle('est-active', k === i);
-        const b = $('button', li);
-        if (k === i) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
-      });
-      if (no) no.textContent = `0${i + 1}`;
-    };
-    if (!reduce && 'IntersectionObserver' in window) {
-      maison.classList.add('maison--scene');
-      let raf = 0, dedans = false;
-      const peindre = () => {
-        raf = 0;
-        const r = piste.getBoundingClientRect();
-        const course = Math.max(1, r.height - innerHeight);
-        const p = clamp(-r.top / course, 0, 1);
-        const pos = Math.min(2.999, p * 3);
-        const i = Math.floor(pos);
-        montrer(i);
-        photos[i].style.setProperty('--zoom', (1 - (pos - i)).toFixed(3));
-        if (jauge) jauge.style.setProperty('--p', p.toFixed(3));
-        if (sceau) sceau.style.setProperty('--tour', `${(p * 300).toFixed(1)}deg`);
-      };
-      const demander = () => { if (dedans && !raf) raf = requestAnimationFrame(peindre); };
-      new IntersectionObserver(([e]) => { dedans = e.isIntersecting; demander(); }).observe(piste);
-      addEventListener('scroll', demander, { passive: true });
-      addEventListener('resize', demander);
-      // a click on a step scrolls to its moment in the scene
-      etapes.forEach((li, k) => $('button', li).addEventListener('click', () => {
-        const top = piste.getBoundingClientRect().top + scrollY;
-        const course = piste.offsetHeight - innerHeight;
-        scrollTo({ top: top + course * ((k + 0.5) / 3), behavior: 'smooth' });
-      }));
-      peindre();
-    } else {
-      etapes.forEach((li, k) => $('button', li).addEventListener('click', () => montrer(k)));
-    }
-  }
-
-  /* ------------------------------------------------------------------
-     Anniversaires: compose the party. The occasion relights the neon;
-     the number of guests moves the three promises (beyond 20 the cake is
-     offered and the petals fall); the earliest date is 48 h away; the
-     request is ready to call, text, or book online up to 10 people.
-     ------------------------------------------------------------------ */
-  const fete = $('[data-fete]');
-  const planif = fete && $('[data-planif]', fete);
-  if (planif) {
-    planif.hidden = false;
-    const SEUIL = 20;
-    const OCC = {
-      anniv: { neon: 'Joyeux anniversaire', dit: 'Un anniversaire' },
-      famille: { neon: 'En famille', dit: 'Un repas de famille' },
-      collegues: { neon: 'Entre collègues', dit: 'Un repas entre collègues' },
-      autre: { neon: 'Faites la fête', dit: 'Une fête' },
-    };
-    const neon = $('[data-fete-neon]', fete), nbOut = $('[data-planif-nb]', planif), curseur = $('[data-planif-curseur]', planif);
-    const gateau = $('[data-offre-gateau]', fete), gEtat = $('[data-offre-gateau-etat]', fete), gJauge = $('[data-offre-gateau-jauge]', fete);
-    const dateEl = $('[data-offre-date]', fete), decor = $('[data-offre-decor]', fete), petalesBoite = $('[data-offre-petales]', fete);
-    const resume = $('[data-fete-resume]', fete), sms = $('[data-fete-sms]', fete), resa = $('[data-fete-resa]', fete), note = $('[data-fete-note]', fete);
-    [gEtat, gJauge.parentElement, dateEl, decor].forEach((el) => { el.hidden = false; });
-    const coarse = matchMedia('(pointer: coarse)').matches;
-    let nb = +curseur.value, offert = nb > SEUIL;
-
-    // the first service that starts at least 48 hours from now (Paris time)
-    function auPlusTot() {
-      const now = parisNow(), min = now.min + 48 * 60;
-      for (let k = 2; k < 20; k++) {
-        const dd = day(now, k);
-        const h = HOURS[dd.dow] || [];
-        for (let i = 0; i < h.length; i++) if (k * 1440 + h[i][0] >= min) return { dd, k, dinner: i === 1, open: h[i][0], close: h[i][1] };
-      }
-      return null;
-    }
-    const plusTot = auPlusTot();
-    const leJour = plusTot ? `${DOW_FULL[plusTot.dd.dow]} ${plusTot.dd.d === 1 ? '1er' : plusTot.dd.d} ${MONTHS_FULL[plusTot.dd.m - 1]}` : '';
-    if (plusTot) dateEl.textContent = `Au plus tôt : ${leJour}, ${plusTot.dinner ? 'le soir' : 'le midi'}`; else dateEl.hidden = true;
-
-    function pluie() {
-      if (reduce) return;
-      petalesBoite.textContent = '';
-      for (let n = 0; n < 22; n++) {
-        const i = document.createElement('i');
-        i.style.cssText = `--x:${(Math.random() * 96).toFixed(1)}%;--s:${(10 + Math.random() * 12).toFixed(0)}px;--d:${(1.8 + Math.random() * 1.6).toFixed(2)}s;--t:${(Math.random() * 0.5).toFixed(2)}s;--dx:${(Math.random() * 80 - 40).toFixed(0)}px;--r:${(Math.random() * 540 - 270).toFixed(0)}deg`;
-        petalesBoite.append(i);
-      }
-    }
-    function rallumer(txt) {
-      if (neon.textContent === txt) return;
-      neon.textContent = txt;
-      neon.classList.remove('allume'); void neon.offsetWidth; if (!reduce) neon.classList.add('allume');
-    }
-    const occasion = () => OCC[planif.elements.occasion.value] || OCC.anniv;
-    const extras = () => $$('input[name="extra"]:checked', planif).map((x) => x.value);
-
-    function rendre(sauter) {
-      const o = occasion(), x = extras();
-      nbOut.textContent = nb;
-      if (sauter && !reduce) { nbOut.classList.remove('saute'); void nbOut.offsetWidth; nbOut.classList.add('saute'); }
-      curseur.value = nb;
-      rallumer(o.neon);
-      // the cake
-      const etait = offert;
-      offert = nb > SEUIL;
-      gateau.classList.toggle('est-offert', offert);
-      const manque = SEUIL + 1 - nb;
-      gEtat.textContent = offert ? 'Offert pour votre tablée' : `Encore ${manque} ${manque > 1 ? 'personnes' : 'personne'} et il est offert`;
-      gJauge.style.setProperty('--p', Math.min(1, nb / (SEUIL + 1)).toFixed(3));
-      if (offert && !etait) pluie();
-      // the request, in one sentence
-      const parts = [`<b>${o.dit}</b> pour <b>${nb} personnes</b>`, offert ? 'gâteau au choix offert' : null, 'décor anniversaire inclus'];
-      if (x.length) parts.push(x.map((v) => v.toLowerCase()).join(' et '));
-      resume.innerHTML = `<span class="t-eyebrow">Votre demande</span>${parts.filter(Boolean).join(', ')}${plusTot ? `, dès le ${leJour.replace(/^\S+ /, '')}` : ''}.`;
-      // the actions: online up to 10 people, by phone beyond
-      const enLigne = nb <= MAX_ONLINE;
-      resa.hidden = !enLigne;
-      resa.textContent = `Réserver pour ${nb} en ligne`;
-      note.textContent = enLigne ? 'Pour le gâteau, le décor ou une animation, appelez-nous : 07 44 22 91 36.' : 'Au-delà de 10 personnes, la réservation se fait par téléphone : 07 44 22 91 36.';
-      if (coarse) {
-        sms.hidden = false;
-        const corps = `Bonjour Spice Village, je souhaite organiser ${o.dit.toLowerCase()} pour ${nb} personnes${offert ? ' (gâteau au choix offert)' : ''}, avec le décor anniversaire${x.length ? `. Sur demande : ${x.join(', ').toLowerCase()}` : ''}. Date souhaitée : `;
-        sms.href = `sms:${PHONE}?&body=${encodeURIComponent(corps)}`;
-      }
-    }
-    const regler = (v) => { const n = clamp(v, 2, 60); if (n !== nb) { nb = n; rendre(true); } };
-    $('[data-planif-moins]', planif).addEventListener('click', () => regler(nb - 1));
-    $('[data-planif-plus]', planif).addEventListener('click', () => regler(nb + 1));
-    curseur.addEventListener('input', () => regler(+curseur.value));
-    planif.addEventListener('change', (e) => { if (e.target !== curseur) rendre(false); });
-    planif.addEventListener('submit', (e) => e.preventDefault());
-    resa.addEventListener('click', (e) => {
-      if (!canDialog || e.metaKey || e.ctrlKey || e.shiftKey) return;
-      e.preventDefault();
-      openBooking({ pax: nb, svc: plusTot });
-    });
-    rendre(false);
   }
 })();
