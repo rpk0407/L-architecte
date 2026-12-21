@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1200" viewBox="0 0 1000 1200" role="img" aria-label="Le naan au tandoor — photo à fournir">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#B0693C"/><stop offset="1" stop-color="#7E3F1F"/></linearGradient></defs>
+<rect width="1000" height="1200" fill="url(#g)"/>
+<g transform="translate(160 360) rotate(12) scale(1.200) translate(-60 -75)"><path d="M74 10 C112 26 118 74 92 112 C78 133 50 146 30 140 C12 134 4 114 12 96 C19 80 40 74 54 85 C65 94 62 112 49 115 C58 118 70 112 74 100 C80 83 74 60 58 50 C44 41 28 44 20 56" fill="#F1EAD9" fill-opacity="0.09"/></g><g transform="translate(740 264) rotate(-24) scale(1.733) translate(-60 -75)"><path d="M74 10 C112 26 118 74 92 112 C78 133 50 146 30 140 C12 134 4 114 12 96 C19 80 40 74 54 85 C65 94 62 112 49 115 C58 118 70 112 74 100 C80 83 74 60 58 50 C44 41 28 44 20 56" fill="#F1EAD9" fill-opacity="0.09"/></g><g transform="translate(400 864) rotate(40) scale(1.467) translate(-60 -75)"><path d="M74 10 C112 26 118 74 92 112 C78 133 50 146 30 140 C12 134 4 114 12 96 C19 80 40 74 54 85 C65 94 62 112 49 115 C58 118 70 112 74 100 C80 83 74 60 58 50 C44 41 28 44 20 56" fill="#F1EAD9" fill-opacity="0.09"/></g><g transform="translate(860 936) rotate(-10) scale(1.067) translate(-60 -75)"><path d="M74 10 C112 26 118 74 92 112 C78 133 50 146 30 140 C12 134 4 114 12 96 C19 80 40 74 54 85 C65 94 62 112 49 115 C58 118 70 112 74 100 C80 83 74 60 58 50 C44 41 28 44 20 56" fill="#F1EAD9" fill-opacity="0.09"/></g><g transform="translate(580 552) rotate(18) scale(2.133) translate(-60 -75)"><path d="M74 10 C112 26 118 74 92 112 C78 133 50 146 30 140 C12 134 4 114 12 96 C19 80 40 74 54 85 C65 94 62 112 49 115 C58 118 70 112 74 100 C80 83 74 60 58 50 C44 41 28 44 20 56" fill="#F1EAD9" fill-opacity="0.09"/></g>
+<g transform="translate(55 108)" fill="#F1EAD9" opacity="0.85">
+<g transform="scale(0.188)"><path d="M74 10 C112 26 118 74 92 112 C78 133 50 146 30 140 C12 134 4 114 12 96 C19 80 40 74 54 85 C65 94 62 112 49 115 C58 118 70 112 74 100 C80 83 74 60 58 50 C44 41 28 44 20 56"/></g>
+<text x="30" y="17" font-family="Georgia, serif" font-style="italic" font-size="25" fill="#F1EAD9" letter-spacing="1">Kashmir Village</text></g>
+<g transform="translate(500 600)" text-anchor="middle" fill="#F1EAD9">
+<text font-family="Georgia, serif" font-style="italic" font-size="62" dy="0">Le naan au tandoor</text>
+<text font-family="Georgia, serif" font-size="25" dy="59" opacity="0.75">photo à venir · 5/6</text></g>
+</svg>
