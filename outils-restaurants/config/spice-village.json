@@ -18,19 +18,78 @@
   },
   "telephone": "+33744229136",
   "telephoneAffiche": "07 44 22 91 36",
-  "adresse": { "rue": "Rue Albert Manoukian", "codePostal": "13480", "ville": "Cabriès", "region": "Provence-Alpes-Côte d’Azur", "pays": "FR" },
-  "geo": { "latitude": 43.4198718, "longitude": 5.3581524 },
-  "cuisines": ["Indienne", "Pakistanaise", "Libanaise", "Orientale", "Buffet à volonté"],
+  "adresse": {
+    "rue": "Rue Albert Manoukian",
+    "codePostal": "13480",
+    "ville": "Cabriès",
+    "region": "Provence-Alpes-Côte d’Azur",
+    "pays": "FR"
+  },
+  "geo": {
+    "latitude": 43.4198718,
+    "longitude": 5.3581524
+  },
+  "cuisines": [
+    "Indienne",
+    "Pakistanaise",
+    "Libanaise",
+    "Orientale",
+    "Buffet à volonté"
+  ],
   "fourchettePrix": "€€",
   "menuPdf": "https://userdocs.zenchef.com/381308/5Z1kQfRJRtPO1mVSjvqVDnz70QRLEdEiBlBOSVEu.pdf",
-  "reseaux": ["https://www.instagram.com/spicevillage13480/"],
+  "reseaux": [
+    "https://www.instagram.com/spicevillage13480/"
+  ],
   "horaires": [
-    { "jours": ["Tuesday", "Wednesday", "Thursday", "Friday"], "ouvre": "12:00", "ferme": "14:30" },
-    { "jours": ["Tuesday", "Wednesday", "Thursday", "Friday"], "ouvre": "19:00", "ferme": "22:30" },
-    { "jours": ["Saturday"], "ouvre": "12:00", "ferme": "15:00" },
-    { "jours": ["Saturday"], "ouvre": "18:30", "ferme": "23:00" },
-    { "jours": ["Sunday"], "ouvre": "12:00", "ferme": "15:00" },
-    { "jours": ["Sunday"], "ouvre": "18:30", "ferme": "22:30" }
+    {
+      "jours": [
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday"
+      ],
+      "ouvre": "12:00",
+      "ferme": "14:30"
+    },
+    {
+      "jours": [
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday"
+      ],
+      "ouvre": "19:00",
+      "ferme": "22:30"
+    },
+    {
+      "jours": [
+        "Saturday"
+      ],
+      "ouvre": "12:00",
+      "ferme": "15:00"
+    },
+    {
+      "jours": [
+        "Saturday"
+      ],
+      "ouvre": "18:30",
+      "ferme": "23:00"
+    },
+    {
+      "jours": [
+        "Sunday"
+      ],
+      "ouvre": "12:00",
+      "ferme": "15:00"
+    },
+    {
+      "jours": [
+        "Sunday"
+      ],
+      "ouvre": "18:30",
+      "ferme": "22:30"
+    }
   ],
   "zenchef": {
     "rid": "381308",
@@ -38,35 +97,85 @@
     "mode": "page",
     "maxEnLigne": 10
   },
-  "mesure": { "gtm": "", "ga4": "" },
-  "contact": { "endpoint": "" },
+  "mesure": {
+    "gtm": "",
+    "ga4": ""
+  },
+  "contact": {
+    "endpoint": ""
+  },
   "redirections": {
     "/reserver": "zenchef",
     "/reservation": "zenchef",
+    "/reserver-une-table": "zenchef",
     "/menu": "menuPdf",
     "/carte": "menuPdf",
     "/anniversaire": "/#anniversaires",
     "/groupes": "/#anniversaires",
-    "/en": "zenchef:en", "/es": "zenchef:es", "/it": "zenchef:it", "/de": "zenchef:de", "/pt": "zenchef:pt",
-    "/nl": "zenchef:nl", "/ru": "zenchef:ru", "/cs": "zenchef:cs", "/ja": "zenchef:ja", "/zh": "zenchef:zh", "/el": "zenchef:el"
+    "/evenements": "/#anniversaires",
+    "/photos": "/#galerie",
+    "/informations-contact": "/#acces",
+    "/fait-maison": "/#maison",
+    "/en": "zenchef:en",
+    "/en/(.*)": "zenchef:en",
+    "/es": "zenchef:es",
+    "/es/(.*)": "zenchef:es",
+    "/it": "zenchef:it",
+    "/it/(.*)": "zenchef:it",
+    "/de": "zenchef:de",
+    "/de/(.*)": "zenchef:de",
+    "/pt": "zenchef:pt",
+    "/pt/(.*)": "zenchef:pt",
+    "/nl": "zenchef:nl",
+    "/nl/(.*)": "zenchef:nl",
+    "/ru": "zenchef:ru",
+    "/ru/(.*)": "zenchef:ru",
+    "/cs": "zenchef:cs",
+    "/cs/(.*)": "zenchef:cs",
+    "/ja": "zenchef:ja",
+    "/ja/(.*)": "zenchef:ja",
+    "/zh": "zenchef:zh",
+    "/zh/(.*)": "zenchef:zh",
+    "/el": "zenchef:el",
+    "/el/(.*)": "zenchef:el"
   },
-  "exclusDuDeploiement": ["README.md", "design-board", "social", "v2"],
+  "exclusDuDeploiement": [
+    "README.md",
+    "design-board",
+    "social",
+    "v2"
+  ],
   "theme": {
-    "fond": "#0f2219", "texte": "#e9e2c8", "titre": "#fbf8ef", "accent": "#c4a565", "surAccent": "#0f2219", "trait": "rgba(196,165,101,.35)",
-    "policeTexte": "\"Lato\", system-ui, sans-serif", "policeTitre": "\"Abril Fatface\", Georgia, serif",
-    "polices": ["assets/fonts/lato-latin-400-normal.woff2", "assets/fonts/lato-latin-700-normal.woff2", "assets/fonts/abril-fatface-latin-400-normal.woff2"],
-    "page": "#f4eddb", "encre": "#13231b", "lien": "#765e31"
+    "fond": "#0f2219",
+    "texte": "#e9e2c8",
+    "titre": "#fbf8ef",
+    "accent": "#c4a565",
+    "surAccent": "#0f2219",
+    "trait": "rgba(196,165,101,.35)",
+    "policeTexte": "\"Lato\", system-ui, sans-serif",
+    "policeTitre": "\"Abril Fatface\", Georgia, serif",
+    "polices": [
+      "assets/fonts/lato-latin-400-normal.woff2",
+      "assets/fonts/lato-latin-700-normal.woff2",
+      "assets/fonts/abril-fatface-latin-400-normal.woff2"
+    ],
+    "page": "#f4eddb",
+    "encre": "#13231b",
+    "lien": "#765e31"
   },
   "legal": {
-    "raisonSociale": "",
-    "formeJuridique": "",
-    "capital": "",
-    "siege": "",
-    "rcs": "",
-    "siret": "",
-    "tva": "",
-    "directeurPublication": "",
-    "email": "",
+    "raisonSociale": "AYLINE (enseigne Spice Village)",
+    "formeJuridique": "SAS",
+    "capital": "1 000 €",
+    "siege": "Entrée 2, My Palmeraie, avenue du Plan de Campagne, 13480 Cabriès",
+    "rcs": "Aix-en-Provence 933 004 178",
+    "siret": "933 004 178 00010",
+    "tva": "FR43933004178",
+    "directeurPublication": "Akhtar Naeem, président",
+    "email": "spicevillage13@outlook.fr",
     "hebergeur": "Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis · vercel.com"
-  }
+  },
+  "cache": [
+    "/assets/(.*)"
+  ]
 }

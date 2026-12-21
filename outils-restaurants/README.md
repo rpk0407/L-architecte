@@ -1,5 +1,7 @@
 # Spice Village & Kashmir Village : mise en ligne et Zenchef
 
+**Pour remplacer les sites Zenchef actuels par ceux-ci : [MIGRATION.md](MIGRATION.md)** (5 étapes, message pour Zenchef, retour arrière).
+
 Deux sites statiques (`spice-village/` et `clients/kashmir-village/site/`, les versions en ligne), une config par restaurant, une commande qui prépare tout.
 
 ```bash
@@ -8,6 +10,7 @@ node outils-restaurants/configurer.mjs --tous --zip    # + archives prêtes à e
 node outils-restaurants/servir.mjs spice-village 4321                 # le site en local, servi comme en production
 node outils-restaurants/servir.mjs clients/kashmir-village/site 4322  # (en-têtes, CSP, redirections)
 node outils-restaurants/generer-images.mjs             # images de partage et icônes (si la photo ou le nom changent)
+node outils-restaurants/verifier.mjs https://www.spicevillage.fr   # contrôle du site en ligne (20 points)
 ```
 
 La commande liste ce qui manque encore (domaine, identifiant Zenchef, mentions légales). Elle peut tourner autant de fois que l’on veut : le résultat est identique.

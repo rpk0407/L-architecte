@@ -27,33 +27,238 @@
       "permanent": false
     },
     {
+      "source": "/reserver-une-table",
+      "destination": "/#reserver",
+      "permanent": true
+    },
+    {
+      "source": "/reserver-une-table/",
+      "destination": "/#reserver",
+      "permanent": true
+    },
+    {
       "source": "/anniversaire",
       "destination": "/#anniversaires",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/anniversaire/",
       "destination": "/#anniversaires",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/groupes",
       "destination": "/#anniversaires",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/groupes/",
       "destination": "/#anniversaires",
-      "permanent": false
+      "permanent": true
+    },
+    {
+      "source": "/evenements",
+      "destination": "/#anniversaires",
+      "permanent": true
+    },
+    {
+      "source": "/evenements/",
+      "destination": "/#anniversaires",
+      "permanent": true
+    },
+    {
+      "source": "/photos",
+      "destination": "/#photos",
+      "permanent": true
+    },
+    {
+      "source": "/photos/",
+      "destination": "/#photos",
+      "permanent": true
+    },
+    {
+      "source": "/informations-contact",
+      "destination": "/#venir",
+      "permanent": true
+    },
+    {
+      "source": "/informations-contact/",
+      "destination": "/#venir",
+      "permanent": true
     },
     {
       "source": "/fait-maison",
       "destination": "/#fait-maison",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/fait-maison/",
       "destination": "/#fait-maison",
+      "permanent": true
+    },
+    {
+      "source": "/en",
+      "destination": "https://bookings.zenchef.com/results?rid=364187&lang=en",
+      "permanent": false
+    },
+    {
+      "source": "/en/",
+      "destination": "https://bookings.zenchef.com/results?rid=364187&lang=en",
+      "permanent": false
+    },
+    {
+      "source": "/en/(.*)",
+      "destination": "https://bookings.zenchef.com/results?rid=364187&lang=en",
+      "permanent": false
+    },
+    {
+      "source": "/es",
+      "destination": "https://bookings.zenchef.com/results?rid=364187&lang=es",
+      "permanent": false
+    },
+    {
+      "source": "/es/",
+      "destination": "https://bookings.zenchef.com/results?rid=364187&lang=es",
+      "permanent": false
+    },
+    {
+      "source": "/es/(.*)",
+      "destination": "https://bookings.zenchef.com/results?rid=364187&lang=es",
+      "permanent": false
+    },
+    {
+      "source": "/it",
+      "destination": "https://bookings.zenchef.com/results?rid=364187&lang=it",
+      "permanent": false
+    },
+    {
+      "source": "/it/",
+      "destination": "https://bookings.zenchef.com/results?rid=364187&lang=it",
+      "permanent": false
+    },
+    {
+      "source": "/it/(.*)",
+      "destination": "https://bookings.zenchef.com/results?rid=364187&lang=it",
+      "permanent": false
+    },
+    {
+      "source": "/de",
+      "destination": "https://bookings.zenchef.com/results?rid=364187&lang=de",
+      "permanent": false
+    },
+    {
+      "source": "/de/",
+      "destination": "https://bookings.zenchef.com/results?rid=364187&lang=de",
+      "permanent": false
+    },
+    {
+      "source": "/de/(.*)",
+      "destination": "https://bookings.zenchef.com/results?rid=364187&lang=de",
+      "permanent": false
+    },
+    {
+      "source": "/pt",
+      "destination": "https://bookings.zenchef.com/results?rid=364187&lang=pt",
+      "permanent": false
+    },
+    {
+      "source": "/pt/",
+      "destination": "https://bookings.zenchef.com/results?rid=364187&lang=pt",
+      "permanent": false
+    },
+    {
+      "source": "/pt/(.*)",
+      "destination": "https://bookings.zenchef.com/results?rid=364187&lang=pt",
+      "permanent": false
+    },
+    {
+      "source": "/nl",
+      "destination": "https://bookings.zenchef.com/results?rid=364187&lang=nl",
+      "permanent": false
+    },
+    {
+      "source": "/nl/",
+      "destination": "https://bookings.zenchef.com/results?rid=364187&lang=nl",
+      "permanent": false
+    },
+    {
+      "source": "/nl/(.*)",
+      "destination": "https://bookings.zenchef.com/results?rid=364187&lang=nl",
+      "permanent": false
+    },
+    {
+      "source": "/ru",
+      "destination": "https://bookings.zenchef.com/results?rid=364187&lang=ru",
+      "permanent": false
+    },
+    {
+      "source": "/ru/",
+      "destination": "https://bookings.zenchef.com/results?rid=364187&lang=ru",
+      "permanent": false
+    },
+    {
+      "source": "/ru/(.*)",
+      "destination": "https://bookings.zenchef.com/results?rid=364187&lang=ru",
+      "permanent": false
+    },
+    {
+      "source": "/cs",
+      "destination": "https://bookings.zenchef.com/results?rid=364187&lang=cs",
+      "permanent": false
+    },
+    {
+      "source": "/cs/",
+      "destination": "https://bookings.zenchef.com/results?rid=364187&lang=cs",
+      "permanent": false
+    },
+    {
+      "source": "/cs/(.*)",
+      "destination": "https://bookings.zenchef.com/results?rid=364187&lang=cs",
+      "permanent": false
+    },
+    {
+      "source": "/ja",
+      "destination": "https://bookings.zenchef.com/results?rid=364187&lang=ja",
+      "permanent": false
+    },
+    {
+      "source": "/ja/",
+      "destination": "https://bookings.zenchef.com/results?rid=364187&lang=ja",
+      "permanent": false
+    },
+    {
+      "source": "/ja/(.*)",
+      "destination": "https://bookings.zenchef.com/results?rid=364187&lang=ja",
+      "permanent": false
+    },
+    {
+      "source": "/zh",
+      "destination": "https://bookings.zenchef.com/results?rid=364187&lang=zh",
+      "permanent": false
+    },
+    {
+      "source": "/zh/",
+      "destination": "https://bookings.zenchef.com/results?rid=364187&lang=zh",
+      "permanent": false
+    },
+    {
+      "source": "/zh/(.*)",
+      "destination": "https://bookings.zenchef.com/results?rid=364187&lang=zh",
+      "permanent": false
+    },
+    {
+      "source": "/el",
+      "destination": "https://bookings.zenchef.com/results?rid=364187&lang=el",
+      "permanent": false
+    },
+    {
+      "source": "/el/",
+      "destination": "https://bookings.zenchef.com/results?rid=364187&lang=el",
+      "permanent": false
+    },
+    {
+      "source": "/el/(.*)",
+      "destination": "https://bookings.zenchef.com/results?rid=364187&lang=el",
       "permanent": false
     }
   ],

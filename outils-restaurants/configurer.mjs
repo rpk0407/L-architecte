@@ -45,7 +45,7 @@ function configurer(nomSite) {
 
   if (!url) alertes.push('Domaine inconnu (« url ») : pas de canonique, pas de sitemap, et le site reste en noindex partout.');
   if (!z.rid) alertes.push('Identifiant Zenchef (« zenchef.rid ») manquant : les boutons « Réserver » appellent le restaurant en attendant.');
-  for (const [k, v] of Object.entries(conf.legal || {})) if (!v) alertes.push(`Mentions légales : « legal.${k} » à compléter.`);
+  for (const [k, v] of Object.entries(conf.legal || {})) if (!v && k !== 'email') alertes.push(`Mentions légales : « legal.${k} » à compléter.`);
 
   /* ---------- Le module officiel Zenchef (mode « sdk ») ---------- */
   let mode = z.mode === 'sdk' ? 'sdk' : 'page';
@@ -170,8 +170,9 @@ function configurer(nomSite) {
     else if (cible.startsWith('zenchef:')) dest = z.rid ? zenchefUrl(cible.slice(8)) : '/';
     else if (cible === 'menuPdf') dest = conf.menuPdf;
     if (!dest || dest.startsWith('tel:')) continue;
-    redirections.push({ source, destination: dest, permanent: false });
-    redirections.push({ source: `${source}/`, destination: dest, permanent: false });
+    const definitif = !/^https?:/.test(dest); // vers une section du site : définitif (Google suit) ; vers Zenchef : temporaire
+    redirections.push({ source, destination: dest, permanent: definitif });
+    if (!source.includes('(')) redirections.push({ source: `${source}/`, destination: dest, permanent: definitif });
   }
   const vercel = {
     $schema: 'https://openapi.vercel.sh/vercel.json',
@@ -288,7 +289,7 @@ function pagesLegales(conf, { url, zenchefUrl }) {
       Établissement « ${esc(conf.nom)} », ${adresse}<br>
       Siège social : ${v('siege', 'adresse du siège')}<br>
       RCS : ${v('rcs', 'ville et numéro RCS')} · SIRET : ${v('siret', 'SIRET')} · TVA intracommunautaire : ${v('tva', 'numéro de TVA')}<br>
-      Téléphone : <a href="tel:${conf.telephone}">${esc(conf.telephoneAffiche)}</a> · Courriel : ${l.email ? `<a href="mailto:${esc(l.email)}">${esc(l.email)}</a>` : v('email', 'adresse e-mail')}</p>
+      Téléphone : <a href="tel:${conf.telephone}">${esc(conf.telephoneAffiche)}</a> · ${l.email ? `Courriel : <a href="mailto:${esc(l.email)}">${esc(l.email)}</a>` : `Contact : par téléphone ou à l’adresse de l’établissement`}</p>
       <p>Directeur ou directrice de la publication : ${v('directeurPublication', 'nom du responsable de la publication')}</p>
       <h2>Hébergement</h2>
       <p>${esc(l.hebergeur)}</p>
@@ -301,7 +302,7 @@ function pagesLegales(conf, { url, zenchefUrl }) {
     ['politique-de-confidentialite', 'Protection des données personnelles', `
       <p>Cette page explique quelles données personnelles ${esc(conf.nom)} traite, pourquoi, et comment exercer vos droits (règlement général sur la protection des données, RGPD, et loi Informatique et Libertés).</p>
       <h2>Responsable du traitement</h2>
-      <p>${v('raisonSociale', 'raison sociale')}, exploitant ${esc(conf.nom)}, ${adresse}. Contact : ${l.email ? `<a href="mailto:${esc(l.email)}">${esc(l.email)}</a>` : v('email', 'adresse e-mail')}.</p>
+      <p>${v('raisonSociale', 'raison sociale')}, exploitant ${esc(conf.nom)}, ${adresse}. Contact : ${l.email ? `<a href="mailto:${esc(l.email)}">${esc(l.email)}</a>` : `<a href="tel:${conf.telephone}">${esc(conf.telephoneAffiche)}</a>, ou par courrier à l’adresse de l’établissement`}.</p>
       <h2>Ce que nous traitons</h2>
       <ul>
         <li><b>Réservations</b> : nom, téléphone, e-mail, nombre de personnes, date, demandes particulières. Collectées par Zenchef pour le compte du restaurant, afin de gérer votre réservation (exécution d’une mesure précontractuelle). Conservées le temps nécessaire à la relation, puis supprimées ou anonymisées selon les règles de Zenchef.</li>
