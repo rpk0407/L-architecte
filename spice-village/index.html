@@ -674,14 +674,23 @@
      48 h away); the request is ready to call, text or book. Without script: the three promises and the phone. ============ -->
 <section class="fete surface-green grain feuille" id="anniversaires" aria-labelledby="fete-title" data-fete>
   <div class="container">
-    <header class="shead shead--center fil" data-reveal>
-      <p class="t-neon fete__neon" aria-hidden="true" data-fete-neon>Joyeux anniversaire</p>
-      <p class="t-eyebrow shead__eyebrow">Groupes &amp; événements</p>
-      <h2 class="t-h2" id="fete-title">Vos fêtes, <span class="t-accent gold">au Village</span></h2>
-      <p class="t-lead shead__lead">Anniversaires, repas de famille, sorties entre collègues&nbsp;: réunissez tout le monde autour du buffet, on s’occupe du reste.</p>
-    </header>
+    <div class="fete__scene" data-fete-scene data-photo="amies">
+      <div class="fete__photos grade" aria-hidden="false">
+        <img class="fete__img fete__img--amies" src="assets/img/fete-amies-sm.webp" srcset="assets/img/fete-amies-sm.webp 800w, assets/img/fete-amies.webp 1376w" sizes="(max-width: 899px) 92vw, 1200px" width="1376" height="768" loading="lazy" decoding="async" alt="Deux amies éclatent de rire à table pendant que l’une donne à manger à l’autre, dans la bonne humeur d’un anniversaire.">
+        <img class="fete__img fete__img--tablee" src="assets/img/fete-tablee-sm.webp" srcset="assets/img/fete-tablee-sm.webp 800w, assets/img/fete-tablee.webp 1376w" sizes="(max-width: 899px) 92vw, 1200px" width="1376" height="768" loading="lazy" decoding="async" alt="Une grande tablée d’amis et de famille autour d’une longue table en marbre garnie de naans, de biryani et de grillades, sous des fleurs roses suspendues.">
+        <div class="fete__voile"></div>
+        <div class="corners"></div>
+      </div>
 
-    <div class="atelier" data-reveal>
+      <div class="atelier">
+        <div class="fete__tete">
+          <p class="t-neon fete__neon" aria-hidden="true" data-fete-neon>Joyeux anniversaire</p>
+          <header class="shead fil fete__titre" data-reveal>
+            <p class="t-eyebrow shead__eyebrow">Groupes &amp; événements</p>
+            <h2 class="t-h2" id="fete-title">Vos fêtes, <span class="t-accent gold">au Village</span></h2>
+            <p class="t-lead shead__lead">Anniversaires, repas de famille, sorties entre collègues&nbsp;: réunissez tout le monde autour du buffet, on s’occupe du reste.</p>
+          </header>
+        </div>
       <form class="planif" data-planif hidden aria-label="Composer votre fête">
         <fieldset class="planif__bloc">
           <legend class="t-eyebrow">L’occasion</legend>
@@ -736,6 +745,7 @@
           <div class="corners"></div>
         </li>
       </ul>
+      </div>
     </div>
 
     <div class="fete__demande" data-reveal>

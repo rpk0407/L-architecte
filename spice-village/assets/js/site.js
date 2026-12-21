@@ -1558,6 +1558,7 @@
       collegues: { neon: 'Entre collègues', dit: 'Un repas entre collègues' },
       autre: { neon: 'Faites la fête', dit: 'Une fête' },
     };
+    const scene = $('[data-fete-scene]', fete);
     const neon = $('[data-fete-neon]', fete), nbOut = $('[data-planif-nb]', planif), curseur = $('[data-planif-curseur]', planif);
     const gateau = $('[data-offre-gateau]', fete), gEtat = $('[data-offre-gateau-etat]', fete), gJauge = $('[data-offre-gateau-jauge]', fete);
     const dateEl = $('[data-offre-date]', fete), decor = $('[data-offre-decor]', fete), petalesBoite = $('[data-offre-petales]', fete);
@@ -1603,6 +1604,11 @@
       if (sauter && !reduce) { nbOut.classList.remove('saute'); void nbOut.offsetWidth; nbOut.classList.add('saute'); }
       curseur.value = nb;
       rallumer(o.neon);
+      // the photo follows the party: friends up to 8, the long table beyond, the camera pulling back as it grows
+      if (scene) {
+        scene.dataset.photo = nb > 8 ? 'tablee' : 'amies';
+        scene.style.setProperty('--zoom', (1.28 - 0.28 * clamp((nb - 9) / 31, 0, 1)).toFixed(3));
+      }
       // the cake
       const etait = offert;
       offert = nb > SEUIL;

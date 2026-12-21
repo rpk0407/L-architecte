@@ -20,6 +20,8 @@ Les réservations restent branchées automatiquement : les deux sites envoient d
 
 - Deux commandes : `configurer.mjs` (prépare) et `verifier.mjs` (contrôle le site en ligne, 20 points).
 
+**Règle importante : garder les mêmes domaines.** La page de réservation Zenchef n’accepte d’être affichée dans la fenêtre du site que sur le domaine déclaré chez Zenchef (pour Kashmir, elle autorise déjà `kashmirvillagemarseille.fr` et ses sous-domaines). Sur un autre domaine, les boutons restent fonctionnels (« Ouvrir dans un nouvel onglet »), mais la fenêtre intégrée serait refusée. Si un jour le domaine change, le déclarer d’abord dans Zenchef.
+
 ## Les 5 étapes
 
 **1. Écrire à Zenchef** (5 min, message prêt plus bas). On a besoin d’une seule réponse : **qui gère le domaine** (Zenchef, ou le registrar du restaurant), et les enregistrements DNS actuels. Ne rien résilier pour l’instant.

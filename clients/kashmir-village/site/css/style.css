@@ -1069,68 +1069,113 @@ html[data-service="midi"] .carte-avis{background:#fff}
 
 /* ───────── Fêtez : les anniversaires et les groupes. On compose la fête ; la réservation s'ouvre déjà réglée. ───────── */
 .fete .verbe{padding-top:.1em}
-.fete__scene{padding-block:clamp(40px,7vh,84px)}
+.fete__scene{padding-block:clamp(40px,7vh,84px) clamp(36px,6vh,72px)}
 .fete__tete{max-width:980px}
 .fete__titre{margin-top:10px;font-size:clamp(36px,4.8vw,78px);line-height:.96}
 .fete__titre [data-fete-quoi]{display:inline-block}
 .fete__titre [data-fete-quoi].change{animation:fete-change .6s var(--pose)}
 @keyframes fete-change{from{opacity:0;transform:translateY(.2em);filter:blur(4px)}}
 .fete__chapo{margin-top:clamp(14px,2.4vh,22px);max-width:48ch;font-size:1.08em;color:var(--doux)}
-.atelier{display:grid;gap:clamp(14px,1.6vw,22px);margin-top:clamp(28px,5vh,56px)}
-.atelier:has(.planif:not([hidden])){grid-template-columns:minmax(0,4fr) minmax(0,7fr)}
-.planif{display:grid;align-content:start;gap:clamp(20px,3vh,28px);padding:clamp(22px,2.4vw,34px);border-radius:var(--r-l);background:var(--carte);box-shadow:inset 0 0 0 1px var(--filet)}
+
+/* La scène : une grande photo, la tablée change avec le nombre de convives */
+.fete__stage{--glass:rgba(11,14,12,.56);--zoom:1.28;position:relative;container-type:inline-size;display:flex;align-items:flex-end;justify-content:space-between;gap:18px;min-height:max(620px,min(92svh,900px));margin:clamp(28px,5vh,56px) 10px 0;padding:clamp(76px,9vh,92px) clamp(16px,2.4vw,34px) clamp(16px,2.4vw,34px);border-radius:var(--r-xl);overflow:hidden;background:var(--encre);color:var(--marbre)}
+.fete__photos{position:absolute;inset:0;overflow:hidden;background:var(--encre)}
+.fete__img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.1s var(--souple)}
+.fete__img--amies{object-position:50% 40%;transform-origin:50% 45%;animation:fete-derive 24s ease-in-out infinite alternate}
+.fete__img--tablee{object-position:50% 50%;transform-origin:50% 45%;transform:scale(var(--zoom));transition:opacity 1.1s var(--souple),transform 1.2s var(--souple)}
+.fete__stage[data-vue="amies"] .fete__img--amies,.fete__stage[data-vue="tablee"] .fete__img--tablee{opacity:1}
+@keyframes fete-derive{from{transform:scale(1.04) translate3d(-1%,0,0)}to{transform:scale(1.14) translate3d(1.2%,-1%,0)}}
+.fete__voile{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(7,10,8,.62) 0,rgba(7,10,8,.2) 46%,rgba(7,10,8,.38) 100%),linear-gradient(180deg,rgba(7,10,8,.5) 0,rgba(7,10,8,0) 26%,rgba(7,10,8,0) 52%,rgba(7,10,8,.78) 100%)}
+.fete__plaque{position:absolute;left:clamp(16px,2.4vw,34px);top:clamp(18px,2.4vw,32px);z-index:3;transition:opacity .4s}
+.fete__plaque.change{animation:fete-change .5s var(--pose)}
+.fete__stage>.planif,.fete__stage>.fete__offres{position:relative;z-index:2}
+/* le rideau : la photo s'ouvre une fois, puis les verres se posent */
+.js .fete__stage:not(.est-ouvert) .fete__photos{clip-path:inset(0 0 0 100%)}
+.js .fete__stage.est-ouvert .fete__photos{clip-path:inset(0);transition:clip-path 1.3s var(--souple)}
+.js .fete__stage:not(.est-ouvert) :is(.planif,.offre,.fete__plaque){opacity:0;transform:translateY(22px)}
+.js .fete__stage.est-ouvert :is(.planif,.offre,.fete__plaque){opacity:1;transform:none;transition:opacity .7s,transform 1s var(--pose),background .6s var(--souple),color .6s,box-shadow .6s}
+.js .fete__stage.est-ouvert .planif{transition-delay:.5s}
+.js .fete__stage.est-ouvert .offre:nth-child(1){transition-delay:.62s}
+.js .fete__stage.est-ouvert .offre:nth-child(2){transition-delay:.74s}
+.js .fete__stage.est-ouvert .offre:nth-child(3){transition-delay:.86s}
+
+/* Le planificateur : un verre dépoli posé sur la photo */
+.planif{display:grid;align-content:start;gap:clamp(14px,2.2vh,20px);width:clamp(340px,32vw,440px);padding:clamp(18px,1.8vw,26px);border-radius:var(--r-l);background:var(--glass);border:1px solid rgba(191,154,91,.45);-webkit-backdrop-filter:blur(18px) saturate(1.25);backdrop-filter:blur(18px) saturate(1.25);box-shadow:0 30px 70px -34px rgba(0,0,0,.8)}
 .planif__bloc{margin:0;padding:0;border:0;min-width:0}
-.planif .surtitre{display:block;margin-bottom:12px;padding:0}
+.planif .surtitre{display:block;margin-bottom:10px;padding:0;font-size:12.5px}
 .planif__chips{display:flex;flex-wrap:wrap;gap:8px}
 .pchip{position:relative;cursor:pointer}
 .pchip input{position:absolute;inset:0;margin:0;opacity:0;cursor:pointer}
-.pchip span{display:inline-flex;align-items:center;min-height:42px;padding:0 16px;border-radius:999px;font-weight:600;font-size:15px;box-shadow:inset 0 0 0 1.5px var(--filet);transition:background .3s var(--souple),color .3s,box-shadow .3s}
-.pchip:hover span{box-shadow:inset 0 0 0 1.5px var(--accent)}
+.pchip span{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;font-weight:600;font-size:15px;box-shadow:inset 0 0 0 1.5px rgba(244,240,232,.3);transition:background .3s var(--souple),color .3s,box-shadow .3s}
+.pchip:hover span{box-shadow:inset 0 0 0 1.5px var(--laiton)}
 .pchip input:checked+span{background:var(--marbre);color:var(--encre);box-shadow:none}
 .pchip input:focus-visible+span{outline:3px solid var(--laiton);outline-offset:3px}
 .planif__nb{text-align:center}
+.planif__nb .surtitre{margin-bottom:4px}
 .planif__compteur{display:flex;align-items:center;justify-content:center;gap:18px}
-.planif__chiffre{min-width:2ch;font-family:var(--serif);font-weight:900;font-size:clamp(64px,6vw,92px);line-height:.9;letter-spacing:-.04em;font-feature-settings:"lnum";color:var(--marbre)}
+.planif__chiffre{min-width:2ch;font-family:var(--serif);font-weight:900;font-size:clamp(56px,5vw,76px);line-height:.95;letter-spacing:-.04em;font-feature-settings:"lnum";color:var(--marbre)}
 .planif__chiffre.saute{animation:fete-saute .35s var(--pose)}
 @keyframes fete-saute{40%{transform:scale(1.12)}}
-.planif__curseur{width:100%;margin-top:16px;accent-color:var(--laiton)}
-.planif__unite{margin-top:4px;color:var(--doux)}
-.fete__offres{display:grid;grid-auto-rows:1fr;gap:clamp(12px,1.4vw,18px)}
-.offre{position:relative;display:grid;grid-template-columns:clamp(92px,9vw,130px) minmax(0,1fr);gap:clamp(16px,2vw,30px);align-items:center;padding:clamp(18px,2.2vw,28px) clamp(20px,2.4vw,34px);border-radius:var(--r-l);background:var(--carte);box-shadow:inset 0 0 0 1px var(--filet);overflow:hidden;isolation:isolate;transition:background .6s var(--souple),color .6s,transform .7s var(--pose),box-shadow .6s}
-.offre__chiffre{justify-self:center;font-family:var(--serif);font-weight:900;font-size:clamp(52px,5vw,80px);line-height:.85;letter-spacing:-.04em;font-feature-settings:"lnum";color:var(--laiton);transition:color .6s}
+.planif__curseur{width:100%;min-height:44px;margin-top:4px;accent-color:var(--laiton)}
+.planif__unite{margin-top:-6px;color:var(--doux);font-size:.9em}
+
+/* Les trois promesses : des cartes de verre */
+.fete__offres{display:grid;gap:12px;width:clamp(320px,28vw,400px);margin-left:auto}
+.offre{position:relative;display:grid;grid-template-columns:clamp(64px,5.6vw,84px) minmax(0,1fr);gap:clamp(12px,1.4vw,18px);align-items:center;padding:clamp(14px,1.4vw,20px) clamp(16px,1.6vw,22px);border-radius:var(--r);background:var(--glass);border:1px solid rgba(244,240,232,.2);-webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2);overflow:hidden;isolation:isolate;transition:background .6s var(--souple),color .6s,transform .7s var(--pose),box-shadow .6s}
+.offre__chiffre{justify-self:center;font-family:var(--serif);font-weight:900;font-size:clamp(40px,3.6vw,56px);line-height:.85;letter-spacing:-.04em;font-feature-settings:"lnum";color:var(--laiton);transition:color .6s}
 .offre__chiffre sup,.offre__chiffre small{font-size:.42em;letter-spacing:0}
 .offre__chiffre sup{vertical-align:1.05em}
 .offre__chiffre small{font-style:italic;font-weight:600}
-.offre__chiffre--mot{font-size:clamp(44px,4vw,64px)}
-.offre__corps{display:grid;gap:6px}
-.offre__titre{font-family:var(--serif);font-weight:800;font-size:clamp(22px,1.9vw,30px);line-height:1.05;letter-spacing:-.02em}
-.offre__texte{color:var(--doux);transition:color .6s}
-.offre__etat{margin-top:4px;font-weight:700;font-size:13px;font-stretch:112%;letter-spacing:.1em;text-transform:uppercase;color:var(--laiton);transition:color .6s}
-.offre__jauge{display:block;width:min(100%,320px);height:4px;border-radius:4px;background:rgba(244,240,232,.16);overflow:hidden}
+.offre__chiffre--mot{font-size:clamp(34px,3vw,46px)}
+.offre__corps{display:grid;gap:4px}
+.offre__titre{font-family:var(--serif);font-weight:800;font-size:clamp(18px,1.5vw,23px);line-height:1.08;letter-spacing:-.02em}
+.offre__texte{color:#E4E7E2;font-size:.88em;line-height:1.35;transition:color .6s}
+.offre__etat{margin-top:2px;font-weight:700;font-size:12px;font-stretch:112%;letter-spacing:.09em;text-transform:uppercase;color:var(--laiton);transition:color .6s}
+.offre__jauge{display:block;width:100%;height:4px;border-radius:4px;background:rgba(244,240,232,.2);overflow:hidden}
 .offre__jauge i{display:block;height:100%;background:var(--laiton);transform-origin:left;transform:scaleX(var(--p,0));transition:transform .5s var(--souple)}
 /* le gâteau offert : la carte passe au laiton, et les confettis tombent */
-.offre--gateau.est-offert{background:var(--laiton);color:var(--encre);box-shadow:0 30px 70px -38px rgba(191,154,91,.9);transform:translateX(6px)}
+.offre--gateau.est-offert{background:var(--laiton);border-color:var(--laiton);color:var(--encre);box-shadow:0 30px 70px -30px rgba(191,154,91,.95)}
 .offre--gateau.est-offert :is(.offre__chiffre,.offre__etat,.offre__texte){color:var(--encre)}
 .offre--gateau.est-offert .offre__jauge{background:rgba(11,14,12,.18)}
 .offre--gateau.est-offert .offre__jauge i{background:var(--encre)}
 .offre__confettis{position:absolute;inset:0;z-index:-1;pointer-events:none}
 .offre__confettis i{position:absolute;top:-16px;left:var(--x);width:var(--s);height:calc(var(--s) * .45);border-radius:2px;background:var(--c);opacity:0;animation:fete-pluie var(--d) var(--souple) var(--t) forwards}
 @keyframes fete-pluie{0%{opacity:0;transform:translate3d(0,0,0) rotate(0)}12%{opacity:1}100%{opacity:0;transform:translate3d(var(--dx),260px,0) rotate(var(--r))}}
+
+/* Sous la scène : la phrase, et le geste */
 .fete__demande{display:grid;justify-items:center;gap:18px;margin-top:clamp(28px,5vh,52px);text-align:center}
 .fete__resume{max-width:52ch;min-height:2.9em;font-family:var(--serif);font-weight:600;font-style:italic;font-size:clamp(20px,1.7vw,26px);line-height:1.35}
 .fete__resume .surtitre{display:block;margin-bottom:8px;font-family:var(--sans);font-style:normal}
 .fete__resume b{font-weight:800;color:var(--laiton)}
 .fete__actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:14px 26px}
 .fete__note{max-width:56ch;color:var(--doux);font-size:.95em}
-@media (max-width:1100px){.atelier:has(.planif:not([hidden])){grid-template-columns:1fr}}
-@media (max-width:620px){
-  .offre{grid-template-columns:auto minmax(0,1fr);padding:18px}
-  .offre__chiffre{font-size:46px}
+
+@media (max-width:1100px){
+  .planif{width:clamp(320px,40vw,400px)}
+  .fete__offres{width:clamp(280px,34vw,340px)}
+}
+/* Mobile : la photo en 4:3 avec la plaque et le gâteau ; le reste s'empile dessous */
+@media (max-width:860px){
+  .fete__stage{display:block;min-height:0;padding:0;overflow:visible;background:none;margin-inline:12px}
+  .fete__photos{position:relative;inset:auto;height:75cqw;border-radius:var(--r-l)}
+  .fete__plaque{left:14px;top:14px}
+  .planif{width:auto;margin-top:14px;padding:18px}
+  .fete__stage>.fete__offres{position:static;display:grid;width:auto;margin:12px 0 0}
+  .fete__offres .offre--gateau{position:absolute;left:10px;right:10px;top:calc(75cqw - 10px);transform:translateY(-100%);z-index:3}
+  .js .fete__stage:not(.est-ouvert) .offre--gateau,.js .fete__stage.est-ouvert .offre--gateau{transform:translateY(-100%)}
+  .js .fete__stage:not(.est-ouvert) .offre--gateau{opacity:0}
+  .offre{grid-template-columns:64px minmax(0,1fr);padding:12px 14px;gap:12px}
+  .offre__chiffre{font-size:40px}
+  .offre--gateau .offre__texte{display:none}
+  .offre--gateau{border-radius:var(--r-s)}
+  .fete__offres .offre:not(.offre--gateau){background:var(--carte);border-color:var(--filet)}
 }
 @media (prefers-reduced-motion:reduce){
-  .cuisine__photo,.offre,.offre__jauge i{transition:none}
+  .offre,.offre__jauge i,.fete__img,.fete__photos,.planif{transition:none!important}
+  .fete__img--amies{animation:none}
+  .fete__img--tablee{transform:none;transition:opacity .4s}
   .offre__confettis{display:none}
-  .fete__titre [data-fete-quoi].change,.planif__chiffre.saute{animation:none}
+  .fete__titre [data-fete-quoi].change,.planif__chiffre.saute,.fete__plaque.change{animation:none}
 }
 /* Zenchef : la dernière étape de la réservation, dans la fenêtre */
 .resa__zenchef{display:block;width:100%;height:min(62svh,600px);margin-top:14px;border:0;border-radius:var(--r);background:#fff}

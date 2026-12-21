@@ -54,15 +54,23 @@
   planif.hidden = false;
   const SEUIL = 20, MAX = (KV && KV.reservation && KV.reservation.maxEnLigne) || 20;
   const OCC = {
-    anniv: { titre: "Votre anniversaire", dit: "Un anniversaire" },
-    famille: { titre: "Votre repas de famille", dit: "Un repas de famille" },
-    collegues: { titre: "Votre repas d’équipe", dit: "Un repas entre collègues" },
-    autre: { titre: "Votre fête", dit: "Une fête" },
+    anniv: { titre: "Votre anniversaire", dit: "Un anniversaire", plaque: "Anniversaire" },
+    famille: { titre: "Votre repas de famille", dit: "Un repas de famille", plaque: "En famille" },
+    collegues: { titre: "Votre repas d’équipe", dit: "Un repas entre collègues", plaque: "Entre collègues" },
+    autre: { titre: "Votre fête", dit: "Une fête", plaque: "Une fête" },
   };
   const quoi = $("[data-fete-quoi]", fete), nbOut = $("[data-planif-nb]", planif), curseur = $("[data-planif-curseur]", planif);
   const gateau = $("[data-offre-gateau]", fete), gEtat = $("[data-offre-gateau-etat]", fete), gJauge = $("[data-offre-gateau-jauge]", fete);
   const dateEl = $("[data-offre-date]", fete), decor = $("[data-offre-decor]", fete), confettis = $("[data-offre-confettis]", fete);
   const resume = $("[data-fete-resume]", fete), ouvrir = $("[data-fete-ouvrir]", fete), cta = $("[data-fete-cta]", fete), note = $("[data-fete-note]", fete);
+  const scene = $("[data-fete-stage]", fete), plaque = $("[data-fete-plaque]", fete);
+  const GRAND = 8; // au-delà de 8 convives, la grande tablée remplace les deux amies
+  if (scene) {
+    if (!calme && "IntersectionObserver" in window) {
+      const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { scene.classList.add("est-ouvert"); io.disconnect(); } }, { threshold: 0.2 });
+      io.observe(scene);
+    } else scene.classList.add("est-ouvert");
+  }
   [gEtat, gJauge.parentElement, dateEl, decor].forEach((el) => (el.hidden = false));
   let nb = +curseur.value, offert = nb > SEUIL;
 
@@ -99,6 +107,12 @@
     nbOut.textContent = nb; curseur.value = nb;
     if (sauter && !calme) { nbOut.classList.remove("saute"); void nbOut.offsetWidth; nbOut.classList.add("saute"); }
     if (quoi.textContent !== `${o.titre},`) { quoi.textContent = `${o.titre},`; if (!calme) { quoi.classList.remove("change"); void quoi.offsetWidth; quoi.classList.add("change"); } }
+    if (scene) {
+      scene.dataset.vue = nb > GRAND ? "tablee" : "amies";
+      // la caméra recule quand la tablée grandit : 1,28 à 9 convives, 1 à 40 et plus
+      scene.style.setProperty("--zoom", (1.28 - 0.28 * Math.min(1, Math.max(0, (nb - 9) / 31))).toFixed(3));
+    }
+    if (plaque && plaque.textContent !== o.plaque) { plaque.textContent = o.plaque; if (!calme) { plaque.classList.remove("change"); void plaque.offsetWidth; plaque.classList.add("change"); } }
     const etait = offert; offert = nb > SEUIL;
     gateau.classList.toggle("est-offert", offert);
     const manque = SEUIL + 1 - nb;

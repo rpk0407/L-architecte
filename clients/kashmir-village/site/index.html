@@ -471,7 +471,13 @@
       <p class="titre fete__titre"><span data-fete-quoi>Votre anniversaire,</span> au&nbsp;Village.</p>
       <p class="fete__chapo">Anniversaires, repas de famille, sorties entre collègues&nbsp;: réunissez tout le monde autour du buffet, on s’occupe du reste.</p>
     </div>
-    <div class="wrap atelier" id="fete-atelier">
+    <div class="fete__stage" id="fete-atelier" data-fete-stage data-vue="tablee">
+      <div class="fete__photos" aria-hidden="false">
+        <img class="fete__img fete__img--amies" src="img/fete-amies.webp" srcset="img/fete-amies-sm.webp 800w, img/fete-amies.webp 1376w" sizes="(max-width:860px) 100vw, 96vw" width="1376" height="768" loading="lazy" decoding="async" alt="Deux amies éclatent de rire à table : l’une donne une bouchée à l’autre, devant un buffet de plats indiens.">
+        <img class="fete__img fete__img--tablee" src="img/fete-tablee.webp" srcset="img/fete-tablee-sm.webp 800w, img/fete-tablee.webp 1376w" sizes="(max-width:860px) 100vw, 96vw" width="1376" height="768" loading="lazy" decoding="async" alt="Une grande tablée d’amis et de famille autour d’une longue table en marbre garnie de naans, de biryani et de grillades, sous des fleurs roses suspendues.">
+        <span class="fete__voile" aria-hidden="true"></span>
+      </div>
+      <span class="plaque fete__plaque" data-fete-plaque aria-hidden="true">Anniversaire</span>
       <form class="planif" data-planif hidden aria-label="Composer votre fête">
         <fieldset class="planif__bloc">
           <legend class="surtitre">L’occasion</legend>
