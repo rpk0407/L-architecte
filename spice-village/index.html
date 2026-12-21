@@ -360,35 +360,44 @@
     <div class="village__photos">
       <figure class="frame grade vp vp--1" data-curtain data-profondeur="4"><img src="assets/img/salle-cerisiers.webp" srcset="assets/img/salle-cerisiers-sm.webp 800w, assets/img/salle-cerisiers.webp 1030w" sizes="(max-width: 900px) 92vw, 46vw" width="1030" height="811" loading="lazy" decoding="async" alt="La salle sous les cerisiers en fleurs, avec ses tables en marbre et ses fauteuils en velours vert."></figure>
       <figure class="frame grade vp vp--2" data-curtain data-profondeur="5.5"><img src="assets/img/entree-fontaine-sm.webp" width="800" height="1263" loading="lazy" decoding="async" alt="L’entrée : une fontaine noire à étages entre des cerisiers en fleurs et des poteaux à cordon rouge."><div class="corners"></div></figure>
-      <figure class="frame grade vp vp--3" data-curtain data-profondeur="5"><img src="assets/img/butter-chicken-sm.webp" width="800" height="1235" loading="lazy" decoding="async" alt="Un butter chicken nappé de sauce, parsemé de feuilles de coriandre."></figure>
+      <figure class="frame grade vp vp--3" data-curtain data-profondeur="5"><img src="assets/img/desserts-fruits-sm.webp" width="800" height="1050" loading="lazy" decoding="async" alt="Une main choisit une tartelette au chocolat, à côté d’une assiette de pastèque et d’ananas."></figure>
     </div>
   </div>
 </section>
 
-<!-- ============ FAIT MAISON: the owner's word, the naan as proof ============ -->
-<section class="maison surface-night grain feuille" id="maison" aria-labelledby="maison-title">
+<!-- ============ FAIT MAISON: a day in the kitchen, told by scroll. The scene holds still while three
+     dishes come out one after the other: the photo changes, the steam rises, the step lights up.
+     Without script or with reduced motion: one photo and the three steps, all visible. ============ -->
+<section class="maison surface-night grain feuille" id="maison" aria-labelledby="maison-title" data-maison>
+  <div class="maison__piste" data-maison-piste>
+  <div class="maison__scene">
   <div class="container maison__in">
     <div class="maison__photos">
-      <figure class="maison__grande frame grade" data-curtain data-profondeur="5">
-        <img src="assets/img/naan-assiette.webp" srcset="assets/img/naan-assiette-sm.webp 800w, assets/img/naan-assiette.webp 1030w" sizes="(max-width: 899px) 92vw, 46vw" width="1030" height="1621" loading="lazy" decoding="async" alt="Deux mains déchirent un naan doré, tout juste sorti du four, dans une assiette Spice Village.">
+      <div class="maison__cadre frame grade">
+        <figure class="maison__photo est-active" data-maison-photo><img src="assets/img/naan-assiette.webp" srcset="assets/img/naan-assiette-sm.webp 800w, assets/img/naan-assiette.webp 1030w" sizes="(max-width: 899px) 92vw, 44vw" width="1030" height="1621" loading="lazy" decoding="async" alt="Deux mains déchirent un naan doré, tout juste sorti du four, dans une assiette Spice Village."></figure>
+        <figure class="maison__photo" data-maison-photo><img src="assets/img/chef-assiette.webp" srcset="assets/img/chef-assiette-sm.webp 800w, assets/img/chef-assiette.webp 1220w" sizes="(max-width: 899px) 92vw, 44vw" width="1220" height="1482" loading="lazy" decoding="async" alt="En cuisine, un cuisinier pose une assiette de brochettes tout juste grillées."></figure>
+        <figure class="maison__photo" data-maison-photo><img src="assets/img/butter-chicken.webp" srcset="assets/img/butter-chicken-sm.webp 800w, assets/img/butter-chicken.webp 1030w" sizes="(max-width: 899px) 92vw, 44vw" width="1030" height="1590" loading="lazy" decoding="async" alt="Un butter chicken mijoté, nappé de sauce et parsemé de coriandre."></figure>
+        <div class="maison__vapeur" aria-hidden="true"><i></i><i></i><i></i></div>
         <div class="corners"></div>
-      </figure>
-      <figure class="maison__petite frame grade" data-curtain data-profondeur="7" style="--d:.15s">
-        <img src="assets/img/chef-assiette-sm.webp" width="800" height="972" loading="lazy" decoding="async" alt="En cuisine, un cuisinier pose une assiette de brochettes tout juste grillées.">
-      </figure>
-      <div class="maison__sceau" aria-hidden="true"><div class="stamp"><svg class="stamp__ring" viewBox="0 0 148 148"><text><textPath href="#circ" textLength="362" lengthAdjust="spacing">Fait maison · Chaque jour · Sur place ·</textPath></text></svg><img src="assets/img/logo-monogram.webp" alt=""></div></div>
+        <p class="maison__compte" aria-hidden="true"><b data-maison-no>01</b><span>/&nbsp;03</span></p>
+      </div>
+      <div class="maison__sceau" aria-hidden="true"><div class="stamp" data-maison-sceau><svg class="stamp__ring" viewBox="0 0 148 148"><text><textPath href="#circ" textLength="362" lengthAdjust="spacing">Fait maison · Chaque jour · Sur place ·</textPath></text></svg><img src="assets/img/logo-monogram.webp" alt=""></div></div>
     </div>
-    <div class="maison__texte fil" data-reveal>
-      <p class="t-eyebrow shead__eyebrow">Fait maison</p>
-      <h2 class="t-h2" id="maison-title">Préparé ici, <span class="t-accent gold">chaque jour</span></h2>
-      <hr class="rule rule--gold rule--left">
-      <p class="t-lead maison__lead">De nombreux mets sont préparés sur place, au jour le jour, pour garantir une saveur authentique.</p>
-      <ol class="maison__etapes" role="list">
-        <li><b>01</b><div><h3>Le naan</h3><p>Cuit au four, sur place, et servi chaud.</p></div></li>
-        <li><b>02</b><div><h3>Les grillades</h3><p>Marinées et grillées dans nos cuisines.</p></div></li>
-        <li><b>03</b><div><h3>Les currys</h3><p>Mijotés au jour le jour, à saucer sans compter.</p></div></li>
+    <div class="maison__texte">
+      <header class="fil" data-reveal>
+        <p class="t-eyebrow shead__eyebrow">Fait maison</p>
+        <h2 class="t-h2" id="maison-title">Préparé ici, <span class="t-accent gold">chaque jour</span></h2>
+        <p class="t-lead maison__lead">De nombreux mets sont préparés sur place, au jour le jour, pour garantir une saveur authentique.</p>
+      </header>
+      <ol class="maison__etapes" role="list" data-maison-etapes>
+        <li class="est-active"><button type="button" data-maison-etape="0" aria-current="step"><b>01</b><span><span class="maison__titre">Le naan</span><span class="maison__dit">Cuit au four, sur place, et servi chaud.</span></span></button></li>
+        <li><button type="button" data-maison-etape="1"><b>02</b><span><span class="maison__titre">Les grillades</span><span class="maison__dit">Marinées et grillées dans nos cuisines.</span></span></button></li>
+        <li><button type="button" data-maison-etape="2"><b>03</b><span><span class="maison__titre">Les currys</span><span class="maison__dit">Mijotés au jour le jour, à saucer sans compter.</span></span></button></li>
       </ol>
+      <div class="maison__jauge" aria-hidden="true"><i data-maison-jauge></i></div>
     </div>
+  </div>
+  </div>
   </div>
 </section>
 
@@ -531,42 +540,83 @@
   </div>
 </section>
 
-<!-- ============ ANNIVERSAIRES & GROUPES: the owner's offer, in three promises ============ -->
-<section class="fete surface-green grain feuille" id="anniversaires" aria-labelledby="fete-title">
+<!-- ============ ANNIVERSAIRES & GROUPES: compose the party. The neon names the occasion; the number of guests
+     moves the three promises (the cake unlocks beyond 20, the decor is always there, the earliest date is
+     48 h away); the request is ready to call, text or book. Without script: the three promises and the phone. ============ -->
+<section class="fete surface-green grain feuille" id="anniversaires" aria-labelledby="fete-title" data-fete>
   <div class="container">
     <header class="shead shead--center fil" data-reveal>
-      <p class="t-neon fete__neon" aria-hidden="true">Joyeux anniversaire</p>
+      <p class="t-neon fete__neon" aria-hidden="true" data-fete-neon>Joyeux anniversaire</p>
       <p class="t-eyebrow shead__eyebrow">Groupes &amp; événements</p>
       <h2 class="t-h2" id="fete-title">Vos fêtes, <span class="t-accent gold">au Village</span></h2>
       <p class="t-lead shead__lead">Anniversaires, repas de famille, sorties entre collègues&nbsp;: réunissez tout le monde autour du buffet, on s’occupe du reste.</p>
     </header>
-    <ul class="fete__offres" role="list">
-      <li class="offre" data-reveal>
-        <span class="offre__chiffre">20<sup>+</sup></span>
-        <h3>Le gâteau offert</h3>
-        <p>Un gâteau au choix, offert au-delà de 20&nbsp;personnes.</p>
-        <div class="corners"></div>
-      </li>
-      <li class="offre offre--or" data-reveal>
-        <span class="offre__icone"><svg aria-hidden="true"><use href="#i-cake"/></svg></span>
-        <h3>Le décor inclus</h3>
-        <p>Une décoration spéciale anniversaire pour votre table, sans supplément.</p>
-        <div class="corners"></div>
-      </li>
-      <li class="offre" data-reveal>
-        <span class="offre__chiffre">48<small>h</small></span>
-        <h3>Réservez à l’avance</h3>
-        <p>Au moins 48&nbsp;heures avant, pour que tout soit prêt à votre arrivée.</p>
-        <div class="corners"></div>
-      </li>
-    </ul>
+
+    <div class="atelier" data-reveal>
+      <form class="planif" data-planif hidden aria-label="Composer votre fête">
+        <fieldset class="planif__bloc">
+          <legend class="t-eyebrow">L’occasion</legend>
+          <div class="planif__chips">
+            <label class="pchip"><input type="radio" name="occasion" value="anniv" checked><span>Un anniversaire</span></label>
+            <label class="pchip"><input type="radio" name="occasion" value="famille"><span>En famille</span></label>
+            <label class="pchip"><input type="radio" name="occasion" value="collegues"><span>Entre collègues</span></label>
+            <label class="pchip"><input type="radio" name="occasion" value="autre"><span>Une autre fête</span></label>
+          </div>
+        </fieldset>
+        <div class="planif__bloc planif__nb">
+          <p class="t-eyebrow" id="planif-nb-label">Vous serez</p>
+          <div class="planif__compteur">
+            <button type="button" class="rond" data-planif-moins aria-label="Une personne de moins"><svg aria-hidden="true"><use href="#i-minus"/></svg></button>
+            <output class="planif__chiffre" data-planif-nb aria-live="polite" aria-labelledby="planif-nb-label">16</output>
+            <button type="button" class="rond" data-planif-plus aria-label="Une personne de plus"><svg aria-hidden="true"><use href="#i-plus"/></svg></button>
+          </div>
+          <input class="planif__curseur" type="range" min="2" max="60" value="16" data-planif-curseur aria-labelledby="planif-nb-label">
+          <p class="planif__unite">personnes</p>
+        </div>
+        <fieldset class="planif__bloc">
+          <legend class="t-eyebrow">Sur demande</legend>
+          <div class="planif__chips">
+            <label class="pchip"><input type="checkbox" name="extra" value="Animation figurine"><span>Animation figurine</span></label>
+            <label class="pchip"><input type="checkbox" name="extra" value="Une autre prestation"><span>Une autre prestation</span></label>
+          </div>
+        </fieldset>
+      </form>
+
+      <ul class="fete__offres" role="list">
+        <li class="offre offre--gateau" data-offre-gateau>
+          <span class="offre__chiffre">20<sup>+</sup></span>
+          <h3>Le gâteau offert</h3>
+          <p>Un gâteau au choix, offert au-delà de 20&nbsp;personnes.</p>
+          <p class="offre__etat" data-offre-gateau-etat hidden></p>
+          <span class="offre__jauge" aria-hidden="true" hidden><i data-offre-gateau-jauge></i></span>
+          <div class="corners"></div>
+          <div class="offre__petales" aria-hidden="true" data-offre-petales></div>
+        </li>
+        <li class="offre offre--decor">
+          <span class="offre__icone"><svg aria-hidden="true"><use href="#i-cake"/></svg></span>
+          <h3>Le décor inclus</h3>
+          <p>Une décoration spéciale anniversaire pour votre table, sans supplément.</p>
+          <p class="offre__etat offre__etat--on" data-offre-decor hidden>Inclus, quelle que soit la tablée</p>
+          <div class="corners"></div>
+        </li>
+        <li class="offre">
+          <span class="offre__chiffre">48<small>h</small></span>
+          <h3>Réservez à l’avance</h3>
+          <p>Au moins 48&nbsp;heures avant, pour que tout soit prêt à votre arrivée.</p>
+          <p class="offre__etat" data-offre-date hidden></p>
+          <div class="corners"></div>
+        </li>
+      </ul>
+    </div>
+
     <div class="fete__demande" data-reveal>
-      <p><span class="t-eyebrow">Sur demande</span>Animation figurine, et toute autre prestation disponible&nbsp;: parlez-nous de votre fête.</p>
+      <p class="fete__resume" data-fete-resume aria-live="polite"><span class="t-eyebrow">Sur demande</span>Animation figurine, et toute autre prestation disponible&nbsp;: parlez-nous de votre fête.</p>
       <div class="fete__ctas">
-        <a class="btn btn--gold" href="tel:+33744229136"><svg aria-hidden="true"><use href="#i-phone"/></svg>Organiser ma fête</a>
-        <a class="btn btn--light" href="https://bookings.zenchef.com/results?rid=381308" target="_blank" rel="noopener" data-book>Réserver une table</a>
+        <a class="btn btn--gold" href="tel:+33744229136" data-fete-appel><svg aria-hidden="true"><use href="#i-phone"/></svg>Organiser ma fête</a>
+        <a class="btn btn--light" href="sms:+33744229136" data-fete-sms hidden><svg aria-hidden="true"><use href="#i-mail"/></svg>Envoyer ma demande</a>
+        <a class="btn btn--light" href="https://bookings.zenchef.com/results?rid=381308" target="_blank" rel="noopener" data-fete-resa>Réserver une table</a>
       </div>
-      <p class="fete__note">Au-delà de 10&nbsp;personnes, la réservation se fait par téléphone&nbsp;: 07&nbsp;44&nbsp;22&nbsp;91&nbsp;36.</p>
+      <p class="fete__note" data-fete-note>Au-delà de 10&nbsp;personnes, la réservation se fait par téléphone&nbsp;: 07&nbsp;44&nbsp;22&nbsp;91&nbsp;36.</p>
     </div>
   </div>
 </section>

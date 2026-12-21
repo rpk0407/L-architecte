@@ -1347,4 +1347,157 @@
       }
     });
   }
+  /* ------------------------------------------------------------------
+     Fait maison: a day in the kitchen, told by scroll. The scene holds
+     while three dishes come out: the photo changes and leans in, the
+     steam rises, the seal turns, the step lights up. A step can be
+     clicked. Reduced motion: one photo, three steps, nothing moves.
+     ------------------------------------------------------------------ */
+  const maison = $('[data-maison]');
+  if (maison) {
+    const piste = $('[data-maison-piste]', maison);
+    const photos = $$('[data-maison-photo]', maison);
+    const etapes = $$('[data-maison-etapes] li', maison);
+    const no = $('[data-maison-no]', maison), jauge = $('[data-maison-jauge]', maison), sceau = $('[data-maison-sceau]', maison);
+    let actif = 0;
+    const montrer = (i) => {
+      if (i === actif) return;
+      actif = i;
+      photos.forEach((f, k) => f.classList.toggle('est-active', k === i));
+      etapes.forEach((li, k) => {
+        li.classList.toggle('est-active', k === i);
+        const b = $('button', li);
+        if (k === i) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+      });
+      if (no) no.textContent = `0${i + 1}`;
+    };
+    if (!reduce && 'IntersectionObserver' in window) {
+      maison.classList.add('maison--scene');
+      let raf = 0, dedans = false;
+      const peindre = () => {
+        raf = 0;
+        const r = piste.getBoundingClientRect();
+        const course = Math.max(1, r.height - innerHeight);
+        const p = clamp(-r.top / course, 0, 1);
+        const pos = Math.min(2.999, p * 3);
+        const i = Math.floor(pos);
+        montrer(i);
+        photos[i].style.setProperty('--zoom', (1 - (pos - i)).toFixed(3));
+        if (jauge) jauge.style.setProperty('--p', p.toFixed(3));
+        if (sceau) sceau.style.setProperty('--tour', `${(p * 300).toFixed(1)}deg`);
+      };
+      const demander = () => { if (dedans && !raf) raf = requestAnimationFrame(peindre); };
+      new IntersectionObserver(([e]) => { dedans = e.isIntersecting; demander(); }).observe(piste);
+      addEventListener('scroll', demander, { passive: true });
+      addEventListener('resize', demander);
+      // a click on a step scrolls to its moment in the scene
+      etapes.forEach((li, k) => $('button', li).addEventListener('click', () => {
+        const top = piste.getBoundingClientRect().top + scrollY;
+        const course = piste.offsetHeight - innerHeight;
+        scrollTo({ top: top + course * ((k + 0.5) / 3), behavior: 'smooth' });
+      }));
+      peindre();
+    } else {
+      etapes.forEach((li, k) => $('button', li).addEventListener('click', () => montrer(k)));
+    }
+  }
+
+  /* ------------------------------------------------------------------
+     Anniversaires: compose the party. The occasion relights the neon;
+     the number of guests moves the three promises (beyond 20 the cake is
+     offered and the petals fall); the earliest date is 48 h away; the
+     request is ready to call, text, or book online up to 10 people.
+     ------------------------------------------------------------------ */
+  const fete = $('[data-fete]');
+  const planif = fete && $('[data-planif]', fete);
+  if (planif) {
+    planif.hidden = false;
+    const SEUIL = 20;
+    const OCC = {
+      anniv: { neon: 'Joyeux anniversaire', dit: 'Un anniversaire' },
+      famille: { neon: 'En famille', dit: 'Un repas de famille' },
+      collegues: { neon: 'Entre collègues', dit: 'Un repas entre collègues' },
+      autre: { neon: 'Faites la fête', dit: 'Une fête' },
+    };
+    const neon = $('[data-fete-neon]', fete), nbOut = $('[data-planif-nb]', planif), curseur = $('[data-planif-curseur]', planif);
+    const gateau = $('[data-offre-gateau]', fete), gEtat = $('[data-offre-gateau-etat]', fete), gJauge = $('[data-offre-gateau-jauge]', fete);
+    const dateEl = $('[data-offre-date]', fete), decor = $('[data-offre-decor]', fete), petalesBoite = $('[data-offre-petales]', fete);
+    const resume = $('[data-fete-resume]', fete), sms = $('[data-fete-sms]', fete), resa = $('[data-fete-resa]', fete), note = $('[data-fete-note]', fete);
+    [gEtat, gJauge.parentElement, dateEl, decor].forEach((el) => { el.hidden = false; });
+    const coarse = matchMedia('(pointer: coarse)').matches;
+    let nb = +curseur.value, offert = nb > SEUIL;
+
+    // the first service that starts at least 48 hours from now (Paris time)
+    function auPlusTot() {
+      const now = parisNow(), min = now.min + 48 * 60;
+      for (let k = 2; k < 20; k++) {
+        const dd = day(now, k);
+        const h = HOURS[dd.dow] || [];
+        for (let i = 0; i < h.length; i++) if (k * 1440 + h[i][0] >= min) return { dd, k, dinner: i === 1, open: h[i][0], close: h[i][1] };
+      }
+      return null;
+    }
+    const plusTot = auPlusTot();
+    const leJour = plusTot ? `${DOW_FULL[plusTot.dd.dow]} ${plusTot.dd.d === 1 ? '1er' : plusTot.dd.d} ${MONTHS_FULL[plusTot.dd.m - 1]}` : '';
+    if (plusTot) dateEl.textContent = `Au plus tôt : ${leJour}, ${plusTot.dinner ? 'le soir' : 'le midi'}`; else dateEl.hidden = true;
+
+    function pluie() {
+      if (reduce) return;
+      petalesBoite.textContent = '';
+      for (let n = 0; n < 22; n++) {
+        const i = document.createElement('i');
+        i.style.cssText = `--x:${(Math.random() * 96).toFixed(1)}%;--s:${(10 + Math.random() * 12).toFixed(0)}px;--d:${(1.8 + Math.random() * 1.6).toFixed(2)}s;--t:${(Math.random() * 0.5).toFixed(2)}s;--dx:${(Math.random() * 80 - 40).toFixed(0)}px;--r:${(Math.random() * 540 - 270).toFixed(0)}deg`;
+        petalesBoite.append(i);
+      }
+    }
+    function rallumer(txt) {
+      if (neon.textContent === txt) return;
+      neon.textContent = txt;
+      neon.classList.remove('allume'); void neon.offsetWidth; if (!reduce) neon.classList.add('allume');
+    }
+    const occasion = () => OCC[planif.elements.occasion.value] || OCC.anniv;
+    const extras = () => $$('input[name="extra"]:checked', planif).map((x) => x.value);
+
+    function rendre(sauter) {
+      const o = occasion(), x = extras();
+      nbOut.textContent = nb;
+      if (sauter && !reduce) { nbOut.classList.remove('saute'); void nbOut.offsetWidth; nbOut.classList.add('saute'); }
+      curseur.value = nb;
+      rallumer(o.neon);
+      // the cake
+      const etait = offert;
+      offert = nb > SEUIL;
+      gateau.classList.toggle('est-offert', offert);
+      const manque = SEUIL + 1 - nb;
+      gEtat.textContent = offert ? 'Offert pour votre tablée' : `Encore ${manque} ${manque > 1 ? 'personnes' : 'personne'} et il est offert`;
+      gJauge.style.setProperty('--p', Math.min(1, nb / (SEUIL + 1)).toFixed(3));
+      if (offert && !etait) pluie();
+      // the request, in one sentence
+      const parts = [`<b>${o.dit}</b> pour <b>${nb} personnes</b>`, offert ? 'gâteau au choix offert' : null, 'décor anniversaire inclus'];
+      if (x.length) parts.push(x.map((v) => v.toLowerCase()).join(' et '));
+      resume.innerHTML = `<span class="t-eyebrow">Votre demande</span>${parts.filter(Boolean).join(', ')}${plusTot ? `, dès le ${leJour.replace(/^\S+ /, '')}` : ''}.`;
+      // the actions: online up to 10 people, by phone beyond
+      const enLigne = nb <= MAX_ONLINE;
+      resa.hidden = !enLigne;
+      resa.textContent = `Réserver pour ${nb} en ligne`;
+      note.textContent = enLigne ? 'Pour le gâteau, le décor ou une animation, appelez-nous : 07 44 22 91 36.' : 'Au-delà de 10 personnes, la réservation se fait par téléphone : 07 44 22 91 36.';
+      if (coarse) {
+        sms.hidden = false;
+        const corps = `Bonjour Spice Village, je souhaite organiser ${o.dit.toLowerCase()} pour ${nb} personnes${offert ? ' (gâteau au choix offert)' : ''}, avec le décor anniversaire${x.length ? `. Sur demande : ${x.join(', ').toLowerCase()}` : ''}. Date souhaitée : `;
+        sms.href = `sms:${PHONE}?&body=${encodeURIComponent(corps)}`;
+      }
+    }
+    const regler = (v) => { const n = clamp(v, 2, 60); if (n !== nb) { nb = n; rendre(true); } };
+    $('[data-planif-moins]', planif).addEventListener('click', () => regler(nb - 1));
+    $('[data-planif-plus]', planif).addEventListener('click', () => regler(nb + 1));
+    curseur.addEventListener('input', () => regler(+curseur.value));
+    planif.addEventListener('change', (e) => { if (e.target !== curseur) rendre(false); });
+    planif.addEventListener('submit', (e) => e.preventDefault());
+    resa.addEventListener('click', (e) => {
+      if (!canDialog || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault();
+      openBooking({ pax: nb, svc: plusTot });
+    });
+    rendre(false);
+  }
 })();
