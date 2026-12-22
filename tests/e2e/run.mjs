@@ -33,7 +33,7 @@ const PAGES = [
   ['/comptoir', 'Aujourd’hui'], ['/comptoir/caisse', 'À encaisser'], ['/comptoir/caisse/ventes', 'Chiffre du jour'], ['/comptoir/caisse/cloture', 'Le tiroir'],
   ['/comptoir/clients', 'clients'], ['/comptoir/relances', 'à relancer'], ['/comptoir/relances/attente', 'En attente'], ['/comptoir/relances/envoyes', 'Derniers messages'],
   ['/comptoir/rapports', 'Objectif du mois'], ['/comptoir/equipe', 'Absences à venir'], ['/comptoir/catalogue', 'prestations'], ['/comptoir/catalogue/produits', 'Valeur du stock'],
-  ['/comptoir/catalogue/cartes', 'En circulation'], ['/comptoir/reglages/compte', 'Code PIN'], ['/comptoir/reglages/salon', 'Coordonnées'], ['/comptoir/reglages/horaires', 'Semaine type'],
+  ['/comptoir/catalogue/cartes', 'En circulation'], ['/comptoir/reglages/compte', 'Code PIN'], ['/comptoir/reglages/appli', 'L’affiche à scanner'], ['/comptoir/reglages/salon', 'Coordonnées'], ['/comptoir/reglages/horaires', 'Semaine type'],
   ['/comptoir/reglages/reservation', 'Prise de rendez-vous'], ['/comptoir/reglages/paiements', 'Moyens acceptés'], ['/comptoir/reglages/messages', 'Envois automatiques'],
   ['/comptoir/reglages/equipe', 'Qui peut quoi'], ['/comptoir/reglages/objectifs', 'Objectif de chiffre'], ['/comptoir/reglages/appareils', 'Cet appareil'],
   ['/comptoir/reglages/donnees', 'Journal intact'], ['/comptoir/reglages/journal', 'Tout']

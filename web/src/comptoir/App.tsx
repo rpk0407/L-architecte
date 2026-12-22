@@ -191,6 +191,23 @@ function Shell() {
     return () => { clearTimeout(t); evs.forEach((e) => removeEventListener(e, reset)); };
   }, [boot.me.session, personal]);
 
+  // alerts on this phone: told again who is signed in, so they follow this access (push.js sends nothing if off)
+  useEffect(() => { if (boot.me.session !== 'support') (window as any).LXPush?.team.sync(); }, [boot.me.id]);
+  // an alert tapped while the Comptoir is open (public/sw.js): go there without reloading, and say it was taken
+  useEffect(() => {
+    const sw = navigator.serviceWorker;
+    if (!sw) return;
+    const on = (e: MessageEvent) => {
+      const url: unknown = e.data?.type === 'lx-open' ? e.data.url : null;
+      if (typeof url !== 'string' || !url.startsWith('/comptoir/')) return;
+      e.ports[0]?.postMessage('ok');
+      navigate(url.slice('/comptoir'.length));
+    };
+    sw.addEventListener('message', on);
+    sw.startMessages();
+    return () => sw.removeEventListener('message', on);
+  }, []);
+
   useAbsenceToasts();
 
   useHotkeys({
@@ -296,7 +313,7 @@ function Shell() {
         <button type="button" onClick={() => startTour('tour', 'start')}><Icon name="sparkle" />Revoir la visite</button>
         <div className="sep" />
         {boot.me.device ? <button type="button" onClick={() => app.lock()}><Icon name="lock" />{personal ? 'Verrouiller' : 'Verrouiller · changer de personne'}</button> : null}
-        <button type="button" onClick={() => app.signOut()}><Icon name="logout" />Se déconnecter</button>
+        <button type="button" onClick={async () => { await (window as any).LXPush?.team.disable().catch(() => {}); await app.signOut(); }}><Icon name="logout" />Se déconnecter</button>
       </Menu>
 
       {palette ? <Palette onClose={() => setPalette(false)} toggleMask={toggleMask} toggleTheme={toggleTheme} /> : null}

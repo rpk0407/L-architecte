@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0F0E0D">
+<title>Hors connexion · L’Architecte</title>
+<style>
+  @font-face{font-family:'Instrument Sans';font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/instrument-sans-latin-400-normal.woff2) format('woff2')}
+  @font-face{font-family:'Instrument Sans';font-style:normal;font-weight:500;font-display:swap;src:url(/fonts/instrument-sans-latin-500-normal.woff2) format('woff2')}
+  @font-face{font-family:'Instrument Sans';font-style:normal;font-weight:600;font-display:swap;src:url(/fonts/instrument-sans-latin-600-normal.woff2) format('woff2')}
+  @font-face{font-family:'Instrument Sans';font-style:normal;font-weight:700;font-display:swap;src:url(/fonts/instrument-sans-latin-700-normal.woff2) format('woff2')}
+  @font-face{font-family:'Instrument Serif';font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/instrument-serif-latin-400-normal.woff2) format('woff2')}
+  @font-face{font-family:'Instrument Serif';font-style:italic;font-weight:400;font-display:swap;src:url(/fonts/instrument-serif-latin-400-italic.woff2) format('woff2')}
+  :root{color-scheme:dark}
+  body{margin:0;min-height:100dvh;display:flex;flex-direction:column;justify-content:center;gap:28px;padding:calc(32px + env(safe-area-inset-top)) 28px calc(32px + env(safe-area-inset-bottom));background:#0F0E0D;color:#ECE8E0;font:400 17px/1.5 'Instrument Sans',system-ui,-apple-system,sans-serif;box-sizing:border-box}
+  h1{margin:0;font:italic 400 44px/1.05 'Instrument Serif','Times New Roman',serif}
+  p{margin:0;color:#ABA59C}
+  .k{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#948E85}
+  .t{border-top:1px solid rgba(236,232,224,.18);border-bottom:1px solid rgba(236,232,224,.18);padding:18px 0;display:grid;gap:6px}
+  .t[hidden]{display:none}
+  .t b{font:400 34px/1.1 'Instrument Serif','Times New Roman',serif}
+  a,button{display:block;width:100%;box-sizing:border-box;padding:15px;border-radius:999px;border:1px solid rgba(236,232,224,.3);background:none;color:inherit;font:600 16px 'Instrument Sans',system-ui,sans-serif;text-align:center;text-decoration:none}
+  button{background:#ECE8E0;color:#0F0E0D;border-color:#ECE8E0}
+  .b{display:grid;gap:10px}
+</style>
+</head>
+<body>
+<div><h1>Pas de réseau.</h1><p>La réservation a besoin d’internet. Le reste est là.</p></div>
+<div class="t" id="next" hidden><span class="k">Ton prochain rendez-vous</span><b id="when"></b><span id="what"></span></div>
+<div><p class="k">Salon L’Architecte</p><p>16, place Pélabon · 13013 Marseille<br>Du mardi au samedi, 9 h – 18 h</p></div>
+<div class="b"><button type="button" id="again">Réessayer</button><a href="tel:0646778120">Appeler le salon</a></div>
+<script>
+  document.getElementById('again').onclick = function () { location.reload(); };
+  try {
+    var today = new Date().toLocaleDateString('sv-SE');
+    var b = (JSON.parse(localStorage.getItem('lx-me') || '{}').bookings || []).filter(function (x) { return !x.cancelled && x.day >= today; }).sort(function (x, y) { return x.day < y.day ? -1 : x.day > y.day ? 1 : x.time - y.time; })[0];
+    if (b) {
+      var d = new Date(b.day + 'T12:00:00');
+      document.getElementById('when').textContent = d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }) + ', ' + Math.floor(b.time / 60) + ' h' + (b.time % 60 ? ' ' + String(b.time % 60).padStart(2, '0') : '');
+      document.getElementById('what').textContent = (b.n || '') + (b.code ? ' · code ' + b.code : '');
+      document.getElementById('next').hidden = false;
+    }
+  } catch (e) { /* storage off */ }
+</script>
+</body>
+</html>

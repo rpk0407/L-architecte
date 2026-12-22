@@ -21,6 +21,10 @@ import { ACCOUNT_TIMING, settled } from '../../server/http/routes-me.js';
 import { proposeSeries, weeksOf, rankOf, offerOf } from '../../server/domain/formule.js';
 import { normPhone } from '../../server/lib/util.js';
 import { DEMO } from '../../server/domain/seed.js';
+import { duePushes } from '../../server/domain/push-due.js';
+import { subscribePush } from '../../server/commands/push.js';
+import { localParts } from '../../shared/dates.js';
+import { createECDH } from 'node:crypto';
 
 Object.assign(ACCOUNT_TIMING, { minMs: 0, jitterMs: 0, verifyMs: 0 });
 const FIRST = '2026-11-05'; // the Thursday after DAY (a Tuesday)
@@ -543,4 +547,29 @@ test('online (demo): the five dates wait for the 80 €, are confirmed together 
   const late = await rt.engine.run(paymentSucceeded, { id: r2.json.payment.id, amount: 8000 }, { actor: { t: 'provider', id: 'simulated' }, caps: new Set(), meta: {} });
   assert.equal(late.late, true);
   assert.ok(mine().every((a) => a.status === 'cancelled'));
+});
+
+test('notifications: the dates of a formule ring once for the lot, the barber’s phone and the client’s', async () => {
+  const t = await setup();
+  const e = createECDH('prime256v1'); e.generateKeys();
+  const keys = { p256dh: e.getPublicKey().toString('base64url'), auth: Buffer.alloc(16, 7).toString('base64url') };
+  const site = browser(t.rt);
+  const cid = await signIn(t, site, '0612000077', 'Nassim');
+  const sys = { actor: { t: 'system', id: 'push', n: 'Notifications' }, caps: new Set() };
+  await t.run(subscribePush, { kind: 'client', endpoint: 'https://fcm.googleapis.com/fcm/send/c', ...keys, cid }, sys);
+  await t.run(subscribePush, { kind: 'staff', endpoint: 'https://fcm.googleapis.com/fcm/send/s', ...keys, staffId: t.ids.Ben }, sys);
+  // taken on the site by the signed-in client, paid at the salon
+  const web = { actor: { t: 'client', id: cid, n: '' }, caps: new Set(), meta: { me: { cid }, payLive: false, payProvider: 'simulated' } };
+  await t.run(F.bookFormule, five(t.ids.Ben), web);
+  const due = duePushes(t.s(), t.clock.now, localParts(t.clock.now), {});
+  // five dates, one ring each: the client hears nothing of his own site booking, the barber hears once
+  assert.deepEqual(due.map((d) => d.key.split(':')[1]), ['st-new']);
+  assert.match(due[0].body, /et 4 autres dates/);
+  // fixed by the desk for a client whose phone already follows him: told once, not five times
+  const desk = await setup();
+  await desk.run(subscribePush, { kind: 'client', endpoint: 'https://fcm.googleapis.com/fcm/send/y', ...keys, cid: desk.ids.yanis }, sys);
+  await desk.run(F.bookFormule, { clientId: desk.ids.yanis, ...five(desk.ids.Ben) });
+  const told = duePushes(desk.s(), desk.clock.now, localParts(desk.clock.now), {});
+  assert.deepEqual(told.map((d) => d.key.split(':')[1]), ['new']);
+  assert.match(told[0].body, /et 4 autres dates/);
 });

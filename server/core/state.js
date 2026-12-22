@@ -74,10 +74,11 @@ const DONE = new Set(['sent', 'simulated', 'expired', 'skipped']);
  * - review.clicked: s.reviewClicks (projections/reviews.js). reviewStats again.
  * - prefs.set, phone.linkIssued, phone.pinMissed, phone.pinCleared, phone.locked: s.prefs, s.calTop, s.phoneLinks,
  *   s.phoneMisses (projections/staffprefs.js); phone.locked also adds a line to the live feed. No memoised read.
+ * - push.*: s.pushSubs and s.pushSent (projections/push.js), read by the notifications alone. No memoised read.
  * tests/unit/memo-invalidation.test.js replays the demo and compares every memoised read with a recomputation after each.
  */
 export const NO_FIGURES = new Set(['appt.held', 'hold.released', 'message.queued', 'message.updated', 'prefs.set', 'review.clicked',
-  'phone.linkIssued', 'phone.pinMissed', 'phone.pinCleared', 'phone.locked']);
+  'phone.linkIssued', 'phone.pinMissed', 'phone.pinCleared', 'phone.locked', 'push.subscribed', 'push.removed', 'push.sent', 'push.unsent']);
 
 /** Events that change what the Comptoir loads once at start (settings, team, catalogue). */
 const CFG = /^(shop|settings|staff|timeoff|device|service|product|stock)\./;
@@ -238,6 +239,8 @@ export function evolve(s, e) {
       const a = s.appts.get(d.id);
       if (!a) break;
       if (d.day !== a.day) { unindex(s.apptsByDay, a.day, a.id); index(s.apptsByDay, d.day, a.id); }
+      // who moved it and from when: what a notification says (domain/push-due.js)
+      a.movedAt = e.at; a.movedBy = d.by || e.actor.t; a.movedById = e.actor.id; a.movedFrom = { day: a.day, start: a.start, staffId: a.staffId };
       Object.assign(a, { day: d.day, start: d.start, staffId: d.staffId ?? a.staffId, dur: d.dur ?? a.dur, moves: a.moves + 1 });
       if (d.anyStaff !== undefined) a.anyStaff = d.anyStaff;
       if (d.holdId) s.holds.delete(d.holdId);

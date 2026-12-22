@@ -35,6 +35,7 @@ import { accountsExtension } from '../projections/accounts.js';
 import { basculeExtension } from '../projections/bascule.js';
 import { cutnotesExtension } from '../projections/cutnotes.js';
 import { formulesExtension } from '../projections/formules.js';
+import { pushExtension } from '../projections/push.js';
 
 // one entry per line, so extensions added by different branches merge cleanly
 /** @type {Extension[]} */
@@ -52,5 +53,6 @@ export const EXTENSIONS = [
   accountsExtension,
   basculeExtension,
   cutnotesExtension,
-  formulesExtension
+  formulesExtension,
+  pushExtension
 ];

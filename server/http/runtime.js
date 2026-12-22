@@ -11,6 +11,7 @@ import * as MAIL from '../messaging/email.js';
 import { mailEnvOf } from '../messaging/ionos.js';
 import { buildDemoJournal } from '../domain/seed.js';
 import { makeSigner } from '../core/signer.js';
+import { newVapid } from '../push/webpush.js';
 
 /** Everything configurable, read from the environment once. */
 export function readConfig(env = process.env) {
@@ -152,6 +153,8 @@ function configError(what) {
 
 /** What frees time on the agenda; written by a person (the scheduler's own pass offers what it frees itself). */
 const FREES = new Set(['appt.cancelled', 'appt.moved', 'block.removed', 'hold.released', 'timeoff.removed']);
+/** What a phone may want to hear of at once (the reminders come from the tick). */
+const RINGS = new Set(['appt.booked', 'appt.confirmed', 'appt.moved', 'appt.cancelled', 'waitlist.updated']);
 /** @param {any[]} list */
 const freesTime = (list) => list.some((e) => FREES.has(e.type) && !(e.actor && e.actor.t === 'system'));
 /** @param {any} s */
@@ -168,9 +171,14 @@ async function boot(opt) {
   const store = opt.store || (await makeStore(cfg));
   /** Set when this instance's own write freed time while someone waits on the list: http/app.js offers it before the next tick. */
   const wake = { due: false };
+  /** Set when this instance wrote something a phone should hear of now (domain/push-due.js). */
+  const pushWake = { due: false };
   const engine = createEngine(store, {
     clock: opt.clock, syncEveryMs: cfg.db || cfg.blob ? 1500 : 0,
-    onEvents: (list) => { if (!wake.due && freesTime(list) && someoneWaits(engine.state)) wake.due = true; }
+    onEvents: (list) => {
+      if (!wake.due && freesTime(list) && someoneWaits(engine.state)) wake.due = true;
+      if (!pushWake.due && engine.state.pushSubs.size && list.some((e) => RINGS.has(e.type))) pushWake.due = true;
+    }
   });
   await engine.sync(true);
   if (engine.state.version === 0 && cfg.mode === 'demo') {
@@ -202,6 +210,7 @@ async function boot(opt) {
   /** @type {Record<string, any>} */
   const routes = {};
   const stripeOk = cfg.stripe && cfg.stripe.webhookSecret && !(cfg.mode === 'demo' && /^(sk|rk)_live_/.test(cfg.stripe.secretKey));
+  let vapidKeys = null;
   const rt = {
     cfg, store, engine, secret, signer: sign.signer,
     // read on every request: the setup token outlives the setup until someone removes it
@@ -224,7 +233,11 @@ async function boot(opt) {
     },
     // like the SMS: none in demo (marked simulé), none without the configuration (mail waits in the outbox)
     email: cfg.mode === 'demo' || !cfg.email ? null : emailProvider(cfg.email),
-    lastTick: 0, ticking: /** @type {Promise<any>|null} */ (null), wake
+    lastTick: 0, ticking: /** @type {Promise<any>|null} */ (null), wake, pushWake,
+    /** a test stands in for the push services */
+    pushFetch: /** @type {typeof fetch|undefined} */ (undefined),
+    /** The key notifications are signed with, made once and kept with the data (push/webpush.js). */
+    async vapid() { return vapidKeys || (vapidKeys = JSON.parse(await store.secret('vapid', () => JSON.stringify(newVapid())))); }
   };
   rt.pay = stripeOk ? stripeProvider(/** @type {any} */ (cfg.stripe)) : simulatedProvider({ get baseUrl() { return rt.origin; } });
   return rt;

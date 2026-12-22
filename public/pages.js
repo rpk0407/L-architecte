@@ -144,14 +144,18 @@
     });
   }
 
-  /** "Oublier mes infos sur ce téléphone": what the booking sheet remembers (lx-me) and the last booking shown (lx-focus). */
+  /** "Oublier mes infos sur ce téléphone": what the booking sheet remembers (lx-me), the last booking shown (lx-focus),
+   * what the app kept to open without network, and this phone's notifications. */
   function forget() {
     each(document, '[data-forget]', function (btn) {
       var out = document.querySelector('[data-forget-done]');
-      function has() { try { return !!(localStorage.getItem('lx-me') || localStorage.getItem('lx-focus')); } catch (e) { return false; } }
+      var KEYS = ['lx-me', 'lx-focus', 'lx-app-next', 'lx-app-salon', 'lx-app-av', 'lx-push', 'lx-push-tokens'];
+      function has() { try { return KEYS.some(function (k) { return !!localStorage.getItem(k); }); } catch (e) { return false; } }
       if (!has() && out) { out.textContent = 'Rien n’est gardé sur ce téléphone pour l’instant.'; out.hidden = false; }
       btn.addEventListener('click', function () {
-        try { localStorage.removeItem('lx-me'); localStorage.removeItem('lx-focus'); } catch (e) { /* storage off: nothing kept anyway */ }
+        // the salon forgets this browser's address too (push.js)
+        if (window.LXPush) window.LXPush.disable().catch(function () { /* offline: the next send finds it gone */ });
+        try { KEYS.forEach(function (k) { localStorage.removeItem(k); }); } catch (e) { /* storage off: nothing kept anyway */ }
         if (out) { out.textContent = has() ? 'Ton navigateur bloque l’effacement : efface les données du site dans ses réglages.' : 'C’est fait : ce téléphone ne garde plus rien du salon.'; out.hidden = false; }
       });
     });

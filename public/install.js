@@ -47,7 +47,7 @@
     }
     card = document.createElement('div');
     card.className = 'lx-inst'; card.setAttribute('role', 'region'); card.setAttribute('aria-label', 'Installer l’appli');
-    card.innerHTML = '<div class="lx-inst-h"><img src="/icon-192.png" alt=""><b>L’Architecte sur ton écran d’accueil</b></div>' + body()
+    card.innerHTML = '<div class="lx-inst-h"><img src="/app-icon-192.png" alt=""><b>L’Architecte sur ton écran d’accueil</b></div>' + body()
       + '<div class="lx-inst-r">' + (prompt && !inApp ? '<button type="button" class="lx-inst-go">Installer</button>' : '') + '<button type="button" class="lx-inst-no">' + (prompt && !inApp ? 'Plus tard' : 'Fermer') + '</button></div>';
     var go = card.querySelector('.lx-inst-go');
     if (go) go.addEventListener('click', function () {

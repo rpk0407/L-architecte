@@ -2,21 +2,61 @@
   "id": "/",
   "name": "Salon L’Architecte",
   "short_name": "L’Architecte",
-  "description": "Réserve ta coupe et retrouve tes rendez-vous chez L’Architecte, place Pélabon à Marseille.",
+  "description": "Réserve ta coupe, vois qui est libre et reçois tes rappels. L’Architecte, place Pélabon à Marseille.",
   "lang": "fr",
-  "start_url": "/",
+  "dir": "ltr",
+  "start_url": "/app",
   "scope": "/",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#0F0E0D",
   "theme_color": "#0F0E0D",
+  "categories": [
+    "lifestyle",
+    "beauty"
+  ],
   "icons": [
-    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
-    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "/app-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/app-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/app-icon-mask-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ],
   "shortcuts": [
-    { "name": "Réserver", "url": "/?reserver" },
-    { "name": "Mon rendez-vous", "url": "/mon-rendez-vous" }
+    {
+      "name": "Réserver",
+      "url": "/?reserver&app",
+      "icons": [
+        {
+          "src": "/app-icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Mon espace",
+      "url": "/moi",
+      "icons": [
+        {
+          "src": "/app-icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
   ]
 }

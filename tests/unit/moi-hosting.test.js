@@ -41,7 +41,7 @@ test('every /moi/<tab> is served by the /moi page, /moi itself by its own index'
   assert.match(html, /<meta name="theme-color" content="#0F0E0D" media="\(prefers-color-scheme: dark\)">/);
   // AC-03b: the installable app, one manifest for the public site and Mon espace (pwa.test.js)
   assert.match(html, /<link rel="manifest" href="\/app\.webmanifest">/);
-  assert.match(html, /<link rel="apple-touch-icon" href="\/apple-touch-icon\.png">/);
+  assert.match(html, /<link rel="apple-touch-icon" href="\/app-touch-180\.png">/);
 });
 
 test('/moi is never indexed and carries the strict CSP, like /r/', () => {

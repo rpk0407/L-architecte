@@ -26,11 +26,11 @@ export const SECTION_CAP: Record<string, string> = {
   journal: 'audit'
 };
 /** Open to every role. */
-export const OPEN_SECTIONS: readonly string[] = ['compte'];
+export const OPEN_SECTIONS: readonly string[] = ['compte', 'appli'];
 
 export const isSection = (id: string) => Object.hasOwn(SECTION_CAP, id) || OPEN_SECTIONS.includes(id);
 
-/** What a listed section needs to show in Réglages: nothing for Mon compte, 'settings' for one missing from the table. */
+/** What a listed section needs to show in Réglages: nothing for the open ones, 'settings' for one missing from the table. */
 export const sectionCap = (id: string): string | undefined => (OPEN_SECTIONS.includes(id) ? undefined : Object.hasOwn(SECTION_CAP, id) ? SECTION_CAP[id] : 'settings');
 
 /** For App.tsx's guard of /reglages/<id> (imported there as OWN_SECTIONS): the addresses it lets through to Réglages,

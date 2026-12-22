@@ -13,6 +13,7 @@ import './client.css';
 import './cadeau.css';
 import Member from './abonnement/Member';
 import { Contact, EarlierOffer, readEarlier } from './contact';
+import Remind from './remind';
 
 function App() {
   const parts = location.pathname.split('/').filter(Boolean);
@@ -26,12 +27,15 @@ function App() {
   return <Shell><Lost /></Shell>;
 }
 
+/** Opened from the home screen: the pages lead back to the app's home. */
+const installed = !!window.matchMedia?.('(display-mode: standalone)').matches || (navigator as any).standalone === true;
+
 function Shell({ children, shop }: { children: ReactNode; shop?: string }) {
   return (
     <div className="c-page">
       <header className="c-top"><a href="/" className="c-brand"><b>L’Architecte</b><small>{shop && shop !== 'Salon L’Architecte' ? shop : 'Coiffeur et barbier · Marseille'}</small></a></header>
       <main className="c-main">{children}</main>
-      <footer className="c-foot"><a href="/">barberlarchitecte.com</a></footer>
+      <footer className="c-foot">{installed ? <a href="/app">← Accueil de l’appli</a> : <a href="/">barberlarchitecte.com</a>}</footer>
     </div>
   );
 }
@@ -177,6 +181,8 @@ function Manage({ token, back, offer, moveNow, payNow }: { token: string; back: 
       ) : null}
 
       {mode === 'move' ? <Move b={b} token={token} onDone={(nb) => { setB(nb); setMode(''); setNote({ tone: 'ok', text: nb.contact === 'email' ? 'C’est déplacé. Ta confirmation part par e-mail tout de suite.' : 'C’est déplacé. Un SMS de confirmation part tout de suite.' }); }} onCancel={() => setMode('')} /> : null}
+
+      {upcoming && mode === '' && !b.guestLink && b.status === 'booked' ? <Remind booked tokens={[token]} /> : null}
 
       {upcoming && mode === '' && !b.guestLink && (b.status === 'booked' || b.status === 'pending') ? <Contact token={token} b={b} /> : null}
 

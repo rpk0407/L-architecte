@@ -21,7 +21,9 @@ import { checkout } from '../../server/commands/sales.js';
 import { addDays, instantOf, localParts, monthStart, weekStart } from '../../shared/dates.js';
 
 /** The list this file was written against: adding a type to NO_FIGURES must come with its proof here. */
-const EXEMPT = ['appt.held', 'hold.released', 'message.queued', 'message.updated', 'prefs.set', 'review.clicked', 'phone.linkIssued', 'phone.pinMissed', 'phone.pinCleared', 'phone.locked'];
+const EXEMPT = ['appt.held', 'hold.released', 'message.queued', 'message.updated', 'prefs.set', 'review.clicked', 'phone.linkIssued', 'phone.pinMissed', 'phone.pinCleared', 'phone.locked',
+  // notifications (projections/push.js writes only its own maps: which browser to ring and what was sent; no figure reads them)
+  'push.subscribed', 'push.removed', 'push.sent', 'push.unsent'];
 
 /** A synthetic stored event, as the engine would hand it to evolve (the chain is not read by the projection). */
 const ev = (s, type, data, atMs) => ({ v: s.version + 1, id: 'syn_' + (s.version + 1), at: atMs, type, actor: { t: 'system', id: 'test' }, data, ph: null, p: s.head, h: 'syn' + (s.version + 1) });
@@ -32,7 +34,8 @@ test('the exempt list is the one that was proven, in one place, and nothing else
   const handlers = Object.fromEntries(EXEMPT.map((t) => [t, EXTENSIONS.filter((x) => Object.hasOwn(x.on, t)).length]));
   assert.deepEqual(handlers, {
     'appt.held': 0, 'hold.released': 0, 'message.queued': 0, 'message.updated': 0,
-    'prefs.set': 1, 'review.clicked': 1, 'phone.linkIssued': 1, 'phone.pinMissed': 1, 'phone.pinCleared': 1, 'phone.locked': 1
+    'prefs.set': 1, 'review.clicked': 1, 'phone.linkIssued': 1, 'phone.pinMissed': 1, 'phone.pinCleared': 1, 'phone.locked': 1,
+    'push.subscribed': 1, 'push.removed': 1, 'push.sent': 1, 'push.unsent': 1
   });
 });
 
@@ -43,7 +46,7 @@ test('dataVersion: still for an exempt event, forward for any other, known or no
   assert.deepEqual([s.version, s.dataVersion], [1, 1]);
   for (const type of EXEMPT) {
     const before = s.dataVersion, v = s.version;
-    evolve(s, ev(s, type, { id: 'x_' + type, staffId: 'st_x', prefs: {}, patch: {} }, 2000));
+    evolve(s, ev(s, type, { id: 'x_' + type, staffId: 'st_x', prefs: {}, patch: {}, keys: [] }, 2000));
     assert.equal(s.version, v + 1, type + ': the journal version always moves');
     assert.equal(s.dataVersion, before, type + ' must not move dataVersion');
   }
@@ -219,7 +222,8 @@ test('replay of the demo: after every exempt event, each memoised read equals a 
       ['phone.pinMissed', { id: dev }], ['phone.pinCleared', { id: dev }], ['phone.pinMissed', { id: dev }], ['phone.locked', { id: dev, staffId: st.id, name: 'Téléphone' }],
       ...(msg ? [['review.clicked', { id: msg.id }]] : []),
       ['message.queued', { id: 'msg_test', template: 'rebook', channel: 'sms', cid: [...s0.clients.keys()][0], dueAt: nowReal + 3600000 }],
-      ['message.updated', { id: 'msg_test', patch: { status: 'sent', sentAt: nowReal } }]
+      ['message.updated', { id: 'msg_test', patch: { status: 'sent', sentAt: nowReal } }],
+      ['push.subscribed', { id: 'ps_test', kind: 'client', apptIds: [], waitIds: [] }], ['push.sent', { keys: ['k1'] }], ['push.unsent', { keys: ['k1'] }], ['push.removed', { id: 'ps_test' }]
     ];
   };
 

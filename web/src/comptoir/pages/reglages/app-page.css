@@ -1,0 +1,27 @@
+/* Réglages › L'appli. The poster looks on screen as it prints: ink and bone whatever the Comptoir's theme, with the
+   dimension lines of a drawing. */
+.ap-steps { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; line-height: 1.45; }
+.poster { --po-ink: #0F0E0D; --po-bone: #ECE8E0; --po-red: #EB4639; display: flex; flex-direction: column; align-items: center; gap: 4mm; width: 100%; max-width: 360px; margin: 0 auto; padding: 28px 22px 22px; border-radius: 18px; background: var(--po-bone); color: var(--po-ink); text-align: center; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.po-k { font: 700 11px/1.3 var(--sans); letter-spacing: .2em; text-transform: uppercase; }
+.po-h { font: italic 400 44px/1 'Instrument Serif', Georgia, serif; letter-spacing: -.015em; }
+.po-qr { position: relative; margin: 2mm 0 1mm; padding: 14px 0 0; }
+.po-qr::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 7px; border-left: 1.5px solid; border-right: 1.5px solid; background: linear-gradient(currentColor, currentColor) center / 100% 1.5px no-repeat; }
+.po-qr svg { display: block; max-width: 100%; height: auto; }
+.poster ol { list-style: none; margin: 0; padding: 0; width: 100%; counter-reset: po; }
+.poster li { counter-increment: po; display: flex; align-items: baseline; gap: 10px; padding: 8px 2px; border-top: 1px solid rgba(15, 14, 13, .2); text-align: left; font-size: 14px; }
+.poster li::before { content: counter(po); font: italic 400 24px/1 'Instrument Serif', Georgia, serif; color: var(--po-red); min-width: 16px; }
+.po-f { font: 600 11.5px/1.4 var(--sans); letter-spacing: .04em; }
+
+/* printed: the poster alone, on one A4 sheet (AppPage sets the sheet; the receipts' 80 mm one is the default) */
+@media print {
+  body:has(.poster) *:not(:has(.poster)):not(.poster):not(.poster *) { display: none !important; }
+  body:has(.poster) :has(.poster) { display: block !important; position: static !important; margin: 0 !important; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; transform: none !important; animation: none !important; min-height: 0 !important; height: auto !important; }
+  body .poster, body .poster * { visibility: visible !important; }
+  body .poster { max-width: none; margin: 0; width: 210mm; height: 296mm; box-sizing: border-box; justify-content: center; border-radius: 0; gap: 8mm; padding: 14mm; background: #fff; }
+  body .poster .po-k { font-size: 15pt; }
+  body .poster .po-h { font-size: 54pt; }
+  body .poster .po-qr svg { width: 85mm; height: 85mm; }
+  body .poster li { font-size: 15pt; max-width: 110mm; }
+  body .poster ol { max-width: 110mm; }
+  body .poster .po-f { font-size: 11pt; }
+}
