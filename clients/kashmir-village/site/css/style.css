@@ -1012,10 +1012,12 @@ html[data-service="midi"] .carte-avis{background:#fff}
 
 @media (max-width:720px){
   .montre{display:none}
-  .accroche__etat{display:flex;font-size:11.5px;white-space:nowrap}
+  .accroche__etat{display:flex;flex-wrap:wrap;column-gap:.45em;font-size:11.5px;white-space:normal}
   .accroche__etat b{font-size:13px}
   .accroche__prix .accroche__unite{display:none}
-  .accroche .accroche__btn{padding:0 1.05em;font-size:15.5px}
+  /* fermé, le libellé s'allonge (« Réserver pour demain midi ») : il passe sur deux lignes au lieu de sortir de l'écran */
+  .accroche__info{min-width:0;flex:1 1 0;white-space:normal}
+  .accroche .accroche__btn{min-width:0;flex:0 1 auto;padding:6px 1.05em;font-size:15.5px;line-height:1.15;white-space:normal;text-align:center;text-wrap:balance}
   .accroche__btn .fleche{display:none}
   .mot{padding:38px 0 18px}
   .mot__tete{display:grid;gap:10px}
@@ -1179,3 +1181,11 @@ html[data-service="midi"] .carte-avis{background:#fff}
 }
 /* Zenchef : la dernière étape de la réservation, dans la fenêtre */
 .resa__zenchef{display:block;width:100%;height:min(62svh,600px);margin-top:14px;border:0;border-radius:var(--r);background:#fff}
+
+/* les plus petits téléphones : la bulle de réservation se partage en deux moitiés, sans chevauchement */
+@media (max-width:380px){
+  .accroche{gap:8px;padding-left:12px}
+  .accroche .accroche__btn{flex:0 1 46%;padding:6px 8px;font-size:14px}
+  .accroche__prix b{font-size:23px}
+  .accroche__etat{font-size:11px}
+}
