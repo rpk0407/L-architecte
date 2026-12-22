@@ -44,9 +44,9 @@
     const mo = enMinutes(s.midi.ouvre), mf = enMinutes(s.midi.ferme), so = enMinutes(s.soir.ouvre), sf = enMinutes(s.soir.ferme);
     if (n.minutes < mo) return { ouvert: false, service: "midi", texte: `Ouvre à ${heure(s.midi.ouvre)}` };
     if (n.minutes < mf) return { ouvert: true, service: "midi", texte: `Ouvert jusqu’à ${heure(s.midi.ferme)}` };
-    if (n.minutes < so) return { ouvert: false, service: "soir", texte: `Réouvre à ${heure(s.soir.ouvre)}` };
+    if (n.minutes < so) return { ouvert: false, service: "soir", texte: `Ouvre à ${heure(s.soir.ouvre)}` };
     if (n.minutes < sf) return { ouvert: true, service: "soir", texte: `Ouvert jusqu’à ${heure(s.soir.ferme)}` };
-    return { ouvert: false, service: "midi", demain: true, texte: `Ouvre demain à ${heure(s.midi.ouvre)}` };
+    return { ouvert: false, service: "midi", demain: true, texte: `Rouvre demain à ${heure(s.midi.ouvre)}` };
   }
 
   /* ───────── Midi ou soir : le prix affiché, et la lumière de toute la page ───────── */
@@ -61,7 +61,7 @@
     $$("[data-service-btn]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.serviceBtn === service)));
     const leJour = (e.demain ? "demain, " : "") + dateFr(jour, { weekday: "long", day: "numeric", month: "long" });
     $$("[data-jour]").forEach((x) => (x.textContent = leJour));
-    $$("[data-etat-texte]").forEach((x) => (x.textContent = e.texte));
+    $$("[data-etat-texte], [data-h-etat]").forEach((x) => (x.textContent = e.texte));
     $$("[data-prix-adulte]").forEach((x) => (x.textContent = euros(p)));
     $$("[data-prix-enfant]").forEach((x) => (x.textContent = euros(T().enfant)));
     dernierEtat = e.texte; rafraichirIle?.();
@@ -467,9 +467,9 @@
   /* ───────── L'île : elle dit l'heure qu'il est au Village, et ce qu'on vient de faire ───────── */
   const ileBouton = $("[data-ile-bouton]"), ileTexte = $("[data-ile-texte]"), voletIle = $("[data-ile-volet]");
   const fond = Object.assign(document.createElement("div"), { className: "fond-ile" }); document.body.append(fond);
-  let annonce = null, table = null, minuterie;
+  let annonce = null, minuterie;
   function ecrireIle(texte) { if (ileTexte.textContent !== texte) { ileTexte.textContent = texte; rejouer(ileTexte, "change"); } }
-  rafraichirIle = () => ecrireIle(annonce || (table ? `Table notée · ${table}` : dernierEtat));
+  rafraichirIle = () => ecrireIle(annonce || dernierEtat);
   function annoncer(texte, duree = 2800) {
     annonce = texte; rafraichirIle();
     clearTimeout(minuterie); minuterie = setTimeout(() => { annonce = null; rafraichirIle(); }, duree);
@@ -482,7 +482,6 @@
   fond.addEventListener("click", () => ouvrirIle(false));
   voletIle.addEventListener("click", (ev) => { if (ev.target.closest("a, [data-reserver]")) ouvrirIle(false); });
   addEventListener("keydown", (ev) => { if (ev.key === "Escape") ouvrirIle(false); });
-  document.addEventListener("kv:table", (ev) => { table = ev.detail; rafraichirIle(); });
 
   /* ───────── L'adresse se copie d'un geste ───────── */
   $$("[data-copier]").forEach((b) => b.addEventListener("click", async () => {
@@ -516,30 +515,28 @@
     suivant.src = st.grande;
   }
 
-  /* ───────── L'horloge du service : avant, bientôt, ouvert, dernier tour, fermé.
-     Elle bat à la seconde ; quand la phase change, toute la page le sait sans recharger. ───────── */
+  /* ───────── L'horloge du service : avant, bientôt, ouvert, fin de service, fermé.
+     Une phrase calme dit où l'on en est ; quand la phase change, toute la page le sait sans recharger. ───────── */
   const montre = $("[data-montre]");
   for (let i = 0; i < 12; i++) { const b = el("b"); b.style.setProperty("--i", i); montre.append(b); }
-  const deux = (n) => String(n).padStart(2, "0");
-  const compte = (s) => `${deux(Math.floor(s / 3600))}:${deux(Math.floor((s % 3600) / 60))}:${deux(s % 60)}`;
   function phase() {
     const n = maintenant(), s = KV.services, H = 3600;
     const mo = enMinutes(s.midi.ouvre) * 60, mf = enMinutes(s.midi.ferme) * 60, so = enMinutes(s.soir.ouvre) * 60, sf = enMinutes(s.soir.ferme) * 60;
-    const avant = (ouvre, sv) => ({ nom: ouvre - n.sec <= H ? "bientot" : "avant", service: sv, reste: ouvre - n.sec });
-    const pendant = (ferme, sv) => ({ nom: ferme - n.sec <= H ? "dernier" : "ouvert", service: sv, reste: ferme - n.sec });
+    const avant = (ouvre, sv) => ({ nom: ouvre - n.sec <= H ? "bientot" : "avant", service: sv });
+    const pendant = (ferme, sv) => ({ nom: ferme - n.sec <= H ? "dernier" : "ouvert", service: sv });
     if (n.sec < mo) return avant(mo, "midi");
     if (n.sec < mf) return pendant(mf, "midi");
     if (n.sec < so) return avant(so, "soir");
     if (n.sec < sf) return pendant(sf, "soir");
-    return { nom: "ferme", service: "midi", reste: 24 * H - n.sec + mo };
+    return { nom: "ferme", service: "midi" };
   }
   const MOTS = {
-    avant:   (s) => ({ titre: "Le buffet ouvre dans", mot: "On dresse le buffet.", phrase: `Ouverture à ${heure(s.ouvre)}.`, cta: s.nom === "Midi" ? "ce midi" : "ce soir" }),
-    bientot: (s) => ({ titre: "Le buffet ouvre dans", mot: "C’est presque l’heure.", phrase: `On ouvre à ${heure(s.ouvre)}.`, cta: s.nom === "Midi" ? "ce midi" : "ce soir" }),
-    ouvert:  (s) => ({ titre: "Buffet ouvert, encore", mot: "C’est servi.", phrase: `Jusqu’à ${heure(s.ferme)}.`, cta: s.nom === "Midi" ? "ce midi" : "ce soir" }),
+    avant:   (s) => ({ mot: "On dresse le buffet.", phrase: `Ouverture à ${heure(s.ouvre)}.`, cta: s.nom === "Midi" ? "ce midi" : "ce soir" }),
+    bientot: (s) => ({ mot: "C’est presque l’heure.", phrase: `On ouvre à ${heure(s.ouvre)}.`, cta: s.nom === "Midi" ? "ce midi" : "ce soir" }),
+    ouvert:  (s) => ({ mot: "C’est servi.", phrase: `Jusqu’à ${heure(s.ferme)}.`, cta: s.nom === "Midi" ? "ce midi" : "ce soir" }),
     // dans la dernière heure d'un service, on ne réserve plus pour lui : le bouton passe au suivant
-    dernier: (s) => ({ titre: "Le service finit dans", mot: "Dernier tour de buffet.", phrase: `On ferme à ${heure(s.ferme)}.`, cta: s.nom === "Midi" ? "ce soir" : "demain midi" }),
-    ferme:   (s) => ({ titre: "Le buffet rouvre dans", mot: "À demain midi.", phrase: `On rouvre demain à ${heure(s.ouvre)}.`, cta: "demain midi" }),
+    dernier: (s) => ({ mot: "Le service se termine bientôt.", phrase: `On ferme à ${heure(s.ferme)}.`, cta: s.nom === "Midi" ? "ce soir" : "demain midi" }),
+    ferme:   (s) => ({ mot: "À demain midi.", phrase: `On rouvre demain à ${heure(s.ouvre)}.`, cta: "demain midi" }),
   };
   function peindreMontre(p) {
     const n = maintenant();
@@ -551,12 +548,10 @@
   let phaseVue = "";
   function battre() {
     const p = phase();
-    $$("[data-h-compte]").forEach((x) => (x.textContent = compte(Math.max(0, p.reste))));
     if (p.nom === phaseVue) return;
     const premiere = !phaseVue; phaseVue = p.nom;
     const t = MOTS[p.nom](KV.services[p.service]);
     document.documentElement.dataset.phase = p.nom;
-    $$("[data-h-titre]").forEach((x) => (x.textContent = t.titre));
     $$("[data-h-mot]").forEach((x) => (x.textContent = t.mot));
     $$("[data-h-phrase]").forEach((x) => (x.textContent = t.phrase));
     $$("[data-cta]").forEach((x) => (x.textContent = `Réserver pour ${t.cta}`));
@@ -579,7 +574,10 @@
 
   /* ───────── Mise en route ───────── */
   peindre(); setInterval(peindre, 60_000);
-  battre(); setInterval(battre, 1000); setInterval(() => peindreMontre(phase()), 30_000);
+  battre(); setInterval(battre, 1000);
+  // au réveil du téléphone ou au retour sur l'onglet, l'heure est refaite aussitôt
+  const reveil = () => { if (!document.hidden) { peindre(); battre(); } };
+  addEventListener("visibilitychange", reveil); addEventListener("pageshow", reveil); setInterval(() => peindreMontre(phase()), 30_000);
   placer(); montrer(0);
   ajuster(); montrerVolet(0);
   const entrer = () => { if (document.body.classList.contains("est-entre")) return; document.body.classList.add("est-entre"); surDefilement(); };
@@ -588,7 +586,6 @@
   let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { ajuster(); placer(); surDefilement(); }, 120); });
   addEventListener("scroll", surDefilement, { passive: true });
   surDefilement(); rafraichirIle();
-  addEventListener("storage", peindre); // le patron change un tarif sur l'écran de l'équipe : le site suit
   // Titres, cartes et chiffres montent en place en arrivant, avec un léger décalage entre voisins
   if ("IntersectionObserver" in window && !calme) {
     const ioM = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("est-monte"); ioM.unobserve(e.target); } }), { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });

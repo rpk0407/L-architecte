@@ -127,6 +127,14 @@ function configurer(nomSite) {
     writeFileSync(pData, d);
   }
 
+  // 8. les scripts et les styles gardent une semaine en cache : leur adresse change avec leur contenu (?v=…), sinon
+  //    un visiteur déjà venu recevrait la nouvelle page avec l'ancien code de réservation
+  html = html.replace(/(<(?:script|link)\b[^>]*?\b(?:src|href)=")([^":?]+\.(?:js|css))(?:\?v=[0-9a-f]+)?"/g, (tout, avant, chemin) => {
+    const f = join(D, chemin);
+    return existsSync(f) ? `${avant}${chemin}?v=${createHash('sha256').update(readFileSync(f)).digest('hex').slice(0, 8)}"` : tout;
+  });
+  writeFileSync(pIndex, html);
+
   /* ---------- pages légales, 404 ---------- */
   for (const [chemin, titre, corps] of pagesLegales(conf, { url, zenchefUrl })) {
     mkdirSync(join(D, chemin), { recursive: true });
@@ -185,7 +193,8 @@ function configurer(nomSite) {
         { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains; preload' },
         { key: 'X-Content-Type-Options', value: 'nosniff' },
         { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-        { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()' },
+        // payment : le module Zenchef en a besoin si le restaurant demande une empreinte bancaire (Apple Pay, Google Pay)
+        { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=(self "https://bookings.zenchef.com"), usb=(), interest-cohort=()' },
         { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
       ] },
       ...(conf.jamaisIndexer || []).map((source) => ({ source, headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] })),

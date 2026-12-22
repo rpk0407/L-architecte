@@ -27,7 +27,7 @@
 <link rel="icon" href="assets/img/favicon-64.png" type="image/png">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
-<link rel="stylesheet" href="assets/commun/consentement.css">
+<link rel="stylesheet" href="assets/commun/consentement.css?v=ed00cdf3">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -157,14 +157,14 @@
 }
 </script>
 <script type="application/json" id="config-site">{"nom":"Spice Village","telephone":"+33744229136","zenchef":{"rid":"381308","rpid":"rpid_XV240Y3H","mode":"page","maxEnLigne":10},"mesure":{"gtm":"","ga4":""}}</script>
-<script src="assets/commun/consentement.js" defer></script>
-<script src="assets/commun/reservation.js" defer></script>
+<script src="assets/commun/consentement.js?v=4e832e50" defer></script>
+<script src="assets/commun/reservation.js?v=d6983ebf" defer></script>
 <!-- seo:fin -->
 <link rel="preload" href="assets/fonts/abril-fatface-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/lato-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" as="image" href="assets/img/groupe-table.webp" imagesrcset="assets/img/groupe-table-sm.webp 800w, assets/img/groupe-table.webp 1600w" imagesizes="100vw" fetchpriority="high">
-<link rel="stylesheet" href="assets/css/tokens.css">
-<link rel="stylesheet" href="assets/css/site.css">
+<link rel="stylesheet" href="assets/css/tokens.css?v=e951e6dc">
+<link rel="stylesheet" href="assets/css/site.css?v=1a9b6220">
 <script>
   (function (d) {
     d.documentElement.classList.replace('no-js', 'js');
@@ -244,7 +244,7 @@
       <button class="ile__etat" type="button" aria-expanded="false" aria-controls="ile-volet" data-ile-bouton>
         <i class="pill__dot" aria-hidden="true"></i><span class="ile__texte" data-ile-texte>Buffet à volonté</span><span class="sr-only">, la journée au Village</span><i class="ile__signe" aria-hidden="true"></i>
       </button>
-      <a class="btn btn--gold btn--sm hdr__book" href="https://bookings.zenchef.com/results?rid=381308" target="_blank" rel="noopener" data-book>Réserver</a>
+      <a class="btn btn--gold btn--sm hdr__book" href="https://bookings.zenchef.com/results?rid=381308&amp;lang=fr" target="_blank" rel="noopener" data-book>Réserver</a>
       <div class="lang" data-lang>
       <button class="lang__btn" type="button" aria-expanded="false" aria-controls="lang-list" aria-label="Langue : français">FR <svg width="14" height="14" aria-hidden="true"><use href="#i-chev"/></svg></button>
       <ul class="lang__list" id="lang-list" hidden>
@@ -286,7 +286,7 @@
             <div><dt>Enfants<small>de 3 à 9 ans</small></dt><dd><b>12,90&nbsp;€</b><small>gratuit avant 3 ans</small></dd></div>
           </dl>
           <div class="ile__actions">
-            <a class="btn btn--gold" href="https://bookings.zenchef.com/results?rid=381308" target="_blank" rel="noopener" data-book>Réserver une table</a>
+            <a class="btn btn--gold" href="https://bookings.zenchef.com/results?rid=381308&amp;lang=fr" target="_blank" rel="noopener" data-book>Réserver une table</a>
             <a class="btn btn--light" href="tel:+33744229136"><svg aria-hidden="true"><use href="#i-phone"/></svg>Appeler</a>
             <a class="btn btn--light" href="https://www.google.com/maps/dir/?api=1&amp;destination=Spice+Village+Rue+Albert+Manoukian++13480+Cabri%C3%A8s+fr" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-pin"/></svg>Itinéraire</a>
           </div>
@@ -335,9 +335,9 @@
     <div class="accroche">
       <p class="accroche__info">
         <span class="accroche__prix"><b data-prix-now>18,90&nbsp;€</b> <span class="accroche__unite">par adulte, <span data-quand>ce midi</span></span></span>
-        <span class="accroche__etat" data-status><span class="pill__dot"></span><span data-h-titre>Buffet à volonté</span><b class="accroche__compte" data-h-compte></b></span>
+        <span class="accroche__etat" data-status><span class="pill__dot"></span><span data-h-titre>Buffet à volonté</span></span>
       </p>
-      <a class="btn btn--gold accroche__btn" href="https://bookings.zenchef.com/results?rid=381308" target="_blank" rel="noopener" data-book><span data-cta>Réserver une table</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      <a class="btn btn--gold accroche__btn" href="https://bookings.zenchef.com/results?rid=381308&amp;lang=fr" target="_blank" rel="noopener" data-book><span data-cta>Réserver une table</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
     </div>
     <h1 class="hero__mot" id="hero-title" data-mot>
       <span class="sr-only">Régalez-vous chez Spice Village, buffet à volonté à Cabriès</span>
@@ -422,6 +422,7 @@
           <div class="table__bloc">
             <h3 id="t-jour">Le jour</h3>
             <div class="table__jours" role="group" aria-labelledby="t-jour" data-table-jours></div>
+            <label class="autre autre--table" data-table-autre><span class="autre__nom">Autre date</span><input type="date" required><span class="autre__choix" data-autre-choix aria-live="polite"></span></label>
           </div>
           <div class="table__bloc">
             <h3 id="t-service">Le service</h3>
@@ -435,10 +436,10 @@
             <div data-table-lignes></div>
             <p class="add add--total"><span>À régler sur place<small>boissons en plus</small></span><b data-table-total></b></p>
           </div>
-          <button class="btn btn--gold table__btn" type="button" data-table-book>Réserver cette table<svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
+          <a class="btn btn--gold table__btn" href="https://bookings.zenchef.com/results?rid=381308&amp;lang=fr" target="_blank" rel="noopener" data-table-book>Réserver cette table<svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
           <p class="table__note" data-table-note>En ligne jusqu’à 10 convives. Au-delà, appelez le <a href="tel:+33744229136">07 44 22 91 36</a>.</p>
         </div>
-        <p class="table__secours"><a class="btn btn--gold" href="https://bookings.zenchef.com/results?rid=381308" target="_blank" rel="noopener" data-book>Réserver une table</a></p>
+        <p class="table__secours"><a class="btn btn--gold" href="https://bookings.zenchef.com/results?rid=381308&amp;lang=fr" target="_blank" rel="noopener" data-book>Réserver une table</a></p>
       </div>
 
     </div>
@@ -647,14 +648,14 @@
       <article class="ad ad--5 grade" data-banniere>
         <img src="assets/img/naan-tandoor-sm.webp" width="800" height="968" loading="lazy" decoding="async" alt="Un cuisinier présente un naan tout juste sorti du four." style="object-position: 60% center">
         <div class="ad__brand" aria-hidden="true"><img src="assets/img/logo-monogram.webp" alt=""><img src="assets/img/logo-wordmark.webp" alt=""></div>
-        <div class="ad__copy"><span class="t-eyebrow">Fait maison</span><h3>Chaud devant,</h3><span class="t-accent">le naan sort du four.</span></div>
+        <div class="ad__copy"><span class="t-eyebrow">Fait maison</span><h3>Le naan</h3><span class="t-accent">sort du four.</span></div>
         <div class="corners"></div>
         <i class="banniere__fil" aria-hidden="true"></i>
       </article>
       <article class="ad ad--7 grade banniere--droite" data-banniere>
         <img src="assets/img/brochette-erable.webp" srcset="assets/img/brochette-erable-sm.webp 800w, assets/img/brochette-erable.webp 1220w" sizes="(max-width: 900px) 100vw, 720px" width="1220" height="1602" loading="lazy" decoding="async" alt="Une main tient une brochette de poulet tikka sous des feuilles d’érable rouges." style="object-position: center 40%">
         <div class="ad__brand" aria-hidden="true"><img src="assets/img/logo-monogram.webp" alt=""><img src="assets/img/logo-wordmark.webp" alt=""></div>
-        <div class="ad__copy"><span class="t-eyebrow">Buffet à volonté</span><h3>À volonté. Vraiment.</h3><span class="t-accent">resservez-vous autant que vous voulez.</span></div>
+        <div class="ad__copy"><span class="t-eyebrow">Buffet à volonté</span><h3>À volonté</h3><span class="t-accent">resservez-vous autant que vous voulez.</span></div>
         <div class="corners"></div>
         <i class="banniere__fil" aria-hidden="true"></i>
       </article>
@@ -752,8 +753,8 @@
       <p class="fete__resume" data-fete-resume aria-live="polite"><span class="t-eyebrow">Sur demande</span>Animation figurine, et toute autre prestation disponible&nbsp;: parlez-nous de votre fête.</p>
       <div class="fete__ctas">
         <a class="btn btn--gold" href="tel:+33744229136" data-fete-appel><svg aria-hidden="true"><use href="#i-phone"/></svg>Organiser ma fête</a>
-        <a class="btn btn--light" href="sms:+33744229136" data-fete-sms hidden><svg aria-hidden="true"><use href="#i-mail"/></svg>Envoyer ma demande</a>
-        <a class="btn btn--light" href="https://bookings.zenchef.com/results?rid=381308" target="_blank" rel="noopener" data-fete-resa>Réserver une table</a>
+        <a class="btn btn--light" href="sms:+33744229136" data-fete-sms hidden><svg aria-hidden="true"><use href="#i-mail"/></svg>Préparer mon SMS</a>
+        <a class="btn btn--light" href="https://bookings.zenchef.com/results?rid=381308&amp;lang=fr" target="_blank" rel="noopener" data-fete-resa>Réserver une table</a>
       </div>
       <p class="fete__note" data-fete-note>Au-delà de 10&nbsp;personnes, la réservation se fait par téléphone&nbsp;: 07&nbsp;44&nbsp;22&nbsp;91&nbsp;36.</p>
     </div>
@@ -899,7 +900,7 @@
         <hr class="rule rule--gold">
         <p>Une question, un anniversaire, une privatisation&nbsp;? Écrivez-nous. Pour réserver une table, passez directement par le bouton Réserver.</p>
         <div class="duo__ctas">
-          <a class="btn btn--gold" href="https://bookings.zenchef.com/results?rid=381308" target="_blank" rel="noopener" data-book>Réserver</a>
+          <a class="btn btn--gold" href="https://bookings.zenchef.com/results?rid=381308&amp;lang=fr" target="_blank" rel="noopener" data-book>Réserver</a>
           <button class="btn btn--light" type="button" data-open-contact><svg aria-hidden="true"><use href="#i-mail"/></svg>Écrire un message</button>
         </div>
       </div>
@@ -917,7 +918,7 @@
      It books a table. -->
 <div class="revenez surface-cream">
   <div class="container">
-    <p class="verbe" data-verbe><a href="https://bookings.zenchef.com/results?rid=381308" target="_blank" rel="noopener" data-book aria-label="Revenez. Réserver une table" title="Réserver une table"><span class="verbe__mot">Revenez<i class="point" aria-hidden="true"></i></span></a></p>
+    <p class="verbe" data-verbe><a href="https://bookings.zenchef.com/results?rid=381308&amp;lang=fr" target="_blank" rel="noopener" data-book aria-label="Revenez. Réserver une table" title="Réserver une table"><span class="verbe__mot">Revenez<i class="point" aria-hidden="true"></i></span></a></p>
   </div>
 </div>
 
@@ -942,7 +943,7 @@
     <div class="ftr__col">
       <h2 class="t-eyebrow">Suivre le Village</h2>
       <p><a class="ftr__insta" href="https://www.instagram.com/spicevillage13480/" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-insta"/></svg>@spicevillage13480</a></p>
-      <a class="btn btn--gold btn--sm" href="https://bookings.zenchef.com/results?rid=381308" target="_blank" rel="noopener" data-book>Réserver</a>
+      <a class="btn btn--gold btn--sm" href="https://bookings.zenchef.com/results?rid=381308&amp;lang=fr" target="_blank" rel="noopener" data-book>Réserver</a>
     </div>
   </div>
   <div class="container ftr__legal">
@@ -1005,25 +1006,25 @@
       <button class="book__close" type="button" data-close aria-label="Fermer"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
     </header>
     <div class="book__prep" data-book-prep></div>
-    <div class="book__recap"><p data-book-summary>2 personnes</p><button type="button" data-book-edit>Modifier</button></div>
-    <div class="book__frame"><iframe title="Réservation Spice Village (Zenchef)" data-book-frame></iframe><div class="book__loading" data-book-loading><span class="t-neon">Spice Village</span></div></div>
+    <div class="book__recap"><button type="button" data-book-edit>Modifier</button><p data-book-summary>2 personnes</p></div>
+    <div class="book__frame"><iframe title="Réservation Spice Village (Zenchef)" data-book-frame allow="payment"></iframe><div class="book__loading" data-book-loading role="status"><span class="t-neon">Spice Village</span><p data-book-attente>Chargement du module de réservation…</p></div></div>
     <footer class="book__foot">
       <span>Plus de 10 personnes&nbsp;? <a href="tel:+33744229136">07 44 22 91 36</a></span>
-      <a href="https://bookings.zenchef.com/results?rid=381308" target="_blank" rel="noopener" data-book-newtab>Ouvrir dans un onglet</a>
+      <a href="https://bookings.zenchef.com/results?rid=381308&amp;lang=fr" target="_blank" rel="noopener" data-book-newtab>Ouvrir dans un onglet</a>
     </footer>
   </div>
 </dialog>
 
 <!-- Floating booking button (the current site's "Réserver une table") -->
-<a class="fab" href="https://bookings.zenchef.com/results?rid=381308" target="_blank" rel="noopener" data-book data-fab>
+<a class="fab" href="https://bookings.zenchef.com/results?rid=381308&amp;lang=fr" target="_blank" rel="noopener" data-book data-fab>
   <img src="assets/img/logo-monogram.webp" alt="" width="452" height="493"><span>Réserver une table</span>
 </a>
 <!-- Phones: the booking bar, as on the Kashmir Village site. Call, book, and the price of the next service. -->
 <div class="barre" data-barre>
   <a class="barre__tel" href="tel:+33744229136" aria-label="Appeler Spice Village"><svg aria-hidden="true"><use href="#i-phone"/></svg></a>
-  <a class="barre__btn" href="https://bookings.zenchef.com/results?rid=381308" target="_blank" rel="noopener" data-book>Réserver une table <span class="barre__prix"><b data-prix-now>18,90&nbsp;€</b><span class="sr-only"> par adulte</span></span></a>
+  <a class="barre__btn" href="https://bookings.zenchef.com/results?rid=381308&amp;lang=fr" target="_blank" rel="noopener" data-book>Réserver une table <span class="barre__prix"><b data-prix-now>18,90&nbsp;€</b><span class="sr-only"> par adulte</span></span></a>
 </div>
 
-<script src="assets/js/site.js" defer></script>
+<script src="assets/js/site.js?v=84665e13" defer></script>
 </body>
 </html>

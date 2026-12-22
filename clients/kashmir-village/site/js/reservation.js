@@ -1,96 +1,125 @@
 /* Kashmir Village — réserver une table.
-   Trois étapes : convives, date et heure, coordonnées. Puis la confirmation, avec un numéro,
-   et la possibilité de modifier ou d'annuler depuis le site. Au-delà de 20 personnes : une demande de groupe. */
+   Deux étapes ici (les convives, puis le jour et le service), et la fin sur le module Zenchef du restaurant :
+   c’est lui qui connaît les disponibilités, propose l’heure, prend les coordonnées et confirme.
+   Au-delà de 20 personnes : par téléphone. */
 (() => {
   "use strict";
-  const KV = window.KV, A = window.KVapp, S = window.KVtarifs;
+  const KV = window.KV, A = window.KVapp;
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  // L’ancienne démo gardait noms et numéros dans le navigateur des visiteurs : on les efface.
+  if (location.hostname !== "localhost") try { ["kv.resas", "kv.maResa"].forEach((k) => localStorage.removeItem(k)); } catch { /* rien à effacer */ }
   const dlg = $("[data-resa]");
-  if (!dlg || !dlg.showModal) { // navigateur sans <dialog> : le téléphone reste là
-    $$("[data-reserver]").forEach((b) => b.addEventListener("click", () => (location.href = KV.telHref)));
-    return;
-  }
+  const fenetre = !!dlg?.showModal; // sans <dialog>, les liens mènent droit à Zenchef, déjà réglés
   const corps = $("[data-resa-corps]"), titre = $("[data-resa-titre]"), fil = $("[data-resa-etape]");
   const suite = $("[data-resa-suite]"), retour = $("[data-resa-retour]"), ticket = $("[data-ticket]");
+  const onglet = $("[data-resa-onglet]"), appel = $("[data-resa-tel]"), pied = $(".resa__boutons", dlg);
+  const zone = $("[data-express]");
   const MAX = KV.reservation.maxEnLigne, MAX_GROUPE = 60;
-  const ENVIES = ["Anniversaire", "Chaise haute", "Poussette", "Accès fauteuil roulant"];
-  const GROUPE = "Groupe à confirmer";
-  let r;
+  const TEL = KV.tel.replace(/ /g, "\u00a0");
+  const ATTENTE = "Chargement du module de réservation…";
+  const ZENCHEF = "https://bookings.zenchef.com";
+  let r, attente, cadre, pret = false, ouvreur, deLaCarte = false, marque = null, recul = false;
 
-  /* ───────── Dates ───────── */
+  /* ───────── L’adresse Zenchef, dans la langue du navigateur ───────── */
+  const LANGUES = ["fr", "en", "es", "it", "de", "pt", "nl", "ru", "cs", "ja", "zh", "el"];
+  const langue = () => (navigator.languages || []).map((l) => l.slice(0, 2).toLowerCase()).find((l) => LANGUES.includes(l)) || "fr";
+  const url = (pax, jour) => `${ZENCHEF}/results?rid=${encodeURIComponent(KV.reservation.zenchefRid)}&lang=${langue()}${pax ? `&pax=${pax}` : ""}${jour ? `&day=${jour}` : ""}`;
+  const compter = (p) => (p.adultes ?? 2) + (p.enfants ?? 0) + (p.petits ?? 0);
+  const lienDe = (p) => (compter(p) > MAX ? KV.telHref : url(p.adultes ? compter(p) : 0, p.date));
+  const lirePreset = (b) => { try { return JSON.parse(b.dataset.preset || "{}"); } catch { return {}; } };
+  $$("a[data-reserver]").forEach((a) => (a.href = lienDe(lirePreset(a))));
+
+  /* ───────── Dates et services ───────── */
   const cle = (d) => d.toISOString().slice(0, 10);
   const jourUTC = (n, plus = 0) => new Date(Date.UTC(n.a, n.m - 1, n.j + plus));
   const fmt = (d, o) => new Intl.DateTimeFormat("fr-FR", { timeZone: "UTC", ...o }).format(d);
   const dateDe = (k) => new Date(k + "T00:00:00Z");
+  const jourLong = (k) => fmt(dateDe(k), { weekday: "long", day: "numeric", month: "long" });
+  const autre = (s) => (s === "midi" ? "soir" : "midi");
   const aujourdhui = () => cle(jourUTC(A.maintenant()));
-
-  function creneaux(service, k) {
-    const s = KV.services[service], n = A.maintenant(), auj = cle(jourUTC(n)) === k, liste = [];
-    const B = S.blocages(), ferme = !!B[`${k}|${service}`]; // ce que l'équipe a fermé
-    for (let m = A.enMinutes(s.premiereTable); m <= A.enMinutes(s.derniereTable); m += 15) {
-      const hh = String(Math.floor(m / 60)).padStart(2, "0"), mm = String(m % 60).padStart(2, "0");
-      const h = `${hh}:${mm}`, reste = KV.reservation.parCreneau - S.couverts(k, service, h), plein = reste <= 0;
-      const libre = (!auj || m >= n.minutes + 20) && !ferme && !B[`${k}|${service}|${h}`] && !plein;
-      liste.push({ h, libre, plein, peu: libre && reste <= 20 });
-    }
-    return liste;
+  const dansUnAn = () => { const n = A.maintenant(); return cle(new Date(Date.UTC(n.a + 1, n.m - 1, n.j))); };
+  const plus = (k, j) => { const d = dateDe(k); d.setUTCDate(d.getUTCDate() + j); return cle(d); };
+  const ferme = (k) => (KV.fermetures || []).includes(k);
+  // le jour même, un service se choisit jusqu’à 20 minutes avant sa dernière table
+  function libre(service, k) {
+    const n = A.maintenant(), auj = cle(jourUTC(n));
+    if (ferme(k)) return false;
+    return k > auj || (k === auj && n.minutes <= A.enMinutes(KV.services[service].derniereTable) - 20);
   }
-  const serviceLibre = (service, k) => creneaux(service, k).some((c) => c.libre);
+  const ouvert = (k) => libre("midi", k) || libre("soir", k);
+  const prochain = (k) => { for (let i = 0; i < 366 && !ouvert(k); i++) k = plus(k, 1); return k; };
+  const refus = (k) => (ouvert(k) ? "" : ferme(k) ? "Le restaurant est fermé ce jour-là. Choisissez une autre date." : "Plus de réservation en ligne pour aujourd’hui. Choisissez une autre date.");
+  const horsBornes = () => `Choisissez une date entre aujourd’hui et le ${fmt(dateDe(dansUnAn()), { day: "numeric", month: "long", year: "numeric" })}.`;
+  const longue = (k) => `${jourLong(k)}${k.slice(0, 4) === aujourdhui().slice(0, 4) ? "" : ` ${k.slice(0, 4)}`}`;
+  const autreDate = (hors, k) => `<span>${hors ? `Autre date&nbsp;: <b>${longue(k)}</b>` : "Autre date"}</span>`;
+  // les services à part (KV.datesSpeciales) : aucun prix affiché, on renvoie au téléphone
+  const special = (k, service) => (KV.datesSpeciales || []).find((d) => d.date === k && d.service === service);
+  const motSpecial = (sp) => `<b>${sp.titre}.</b> ${sp.texte} <a class="tel" href="${KV.telHref}">${KV.tel.replace(/ /g, "&nbsp;")}</a>`;
 
-  /* ───────── La réservation déjà prise depuis ce navigateur ───────── */
-  function mienne() {
-    let id = null; try { id = localStorage.getItem("kv.maResa"); } catch {}
-    const b = id && S.resas().find((x) => x.id === id);
-    return b && S.tient(b) && b.date >= aujourdhui() ? b : null;
-  }
-  const retenir = (id) => { try { id ? localStorage.setItem("kv.maResa", id) : localStorage.removeItem("kv.maResa"); } catch {} };
-  const libelleTable = (b) => `${fmt(dateDe(b.date), { weekday: "short", day: "numeric", month: "short" })}, ${A.heure(b.heure)}`;
+  /* ───────── Un double appui ne saute pas d’étape : le second, au même endroit, est ignoré ───────── */
+  const marquer = (ev) => { if (ev.detail) marque = { t: ev.timeStamp, x: ev.clientX, y: ev.clientY }; };
+  addEventListener("click", (ev) => {
+    if (marque && ev.detail && ev.timeStamp - marque.t < 500 && Math.hypot(ev.clientX - marque.x, ev.clientY - marque.y) < 40) { ev.preventDefault(); ev.stopImmediatePropagation(); }
+  }, true);
+  addEventListener("keydown", (ev) => { if (ev.repeat && ev.key === "Enter" && dlg?.open) ev.preventDefault(); }, true);
 
   /* ───────── Ouvrir, fermer ───────── */
-  function ouvrir(preset = {}) {
-    const deja = mienne();
-    if (deja && !preset.heure && !preset.type && !preset.date) { // on retrouve sa réservation
-      r = { ...deja, envies: new Set(deja.envies || []), email: deja.email || "", mot: deja.mot || "", etape: 3, retrouvee: true };
-      dlg.showModal(); return peindre();
-    }
-    const n = A.maintenant();
-    let k = cle(jourUTC(n)), service = preset.service || A.service();
-    if (!serviceLibre(service, k)) service = service === "midi" ? "soir" : "midi";
-    if (!serviceLibre(service, k)) { k = cle(jourUTC(n, 1)); service = preset.service || "midi"; }
-    if (preset.type) { // venu d'une case de la grille : le prochain jour de ce type où ce service est encore possible
-      service = preset.service || service;
-      for (let i = 0; i < 14; i++) {
-        const d = jourUTC(n, i);
-        if (A.typeJour(cle(d), service) === preset.type && serviceLibre(service, cle(d))) { k = cle(d); break; }
-      }
-    }
-    if (preset.date) { k = preset.date; service = preset.service || service; if (!serviceLibre(service, k)) service = service === "midi" ? "soir" : "midi"; }
-    r = { etape: 0, adultes: preset.adultes ?? 2, enfants: preset.enfants ?? 0, petits: 0, date: k, service, heure: null,
-          nom: "", tel: "", email: "", mot: "", envies: new Set(preset.anniversaire ? ["Anniversaire"] : []) };
-    // venu de la carte : le jour et l'heure sont déjà choisis, on passe directement aux coordonnées
-    if (preset.heure && creneaux(service, k).some((c) => c.h === preset.heure && c.libre)) r.heure = preset.heure;
-    if (preset.etape) r.etape = Math.min(preset.etape, r.heure ? 2 : 1);
+  const aNous = () => !!history.state?.kvResa;
+  if (aNous()) history.replaceState(null, ""); // page rechargée fenêtre ouverte
+  function ouvrir(preset) {
+    const auj = aujourdhui();
+    let k = preset.date && preset.date >= auj ? preset.date : auj, service = preset.service || A.service();
+    if (!ouvert(k)) { k = prochain(k); service = preset.service || "midi"; }
+    if (!libre(service, k)) service = autre(service);
+    // venu de la carte : tout est réglé, on va droit au module. Si l’heure a tourné entre-temps, on repasse par le jour.
+    const etape = preset.etape !== 2 ? 0 : k === preset.date && service === preset.service ? 2 : 1;
+    r = { etape, adultes: preset.adultes ?? 2, enfants: preset.enfants ?? 0, petits: preset.petits ?? 0, date: k, service, anniversaire: !!preset.anniversaire, avis: "" };
     dlg.showModal(); peindre();
+    if (!aNous()) history.pushState({ kvResa: true }, "");
   }
   document.addEventListener("click", (ev) => {
-    const b = ev.target.closest("[data-reserver]"); if (!b) return;
-    let preset = {}; try { preset = JSON.parse(b.dataset.preset || "{}"); } catch {}
-    ouvrir(preset);
+    const b = ev.target.closest("[data-reserver]"); if (!b || !fenetre) return;
+    // ctrl, cmd, majuscule, molette : le lien fait ce que le navigateur sait faire
+    if (ev.defaultPrevented || ev.button !== 0 || ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey) return;
+    try { ouvreur = b; deLaCarte = !!zone?.contains(b); ouvrir(lirePreset(b)); } catch (e) { console.warn(e); return; } // en cas de panne, le lien mène à Zenchef
+    ev.preventDefault(); marquer(ev);
   });
-  $("[data-resa-fermer]").addEventListener("click", () => dlg.close());
-  dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+  if (fenetre) {
+    $("[data-resa-fermer]").addEventListener("click", () => dlg.close());
+    // à la dernière étape, un clic à côté ne ferme pas : le visiteur est peut-être en train d’écrire
+    dlg.addEventListener("click", (e) => { if (e.target === dlg && r.etape !== 2) dlg.close(); });
+    dlg.addEventListener("close", () => {
+      clearTimeout(attente); cadre?.remove(); cadre = null;
+      if (aNous() && !recul) { recul = true; history.back(); }
+      // le bouton d’origine a pu être repeint, ou se trouver dans l’île refermée
+      let cible = ouvreur;
+      if (deLaCarte && !cible?.isConnected) cible = $("[data-x-aller]", zone);
+      else if (cible?.closest("[inert]")) cible = $("[data-ile-bouton]");
+      cible?.focus({ preventScroll: true });
+    });
+    // le bouton « retour » du téléphone referme la fenêtre, sans quitter la page
+    addEventListener("popstate", () => {
+      if (recul) { recul = false; if (dlg.open && !aNous()) history.pushState({ kvResa: true }, ""); return; }
+      if (dlg.open) dlg.close();
+    });
+  }
 
   /* ───────── Le ticket : ce que ça coûtera ───────── */
   const total = () => r.adultes + r.enfants + r.petits;
   const groupe = () => total() > MAX;
+  const personnes = () => `${total()} ${total() > 1 ? "personnes" : "personne"}`;
   const prixAdulte = () => A.prix(r.date, r.service);
   const montant = () => r.adultes * prixAdulte() + r.enfants * A.tarifs().enfant;
+  const serrer = () => { const c = $(".resa__cadre", dlg); if (c) dlg.classList.toggle("resa--serre", $(".resa__pied", dlg).offsetHeight > c.clientHeight * 0.42); };
+  addEventListener("resize", () => { if (dlg?.open) serrer(); });
+
   function peindreTicket() {
-    if (r.etape === 3) { ticket.innerHTML = ""; return; }
-    const pa = prixAdulte(), lignes = [];
-    const quand = `${fmt(dateDe(r.date), { weekday: "short", day: "numeric", month: "short" })} · ${KV.services[r.service].nom.toLowerCase()}${r.heure ? " · " + A.heure(r.heure) : ""}`;
-    lignes.push(`<p class="ticket__resume">${total()} ${total() > 1 ? "personnes" : "personne"} · ${quand}</p>`);
+    if (r.etape === 2 || (r.etape === 1 && refus(r.date))) { ticket.innerHTML = ""; return; }
+    const sp = special(r.date, r.service), pa = prixAdulte(), lignes = [];
+    const quand = `${fmt(dateDe(r.date), { weekday: "short", day: "numeric", month: "short" })} · ${KV.services[r.service].nom.toLowerCase()}`;
+    lignes.push(`<p class="ticket__resume">${personnes()} · ${quand}</p>`);
+    if (sp) { ticket.innerHTML = `${lignes[0]}<p class="ticket__special">${motSpecial(sp)}</p>`; return; }
     lignes.push(`<p class="ticket__ligne ticket__detail"><span>${r.adultes} ${r.adultes > 1 ? "adultes" : "adulte"} × ${A.euros(pa)}</span><i></i><b>${A.euros(r.adultes * pa)}</b></p>`);
     if (r.enfants) lignes.push(`<p class="ticket__ligne ticket__detail"><span>${r.enfants} ${r.enfants > 1 ? "enfants" : "enfant"} × ${A.euros(A.tarifs().enfant)}</span><i></i><b>${A.euros(r.enfants * A.tarifs().enfant)}</b></p>`);
     if (r.petits) lignes.push(`<p class="ticket__ligne ticket__detail"><span>${r.petits} moins de 3 ans</span><i></i><b>offert</b></p>`);
@@ -104,6 +133,7 @@
     const places = [...Array(r.adultes).fill(""), ...Array(r.enfants).fill("chaise--enfant"), ...Array(r.petits).fill("chaise--petit")].slice(0, 26);
     const haut = places.filter((_, i) => i % 2 === 0), bas = places.filter((_, i) => i % 2 === 1);
     const chaise = (c) => `<span class="chaise ${c}"></span>`;
+    const sp = special(r.date, r.service), tarif = (texte) => (sp ? "Tarif spécial" : texte);
     const ligne = (cle_, nom, sous, min) => `
       <div><p><b>${nom}</b><small>${sous}</small></p>
         <p class="pas"><button type="button" data-pas="${cle_}" data-d="-1" aria-label="Un de moins : ${nom}" ${r[cle_] <= min ? "disabled" : ""}>−</button>
@@ -117,11 +147,11 @@
         <p class="tablee__mot">${groupe() ? `Groupe de ${n} personnes` : `Table pour ${n} ${n > 1 ? "personnes" : "personne"}`}</p>
       </div>
       <div class="compteurs">
-        ${ligne("adultes", "Adultes", `${A.euros(prixAdulte())} par personne`, 1)}
-        ${ligne("enfants", "Enfants", `${A.euros(A.tarifs().enfant)} par enfant`, 0)}
-        ${ligne("petits", "Moins de 3 ans", "Offert", 0)}
+        ${ligne("adultes", "Adultes", tarif(`${A.euros(prixAdulte())} par personne`), 1)}
+        ${ligne("enfants", "Enfants", tarif(`${A.euros(A.tarifs().enfant)} par enfant`), 0)}
+        ${ligne("petits", "Moins de 3 ans", tarif("Offert"), 0)}
       </div>
-      ${groupe() ? `<p class="alerte" role="status"><b>Plus de ${MAX} personnes : demande de groupe.</b> Choisissez la date et laissez vos coordonnées. Le restaurant vous rappelle pour confirmer. Vous pouvez aussi appeler le <a href="${KV.telHref}">${KV.tel}</a>.</p>` : ""}`;
+      ${groupe() ? `<p class="alerte" role="status"><b>Plus de ${MAX} personnes&nbsp;: réservation de groupe.</b> Elle se fait par téléphone, au <a href="${KV.telHref}">${KV.tel.replace(/ /g, "&nbsp;")}</a>.</p>` : ""}`;
     $$("[data-pas]", corps).forEach((b) => b.addEventListener("click", () => {
       const k = b.dataset.pas, garde = `[data-pas="${k}"][data-d="${b.dataset.d}"]`;
       r[k] = Math.max(k === "adultes" ? 1 : 0, r[k] + +b.dataset.d);
@@ -130,170 +160,106 @@
     }));
   }
 
-  /* ───────── Étape 2 : quel jour, quel service, quelle heure ? ───────── */
+  /* ───────── Étape 2 : quel jour, midi ou soir ? L’heure se choisit ensuite, sur le module. ───────── */
   function etapeJour() {
     const n = A.maintenant(), jours = [];
     for (let i = 0; i < 21; i++) {
       const d = jourUTC(n, i), k = cle(d);
-      if (i === 0 && !serviceLibre("midi", k) && !serviceLibre("soir", k)) continue;
+      if (!ouvert(k)) continue;
       const we = A.typeJour(k, "midi") === "weekend";
-      jours.push(`<button type="button" class="jour ${we ? "jour--we" : ""}" data-jour="${k}" aria-pressed="${k === r.date}" aria-label="${fmt(d, { weekday: "long", day: "numeric", month: "long" })}">
+      jours.push(`<button type="button" class="jour ${we ? "jour--we" : ""}" data-le-jour="${k}" aria-label="${jourLong(k)}">
         <span>${i === 0 ? "auj." : fmt(d, { weekday: "short" })}</span><b>${d.getUTCDate()}</b><span>${fmt(d, { month: "short" })}</span></button>`);
     }
-    const jour = r.date;
-    const carte = (s) => {
-      const sv = KV.services[s], libre = serviceLibre(s, r.date);
-      return `<button type="button" class="service" data-service="${s}" aria-pressed="${s === r.service}" ${libre ? "" : "disabled"}>
-        <b>${sv.nom}</b><span>${A.heure(sv.ouvre)} – ${A.heure(sv.ferme)}</span><em>${libre ? `${A.euros(A.prix(jour, s))} par adulte` : "Complet"}</em></button>`;
-    };
-    const heure = (c) => `<button type="button" class="heure${c.peu ? " heure--peu" : ""}" data-heure="${c.h}" aria-pressed="${c.h === r.heure}" ${c.libre ? "" : "disabled"}>${A.heure(c.h)}${c.plein ? "<small>Complet</small>" : c.peu ? "<small>Dernières places</small>" : ""}</button>`;
     corps.innerHTML = `
+      ${r.avis ? `<p class="alerte resa__avis" role="alert">${r.avis}</p>` : ""}
       <h3>Le jour</h3><div class="jours">${jours.join("")}</div>
-      <h3>Le service</h3><div class="choix-service">${carte("midi")}${carte("soir")}</div>
-      <h3 id="h-heure">L’heure d’arrivée</h3>
-      <div class="heures" role="group" aria-labelledby="h-heure">${creneaux(r.service, r.date).map(heure).join("")}</div>
-      <p class="resa__note" data-manque hidden role="alert">Choisissez une heure d’arrivée pour continuer.</p>`;
-    $$("[data-jour]", corps).forEach((b) => b.addEventListener("click", () => {
-      r.date = b.dataset.jour;
-      if (!serviceLibre(r.service, r.date)) r.service = r.service === "midi" ? "soir" : "midi";
-      if (r.heure && !creneaux(r.service, r.date).some((c) => c.h === r.heure && c.libre)) r.heure = null;
-      peindre({ garderFocus: `[data-jour="${r.date}"]`, sansAnim: true });
-    }));
-    $$("[data-service]", corps).forEach((b) => b.addEventListener("click", () => {
-      r.service = b.dataset.service; r.heure = null;
-      peindre({ garderFocus: `[data-service="${r.service}"]`, sansAnim: true });
-    }));
-    $$("[data-heure]", corps).forEach((b) => b.addEventListener("click", () => {
-      r.heure = b.dataset.heure;
-      peindre({ garderFocus: `[data-heure="${r.heure}"]`, sansAnim: true });
-    }));
-    $(`[data-jour="${r.date}"]`, corps)?.scrollIntoView({ inline: "center", block: "nearest" });
-  }
-
-  /* ───────── Étape 3 : les coordonnées ───────── */
-  function etapeNom() {
-    corps.innerHTML = `
-      <label class="champ" data-champ="nom"><span>Nom</span><input name="nom" autocomplete="name" required value=""></label>
-      <label class="champ" data-champ="tel"><span>Mobile <small>pour confirmer votre table</small></span><input name="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="06 12 34 56 78" required value=""></label>
-      <label class="champ" data-champ="email"><span>E-mail <small>facultatif</small></span><input name="email" type="email" autocomplete="email" value=""></label>
-      <h3>Besoins particuliers <small>facultatif</small></h3>
-      <div class="envies">${ENVIES.map((e) => `<button type="button" class="envie" data-envie="${e}" aria-pressed="${r.envies.has(e)}">${e}</button>`).join("")}</div>
-      <label class="champ" style="margin-top:18px"><span>Message au restaurant <small>allergie, demande particulière</small></span><textarea name="mot" rows="2"></textarea></label>
-      <ul class="resa__regles">
-        <li>Vous réglez sur place, rien à payer en ligne.</li>
-        <li>Modification et annulation gratuites, depuis ce site ou par téléphone.</li>
-        <li>Vos coordonnées servent uniquement à cette réservation.</li>
-      </ul>`;
-    for (const k of ["nom", "tel", "email", "mot"]) {
-      const el = corps.querySelector(`[name="${k}"]`); el.value = r[k];
-      el.addEventListener("input", () => { r[k] = el.value; effacerErreur(el.closest(".champ")); });
-    }
-    $$("[data-envie]", corps).forEach((b) => b.addEventListener("click", () => {
-      const e = b.dataset.envie; r.envies.has(e) ? r.envies.delete(e) : r.envies.add(e);
-      b.setAttribute("aria-pressed", String(r.envies.has(e)));
-    }));
-  }
-  function effacerErreur(champ) { champ?.removeAttribute("data-erreur"); champ?.querySelector(".champ__erreur")?.remove(); }
-  function erreur(k, message) {
-    const champ = corps.querySelector(`[data-champ="${k}"]`); effacerErreur(champ);
-    champ.setAttribute("data-erreur", ""); const input = champ.querySelector("input");
-    const s = document.createElement("span"); s.className = "champ__erreur"; s.id = `err-${k}`; s.textContent = message;
-    champ.append(s); input.setAttribute("aria-describedby", s.id); return input;
-  }
-  function verifier() {
-    const fautes = [];
-    if (r.nom.trim().length < 2) fautes.push(erreur("nom", "Indiquez votre nom."));
-    if (!/^(?:\+33|0033|0)\s*[1-9](?:[\s.-]*\d{2}){4}$/.test(r.tel.trim())) fautes.push(erreur("tel", "Indiquez un numéro français à dix chiffres, par exemple 06 12 34 56 78."));
-    if (r.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(r.email.trim())) fautes.push(erreur("email", "Cette adresse e-mail semble incomplète."));
-    fautes[0]?.focus();
-    return !fautes.length;
-  }
-
-  /* ───────── Enregistrer : nouvelle réservation, ou la même, modifiée ───────── */
-  function enregistrer() {
-    const envies = [...r.envies].filter((e) => e !== GROUPE); if (groupe()) envies.push(GROUPE);
-    r.envies = new Set(envies);
-    const fiche = { nom: r.nom.trim(), tel: r.tel.trim(), email: r.email.trim(), date: r.date, service: r.service, heure: r.heure,
-                    adultes: r.adultes, enfants: r.enfants, petits: r.petits, envies, mot: r.mot || "", source: "site" };
-    const liste = S.resas(), i = r.id ? liste.findIndex((x) => x.id === r.id) : -1;
-    if (i >= 0) { liste[i] = { ...liste[i], ...fiche }; S.garder(liste); r.modifiee = true; }
-    else {
-      r.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-      r.ref = "KV-" + Array.from({ length: 5 }, () => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[Math.floor(Math.random() * 32)]).join("");
-      S.ajouter({ ...fiche, id: r.id, ref: r.ref });
-    }
-    retenir(r.id);
-    document.dispatchEvent(new CustomEvent("kv:table", { detail: libelleTable(r) }));
-  }
-
-  /* ───────── Confirmation : le récapitulatif, et ce qu'on peut en faire ───────── */
-  function convives() {
-    return [`${r.adultes} ${r.adultes > 1 ? "adultes" : "adulte"}`, r.enfants && `${r.enfants} ${r.enfants > 1 ? "enfants" : "enfant"}`,
-            r.petits && `${r.petits} moins de 3 ans`].filter(Boolean).join(", ");
-  }
-  const quandLong = () => { const q = `${fmt(dateDe(r.date), { weekday: "long", day: "numeric", month: "long" })} à ${A.heure(r.heure)}`; return q.charAt(0).toUpperCase() + q.slice(1); };
-  function etapeNote() {
-    const besoins = [...r.envies].filter((e) => e !== GROUPE);
-    const partage = `Kashmir Village, ${quandLong().toLowerCase()}, ${total()} personnes. ${KV.adresse.rue}, ${KV.adresse.cp} ${KV.adresse.ville}.`;
-    corps.innerHTML = `
-      <div class="carton">
-        <p class="carton__maison">Kashmir Village</p>
-        ${r.ref ? `<p class="carton__ref">Réservation n° <b>${r.ref}</b></p>` : ""}
-        <p class="carton__nom"></p>
-        <p class="carton__quand">${quandLong()}</p>
-        <p class="carton__qui">${convives()}${besoins.length ? " · " + besoins.join(", ").toLowerCase() : ""}</p>
-        <p class="carton__lieu">${KV.adresse.rue}, ${KV.adresse.cp} ${KV.adresse.ville}<br>À régler sur place&nbsp;: ${A.euros(montant())}, hors boissons.</p>
-      </div>
-      ${groupe() ? `<p class="alerte" role="status"><b>Demande de groupe.</b> Elle sera définitive quand le restaurant vous aura rappelé au ${r.tel}.</p>` : ""}
-      <div class="suite">
-        <button class="btn btn--trait" type="button" data-ics>Ajouter à mon calendrier</button>
-        <a class="btn btn--trait" href="${KV.maps}" target="_blank" rel="noopener">Itinéraire <span aria-hidden="true">↗</span></a>
-        <button class="btn btn--trait" type="button" data-partager>Envoyer aux invités</button>
-        ${KV.reservation.mode === "zenchef" ? `<a class="btn btn--plein" href="https://bookings.zenchef.com/results?rid=${KV.reservation.zenchefRid}" target="_blank" rel="noopener">Finaliser la réservation</a>` : ""}
-      </div>
-      <div class="gerer">
-        <button class="gerer__btn" type="button" data-modifier>Modifier</button>
-        <button class="gerer__btn gerer__btn--rouge" type="button" data-annuler>Annuler la réservation</button>
-      </div>
-      <p class="resa__note">Une question&nbsp;? Appelez le <a href="${KV.telHref}">${KV.tel}</a>.</p>`;
-    $(".carton__nom", corps).textContent = r.nom.trim();
-    $("[data-ics]", corps).addEventListener("click", calendrier);
-    $("[data-partager]", corps).addEventListener("click", async () => {
-      if (navigator.share) { try { await navigator.share({ title: "Kashmir Village", text: partage, url: location.origin + location.pathname }); } catch {} return; }
-      window.open(`https://wa.me/?text=${encodeURIComponent(partage)}`, "_blank", "noopener");
+      <label class="autre-date"><span></span><input type="date" data-date min="${aujourdhui()}" max="${dansUnAn()}"></label>
+      <h3>Le service</h3><div class="choix-service"></div>
+      <p class="alerte" data-refus role="alert" hidden></p>`;
+    const champ = $("[data-date]", corps);
+    champ.value = r.date;
+    champ.addEventListener("change", () => {
+      const k = champ.value;
+      r.horsBornes = !!k && (k < champ.min || k > champ.max);
+      if (k && !r.horsBornes) { r.date = k; if (!libre(r.service, k)) r.service = autre(r.service); }
+      majJour(); // le champ reste en place : on peut continuer à le remplir
     });
-    $("[data-modifier]", corps).addEventListener("click", () => { r.etape = 0; r.retrouvee = false; peindre(); });
-    $("[data-annuler]", corps).addEventListener("click", (ev) => {
-      const b = ev.currentTarget;
-      if (!b.dataset.sur) { b.dataset.sur = "1"; b.textContent = "Confirmer l’annulation"; return; }
-      S.garder(S.resas().filter((x) => x.id !== r.id)); retenir(null);
-      document.dispatchEvent(new CustomEvent("kv:table", { detail: null }));
-      r.annulee = true; peindre();
-    });
+    r.horsBornes = false; majJour();
+    $(`[data-le-jour="${r.date}"]`, corps)?.scrollIntoView({ inline: "center", block: "nearest" });
   }
-  function calendrier() {
-    const [h, m] = r.heure.split(":").map(Number), d = r.date.replaceAll("-", ""), z = (x) => String(x).padStart(2, "0");
-    const fin = h * 60 + m + 120;
-    const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Kashmir Village//Reservation//FR", "BEGIN:VEVENT",
-      `UID:${d}${z(h)}${z(m)}-${Date.now()}@kashmirvillage`, `DTSTAMP:${new Date().toISOString().replace(/[-:]|\.\d+/g, "")}`,
-      `DTSTART;TZID=Europe/Paris:${d}T${z(h)}${z(m)}00`, `DTEND;TZID=Europe/Paris:${d}T${z(Math.floor(fin / 60) % 24)}${z(fin % 60)}00`,
-      "SUMMARY:Kashmir Village — table réservée", `LOCATION:${KV.adresse.rue}\\, ${KV.adresse.cp} ${KV.adresse.ville}`,
-      `DESCRIPTION:${convives()}.${r.ref ? " Réservation " + r.ref + "." : ""} Tél. ${KV.tel}`, "END:VEVENT", "END:VCALENDAR"].join("\r\n");
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar" })); a.download = "kashmir-village.ics";
-    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  function majJour() {
+    const chips = $$("[data-le-jour]", corps);
+    chips.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.leJour === r.date && !r.horsBornes)));
+    const hors = !chips.some((b) => b.dataset.leJour === r.date), boite = $(".autre-date", corps);
+    boite.classList.toggle("est-choisie", hors);
+    $("span", boite).outerHTML = autreDate(hors, r.date);
+    $(".choix-service", corps).innerHTML = ["midi", "soir"].map((s) => {
+      const sv = KV.services[s], ok = libre(s, r.date);
+      const tarif = !ok ? (ferme(r.date) ? "Fermé" : "Plus en ligne aujourd’hui") : special(r.date, s) ? "Tarif spécial" : `${A.euros(A.prix(r.date, s))} par adulte`;
+      return `<button type="button" class="service" data-service="${s}" aria-pressed="${ok && s === r.service}" ${ok ? "" : "disabled"}>
+        <b>${sv.nom}</b><span>${A.heure(sv.ouvre)} – ${A.heure(sv.ferme)}</span><em>${tarif}</em></button>`;
+    }).join("");
+    const non = r.horsBornes ? horsBornes() : refus(r.date), mot = $("[data-refus]", corps);
+    mot.textContent = non; mot.hidden = !non;
+    suite.disabled = !!non;
+    peindreTicket(); serrer();
   }
+  corps.addEventListener("click", (ev) => {
+    const j = ev.target.closest("[data-le-jour]"), s = ev.target.closest("[data-service]");
+    if (j) {
+      r.date = j.dataset.leJour; r.horsBornes = false;
+      if (!libre(r.service, r.date)) r.service = autre(r.service);
+      $("[data-date]", corps).value = r.date; majJour();
+    } else if (s) {
+      r.service = s.dataset.service; majJour();
+      $(`[data-service="${r.service}"]`, corps)?.focus({ preventScroll: true });
+    }
+  });
+
+  /* ───────── Étape 3 : le module Zenchef, déjà réglé (personnes, jour). Au-delà de la limite en ligne, on appelle. ───────── */
+  function etapeModule() {
+    const s = KV.services[r.service], sp = special(r.date, r.service);
+    const notice = sp ? `<p class="resa__note resa__special">${motSpecial(sp)}</p>` : "";
+    if (groupe()) {
+      corps.innerHTML = `<p class="alerte" role="status"><b>${personnes()}, ${longue(r.date)}, le ${r.service}.</b> Au-delà de ${MAX} convives, on organise la table ensemble${r.anniversaire ? ", avec le gâteau et le décor" : ""}.</p>${notice}
+        <p class="suite"><a class="btn btn--plein btn--grand" href="${KV.telHref}">Appeler le ${KV.tel}</a></p>`;
+      return;
+    }
+    const href = url(total(), r.date).replaceAll("&", "&amp;");
+    corps.innerHTML = `
+      <p class="resa__note">${personnes()}, ${longue(r.date)}. Choisissez une heure du ${r.service} <span class="insecable">(${A.heure(s.premiereTable)} – ${A.heure(s.derniereTable)})</span>, puis laissez vos coordonnées.${r.anniversaire ? " Indiquez «&nbsp;anniversaire&nbsp;» dans la note." : ""}</p>${notice}
+      <div class="resa__module">
+        <iframe class="resa__zenchef" src="${href}" title="Réservation Kashmir Village, avec Zenchef" allow="payment"></iframe>
+        <p class="resa__attente" role="status">${ATTENTE}</p>
+      </div>`;
+    attendre($(".resa__zenchef", corps));
+  }
+  // Le module n’est prêt que lorsqu’il le dit lui-même : un cadre bloqué ou refusé se « charge » aussi.
+  function attendre(c) {
+    cadre = c; pret = false;
+    if (!navigator.onLine) { cadre.style.visibility = "hidden"; return lent(); } // pas la page d’erreur du navigateur
+    attente = setTimeout(lent, 8000);
+  }
+  function lent() {
+    const mot = $(".resa__attente", corps); if (!mot) return;
+    mot.innerHTML = `Le module met du temps à répondre. Ouvrez-le dans <a href="${onglet.href.replaceAll("&", "&amp;")}" target="_blank" rel="noopener">un nouvel onglet</a> ou appelez le <a href="${KV.telHref}">${TEL}</a>.`;
+    mot.hidden = false;
+  }
+  addEventListener("message", (ev) => {
+    if (ev.origin !== ZENCHEF || !cadre || ev.source !== cadre.contentWindow) return;
+    pret = true; clearTimeout(attente); cadre.style.visibility = "";
+    const mot = $(".resa__attente", corps); if (mot) mot.hidden = true;
+  });
+  addEventListener("online", () => { if (dlg?.open && r.etape === 2 && !pret && !groupe()) peindre(); });
 
   /* ───────── L'enchaînement ───────── */
   const ETAPES = [
     { nom: "Convives", titre: "Combien serez-vous\u00a0?", suite: "Choisir la date", rendu: etapeConvives },
-    { nom: "Date et heure", titre: "Quel jour, quelle heure\u00a0?", suite: "Continuer", rendu: etapeJour },
-    { nom: "Coordonnées", titre: "Vos coordonnées", suite: "Confirmer la réservation", rendu: etapeNom },
-    { nom: "Confirmation", titre: "Réservation confirmée", suite: "Fermer", rendu: etapeNote },
+    { nom: "Jour et service", titre: "Quel jour\u00a0?", suite: "Continuer", rendu: etapeJour },
+    { nom: "Heure et coordonnées", titre: "Dernière étape", rendu: etapeModule },
   ];
   function peindreFil() {
-    fil.hidden = r.etape === 3;
-    fil.innerHTML = ETAPES.slice(0, 3).map((e, i) => {
+    fil.innerHTML = ETAPES.map((e, i) => {
       const etat = i < r.etape ? "fait" : i === r.etape ? "ici" : "apres";
       return `<li class="fil__pas fil__pas--${etat}"${i === r.etape ? ' aria-current="step"' : ""}>${i < r.etape
         ? `<button type="button" data-aller="${i}"><i>${i + 1}</i>${e.nom}</button>` : `<span><i>${i + 1}</i>${e.nom}</span>`}</li>`;
@@ -301,122 +267,141 @@
   }
   fil.addEventListener("click", (ev) => { const b = ev.target.closest("[data-aller]"); if (b) { r.etape = +b.dataset.aller; peindre(); } });
   function peindre({ garderFocus, sansAnim } = {}) {
-    const e = ETAPES[r.etape], haut = corps.scrollTop;
-    suite.disabled = false; suite.querySelector("span").hidden = r.etape === 3;
-    retour.hidden = r.etape === 0 || r.etape === 3;
+    const e = ETAPES[r.etape], fin = r.etape === 2, haut = corps.scrollTop, enLigne = fin && !groupe();
+    clearTimeout(attente); cadre = null;
+    // sous le module, pas de grand bouton : on le prendrait pour celui qui valide (la croix ferme)
+    suite.hidden = fin; suite.disabled = false;
+    retour.hidden = r.etape === 0; retour.textContent = fin ? "Modifier" : "Retour";
+    // les trois sorties, toujours sous les yeux : modifier, l’onglet, le téléphone
+    pied.classList.toggle("resa__boutons--module", fin);
+    onglet.hidden = appel.hidden = !enLigne;
+    if (enLigne) onglet.href = url(total(), r.date);
     peindreFil();
-    if (r.annulee) {
-      titre.textContent = "Réservation annulée";
-      corps.innerHTML = `<p class="resa__vide">Votre réservation est annulée. Merci de nous avoir prévenus.</p><button class="btn btn--trait resa__encore" type="button" data-reserver>Réserver une autre table</button>`;
-      suite.firstChild.textContent = "Fermer "; ticket.innerHTML = ""; r = { ...r, id: null, ref: null }; return titre.focus?.();
-    }
-    titre.textContent = r.etape === 3 ? (r.retrouvee ? "Votre réservation" : groupe() ? "Demande envoyée" : r.modifiee ? "Réservation modifiée" : e.titre) : e.titre;
-    suite.firstChild.textContent = (r.etape === 2 ? (groupe() ? "Envoyer la demande" : r.id ? "Enregistrer la modification" : e.suite) : e.suite) + " ";
-    e.rendu(); peindreTicket();
+    titre.textContent = fin && groupe() ? "Votre groupe" : e.titre;
+    if (!fin) suite.firstChild.textContent = e.suite + " ";
+    e.rendu(); peindreTicket(); serrer();
+    if (r.etape === 1) r.avis = "";
     if (sansAnim) { $$(":scope > *", corps).forEach((el) => (el.style.animation = "none")); corps.scrollTop = haut; }
     else corps.scrollTop = 0;
     if (garderFocus) corps.querySelector(garderFocus)?.focus({ preventScroll: true });
-    else if (r.etape === 2) corps.querySelector('[name="nom"]')?.focus();
     else titre.focus?.();
   }
-  titre.tabIndex = -1;
-  suite.addEventListener("click", () => {
-    if (r.annulee || r.etape === 3) return dlg.close();
-    if (r.etape === 1 && !r.heure) { const m = $("[data-manque]", corps); m.hidden = false; m.scrollIntoView({ block: "nearest" }); return; }
-    if (r.etape === 1 && KV.reservation.mode === "zenchef") return versZenchef();
-    if (r.etape === 2 && !verifier()) return;
-    if (r.etape === 2) enregistrer();
-    r.etape++; peindre();
-    if (r.etape === 3) peindreX();
-  });
-  /* En ligne (mode « zenchef ») : une fois la tablée, le jour et l'heure choisis, la réservation se termine sur le module
-     du restaurant, déjà réglé (personnes, jour). Au-delà de la limite en ligne, on appelle : rien n'est perdu en chemin. */
-  function versZenchef() {
-    const url = `https://bookings.zenchef.com/results?rid=${encodeURIComponent(KV.reservation.zenchefRid)}&lang=fr&pax=${total()}&day=${r.date}`;
-    const anniv = r.envies.has("Anniversaire");
-    if (groupe()) {
-      titre.textContent = "Votre groupe";
-      corps.innerHTML = `<p class="alerte" role="status"><b>${total()} personnes, ${quandLong().toLowerCase()}.</b> Au-delà de ${MAX} convives, on organise la table ensemble${anniv ? ", avec le gâteau et le décor" : ""}.</p>
-        <p class="suite"><a class="btn btn--plein btn--grand" href="${KV.telHref}">Appeler le ${KV.tel}</a></p>`;
-    } else {
-      titre.textContent = "Dernière étape";
-      corps.innerHTML = `<p class="resa__note">${total()} personnes, ${quandLong().toLowerCase()}. Pour finir, choisissez l’heure et laissez vos coordonnées sur le module de réservation du restaurant${anniv ? ", et indiquez « anniversaire » dans la note" : ""}.</p>
-        <iframe class="resa__zenchef" src="${url}" title="Réservation Kashmir Village, avec Zenchef"></iframe>
-        <p class="suite"><a class="btn btn--trait" href="${url}" target="_blank" rel="noopener">Ouvrir dans un nouvel onglet <span aria-hidden="true">↗</span></a></p>`;
-    }
-    r.etape = 3; retour.hidden = true;
-    suite.firstChild.textContent = "Fermer "; suite.querySelector("span").hidden = true;
-    titre.focus?.();
+  if (fenetre) {
+    titre.tabIndex = -1;
+    suite.addEventListener("click", (ev) => {
+      if (r.etape === 2) return;
+      marquer(ev);
+      // l’heure a pu tourner pendant que la fenêtre était ouverte
+      if (r.etape === 1 && !libre(r.service, r.date)) { corriger(); return peindre(); }
+      r.etape++; peindre();
+    });
+    retour.addEventListener("click", (ev) => { marquer(ev); r.etape--; peindre(); });
+    onglet.addEventListener("click", (ev) => { if (!libre(r.service, r.date)) { ev.preventDefault(); verifier(true); } });
+    $("[data-resa-form]").addEventListener("submit", (e) => { e.preventDefault(); suite.click(); });
   }
-  retour.addEventListener("click", () => { r.etape--; peindre(); });
-  $("[data-resa-form]").addEventListener("submit", (e) => { e.preventDefault(); suite.click(); });
-  if (KV.reservation.mode !== "demo") $("[data-resa-maquette]").hidden = true;
-  const deja = mienne(); if (deja) document.dispatchEvent(new CustomEvent("kv:table", { detail: libelleTable(deja) }));
+
+  /* ───────── Le temps passe : fenêtre ou onglet laissés ouverts, téléphone endormi ───────── */
+  function corriger() {
+    const auj = aujourdhui();
+    if (r.date < auj || !ouvert(r.date)) r.date = prochain(r.date < auj ? auj : plus(r.date, 1));
+    if (!libre(r.service, r.date)) r.service = autre(r.service);
+  }
+  const ouverts = () => { const k = aujourdhui(); return `${k} ${libre("midi", k)} ${libre("soir", k)}`; };
+  let vus = ouverts();
+  function verifier(force) {
+    const v = ouverts(), change = v !== vus; vus = v;
+    if (change) peindreX();
+    if (!dlg?.open || !(change || force === true)) return;
+    const bon = libre(r.service, r.date);
+    if (!bon) {
+      corriger();
+      if (r.etape === 2) { r.etape = 1; r.avis = "Ce service ne se réserve plus en ligne. Voici le prochain\u00a0: vérifiez, puis continuez."; }
+    }
+    if (!bon || r.etape === 1) peindre();
+  }
+  setInterval(verifier, 30_000);
+  addEventListener("visibilitychange", () => { if (!document.hidden) verifier(); });
+  addEventListener("pageshow", verifier);
 
   /* ───────── Sur la carte : la table se règle sans ouvrir de fenêtre ───────── */
-  const zone = $("[data-express]");
   let x = null, dernierTotal = null;
-  function premierJour() { // aujourd'hui s'il reste une table à prendre, sinon demain
-    const n = A.maintenant();
-    for (let i = 0; i < 21; i++) { const k = cle(jourUTC(n, i)); if (serviceLibre("midi", k) || serviceLibre("soir", k)) return { k, i }; }
-    return { k: cle(jourUTC(n)), i: 0 };
-  }
   function peindreX(garde) {
     if (!zone) return;
-    const n = A.maintenant(), debut = premierJour();
-    if (!x) x = { adultes: 2, enfants: 0, date: debut.k, service: A.service(), heure: null };
-    if (x.date < debut.k) x.date = debut.k;
-    if (!serviceLibre(x.service, x.date)) { x.service = x.service === "midi" ? "soir" : "midi"; x.heure = null; }
-    const libres = creneaux(x.service, x.date);
-    if (x.heure && !libres.some((c) => c.h === x.heure && c.libre)) x.heure = null;
-    const pa = A.prix(x.date, x.service), pe = A.tarifs().enfant, plein = x.adultes + x.enfants >= MAX;
+    const n = A.maintenant(), auj = aujourdhui(), debut = prochain(auj);
+    if (!x) {
+      x = { adultes: 2, enfants: 0, petits: 0, date: debut, service: A.service(), parDate: false, horsBornes: false };
+      // les cases restent en place : le champ « Autre date » n’est jamais repeint sous les doigts
+      zone.innerHTML = `
+        <div class="x__bloc"><h3>Vous serez</h3><div class="x__comptes"></div></div>
+        <div class="x__bloc"><h3>Le jour</h3><div class="x__jours"></div><label class="autre-date autre-date--carte"><span></span><input type="date" data-x-date></label></div>
+        <div class="x__bloc"><h3>Le service</h3><div class="x__service" role="group" aria-label="Le service"></div></div>
+        <div class="x__addition" aria-live="polite"></div>
+        <a class="btn btn--clair btn--grand" data-x-aller></a>
+        <p class="x__note">Au-delà de ${MAX} convives, appelez le <a class="tel" href="${KV.telHref}">${KV.tel}</a>.</p>`;
+      $("[data-x-date]", zone).addEventListener("change", (ev) => {
+        const champ = ev.target, k = champ.value;
+        x.horsBornes = !!k && (k < champ.min || k > champ.max);
+        if (k && !x.horsBornes) { x.date = k; x.parDate = true; }
+        peindreX();
+      });
+    }
+    // un jour passé, ou un jour proposé qui ne se réserve plus : on avance
+    if (x.date < auj || (x.date < debut && !x.parDate)) { x.date = debut; x.parDate = false; }
+    if (!libre(x.service, x.date) && libre(autre(x.service), x.date)) x.service = autre(x.service);
+    const sp = special(x.date, x.service), pa = A.prix(x.date, x.service), pe = A.tarifs().enfant;
+    const nb = x.adultes + x.enfants + x.petits, grand = nb > MAX, non = x.horsBornes ? horsBornes() : refus(x.date);
     const compte = (k, nom, sous, min) => `
-      <div class="compte"><span>${nom}<small>${sous}</small></span>
+      <div class="compte"><span>${nom}<small>${sp ? "Tarif spécial" : sous}</small></span>
         <span class="compte__pas"><button type="button" data-x-pas="${k}" data-d="-1" aria-label="Un de moins : ${nom}" ${x[k] <= min ? "disabled" : ""}>−</button>
         <output aria-label="${nom}">${x[k]}</output>
-        <button type="button" data-x-pas="${k}" data-d="1" aria-label="Un de plus : ${nom}" ${plein ? "disabled" : ""}>+</button></span></div>`;
-    const jours = Array.from({ length: 14 }, (_, j) => {
-      const d = jourUTC(n, debut.i + j), k = cle(d), fort = A.typeJour(k, x.service) === "weekend";
-      return `<button type="button" class="xj${fort ? " fort" : ""}" data-x-jour="${k}" aria-pressed="${k === x.date}" aria-label="${fmt(d, { weekday: "long", day: "numeric", month: "long" })}, ${A.euros(A.prix(k, x.service))} par adulte">
-        <span>${debut.i + j === 0 ? "auj." : fmt(d, { weekday: "short" })}</span><b>${d.getUTCDate()}</b><em>${A.euros(A.prix(k, x.service))}</em></button>`;
+        <button type="button" data-x-pas="${k}" data-d="1" aria-label="Un de plus : ${nom}" ${nb >= MAX_GROUPE ? "disabled" : ""}>+</button></span></div>`;
+    $(".x__comptes", zone).innerHTML = compte("adultes", "Adultes", `${A.euros(pa)} par personne`, 1) + compte("enfants", "Enfants", `${A.euros(pe)} par enfant`, 0) + compte("petits", "Moins de 3 ans", "offert", 0);
+    const chips = [];
+    for (let i = 0; chips.length < 14 && i < 40; i++) { const k = plus(debut, i); if (ouvert(k)) chips.push(k); }
+    const rail = $(".x__jours", zone), defile = rail.scrollLeft;
+    rail.innerHTML = chips.map((k) => {
+      const d = dateDe(k), aPart = special(k, x.service), fort = !aPart && A.typeJour(k, x.service) === "weekend";
+      const tarif = aPart ? "spécial" : A.euros(A.prix(k, x.service));
+      return `<button type="button" class="xj${fort ? " fort" : ""}" data-x-jour="${k}" aria-pressed="${k === x.date && !x.horsBornes}" aria-label="${jourLong(k)}, ${aPart ? "tarif spécial" : `${tarif} par adulte`}">
+        <span>${k === auj ? "auj." : fmt(d, { weekday: "short" })}</span><b>${d.getUTCDate()}</b><em>${tarif}</em></button>`;
     }).join("");
-    const service = (s) => `<button type="button" class="xs" data-x-service="${s}" aria-pressed="${s === x.service}" ${serviceLibre(s, x.date) ? "" : "disabled"}><b>${KV.services[s].nom}</b><span>${A.heure(KV.services[s].ouvre)} – ${A.heure(KV.services[s].ferme)}</span></button>`;
-    const quand = `${fmt(dateDe(x.date), { weekday: "long", day: "numeric", month: "long" })}, ${x.heure ? A.heure(x.heure) : x.service === "midi" ? "le midi" : "le soir"}`;
-    const preset = JSON.stringify({ adultes: x.adultes, enfants: x.enfants, date: x.date, service: x.service, heure: x.heure, etape: x.heure ? 2 : 1 });
-    const defile = $(".x__jours", zone)?.scrollLeft ?? 0;
-    zone.innerHTML = `
-      <div class="x__bloc"><h3>Vous serez</h3><div class="x__comptes">${compte("adultes", "Adultes", `${A.euros(pa)} par personne`, 1)}${compte("enfants", "Enfants", `${A.euros(pe)}, offert avant 3 ans`, 0)}</div></div>
-      <div class="x__bloc"><h3>Le jour</h3><div class="x__jours">${jours}</div></div>
-      <div class="x__bloc"><h3 id="x-heure">L’heure d’arrivée</h3>
-        <div class="x__service" role="group" aria-label="Le service">${service("midi")}${service("soir")}</div>
-        <div class="x__heures" role="group" aria-labelledby="x-heure">${libres.map((c) => `<button type="button" class="xh" data-x-heure="${c.h}" aria-pressed="${c.h === x.heure}" ${c.libre ? "" : "disabled"}>${A.heure(c.h)}</button>`).join("")}</div>
-      </div>
-      <div class="x__addition" aria-live="polite">
-        <p class="add__quand">${quand}</p>
-        <p class="add"><span>${x.adultes} ${x.adultes > 1 ? "adultes" : "adulte"} × ${A.euros(pa)}</span><b>${A.euros(x.adultes * pa)}</b></p>
-        ${x.enfants ? `<p class="add"><span>${x.enfants} ${x.enfants > 1 ? "enfants" : "enfant"} × ${A.euros(pe)}</span><b>${A.euros(x.enfants * pe)}</b></p>` : ""}
-        <p class="add add--total"><span>À régler sur place<small>1 naan par personne compris, hors boissons</small></span><b>${A.euros(x.adultes * pa + x.enfants * pe)}</b></p>
-      </div>
-      <button class="btn btn--clair btn--grand" type="button" data-reserver data-preset='${preset}'>${x.heure ? `Réserver pour ${A.heure(x.heure)}` : "Réserver cette table"} <span aria-hidden="true">→</span></button>
-      <p class="x__note">${plein ? `En ligne jusqu’à ${MAX} convives. ` : ""}Au-delà de ${MAX} convives, appelez le <a class="tel" href="${KV.telHref}">${KV.tel}</a>.</p>`;
-    const rail = $(".x__jours", zone); rail.scrollLeft = defile;
-    const total = $(".add--total b", zone), montant = total.textContent; // l'addition roule jusqu'au nouveau montant
-    A.rouler ? A.rouler(total, dernierTotal, montant) : null; dernierTotal = montant;
+    rail.scrollLeft = defile;
+    const hors = !chips.includes(x.date), champ = $("[data-x-date]", zone), boite = champ.parentElement;
+    champ.min = auj; champ.max = dansUnAn();
+    if (document.activeElement !== champ) champ.value = x.date;
+    boite.classList.toggle("est-choisie", hors);
+    $("span", boite).outerHTML = autreDate(hors, x.date);
+    $(".x__service", zone).innerHTML = ["midi", "soir"].map((s) => `<button type="button" class="xs" data-x-service="${s}" aria-pressed="${libre(s, x.date) && s === x.service}" ${libre(s, x.date) ? "" : "disabled"}><b>${KV.services[s].nom}</b><span>${A.heure(KV.services[s].ouvre)} – ${A.heure(KV.services[s].ferme)}</span></button>`).join("");
+    const ligne = (qui, combien) => `<p class="add"><span>${qui}</span><b>${combien}</b></p>`;
+    const addition = non ? `<p class="x__special" role="alert">${non}</p>` : sp ? `<p class="x__special">${motSpecial(sp)}</p>` :
+      ligne(`${x.adultes} ${x.adultes > 1 ? "adultes" : "adulte"} × ${A.euros(pa)}`, A.euros(x.adultes * pa)) +
+      (x.enfants ? ligne(`${x.enfants} ${x.enfants > 1 ? "enfants" : "enfant"} × ${A.euros(pe)}`, A.euros(x.enfants * pe)) : "") +
+      (x.petits ? ligne(`${x.petits} moins de 3 ans`, "offert") : "") +
+      `<p class="add add--total"><span>À régler sur place<small>1 naan par personne compris, hors boissons</small></span><b>${A.euros(x.adultes * pa + x.enfants * pe)}</b></p>`;
+    $(".x__addition", zone).innerHTML = `<p class="add__quand">${longue(x.date)}, le ${x.service}${grand ? ` · ${nb} personnes` : ""}</p>${addition}`;
+    const lien = $("[data-x-aller]", zone);
+    const preset = { adultes: x.adultes, enfants: x.enfants, petits: x.petits, date: x.date, service: x.service, etape: 2 };
+    lien.dataset.preset = JSON.stringify(preset);
+    lien.innerHTML = `${grand ? "Appeler pour mon groupe" : "Réserver cette table"} <span aria-hidden="true">→</span>`;
+    lien.toggleAttribute("data-reserver", !non); lien.toggleAttribute("aria-disabled", !!non);
+    if (non) lien.removeAttribute("href"); else lien.href = lienDe(preset);
+    const cumul = $(".add--total b", zone), montant = cumul?.textContent; // l'addition roule jusqu'au nouveau montant
+    if (cumul && A.rouler) A.rouler(cumul, dernierTotal, montant);
+    dernierTotal = montant ?? null;
     if (garde) $(garde, zone)?.focus({ preventScroll: true });
-    document.dispatchEvent(new CustomEvent("kv:express", { detail: { date: x.date, service: x.service, type: A.typeJour(x.date, x.service) } }));
+    document.dispatchEvent(new CustomEvent("kv:express", { detail: { date: x.date, service: x.service, type: sp || non ? null : A.typeJour(x.date, x.service) } }));
   }
   zone?.addEventListener("click", (ev) => {
-    const b = ev.target.closest("[data-x-pas], [data-x-jour], [data-x-service], [data-x-heure]"); if (!b) return;
+    const b = ev.target.closest("[data-x-pas], [data-x-jour], [data-x-service]"); if (!b) return;
     if (b.dataset.xPas) {
       const k = b.dataset.xPas;
       x[k] = Math.max(k === "adultes" ? 1 : 0, x[k] + +b.dataset.d);
-      if (x.adultes + x.enfants > MAX) x[k]--;
+      if (x.adultes + x.enfants + x.petits > MAX_GROUPE) x[k]--;
       peindreX(`[data-x-pas="${k}"][data-d="${b.dataset.d}"]:not([disabled]), [data-x-pas="${k}"]:not([disabled])`);
       return $(`[data-x-pas="${k}"]`, zone)?.closest(".compte")?.querySelector("output")?.classList.add("pop");
     }
-    if (b.dataset.xJour) { x.date = b.dataset.xJour; peindreX(`[data-x-jour="${x.date}"]`); return $(`[data-x-jour="${x.date}"]`, zone)?.classList.add("pop"); }
-    if (b.dataset.xService) { x.service = b.dataset.xService; x.heure = null; return peindreX(`[data-x-service="${x.service}"]`); }
-    x.heure = b.dataset.xHeure; peindreX(`[data-x-heure="${x.heure}"]`); $(`[data-x-heure="${x.heure}"]`, zone)?.classList.add("pop");
+    if (b.dataset.xJour) { x.date = b.dataset.xJour; x.parDate = x.horsBornes = false; peindreX(`[data-x-jour="${x.date}"]`); return $(`[data-x-jour="${x.date}"]`, zone)?.classList.add("pop"); }
+    x.service = b.dataset.xService; peindreX(`[data-x-service="${x.service}"]`);
   });
   // Une ligne de la carte des tarifs règle la table sur le prochain jour à ce tarif
   function regler({ type, service }) {
@@ -424,14 +409,12 @@
     const n = A.maintenant();
     for (let i = 0; i < 21; i++) {
       const k = cle(jourUTC(n, i));
-      if (A.typeJour(k, service) === type && serviceLibre(service, k)) { x.date = k; x.service = service; x.heure = null; break; }
+      if (A.typeJour(k, service) === type && libre(service, k) && !special(k, service)) { x.date = k; x.service = service; x.parDate = x.horsBornes = false; break; }
     }
     peindreX();
     const rail = $(".x__jours", zone), choisi = $(`[data-x-jour="${x.date}"]`, zone);
     if (choisi) rail.scrollTo({ left: Math.max(0, choisi.offsetLeft - rail.offsetLeft - 60), behavior: A.calme ? "auto" : "smooth" });
   }
-  window.KVresa = { regler };
+  window.KVresa = { regler, url };
   peindreX();
-  setInterval(() => peindreX(), 5 * 60_000); // les créneaux passés se ferment d'eux-mêmes
-  addEventListener("storage", () => peindreX()); // l'équipe ferme un créneau : la carte suit
 })();

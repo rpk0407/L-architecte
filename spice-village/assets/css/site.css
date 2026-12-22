@@ -302,8 +302,6 @@ main > section { scroll-margin-top: 0; }
 .accroche__btn:hover svg { transform: translateX(4px); }
 @keyframes swap { from { opacity: 0; transform: translateY(8px); } }
 /* The hour of the service: the time left counts down next to the status; the pill rings once when a service opens or ends */
-.accroche__compte { margin-left: -3px; font: 700 .8125rem/1 var(--font-text); font-variant-numeric: tabular-nums; letter-spacing: .04em; color: var(--cream-50); }
-.accroche__compte:empty, .accroche__etat .t-court { display: none; }
 .accroche.bascule { animation: bascule 1.6s var(--ease-out); }
 @keyframes bascule { from { box-shadow: 0 0 0 0 rgba(220, 192, 138, .7), 0 24px 50px -28px rgba(0, 0, 0, .8); } to { box-shadow: 0 0 0 22px rgba(220, 192, 138, 0), 0 24px 50px -28px rgba(0, 0, 0, .8); } }
 
@@ -707,12 +705,15 @@ button.ligne:hover { background: rgba(196, 165, 101, .13); }
 .add--total span { font-weight: 700; color: var(--cream-50); }
 .add--total small { display: block; font-weight: 400; font-size: .8rem; color: var(--cream-300); }
 .add--total b { font: 400 clamp(2.2rem, 1.6rem + 1.6vw, 3rem)/1 var(--font-display); color: var(--gold-300); }
+.add[hidden] { display: none; }
+.table__special { color: var(--cream-50); }
+.table__special a { color: var(--gold-300); font-weight: 700; text-decoration: underline; white-space: nowrap; }
 .table__btn { width: 100%; min-height: 58px; margin-top: 18px; }
 .table__note { margin-top: 12px; font-size: .84rem; text-align: center; color: var(--cream-300); transition: color var(--dur-2); }
 .table__note a { color: var(--gold-300); font-weight: 700; }
 .table__note.est-groupe { color: var(--cream-50); }
 .table__secours { margin-top: 30px; text-align: center; }
-.js .table__secours { display: none; }
+.table:not([hidden]) ~ .table__secours { display: none; }
 
 @media (max-width: 999px) {
   .carte { grid-template-columns: minmax(0, 1fr); max-width: 680px; margin-inline: auto; }
@@ -889,8 +890,11 @@ html.has-dialog { overflow: hidden; }
 .book__close svg, .modal__close svg { width: 18px; height: 18px; }
 .book__frame { position: relative; flex: 1; background: #fff; }
 .book__frame iframe { width: 100%; height: 100%; border: 0; }
-.book__loading { position: absolute; inset: 0; display: grid; place-items: center; background: var(--green-900); transition: opacity .5s var(--ease-out), visibility .5s; }
+.book__loading { position: absolute; inset: 0; display: grid; place-items: center; align-content: center; gap: 16px; padding: 24px; text-align: center; color: var(--cream-50); background: var(--green-900); transition: opacity .5s var(--ease-out), visibility .5s; }
 .book__loading .t-neon { font-size: 3rem; animation: neon-breathe 1.6s ease-in-out infinite; }
+.book__loading p { max-width: 34ch; }
+.book__loading a, .book__recap a { color: var(--gold-300); font-weight: 700; text-decoration: underline; }
+.book__tel, .book__recap a { white-space: nowrap; }
 .book__loading.is-done { opacity: 0; visibility: hidden; }
 .book__foot { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 14px 24px calc(14px + env(safe-area-inset-bottom)); font-size: .8125rem; color: var(--ink-soft); border-top: 1px solid rgba(25, 51, 40, .1); }
 .book__foot a { color: var(--green-800); font-weight: 700; }
@@ -1086,10 +1090,8 @@ html.has-dialog { overflow: hidden; }
   .accroche__prix b { font-size: 1.6rem; }
   .accroche__unite { font-size: .75rem; }
   .accroche__info { min-width: 0; }
-  .accroche__unite, .accroche__etat .pill__dot, .accroche__etat .t-long, .accroche__btn svg, .accroche__btn .pour { display: none; }
+  .accroche__unite, .accroche__etat .pill__dot, .accroche__btn svg, .accroche__btn .pour { display: none; }
   .accroche__etat { gap: 6px; font-size: .75rem; }
-  .accroche__etat .t-court { display: inline; }
-  .accroche__compte { margin-left: 0; font-size: .75rem; }
   .accroche__btn { min-height: 50px; padding: 0 18px; font-size: .6875rem; letter-spacing: .12em; white-space: nowrap; }
   .mot__tete { display: grid; gap: 10px; }
   .mot .verbe { padding-top: .12em; }
@@ -1389,6 +1391,7 @@ html.has-dialog { overflow: hidden; }
 .book[data-step="2"] .book__frame { display: block; }
 .book[data-step="2"] .book__recap { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px 10px 26px; background: var(--green-900); color: var(--cream-50); font-size: .875rem; }
 .book__recap p::first-letter { text-transform: uppercase; }
+.book__recap p span { display: block; margin-top: 4px; }
 .book__recap button { flex: none; background: transparent; padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(236, 217, 174, .4); color: var(--gold-300); font-weight: 700; font-size: .8125rem; }
 .book[data-step="1"] .book__foot [data-book-newtab] { display: none; }
 .bp__corps { flex: 1; min-height: 0; overflow-y: auto; padding: 6px 24px 22px; overscroll-behavior: contain; color: var(--green-900); }
@@ -1416,6 +1419,7 @@ html.has-dialog { overflow: hidden; }
 .bp__svc em { display: block; margin-top: 6px; font-style: normal; font-weight: 700; font-size: .875rem; }
 .bp__groupe { margin-top: 18px; padding: 12px 14px; border-radius: 14px; background: rgba(191, 154, 91, .18); font-size: .9rem; color: var(--green-900); }
 .bp__groupe b { display: block; margin-bottom: 3px; }
+.bp__groupe a { font-weight: 700; text-decoration: underline; white-space: nowrap; }
 .bp__pied { padding: 12px 24px 14px; background: #fff; border-top: 1px solid rgba(25, 51, 40, .1); }
 .bp__total { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--green-900); }
 .bp__total span { font-size: .9rem; font-weight: 700; }
@@ -1427,4 +1431,47 @@ html.has-dialog { overflow: hidden; }
 /* téléphone à l’horizontale : le bouton du premier écran est plus bas, « Réserver » revient dans la barre du haut */
 @media (orientation: landscape) and (max-height: 500px) and (min-width: 600px) {
   .hdr .hdr__book { display: inline-flex; }
+}
+
+/* ---------- « Autre date »: a chip with the browser's own date field ---------- */
+.autre { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 8px; padding: 8px 8px 8px 16px; border-radius: 16px; border: 1.5px solid rgba(25, 51, 40, .22); color: var(--green-900); }
+.autre__nom { font-weight: 700; font-size: .9rem; }
+.autre input { flex: 1 1 9rem; min-width: 0; max-width: 100%; min-height: 40px; padding: 4px 10px; border: 0; border-radius: 10px; background: #fff; color: var(--green-900); font: 400 1rem var(--font-text); color-scheme: light; }
+.autre__choix { flex-basis: 100%; font-weight: 700; font-size: .9rem; }
+.autre__choix:empty { display: none; }
+.autre__choix::first-letter { text-transform: uppercase; }
+.autre.est-choisie { background: var(--green-800); border-color: var(--green-800); color: var(--cream-50); }
+.autre--table { border-color: rgba(236, 217, 174, .22); color: var(--cream-50); }
+.autre--table.est-choisie { background: var(--cream-50); border-color: var(--cream-50); color: var(--green-900); }
+a[aria-disabled="true"].btn { opacity: .4; cursor: not-allowed; }
+
+/* ---------- The sheet on small screens and with large text ---------- */
+/* what does not fit scrolls, the phone and the new-tab link stay at the foot, the module keeps its height */
+.book__in { overflow: hidden auto; }
+.book__head, .book__recap, .book__foot { flex: none; }
+.book[data-step="1"] .book__prep { flex: 1 0 330px; min-height: 0; height: 330px; overflow-y: auto; }
+.bp__corps { flex: 1 0 170px; height: 0; }
+.bp__pied { flex: none; }
+.book[data-step="2"] .book__frame { flex: 1 0 320px; min-height: 320px; }
+.book__frame iframe { position: absolute; inset: 0; }
+.book__loading { overflow-y: auto; }
+.book__foot { position: sticky; bottom: 0; z-index: 2; margin-top: auto; background: var(--cream-50); }
+.book[data-step="2"] .book__recap { display: flow-root; padding: 8px 14px 10px 20px; line-height: 1.45; }
+.book__recap button { float: right; margin: 2px 0 4px 10px; }
+@media (orientation: portrait) and (max-height: 600px) {
+  .book { height: 100dvh; }
+  .book__head { padding: 8px 12px 8px 16px; }
+  .book[data-step="2"] :is(.book__head img, .book__steps) { display: none; }
+  .book[data-step="2"] .book__recap { padding: 6px 12px 6px 16px; font-size: .8125rem; line-height: 1.35; }
+  .book__foot { gap: 4px 12px; padding: 8px 16px calc(8px + env(safe-area-inset-bottom)); }
+}
+/* a phone on its side: the title and the ways out stand beside the module, which takes the whole height */
+@media (orientation: landscape) and (max-height: 500px) and (min-width: 600px) {
+  .book { width: 100vw; height: 100dvh; margin: 0; }
+  .book__in { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); grid-template-rows: auto auto 1fr; border-radius: 0; }
+  .book__head { grid-area: 1 / 1; }
+  .book[data-step="2"] .book__recap { grid-area: 2 / 1; }
+  .book__foot { grid-area: 3 / 1; align-self: end; }
+  .book[data-step="1"] .book__prep { grid-area: 1 / 2 / 4 / 3; height: 100%; min-height: 0; }
+  .book[data-step="2"] .book__frame { grid-area: 1 / 2 / 4 / 3; }
 }

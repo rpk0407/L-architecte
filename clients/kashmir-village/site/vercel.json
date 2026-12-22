@@ -268,7 +268,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'sha256-JOLhfxlwK75OLZfYYqSj7WbrNOoUihxuSDY7Mle0E2M=' https://sdk.zenchef.com https://*.zenchef.com https://www.googletagmanager.com; style-src 'self' 'unsafe-inline' https://*.zenchef.com; img-src 'self' data: https:; font-src 'self' https://*.zenchef.com; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://*.zenchef.com; frame-src https://bookings.zenchef.com https://*.zenchef.com https://www.openstreetmap.org https://www.googletagmanager.com; object-src 'none'; base-uri 'self'; form-action 'self' https://*.zenchef.com; frame-ancestors 'self'; upgrade-insecure-requests"
+          "value": "default-src 'self'; script-src 'self' 'sha256-dzZJDJ7t8qLTCVH/Gjx4goQVV3yQ/zmF1wRyDzropl0=' https://sdk.zenchef.com https://*.zenchef.com https://www.googletagmanager.com; style-src 'self' 'unsafe-inline' https://*.zenchef.com; img-src 'self' data: https:; font-src 'self' https://*.zenchef.com; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://*.zenchef.com; frame-src https://bookings.zenchef.com https://*.zenchef.com https://www.openstreetmap.org https://www.googletagmanager.com; object-src 'none'; base-uri 'self'; form-action 'self' https://*.zenchef.com; frame-ancestors 'self'; upgrade-insecure-requests"
         },
         {
           "key": "Strict-Transport-Security",
@@ -284,7 +284,7 @@
         },
         {
           "key": "Permissions-Policy",
-          "value": "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()"
+          "value": "camera=(), microphone=(), geolocation=(), payment=(self \"https://bookings.zenchef.com\"), usb=(), interest-cohort=()"
         },
         {
           "key": "X-Frame-Options",

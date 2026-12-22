@@ -9,7 +9,11 @@
   const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
-  const BOOK_URL = 'https://bookings.zenchef.com/results?rid=381308&lang=fr';
+  // Zenchef speaks the visitor's language when it has it
+  const LANGUES = ['fr', 'en', 'es', 'it', 'de', 'pt', 'nl', 'ru', 'cs', 'ja', 'zh', 'el'];
+  const LANG = (navigator.languages || [navigator.language || 'fr']).map((l) => String(l).slice(0, 2).toLowerCase()).find((l) => LANGUES.includes(l)) || 'fr';
+  const BOOK_URL = `https://bookings.zenchef.com/results?rid=381308&lang=${LANG}`;
+  const BOOK_ORIGINE = 'https://bookings.zenchef.com';
   const PHONE = '+33744229136';
   const MAX_ONLINE = 10; // Zenchef: groups above 10 book by phone
 
@@ -34,6 +38,7 @@
   const MONTHS_FULL = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
   const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
   const hm = (m) => `${Math.floor(m / 60)}h${String(m % 60).padStart(2, '0')}`;
+  const hh = (m) => (m % 60 ? hm(m) : `${m / 60}h`);
   const dur = (m) => (m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}`);
   const eur = (n) => new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' }).format(n);
 
@@ -83,6 +88,12 @@
     return (dd.dow === 5 || dd.dow === 6 || dd.dow === 0 || hol || eve) ? 26.90 : 25.90;
   }
 
+  // Dates with their own offer (none for now): { date: 'AAAA-MM-JJ', soir: true or false, texte: '…' }.
+  // For such a service, the booking sheet and the table on the menu card show this text and the phone, never a price.
+  const DATES_SPECIALES = [];
+  const speciale = (dd, dinner) => DATES_SPECIALES.find((x) => x.date === dd.iso && x.soir === dinner);
+  const texteSpecial = (sp) => `${sp.texte} <a href="tel:${PHONE}">07 44 22 91 36</a>`;
+
   // The next services that can still be booked (a service stays bookable until an hour before it closes).
   function upcoming(n) {
     const now = parisNow();
@@ -106,17 +117,67 @@
     return lower ? t : cap(t);
   }
   const svcDate = (s) => `${s.dd.d} ${MONTHS[s.dd.m - 1]} · ${hm(s.open)}`;
-  const svcLong = (s) => `${DOW_FULL[s.dd.dow]} ${s.dd.d} ${MONTHS_FULL[s.dd.m - 1]}, ${s.dinner ? 'le soir' : 'le midi'}`;
 
   // Your table, set on the menu card (how many, which day, which service)
-  const table = { adult: 2, teen: 0, kid: 0, baby: 0, k: 0, dinner: false, touchee: false };
+  const MAX_JOURS = 365; // « Autre date » goes one year ahead
+  const ecart = (iso) => Math.round((Date.parse(iso) - Date.parse(parisNow().iso)) / 864e5);
+  const table = {
+    adult: 2, teen: 0, kid: 0, baby: 0, iso: '', dinner: false, touchee: false,
+    // how many days from today (negative once the chosen day is over)
+    get k() { return this.iso ? ecart(this.iso) : 0; },
+    set k(v) { this.iso = day(parisNow(), v).iso; },
+  };
   const tablePax = () => table.adult + table.teen + table.kid + table.baby;
   // a service can be booked online until an hour before it closes
   function libre(k, dinner) {
     const now = parisNow();
     const h = HOURS[day(now, k).dow][dinner ? 1 : 0];
-    return !!h && (k > 0 || now.min <= h[1] - 60);
+    return k >= 0 && !!h && (k > 0 || now.min <= h[1] - 60);
   }
+  const svcPour = (k) => (libre(k, table.dinner) ? table.dinner : libre(k, !table.dinner) ? !table.dinner : null);
+  // the chosen service can still be booked online
+  const peutPartir = () => table.k <= MAX_JOURS && libre(table.k, table.dinner);
+  // Until the visitor chooses, the table follows the next service. A day that is over, or whose services are,
+  // gives way to the next one; a closed day stays, and says so.
+  function normaliser() {
+    const k = table.k, ouvre = HOURS[day(parisNow(), k).dow].length > 0;
+    if (!table.touchee || !table.iso || k < 0 || k > MAX_JOURS || (ouvre && svcPour(k) === null)) {
+      const s = upcoming(1)[0];
+      if (s) { table.k = s.k; table.dinner = s.dinner; }
+      return;
+    }
+    const sv = svcPour(k);
+    if (sv !== null) table.dinner = sv;
+  }
+  function dateDite(dd) {
+    const an = dd.y !== parisNow().y ? ` ${dd.y}` : '';
+    return `${DOW_FULL[dd.dow]} ${dd.d === 1 ? '1er' : dd.d} ${MONTHS_FULL[dd.m - 1]}${an}`;
+  }
+  let hors = false; // a date typed outside the year that can be booked
+  // why the chosen day cannot go further, or nothing
+  function blocage(dd) {
+    if (hors) return `Choisissez une date entre aujourd’hui et le ${dateDite(day(parisNow(), MAX_JOURS))}.`;
+    return HOURS[dd.dow].length ? '' : `Le restaurant est fermé le ${DOW_FULL[dd.dow]} : choisissez un autre jour.`;
+  }
+  // « Autre date »: the same control in the booking sheet and on the menu card
+  function peindreAutre(boite, dehors) {
+    const champ = $('input', boite), now = parisNow();
+    champ.min = now.iso;
+    champ.max = day(now, MAX_JOURS).iso;
+    boite.classList.toggle('est-choisie', dehors);
+    $('[data-autre-choix]', boite).textContent = dehors ? dateDite(day(now, table.k)) : '';
+    if (document.activeElement !== champ) champ.value = dehors ? table.iso : '';
+  }
+  function lireAutre(champ) {
+    if (!/^[1-9]\d{3}-\d\d-\d\d$/.test(champ.value)) return false; // still being typed
+    const k = ecart(champ.value);
+    hors = k < 0 || k > MAX_JOURS;
+    if (!hors) table.iso = champ.value;
+    table.touchee = true;
+    return true;
+  }
+  // a plain left click is ours; with a key held, or another button, the browser does what it always does
+  const simple = (e) => e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
   function tableSvc() {
     const dd = day(parisNow(), table.k);
     const h = HOURS[dd.dow][table.dinner ? 1 : 0] || [0, 0];
@@ -128,20 +189,22 @@
   /* ------------------------------------------------------------------
      Live status (hero pill + hours card) and today's row
      ------------------------------------------------------------------ */
-  function status() {
+  // Short: “Ouvert jusqu’à 22h30”, “Ouvre à 19h”, “Rouvre mercredi à 12h”
+  function etatCourt() {
     const now = parisNow();
     const today = HOURS[now.dow];
-    for (const [o, c] of today) {
-      if (now.min >= o && now.min < c) return { state: 'open', text: `Ouvert · jusqu’à ${hm(c)}` };
-    }
-    const next = today.find(([o]) => now.min < o);
-    if (next) return { state: 'soon', text: `Ouvre à ${hm(next[0])} · dans ${dur(next[0] - now.min)}` };
+    for (const [o, c] of today) if (now.min >= o && now.min < c) return { state: 'open', text: `Ouvert jusqu’à ${hh(c)}` };
+    const later = today.find(([o]) => now.min < o);
+    if (later) return { state: 'soon', text: `Ouvre à ${hh(later[0])}`, dans: later[0] - now.min };
     for (let k = 1; k < 8; k++) {
-      const dd = day(now, k);
-      const h = HOURS[dd.dow];
-      if (h.length) return { state: 'closed', text: `Fermé · réouverture ${k === 1 ? 'demain' : DOW_FULL[dd.dow]} à ${hm(h[0][0])}` };
+      const dd = day(now, k), h = HOURS[dd.dow];
+      if (h.length) return { state: 'closed', text: `Rouvre ${DOW_FULL[dd.dow]} à ${hh(h[0][0])}` };
     }
     return { state: 'closed', text: 'Fermé' };
+  }
+  function status() {
+    const s = etatCourt();
+    return s.dans ? { ...s, text: `${s.text} · dans ${dur(s.dans)}` } : s;
   }
   function renderStatus() {
     const s = status();
@@ -187,7 +250,8 @@
   }
   $$('dialog').forEach((d) => {
     d.addEventListener('cancel', (e) => { e.preventDefault(); closeDialog(d); });
-    d.addEventListener('click', (e) => { if (e.target === d) closeDialog(d); });
+    // a click beside the sheet closes it, except on the Zenchef step: the visitor may be typing there
+    d.addEventListener('click', (e) => { if (e.target === d && !(d === sheet && d.dataset.step === '2')) closeDialog(d); });
     $$('[data-close]', d).forEach((b) => b.addEventListener('click', () => closeDialog(d)));
   });
 
@@ -195,11 +259,65 @@
      Booking sheet (Zenchef booking page, prefilled with pax + day)
      ------------------------------------------------------------------ */
   const sheet = $('[data-book-sheet]');
-  const frame = sheet && $('[data-book-frame]', sheet);
+  let frame = sheet && $('[data-book-frame]', sheet);
   const loading = sheet && $('[data-book-loading]', sheet);
   const summary = sheet && $('[data-book-summary]', sheet);
   const newtab = sheet && $('[data-book-newtab]', sheet);
-  if (frame) frame.addEventListener('load', () => { if (frame.src) loading.classList.add('is-done'); });
+  const attenteTexte = sheet && $('[data-book-attente]', sheet);
+  const LENT_APRES = 8000;
+  let attente = 0, enRetard = false;
+  // a fresh iframe rather than a new address in the old one: nothing is added to the back button's history
+  function viderCadre() {
+    clearTimeout(attente);
+    const neuf = frame.cloneNode(false);
+    neuf.removeAttribute('src');
+    frame.replaceWith(neuf);
+    frame = neuf;
+    loading.classList.remove('is-done');
+  }
+  function lent() {
+    clearTimeout(attente);
+    enRetard = true;
+    attenteTexte.innerHTML = `Le module met du temps à répondre. <a href="${newtab.href.replace(/&/g, '&amp;')}" target="_blank" rel="noopener">Ouvrez-le dans un nouvel onglet</a> ou appelez le <a class="book__tel" href="tel:${PHONE}">07 44 22 91 36</a>.`;
+  }
+  function charger(url) {
+    viderCadre();
+    enRetard = false;
+    attenteTexte.textContent = 'Chargement du module de réservation…';
+    if (!navigator.onLine) { lent(); return; }
+    attente = setTimeout(lent, LENT_APRES);
+    frame.src = url;
+  }
+  if (frame) {
+    // The module says it is ready. “load” is not enough: a blocked or refused frame fires it too.
+    addEventListener('message', (e) => {
+      if (e.origin !== BOOK_ORIGINE || e.source !== frame.contentWindow) return;
+      let m = e.data;
+      if (typeof m === 'string') { try { m = JSON.parse(m); } catch (err) { return; } }
+      if (!m || m.type !== 'zcf-bookings-navigated') return;
+      clearTimeout(attente);
+      enRetard = false;
+      loading.classList.add('is-done');
+    });
+    sheet.addEventListener('close', () => {
+      if (sheet.open) return;
+      viderCadre();
+      root.classList.remove('has-dialog');
+      updateFab();
+      if (history.state && history.state.sv === 'resa') history.back(); // our own entry, and only ours
+    });
+    // Back closes the sheet and stays on the page
+    if (history.state && history.state.sv === 'resa') history.replaceState(null, '');
+    addEventListener('popstate', () => { if (sheet.open) closeDialog(sheet); });
+    const enAttente = () => sheet.open && sheet.dataset.step === '2' && !loading.classList.contains('is-done');
+    addEventListener('offline', () => { if (enAttente()) lent(); });
+    addEventListener('online', () => { if (enAttente()) charger(newtab.href); });
+  }
+  // a double tap must not land on whatever has just appeared under the finger
+  let bougeA = -1e9;
+  if (sheet) sheet.addEventListener('click', (e) => {
+    if (performance.now() - bougeA < 400) { e.preventDefault(); e.stopImmediatePropagation(); }
+  }, true);
 
   function bookUrl(pax, iso) {
     let u = BOOK_URL;
@@ -213,67 +331,102 @@
   const PRIX_TABLE = { teen: 18.90, kid: 12.90, baby: 0 };
   const LIGNES = [['adult', 'Adultes', '13 ans et plus'], ['teen', 'Ados', '10 à 12 ans'], ['kid', 'Enfants', '3 à 9 ans'], ['baby', 'Petits', 'moins de 3 ans']];
   const MAX_PREP = 30;
-  const svcPour = (k) => (libre(k, table.dinner) ? table.dinner : libre(k, !table.dinner) ? !table.dinner : null);
-  const tableDit = () => { table.touchee = true; document.dispatchEvent(new CustomEvent('sv:table')); };
+  const tableDit = () => { table.touchee = true; hors = false; document.dispatchEvent(new CustomEvent('sv:table')); };
+  // where a “Réserver” link goes by itself: Zenchef set for the table, or the phone for a group
+  function majLiens() {
+    let iso = table.iso;
+    if (!table.touchee || !peutPartir()) { const s = upcoming(1)[0]; iso = s ? s.dd.iso : ''; }
+    const url = tablePax() > MAX_ONLINE ? `tel:${PHONE}` : bookUrl(tablePax(), iso);
+    $$('[data-book]').forEach((a) => a.setAttribute('href', url));
+  }
+  let avis = ''; // said once, when time has passed over the chosen service
 
+  function squelette() {
+    prep.innerHTML = `
+      <div class="bp__corps">
+        <div data-bp-haut></div>
+        <label class="autre" data-bp-autre><span class="autre__nom">Autre date</span><input type="date" required><span class="autre__choix" data-autre-choix aria-live="polite"></span></label>
+        <div data-bp-bas></div>
+      </div>
+      <div class="bp__pied"></div>`;
+  }
   function peindrePrep(garde) {
+    if (!$('.bp__corps', prep)) squelette();
+    normaliser();
     const now = parisNow();
     const debut = libre(0, false) || libre(0, true) ? 0 : 1;
-    if (table.k < debut || table.k >= debut + 14 || svcPour(table.k) === null) { const s = upcoming(1)[0]; if (s) { table.k = s.k; table.dinner = s.dinner; } }
-    table.dinner = svcPour(table.k);
     const dd = day(now, table.k), pa = adultPrice(dd, table.dinner), pax = tablePax(), groupe = pax > MAX_ONLINE;
     const prix = { adult: pa, ...PRIX_TABLE };
+    const bloc = blocage(dd), sp = bloc ? null : speciale(dd, table.dinner);
     const somme = LIGNES.reduce((t, [k]) => t + table[k] * prix[k], 0);
     const defile = $('.bp__jours', prep) ? $('.bp__jours', prep).scrollLeft : 0;
     const compte = ([k, nom, age]) => `
-      <div class="bp__compte"><span><b>${nom}</b><small>${age} · ${prix[k] ? eur(prix[k]) : 'gratuit'}</small></span>
+      <div class="bp__compte"><span><b>${nom}</b><small>${age}${sp ? '' : ` · ${prix[k] ? eur(prix[k]) : 'gratuit'}`}</small></span>
         <span class="bp__pas"><button type="button" data-bp-pas="${k}" data-d="-1" aria-label="Un de moins : ${nom}" ${table[k] <= (k === 'adult' ? 1 : 0) ? 'disabled' : ''}>−</button>
         <output aria-label="${nom}">${table[k]}</output>
         <button type="button" data-bp-pas="${k}" data-d="1" aria-label="Un de plus : ${nom}" ${pax >= MAX_PREP ? 'disabled' : ''}>+</button></span></div>`;
     const jours = Array.from({ length: 14 }, (_, j) => {
       const k = debut + j, d = day(now, k), sv = svcPour(k), ferme = sv === null;
       return `<button type="button" class="bp__jour" data-bp-jour="${k}" aria-pressed="${k === table.k}" ${ferme ? 'disabled' : ''} aria-label="${DOW_FULL[d.dow]} ${d.d} ${MONTHS_FULL[d.m - 1]}${ferme ? ', fermé' : ''}">
-        <span>${k === 0 ? 'auj.' : DOW[d.dow]}</span><b>${d.d}</b><em>${ferme ? 'fermé' : eur(adultPrice(d, sv))}</em></button>`;
+        <span>${k === 0 ? 'auj.' : DOW[d.dow]}</span><b>${d.d}</b><em>${ferme ? 'fermé' : speciale(d, sv) ? '—' : eur(adultPrice(d, sv))}</em></button>`;
     }).join('');
     const service = (soir) => {
       const h = HOURS[dd.dow][soir ? 1 : 0];
-      return `<button type="button" class="bp__svc" data-bp-svc="${soir ? 'soir' : 'midi'}" aria-pressed="${soir === table.dinner}" ${libre(table.k, soir) ? '' : 'disabled'}>
-        <b>${soir ? 'Soir' : 'Midi'}</b><span>${h ? `${hh(h[0])} – ${hh(h[1])}` : 'fermé'}</span><em>${h ? `${eur(adultPrice(dd, soir))} par adulte` : ''}</em></button>`;
+      return `<button type="button" class="bp__svc" data-bp-svc="${soir ? 'soir' : 'midi'}" aria-pressed="${!!h && soir === table.dinner}" ${libre(table.k, soir) ? '' : 'disabled'}>
+        <b>${soir ? 'Soir' : 'Midi'}</b><span>${h ? `${hh(h[0])} – ${hh(h[1])}` : 'fermé'}</span><em>${h && !speciale(dd, soir) ? `${eur(adultPrice(dd, soir))} par adulte` : ''}</em></button>`;
     };
-    const quand = `${DOW_FULL[dd.dow]} ${dd.d} ${MONTHS_FULL[dd.m - 1]}, ${table.dinner ? 'le soir' : 'le midi'}`;
-    prep.innerHTML = `
-      <div class="bp__corps">
+    const quand = `${dateDite(dd)}, ${table.dinner ? 'le soir' : 'le midi'}`;
+    const personnes = `${pax} ${pax > 1 ? 'personnes' : 'personne'}`;
+    $('[data-bp-haut]', prep).innerHTML = `
         <h3>Combien serez-vous&nbsp;?</h3>
         <div class="bp__comptes">${LIGNES.map(compte).join('')}</div>
         <h3>Quel jour&nbsp;?</h3>
-        <div class="bp__jours">${jours}</div>
+        <div class="bp__jours">${jours}</div>`;
+    peindreAutre($('[data-bp-autre]', prep), table.k < debut || table.k >= debut + 14);
+    $('[data-bp-bas]', prep).innerHTML = `
         <h3>Midi ou soir&nbsp;?</h3>
         <div class="bp__svcs">${service(false)}${service(true)}</div>
-        ${groupe ? `<p class="bp__groupe"><b>Plus de ${MAX_ONLINE} personnes : réservation par téléphone.</b> Indiquez au restaurant&nbsp;: ${pax} personnes, ${quand}.</p>` : ''}
-      </div>
-      <div class="bp__pied">
-        <p class="bp__total"><span>${pax} ${pax > 1 ? 'personnes' : 'personne'} · ${quand}<small>À régler sur place, hors boissons</small></span><b>${eur(somme)}</b></p>
-        ${groupe
-          ? `<a class="btn btn--gold bp__go" href="tel:${PHONE}">Appeler le 07 44 22 91 36</a>`
-          : `<button class="btn btn--gold bp__go" type="button" data-bp-go>Choisir l’heure<svg aria-hidden="true"><use href="#i-arrow"/></svg></button>`}
-      </div>`;
+        ${groupe && !bloc ? `<p class="bp__groupe"><b>Plus de ${MAX_ONLINE} personnes : réservation par téléphone.</b> Indiquez au restaurant&nbsp;: ${personnes}, ${quand}.</p>` : ''}`;
+    const aller = 'Choisir l’heure<svg aria-hidden="true"><use href="#i-arrow"/></svg>';
+    const bouton = bloc ? `<a class="btn btn--gold bp__go" role="link" aria-disabled="true" data-bp-go>${aller}</a>`
+      : groupe ? `<a class="btn btn--gold bp__go" href="tel:${PHONE}">Appeler le 07 44 22 91 36</a>`
+        : `<a class="btn btn--gold bp__go" href="${bookUrl(pax, dd.iso).replace(/&/g, '&amp;')}" target="_blank" rel="noopener" data-bp-go>${aller}</a>`;
+    $('.bp__pied', prep).innerHTML = `
+        ${avis ? `<p class="bp__groupe" role="status">${avis}</p>` : ''}
+        ${bloc ? `<p class="bp__groupe" role="status">${bloc}</p>`
+    : `<p class="bp__total"><span>${personnes} · ${quand}${sp ? '' : '<small>À régler sur place, hors boissons</small>'}</span>${sp ? '' : `<b>${eur(somme)}</b>`}</p>
+        ${sp ? `<p class="bp__groupe">${texteSpecial(sp)}</p>` : ''}`}
+        ${bouton}`;
     $('.bp__jours', prep).scrollLeft = defile;
+    majLiens();
     if (garde) { const el = $(garde, prep); if (el) el.focus({ preventScroll: true }); }
   }
   function etape(n) {
     sheet.dataset.step = n;
+    bougeA = performance.now();
+    $('.book__in', sheet).scrollTop = 0;
     $$('[data-book-step]', sheet).forEach((li) => { li.classList.toggle('is-on', +li.dataset.bookStep === n); });
   }
   function versZenchef() {
     const pax = tablePax(), svc = tableSvc(), url = bookUrl(pax, svc.dd.iso);
-    if (frame.getAttribute('src') !== url) { loading.classList.remove('is-done'); frame.src = url; }
     newtab.href = url;
-    summary.textContent = `${pax} ${pax > 1 ? 'personnes' : 'personne'} · ${svcLong(svc)}`;
+    if (frame.getAttribute('src') !== url || enRetard) charger(url);
+    const sp = speciale(svc.dd, svc.dinner);
+    summary.textContent = `${pax} ${pax > 1 ? 'personnes' : 'personne'}, ${dateDite(svc.dd)}. Choisissez une heure ${svc.dinner ? 'du soir' : 'du midi'} (${hh(svc.open)}\u00a0–\u2060\u00a0${hh(svc.close)}), puis laissez vos coordonnées.`;
+    if (sp) summary.insertAdjacentHTML('beforeend', `<span>${texteSpecial(sp)}</span>`);
     etape(2);
   }
   if (prep) {
+    squelette();
+    $('[data-bp-autre] input', prep).addEventListener('input', (e) => {
+      if (!lireAutre(e.target)) return;
+      avis = '';
+      document.dispatchEvent(new CustomEvent('sv:table'));
+      peindrePrep();
+    });
     prep.addEventListener('click', (e) => {
-      const pas = e.target.closest('[data-bp-pas]'), jour = e.target.closest('[data-bp-jour]'), svc = e.target.closest('[data-bp-svc]');
+      const pas = e.target.closest('[data-bp-pas]'), jour = e.target.closest('[data-bp-jour]'), svc = e.target.closest('[data-bp-svc]'), go = e.target.closest('[data-bp-go]');
+      if (pas || jour || svc) avis = '';
       if (pas) {
         const k = pas.dataset.bpPas;
         table[k] = clamp(table[k] + +pas.dataset.d, k === 'adult' ? 1 : 0, MAX_PREP);
@@ -281,16 +434,34 @@
         tableDit(); peindrePrep(`[data-bp-pas="${k}"][data-d="${pas.dataset.d}"]:not(:disabled), [data-bp-pas="${k}"]:not(:disabled)`);
       } else if (jour && !jour.disabled) { table.k = +jour.dataset.bpJour; tableDit(); peindrePrep(`[data-bp-jour="${table.k}"]`); }
       else if (svc && !svc.disabled) { table.dinner = svc.dataset.bpSvc === 'soir'; tableDit(); peindrePrep(`[data-bp-svc="${svc.dataset.bpSvc}"]`); }
-      else if (e.target.closest('[data-bp-go]')) versZenchef();
+      else if (go && go.hasAttribute('href') && simple(e)) {
+        e.preventDefault();
+        if (!peutPartir()) { perime(); return; }
+        versZenchef();
+        $('[data-book-edit]', sheet).focus();
+      }
     });
-    $('[data-book-edit]', sheet).addEventListener('click', () => { etape(1); peindrePrep(); });
+    $('[data-book-edit]', sheet).addEventListener('click', () => { etape(1); peindrePrep('.bp__go'); });
+    newtab.addEventListener('click', (e) => { if (!peutPartir()) { e.preventDefault(); perime(); } });
+  }
+  // the chosen service is over: back to the table, set on the next one
+  function perime() {
+    avis = 'Ce service n’est plus réservable en ligne. Voici le prochain.';
+    table.touchee = false;
+    viderCadre();
+    newtab.href = BOOK_URL;
+    etape(1);
+    peindrePrep('.bp__go');
   }
   // direct: the table was already set on the menu card, so the sheet opens on step 2
   function openBooking({ direct } = {}) {
-    if (!sheet || !canDialog || !prep) { window.open(bookUrl(tablePax(), tableSvc().dd.iso), '_blank', 'noopener'); return; }
-    if (!table.touchee) { const s = upcoming(1)[0]; if (s) { table.k = s.k; table.dinner = s.dinner; } }
-    if (direct && tablePax() <= MAX_ONLINE) versZenchef(); else { etape(1); peindrePrep(); }
+    avis = '';
+    hors = false;
+    normaliser();
+    if (direct && tablePax() <= MAX_ONLINE && peutPartir()) versZenchef(); else { etape(1); peindrePrep(); }
     openDialog(sheet);
+    $('.bp__corps', prep).scrollTop = 0;
+    if (!history.state || history.state.sv !== 'resa') history.pushState({ sv: 'resa' }, '');
   }
 
   /* ------------------------------------------------------------------
@@ -324,7 +495,6 @@
     const narrow = matchMedia('(max-width: 699px)');
     const DUREE = 6000;
     let cur = 0, timer = null, sortie = null, auto = !reduce, inView = true;
-
     const thumbs = volets.map((v, i) => {
       const img = $('img', v);
       const b = document.createElement('button');
@@ -418,7 +588,8 @@
 
   // Every “Réserver” button opens the booking sheet, set for the next service.
   $$('[data-book]').forEach((a) => a.addEventListener('click', (e) => {
-    if (!canDialog || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    // without <dialog>, the link itself goes to Zenchef, already set for the table
+    if (!canDialog || !prep || !simple(e)) return;
     e.preventDefault();
     // once the visitor has set a table on the menu card, every button books that table
     fermerIle();
@@ -439,7 +610,6 @@
   const onglets = $('[data-onglets]');
   const choix = $('[data-choix]');
   const rejouer = (el, c) => { el.classList.remove(c); void el.offsetWidth; el.classList.add(c); };
-  const hh = (m) => (m % 60 ? hm(m) : `${m / 60}h`);
   const fond = document.createElement('div');
   fond.className = 'fond-ile';
   document.body.appendChild(fond);
@@ -449,19 +619,6 @@
   document.body.appendChild(voix);
   let etatIle = '', annonce = null, minuterieIle = 0, soirChoisi = null;
 
-  // Short, for the island: “Ouvert jusqu’à 22h30”, “Ouvre à 19h”, “Ouvre demain à 12h”
-  function etatCourt() {
-    const now = parisNow();
-    const today = HOURS[now.dow];
-    for (const [o, c] of today) if (now.min >= o && now.min < c) return { state: 'open', text: `Ouvert jusqu’à ${hh(c)}` };
-    const later = today.find(([o]) => now.min < o);
-    if (later) return { state: 'soon', text: `Ouvre à ${hh(later[0])}` };
-    for (let k = 1; k < 8; k++) {
-      const h = HOURS[day(now, k).dow];
-      if (h.length) return { state: 'closed', text: `Ouvre ${k === 1 ? 'demain' : DOW_FULL[day(now, k).dow]} à ${hh(h[0][0])}` };
-    }
-    return { state: 'closed', text: 'Fermé' };
-  }
   function ecrireIle() {
     const t = annonce || etatIle;
     if (ileTexte && t && ileTexte.textContent !== t) { ileTexte.textContent = t; rejouer(ileTexte, 'change'); }
@@ -664,33 +821,32 @@
   setInterval(majIle, 30000);
 
   /* ------------------------------------------------------------------
-     The hour of the service. The hero counts down to the opening, then to the end
-     of the service, and its button books the next service that can still be booked.
+     The hour of the service. The hero says until when the Village is open, or when
+     it opens again, and its button books the next service that can still be booked.
      When a service opens or ends under the visitor's eyes, the status, the price
      and the island follow at once.
      ------------------------------------------------------------------ */
-  const hTitre = $('[data-h-titre]'), hCompte = $('[data-h-compte]'), accroche = $('.accroche');
-  const hms = (s) => [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60].map((n) => String(n).padStart(2, '0')).join(':');
+  const hTitre = $('[data-h-titre]'), accroche = $('.accroche');
   function phase() {
     const now = parisNow(), today = HOURS[now.dow];
     for (const [o, c] of today) {
-      if (now.min >= o && now.min < c) { const reste = c * 60 - now.sec; return { nom: reste <= 3600 ? 'dernier' : 'ouvert', o, c, reste }; }
+      if (now.min >= o && now.min < c) return { nom: c - now.min <= 60 ? 'dernier' : 'ouvert', o, c };
     }
     const later = today.find(([o]) => now.min < o);
-    if (later) { const reste = later[0] * 60 - now.sec; return { nom: reste <= 1800 ? 'bientot' : 'avant', o: later[0], c: later[1], reste }; }
+    if (later) return { nom: later[0] - now.min <= 30 ? 'bientot' : 'avant', o: later[0], c: later[1] };
     for (let k = 1; k < 8; k++) {
       const dd = day(now, k), h = HOURS[dd.dow];
-      if (h.length) return { nom: 'ferme', o: h[0][0], jour: k === 1 ? 'demain' : DOW_FULL[dd.dow] };
+      if (h.length) return { nom: 'ferme', o: h[0][0], jour: k === 1 ? 'demain' : DOW_FULL[dd.dow], nomJour: DOW_FULL[dd.dow] };
     }
-    return { nom: 'ferme', o: 720, jour: 'demain' };
+    return { nom: 'ferme', o: 720, jour: 'demain', nomJour: 'mardi' };
   }
-  // titre: next to the countdown (court on phones); mot and phrase: the line above « À volonté »
+  // mot and phrase: the line above « À volonté »
   const MOTS = {
-    avant: (p) => ({ titre: 'Le buffet ouvre dans', court: 'Ouvre dans', mot: 'On dresse le buffet.', phrase: `Ouverture à ${hh(p.o)}.` }),
-    bientot: (p) => ({ titre: 'Le buffet ouvre dans', court: 'Ouvre dans', mot: 'C’est presque l’heure.', phrase: `On ouvre à ${hh(p.o)}.` }),
-    ouvert: (p) => ({ titre: 'Buffet ouvert, encore', court: 'Ouvert, encore', mot: 'C’est servi.', phrase: `Jusqu’à ${hh(p.c)}.` }),
-    dernier: (p) => ({ titre: 'Le service finit dans', court: 'Finit dans', mot: 'Dernier tour de buffet.', phrase: `On ferme à ${hh(p.c)}.` }),
-    ferme: (p) => ({ titre: `Ouvre ${p.jour} à ${hh(p.o)}`, court: `Ouvre ${p.jour} à ${hh(p.o)}`, mot: `À ${p.jour} midi.`, phrase: `On rouvre ${p.jour} à ${hh(p.o)}.` }),
+    avant: (p) => ({ mot: 'On dresse le buffet.', phrase: `Ouverture à ${hh(p.o)}.` }),
+    bientot: (p) => ({ mot: 'C’est presque l’heure.', phrase: `On ouvre à ${hh(p.o)}.` }),
+    ouvert: (p) => ({ mot: 'C’est servi.', phrase: `Jusqu’à ${hh(p.c)}.` }),
+    dernier: (p) => ({ mot: 'Le service se termine bientôt.', phrase: `On ferme à ${hh(p.c)}.` }),
+    ferme: (p) => ({ mot: `À ${p.jour} midi.`, phrase: `On rouvre ${p.nomJour} à ${hh(p.o)}.` }),
   };
   // “ce midi”, “demain soir”, “mardi midi”: the service the button books
   function pourQuand(s) {
@@ -701,14 +857,13 @@
   let cle = '';
   function battre() {
     const p = phase(), s = next(), quand = s ? pourQuand(s) : '';
-    if (hCompte) hCompte.textContent = p.reste != null ? hms(p.reste) : '';
     const c = `${p.nom}|${p.o}|${p.jour || ''}|${quand}`;
     if (c === cle) return;
     const premiere = !cle, nouvellePhase = cle.split('|')[0] !== p.nom;
     cle = c;
     const t = MOTS[p.nom](p);
     root.dataset.phase = p.nom;
-    if (hTitre) hTitre.innerHTML = `<span class="t-long">${t.titre}</span><span class="t-court">${t.court}</span>`;
+    if (hTitre) hTitre.textContent = etatCourt().text;
     $$('[data-h-mot]').forEach((x) => { x.textContent = t.mot; });
     $$('[data-h-phrase]').forEach((x) => { x.textContent = t.phrase; });
     $$('[data-cta]').forEach((x) => { x.innerHTML = quand ? `Réserver <span class="pour">pour </span>${quand}` : 'Réserver une table'; });
@@ -720,7 +875,26 @@
     }
   }
   battre();
-  setInterval(battre, 1000);
+  setInterval(battre, 30000);
+
+  // A tab or a sheet left open across a cut-off or midnight, or a phone that slept: nothing past stays on offer
+  const moment = () => `${parisNow().iso}:${libre(0, false)}:${libre(0, true)}`;
+  let dernierMoment = moment();
+  function rafraichir() {
+    renderStatus(); renderAccroche(); majIle(); battre();
+    const m = moment();
+    if (m === dernierMoment) return;
+    dernierMoment = m;
+    const ouverte = sheet && sheet.open;
+    const perdu = ouverte && !(sheet.dataset.step === '1' && !table.touchee) && !peutPartir();
+    document.dispatchEvent(new CustomEvent('sv:temps'));
+    if (perdu && HOURS[day(parisNow(), table.k).dow].length) perime();
+    else if (ouverte && sheet.dataset.step === '1') peindrePrep();
+    majLiens();
+  }
+  setInterval(rafraichir, 15000);
+  addEventListener('pageshow', rafraichir);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) rafraichir(); });
 
   /* ------------------------------------------------------------------
      Floating “Réserver une table”
@@ -1258,14 +1432,14 @@
     const note = $('[data-table-note]', carte);
     const lignesCarte = $$('[data-ligne]', carte);
     const PRIX = { teen: 18.90, kid: 12.90, baby: 0 };
+    const autre = $('[data-table-autre]', carte);
+    const noteSimple = note.innerHTML;
     const NOMS = { adult: ['adulte', 'adultes'], teen: ['ado', 'ados'], kid: ['enfant', 'enfants'], baby: ['petit', 'petits'] };
     const MIN = { adult: 1, teen: 0, kid: 0, baby: 0 };
     const MAX_TABLE = 30, JOURS = 14;
     let k0 = 0, depart = '';
     zone.hidden = false;
 
-    // the service the table takes on day k: the one asked for, or the other one if it is over
-    const servicePour = (k) => (libre(k, table.dinner) ? table.dinner : libre(k, !table.dinner) ? !table.dinner : null);
     const code = (dd, dinner) => `${typeDe(dd, dinner)}-${dinner ? 'soir' : 'midi'}`;
 
     // two weeks of days, from today (or tomorrow, once today's last service is over)
@@ -1289,34 +1463,32 @@
 
     function peindre() {
       batirRail();
+      normaliser();
       const now = parisNow();
-      if (table.k < k0 || table.k >= k0 + JOURS || servicePour(table.k) === null) {
-        const s = upcoming(1)[0];
-        table.k = s ? s.k : k0;
-        if (s) table.dinner = s.dinner;
-      }
-      const sp = servicePour(table.k);
-      if (sp !== null) table.dinner = sp;
       const dd = day(now, table.k);
+      const bloc = blocage(dd);
 
       $$('.tj', rail).forEach((b) => {
-        const k = +b.dataset.k, d = day(now, k), s = servicePour(k), ferme = s === null;
+        const k = +b.dataset.k, d = day(now, k), s = svcPour(k), ferme = s === null;
         b.disabled = ferme;
         b.setAttribute('aria-pressed', String(k === table.k));
-        b.classList.toggle('fort', !ferme && typeDe(d, s) === 'weekend');
-        $('em', b).textContent = ferme ? 'fermé' : eur(adultPrice(d, s));
-        b.setAttribute('aria-label', `${DOW_FULL[d.dow]} ${d.d} ${MONTHS_FULL[d.m - 1]}${ferme ? ', fermé' : `, ${eur(adultPrice(d, s))} par adulte`}`);
+        const aPart = !ferme && !!speciale(d, s);
+        b.classList.toggle('fort', !ferme && !aPart && typeDe(d, s) === 'weekend');
+        $('em', b).textContent = ferme ? 'fermé' : aPart ? '—' : eur(adultPrice(d, s));
+        b.setAttribute('aria-label', `${DOW_FULL[d.dow]} ${d.d} ${MONTHS_FULL[d.m - 1]}${ferme ? ', fermé' : aPart ? '' : `, ${eur(adultPrice(d, s))} par adulte`}`);
       });
+      peindreAutre(autre, table.k < k0 || table.k >= k0 + JOURS);
       svcs.forEach((b) => {
         const soir = b.dataset.tableService === 'soir';
         const h = HOURS[dd.dow][soir ? 1 : 0];
         b.disabled = !libre(table.k, soir);
-        b.setAttribute('aria-pressed', String(soir === table.dinner));
+        b.setAttribute('aria-pressed', String(!!h && soir === table.dinner));
         $('span', b).textContent = h ? `${hh(h[0])} – ${hh(h[1])}` : '';
       });
 
       const pa = adultPrice(dd, table.dinner);
       const prix = { adult: pa, ...PRIX };
+      const special = bloc ? null : speciale(dd, table.dinner);
       $$('[data-compte]', carte).forEach((c) => {
         const k = c.dataset.compte;
         $('output', c).textContent = table[k];
@@ -1324,9 +1496,11 @@
         moins.disabled = table[k] <= MIN[k];
         plus.disabled = tablePax() >= MAX_TABLE;
       });
-      $('[data-compte="adult"] [data-compte-sous]', carte).textContent = `13 ans et plus · ${eur(pa)}`;
+      LIGNES.forEach(([k, , age]) => {
+        $(`[data-compte="${k}"] [data-compte-sous]`, carte).textContent = special ? age : `${age} · ${prix[k] ? eur(prix[k]) : 'gratuit'}`;
+      });
 
-      quand.textContent = `${DOW_FULL[dd.dow]} ${dd.d} ${MONTHS_FULL[dd.m - 1]}, ${table.dinner ? 'le soir' : 'le midi'}`;
+      quand.textContent = `${dateDite(dd)}, ${table.dinner ? 'le soir' : 'le midi'}`;
       let somme = 0;
       lignes.replaceChildren(...Object.keys(NOMS).filter((k) => table[k]).map((k) => {
         const n = table[k], p = document.createElement('p');
@@ -1336,22 +1510,39 @@
         return p;
       }));
       const txt = eur(somme);
-      if (!total.dataset.v) { total.dataset.v = txt; total.textContent = txt; } else rouler(total, txt); // the digits roll
+      total.closest('.add').hidden = !!(special || bloc);
+      if (special || bloc) {
+        const p = document.createElement('p');
+        p.className = 'table__special';
+        p.innerHTML = bloc || texteSpecial(special);
+        lignes.replaceChildren(p);
+        delete total.dataset.v;
+        total.textContent = '';
+      } else if (!total.dataset.v) { total.dataset.v = txt; total.textContent = txt; } else rouler(total, txt); // the digits roll
 
       const groupe = tablePax() > MAX_ONLINE;
       bouton.innerHTML = groupe
         ? `Appeler pour ${tablePax()} personnes<svg aria-hidden="true"><use href="#i-phone"/></svg>`
         : 'Réserver cette table<svg aria-hidden="true"><use href="#i-arrow"/></svg>';
+      // a closed day has nowhere to go; a group goes to the phone; everyone else to Zenchef, already set
+      if (bloc) bouton.removeAttribute('href');
+      else bouton.setAttribute('href', groupe ? `tel:${PHONE}` : bookUrl(tablePax(), dd.iso));
+      if (bloc) bouton.setAttribute('aria-disabled', 'true'); else bouton.removeAttribute('aria-disabled');
+      if (groupe) bouton.removeAttribute('target'); else bouton.target = '_blank';
       note.classList.toggle('est-groupe', groupe);
+      note.innerHTML = groupe && !bloc
+        ? `Plus de ${MAX_ONLINE} personnes&nbsp;: appelez le <a href="tel:${PHONE}">07 44 22 91 36</a> et indiquez ${tablePax()} personnes, ${quand.textContent}.`
+        : noteSimple;
+      majLiens();
       const choix = code(dd, table.dinner);
-      lignesCarte.forEach((l) => l.classList.toggle('est-choisie', l.dataset.ligne === choix));
+      lignesCarte.forEach((l) => l.classList.toggle('est-choisie', !special && !bloc && l.dataset.ligne === choix));
     }
 
     // the line of the next service says when it is: « Ce soir », « Demain midi »…
     function ici() {
       const s = upcoming(1)[0];
       lignesCarte.forEach((l) => {
-        const oui = !!s && l.dataset.ligne === code(s.dd, s.dinner);
+        const oui = !!s && !speciale(s.dd, s.dinner) && l.dataset.ligne === code(s.dd, s.dinner);
         l.classList.toggle('est-ici', oui);
         let badge = $('.ligne__ici', l);
         if (oui) {
@@ -1373,6 +1564,7 @@
       const jour = e.target.closest('.tj');
       const svc = e.target.closest('[data-table-service]');
       const ligne = e.target.closest('button[data-ligne]');
+      if (pas || jour || svc || ligne) hors = false;
       if (pas) {
         const c = pas.closest('[data-compte]'), k = c.dataset.compte;
         const avant = table[k];
@@ -1394,7 +1586,7 @@
         const [type, quand2] = ligne.dataset.ligne.split('-');
         const soir = quand2 === 'soir', now = parisNow();
         for (let k = k0; k < k0 + JOURS; k++) {
-          if (libre(k, soir) && typeDe(day(now, k), soir) === type) { table.k = k; table.dinner = soir; break; }
+          if (libre(k, soir) && !speciale(day(now, k), soir) && typeDe(day(now, k), soir) === type) { table.k = k; table.dinner = soir; break; }
         }
         table.touchee = true;
         peindre();
@@ -1405,16 +1597,19 @@
       }
     });
 
-    bouton.addEventListener('click', () => {
-      if (tablePax() > MAX_ONLINE) { location.href = `tel:${PHONE}`; return; }
+    bouton.addEventListener('click', (e) => {
+      // the link does the rest by itself: the phone for a group, Zenchef without <dialog> or with a key held
+      if (!bouton.hasAttribute('href') || tablePax() > MAX_ONLINE || !canDialog || !simple(e)) return;
+      e.preventDefault();
       fermerIle();
       openBooking({ direct: true });
     });
+    $('input', autre).addEventListener('input', (e) => { if (lireAutre(e.target)) peindre(); });
     document.addEventListener('sv:table', peindre); // the booking sheet changed the table
+    document.addEventListener('sv:temps', () => { peindre(); ici(); });
 
     peindre();
     ici();
-    setInterval(() => { peindre(); ici(); }, 60000);
   }
 
   /* ------------------------------------------------------------------
@@ -1577,9 +1772,12 @@
       }
       return null;
     }
-    const plusTot = auPlusTot();
-    const leJour = plusTot ? `${DOW_FULL[plusTot.dd.dow]} ${plusTot.dd.d === 1 ? '1er' : plusTot.dd.d} ${MONTHS_FULL[plusTot.dd.m - 1]}` : '';
-    if (plusTot) dateEl.textContent = `Au plus tôt : ${leJour}, ${plusTot.dinner ? 'le soir' : 'le midi'}`; else dateEl.hidden = true;
+    let plusTot = null, leJour = '';
+    function dater() {
+      plusTot = auPlusTot();
+      leJour = plusTot ? dateDite(plusTot.dd) : '';
+      if (plusTot) dateEl.textContent = `Au plus tôt : ${leJour}, ${plusTot.dinner ? 'le soir' : 'le midi'}`; else dateEl.hidden = true;
+    }
 
     function pluie() {
       if (reduce) return;
@@ -1599,6 +1797,7 @@
     const extras = () => $$('input[name="extra"]:checked', planif).map((x) => x.value);
 
     function rendre(sauter) {
+      dater();
       const o = occasion(), x = extras();
       nbOut.textContent = nb;
       if (sauter && !reduce) { nbOut.classList.remove('saute'); void nbOut.offsetWidth; nbOut.classList.add('saute'); }
@@ -1625,7 +1824,9 @@
       const enLigne = nb <= MAX_ONLINE;
       resa.hidden = !enLigne;
       resa.textContent = `Réserver pour ${nb} en ligne`;
-      note.textContent = enLigne ? 'Pour le gâteau, le décor ou une animation, appelez-nous : 07 44 22 91 36.' : 'Au-delà de 10 personnes, la réservation se fait par téléphone : 07 44 22 91 36.';
+      resa.href = bookUrl(nb, plusTot ? plusTot.dd.iso : '');
+      note.textContent = enLigne ? 'Pour le gâteau, le décor ou une animation, appelez-nous : 07 44 22 91 36.'
+        : `Au-delà de 10 personnes, la réservation se fait par téléphone : 07 44 22 91 36. Indiquez ${nb} personnes, le jour et le service souhaités${plusTot ? ` (au plus tôt ${leJour}, ${plusTot.dinner ? 'le soir' : 'le midi'})` : ''}.`;
       if (coarse) {
         sms.hidden = false;
         const corps = `Bonjour Spice Village, je souhaite organiser ${o.dit.toLowerCase()} pour ${nb} personnes${offert ? ' (gâteau au choix offert)' : ''}, avec le décor anniversaire${x.length ? `. Sur demande : ${x.join(', ').toLowerCase()}` : ''}. Date souhaitée : `;
@@ -1640,7 +1841,9 @@
     planif.addEventListener('submit', (e) => e.preventDefault());
     // the request goes to the booking sheet with the party already set: guests, and the earliest day possible
     resa.addEventListener('click', (e) => {
-      if (!canDialog || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      dater();
+      if (plusTot) resa.href = bookUrl(nb, plusTot.dd.iso);
+      if (!canDialog || !simple(e)) return;
       e.preventDefault();
       Object.assign(table, { adult: nb, teen: 0, kid: 0, baby: 0 });
       if (plusTot) { table.k = plusTot.k; table.dinner = plusTot.dinner; }
@@ -1648,5 +1851,7 @@
       openBooking({ direct: true });
     });
     rendre(false);
+    document.addEventListener('sv:temps', () => rendre(false));
   }
+  if (sheet) majLiens();
 })();

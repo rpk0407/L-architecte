@@ -15,7 +15,7 @@ window.KV = {
   instagram: "https://www.instagram.com/kashmir.village/", // [OFFICIEL]
   facebook: "https://www.facebook.com/kashmirvillage/", // [OFFICIEL]
 
-  // "demo" : rien n'est envoyé au restaurant. "zenchef" : la dernière étape ouvre le module de réservation du restaurant.
+  // La dernière étape ouvre le module Zenchef du restaurant. « mode » et « zenchefRid » sont réécrits par outils-restaurants/configurer.mjs.
   reservation: { mode: "zenchef", zenchefRid: "364187", maxEnLigne: 20, parCreneau: 70 }, // 70 couverts par quart d'heure : réglage lu sur le module de réservation actuel // rid et limite de 20 : [OFFICIEL]
 
   // Tous les jours, deux services. [OFFICIEL] — heures de première et dernière table : [À CONFIRMER]
@@ -23,6 +23,12 @@ window.KV = {
     midi: { nom: "Midi", ouvre: "11:45", ferme: "15:00", premiereTable: "11:45", derniereTable: "14:15" },
     soir: { nom: "Soir", ouvre: "18:30", ferme: "23:00", premiereTable: "18:30", derniereTable: "22:00" },
   },
+
+  // Services à part : ni prix ni total affichés, le visiteur est invité à appeler. Vide tant que le restaurant n'a rien confirmé.
+  // Une entrée : { date: "AAAA-MM-JJ", service: "midi" ou "soir", titre: "…", texte: "…" }
+  datesSpeciales: [],
+  // Jours de fermeture ("AAAA-MM-JJ") : ils ne se réservent pas. Le restaurant ouvre tous les jours, la liste est vide.
+  fermetures: [],
 
   // Tarifs adultes, relevés le 18/12/2026. Le site officiel du restaurant n'affiche aucun tarif courant
   // (sa « carte » est l'affiche du réveillon). Grille en vigueur d'après les publications qui citent le restaurant :
@@ -58,9 +64,9 @@ window.KV = {
       plats: ["Pain nature", "Pain au fromage"], photo: "img/plat-naan.webp", grande: "img/kv/19-naan-dechire.jpg" },
     { id: "froid", tag: "Pour commencer léger", enseigne: "Le frais", phrase: "Makis, salades, entrées fraîches : de quoi commencer léger.",
       plats: ["Makis", "Californias", "Houmous", "Taboulé au persil"], photo: "img/plat-makis.webp", grande: "img/kv/09-comptoir-sushi.jpg" },
-    { id: "wok", tag: "Ça saute", enseigne: "Le wok", phrase: "Crevettes, nouilles et légumes sautés, côte à côte sur le buffet.",
+    { id: "wok", tag: "Au wok", enseigne: "Le wok", phrase: "Crevettes, nouilles et légumes sautés, côte à côte sur le buffet.",
       plats: ["Crevettes sautées", "Nouilles sautées", "Légumes sautés", "Nems"], photo: "img/plat-wok.webp", grande: "img/kv/21-buffet-crevettes.jpg" },
-    { id: "douceurs", tag: "Final obligatoire", enseigne: "Les desserts", phrase: "Une fontaine de chocolat, de la glace à l’italienne, des gâteaux.",
+    { id: "douceurs", tag: "Pour finir", enseigne: "Les desserts", phrase: "Une fontaine de chocolat, de la glace à l’italienne, des gâteaux.",
       plats: ["Fontaine de chocolat", "Glace à l’italienne", "Petits gâteaux"], photo: "img/plat-dessert.webp", grande: "img/kv/15-fontaine.jpg" },
     { id: "bar", tag: "En supplément", enseigne: "Le bar", phrase: "Des cocktails de fruits frais, préparés au bar. Les boissons sont en supplément.",
       plats: ["Cocktail de fruits frais"], photo: "img/plat-cocktail.webp", grande: "img/kv/23-cocktails.jpg" },

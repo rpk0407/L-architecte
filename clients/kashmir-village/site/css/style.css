@@ -39,6 +39,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 a{color:inherit}
 i{font-style:normal}
 [hidden]{display:none!important}
+.insecable{white-space:nowrap}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .wrap{width:min(1480px,100%);margin-inline:auto;padding-inline:var(--g)}
 :focus-visible{outline:3px solid var(--laiton);outline-offset:3px;border-radius:4px}
@@ -55,7 +56,7 @@ i{font-style:normal}
 .plaque--pose{margin-bottom:16px}
 
 /* ───────── Boutons ───────── */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:.6em;min-height:46px;padding:0 1.5em;border:1.5px solid transparent;border-radius:999px;text-decoration:none;font-weight:600;font-size:16px;line-height:1;white-space:nowrap;transition:background .4s var(--souple),color .4s var(--souple),border-color .4s,transform .5s var(--pose),box-shadow .4s var(--souple)}
+.btn{display:inline-flex;align-items:center;justify-content:center;text-align:center;gap:.6em;min-height:46px;padding:0 1.5em;border:1.5px solid transparent;border-radius:999px;text-decoration:none;font-weight:600;font-size:16px;line-height:1;white-space:nowrap;transition:background .4s var(--souple),color .4s var(--souple),border-color .4s,transform .5s var(--pose),box-shadow .4s var(--souple)}
 .btn:hover{transform:translateY(-2px)}
 .btn:active{transform:scale(.97);transition-duration:.12s}
 .btn--grand{min-height:60px;padding:0 1.9em;font-size:17.5px}
@@ -136,8 +137,9 @@ i{font-style:normal}
 
 /* ───────── Les cinq verbes, et les feuilles qui se recouvrent ───────── */
 .verbe{margin:0;padding-inline:calc(var(--g) - .035em);font-family:var(--serif);font-weight:900;font-size:var(--corps,17vw);line-height:.82;letter-spacing:-.04em;white-space:nowrap;font-variation-settings:"opsz" 8}
-.verbe button{display:block;font:inherit;letter-spacing:inherit;line-height:inherit;text-align:left;color:inherit;cursor:pointer;transition:color .2s}
-.verbe button:hover,.verbe button:focus-visible{color:var(--accent)}
+.verbe button,.verbe a{display:block;text-decoration:none;font:inherit;letter-spacing:inherit;line-height:inherit;text-align:left;color:inherit;cursor:pointer;transition:color .2s}
+.verbe a{width:fit-content}
+.verbe button:hover,.verbe button:focus-visible,.verbe a:hover,.verbe a:focus-visible{color:var(--accent)}
 .verbe span{display:inline-block}
 .js .verbe span{opacity:0;transform:translateY(-.14em) rotate(-1.2deg)}
 .js .verbe.est-pose span{opacity:1;transform:none;transition:transform .7s var(--pose),opacity .25s}
@@ -314,7 +316,6 @@ i{font-style:normal}
 .resa__photo{flex:none;height:clamp(110px,19vh,190px);overflow:hidden;background:var(--velours)}
 .resa__photo img{width:100%;height:100%;object-fit:cover;object-position:50% 64%}
 .resa__tete{position:relative;padding:26px clamp(20px,4vw,40px) 20px;border-bottom:1.5px solid var(--encre)}
-.resa__etape{color:var(--gris);font-size:.92em}
 .resa__tete h2{margin-top:8px;font-family:var(--serif);font-weight:800;font-size:clamp(34px,4.6vw,54px);line-height:.95;letter-spacing:-.035em;padding-right:50px;outline:0}
 .resa__fermer{position:absolute;right:clamp(12px,3vw,28px);top:18px;width:46px;height:46px;font-family:var(--serif);font-size:34px;line-height:1}
 .resa__fermer:hover{background:var(--encre);color:var(--marbre)}
@@ -323,7 +324,6 @@ i{font-style:normal}
 .resa__boutons{display:flex;gap:10px;margin-top:12px}
 .resa__boutons .btn--grand{flex:1}
 .resa__boutons .btn--sombre-filet{min-height:60px}
-.resa__maquette{margin-top:10px;font-size:13px;color:var(--gris);text-align:center}
 .resa h3{font-family:var(--sans);font-weight:600;font-size:1em;line-height:1.2;margin:24px 0 10px}
 .resa h3:first-child{margin-top:0}
 .resa__note{margin-top:16px;font-size:.92em;color:#2B302D}
@@ -374,29 +374,6 @@ i{font-style:normal}
 .service[aria-pressed="true"]{background:var(--encre);color:var(--marbre)}
 .service[aria-pressed="true"] span{color:var(--gris-clair)}
 .service[disabled]{opacity:.35;cursor:not-allowed}
-.heures{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr))}
-.heure{padding:13px 0;border:1.5px solid var(--encre);margin:0 -1.5px -1.5px 0;text-align:center;font-weight:500;font-feature-settings:"tnum" "lnum"}
-.heure:hover:not([disabled]){background:var(--marbre-veine)}
-.heure[aria-pressed="true"]{background:var(--encre);color:var(--marbre)}
-.heure[disabled]{opacity:.28;text-decoration:line-through;cursor:not-allowed}
-.champ{display:block;margin-bottom:18px}
-.champ>span{display:block;font-weight:600;margin-bottom:6px}
-.champ>span small{font-weight:400;color:var(--gris);font-size:.9em}
-.champ input,.champ textarea{width:100%;padding:13px 14px;border:1.5px solid var(--encre);border-radius:0;background:#fff;font:inherit;font-size:18px;color:inherit}
-.champ textarea{min-height:70px;resize:vertical}
-.champ input:focus,.champ textarea:focus{outline:3px solid var(--laiton);outline-offset:0}
-.champ[data-erreur] input{border-color:#A1241C;border-width:2.5px}
-.champ__erreur{display:block;margin-top:6px;color:#A1241C;font-size:15px;font-weight:500}
-.envies{display:flex;flex-wrap:wrap;gap:8px}
-.envie{padding:11px 14px;border:1.5px solid var(--encre);font-weight:500;font-size:16px}
-.envie:hover{background:var(--marbre-veine)}
-.envie[aria-pressed="true"]{background:var(--encre);color:var(--marbre)}
-.carton{margin:4px 0 20px;padding:30px 22px 24px;background:#fff;border:1.5px solid var(--encre);text-align:center}
-.carton__maison{font-family:var(--serif);font-weight:800;font-size:15px;letter-spacing:.02em;text-transform:uppercase;margin-bottom:16px}
-.carton__nom{font-family:var(--serif);font-weight:800;font-size:clamp(34px,6vw,52px);line-height:1;letter-spacing:-.03em}
-.carton__quand{margin-top:14px;font-family:var(--serif);font-weight:800;font-size:23px;line-height:1.2;font-feature-settings:"lnum"}
-.carton__qui{margin-top:6px;color:#2B302D}
-.carton__lieu{margin-top:16px;padding-top:14px;border-top:1px solid rgba(11,14,12,.3);font-size:.9em}
 .suite{display:grid;gap:10px}
 .suite .btn{min-height:54px;border-color:var(--encre);color:var(--encre)}
 .suite .btn:hover{background:var(--encre);color:var(--marbre)}
@@ -422,13 +399,6 @@ i{font-style:normal}
 .service{border-radius:var(--r);border-color:rgba(11,14,12,.22);transition:background .35s var(--souple),color .35s var(--souple),border-color .35s}
 .service+.service{margin-left:0}
 .service[aria-pressed="true"]{border-color:var(--encre)}
-.heures{gap:8px}
-.heure{margin:0;border-radius:999px;border-color:rgba(11,14,12,.22);transition:background .35s var(--souple),color .35s var(--souple),border-color .35s}
-.heure[aria-pressed="true"]{border-color:var(--encre)}
-.champ input,.champ textarea{border-radius:var(--r-s);border-color:rgba(11,14,12,.3);transition:border-color .3s,box-shadow .3s}
-.champ input:focus,.champ textarea:focus{outline:0;border-color:var(--encre);box-shadow:0 0 0 4px rgba(191,154,91,.45)}
-.envie{border-radius:999px;border-color:rgba(11,14,12,.3);transition:background .35s var(--souple),color .35s var(--souple),border-color .35s}
-.carton{border-radius:var(--r);border-color:rgba(11,14,12,.2)}
 
 /* ───────── Écrans moyens ───────── */
 @media (max-width:1100px){
@@ -568,8 +538,8 @@ button.ligne:hover{background:var(--carte)}
 /* Votre table : combien, quel jour, quelle heure. L'addition suit. */
 .x{flex:1;display:flex;flex-direction:column}
 .x__secours{margin-top:26px;text-align:center}
-.x__bloc{margin-top:clamp(16px,2.4vh,24px)}
-.x__bloc:last-of-type{margin-bottom:clamp(18px,2.6vh,28px)}
+.x__bloc{margin-top:auto;padding-top:clamp(16px,2.4vh,24px)} /* la place libre se partage entre les blocs */
+.x__service{margin-bottom:clamp(18px,2.6vh,28px)}
 .x h3{display:flex;align-items:center;gap:12px;margin-bottom:10px;font-family:var(--sans);font-weight:700;font-size:12.5px;font-stretch:112%;letter-spacing:.14em;text-transform:uppercase;line-height:1.2;color:var(--laiton)}
 .x h3::after{content:"";flex:1;height:1px;background:var(--filet)}
 .x__comptes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
@@ -600,13 +570,6 @@ button.ligne:hover{background:var(--carte)}
 .xs[aria-pressed="true"]{background:var(--marbre);color:var(--encre)}
 .xs[aria-pressed="true"] span{color:var(--gris)}
 .xs[disabled]{opacity:.35;cursor:not-allowed}
-.x__heures{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:6px;margin-top:10px}
-.xh{padding:9px 0 8px;border-radius:999px;box-shadow:inset 0 0 0 1.5px var(--filet);font-weight:600;font-size:15px;line-height:1.1;font-feature-settings:"tnum" "lnum";text-align:center;transition:background .3s var(--souple),color .3s var(--souple),box-shadow .3s}
-.xh:hover:not([disabled]){box-shadow:inset 0 0 0 1.5px var(--marbre)}
-.xh[aria-pressed="true"]{background:var(--laiton);color:var(--encre);box-shadow:none}
-.xh[disabled]{opacity:.3;text-decoration:line-through;cursor:not-allowed}
-.x__heures.manque{animation:refus .45s var(--net)}
-@keyframes refus{20%{transform:translateX(-6px)}50%{transform:translateX(5px)}80%{transform:translateX(-3px)}}
 .x__addition{margin-top:auto;padding-top:14px;border-top:1px solid var(--filet)}
 .add__quand{margin-bottom:6px;font-weight:700}
 .add__quand::first-letter{text-transform:uppercase}
@@ -897,7 +860,7 @@ html[data-service="midi"] .carte-avis{background:#fff}
   .enseigne--famille .enseigne__mot{font-size:12.5vw}
 }
 
-/* ───────── Réservation : fil d'étapes, créneaux, confirmation, téléphone ───────── */
+/* ───────── Réservation : fil d'étapes, module, téléphone ───────── */
 .fil{display:flex;gap:6px;margin:0;padding:0 56px 0 0;list-style:none;font-size:14.5px}
 .fil__pas{flex:1;min-width:0;padding-top:8px;border-top:3px solid rgba(11,14,12,.16);color:var(--gris);transition:border-color .3s}
 .fil__pas--ici{border-color:var(--encre);color:var(--encre);font-weight:600}
@@ -907,29 +870,9 @@ html[data-service="midi"] .carte-avis{background:#fff}
 .fil__pas i{flex:none;font-style:normal;font-feature-settings:"lnum";opacity:.7}
 .fil__pas i::after{content:"."}
 .resa__tete h2{margin-top:14px}
-.resa h3 small{font-weight:400;color:var(--gris);font-size:.9em}
-.heure small{display:block;margin-top:2px;font-size:11.5px;font-weight:500;line-height:1.1}
-.heure--peu small{color:var(--terre)}
-.heure[aria-pressed="true"] small{color:inherit}
-.heure[disabled] small{text-decoration:none}
-.heure[disabled]:has(small){text-decoration:none}
 .ticket__total small{font-weight:400;color:var(--gris)}
-.resa__regles{margin:18px 0 0;padding:14px 16px;list-style:none;border-radius:var(--r-s);background:rgba(11,14,12,.05);font-size:15px;color:#2B302D}
-.resa__regles li{position:relative;padding-left:22px}
-.resa__regles li+li{margin-top:5px}
-.resa__regles li::before{content:"✓";position:absolute;left:0;color:var(--velours);font-weight:700}
-.carton__ref{margin:-6px 0 14px;font-size:15px;color:var(--gris)}
-.carton__ref b{color:var(--encre);font-weight:700;letter-spacing:.06em;font-feature-settings:"lnum"}
-.carton__nom{font-size:clamp(30px,5vw,44px)}
-.suite{grid-template-columns:1fr 1fr}
 .suite .btn{border-radius:999px;font-size:16px;padding-inline:.8em}
-.suite .btn:first-child{grid-column:1/-1}
-.gerer{display:flex;justify-content:center;gap:22px;margin-top:20px;padding-top:16px;border-top:1px solid rgba(11,14,12,.14)}
-.gerer__btn{padding:8px 4px;font-weight:600;text-decoration:underline;text-underline-offset:4px}
-.gerer__btn--rouge{color:#A1241C}
 .resa__note{text-align:center}
-.resa__vide{margin:30px 0 22px;font-size:1.1em;text-align:center}
-.resa__encore{display:flex;width:100%;min-height:54px;border-radius:999px;border-color:var(--encre);color:var(--encre)}
 .alerte b{display:block;margin-bottom:4px}
 @media (max-width:640px),(max-height:760px){
   .resa__photo{display:none}
@@ -944,7 +887,6 @@ html[data-service="midi"] .carte-avis{background:#fff}
   .ticket__total b{font-size:24px}
   .resa__boutons{margin-top:8px}
   .resa__boutons .btn{min-height:52px}
-  .resa__maquette{margin-top:6px;font-size:12px}
   .tablee{padding:16px 8px 14px}
   .tablee__mot{margin-top:8px;font-size:17px}
   .compteurs>div{padding:10px 0}
@@ -952,7 +894,10 @@ html[data-service="midi"] .carte-avis{background:#fff}
   .fil{font-size:13px}
 }
 .resa__photo{height:clamp(90px,13vh,160px)}
-@media (max-width:640px){.resa__tete h2{font-size:27px}}
+@media (max-width:640px){
+  .resa__tete h2{font-size:27px}
+  .fil__pas span,.fil__pas button{align-items:baseline;white-space:normal;line-height:1.2;text-align:left}
+}
 
 /* ───────── L'ouverture : le nom, puis les portes s'écartent (une fois par visite) ───────── */
 .seuil{display:none}
@@ -1180,7 +1125,66 @@ html[data-service="midi"] .carte-avis{background:#fff}
   .fete__titre [data-fete-quoi].change,.planif__chiffre.saute,.fete__plaque.change{animation:none}
 }
 /* Zenchef : la dernière étape de la réservation, dans la fenêtre */
-.resa__zenchef{display:block;width:100%;height:min(62svh,600px);margin-top:14px;border:0;border-radius:var(--r);background:#fff}
+.resa__module{position:relative;margin-top:14px}
+.resa__zenchef{display:block;width:100%;height:max(320px,min(62svh,600px));border:0;border-radius:var(--r);background:#fff}
+.resa__attente{position:absolute;left:0;right:0;top:0;padding:36px 22px;border-radius:var(--r);background:#fff;text-align:center;font-weight:500}
+.resa__attente a{font-weight:700;white-space:nowrap}
+/* sous le module : modifier, l’onglet, le téléphone, côte à côte */
+.resa__boutons--module{flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:0}
+.resa__boutons--module .btn{flex:1 1 0;min-width:min-content;min-height:52px;padding:6px 12px;font-size:15px;line-height:1.2;white-space:normal;text-align:center}
+.resa__boutons--module [data-resa-onglet]{flex:2 1 8em;min-width:8em;border-color:var(--encre)}
+.resa__boutons--module .tel{flex:none;font-size:18px}
+@media (max-width:420px){
+  .resa__boutons--module{gap:6px}
+  .resa__boutons--module .btn{padding-inline:8px;font-size:13.5px}
+  .resa__boutons--module [data-resa-onglet]{min-width:6.5em;flex-basis:6.5em}
+  .resa__boutons--module .tel{font-size:15px}
+}
+@media (max-width:359px){
+  .resa__boutons--module{flex-direction:column;align-items:stretch;text-align:center}
+  .resa__boutons--module .btn,.resa__boutons--module [data-resa-onglet]{flex:none;min-height:42px}
+  .resa__boutons--module .tel{align-self:center}
+}
+/* « Autre date » : une pastille avec son champ */
+.autre-date{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;margin-top:4px;padding:7px 8px 7px 18px;border:1.5px solid rgba(11,14,12,.22);border-radius:999px;font-weight:600;color-scheme:light}
+.autre-date input{min-height:40px;max-width:100%;padding:0 12px;border:1.5px solid currentColor;border-radius:999px;background:transparent;color:inherit;font:inherit;font-size:16px}
+.autre-date.est-choisie{background:var(--encre);border-color:var(--encre);color:var(--marbre);color-scheme:dark}
+.autre-date--carte{margin-top:4px;border-color:transparent;background:var(--carte);color-scheme:dark}
+.autre-date--carte.est-choisie{background:var(--marbre);color:var(--encre);color-scheme:light}
+.x__comptes .compte:nth-child(3){grid-column:1/-1}
+.x>.btn[aria-disabled]{opacity:.45;cursor:not-allowed}
+.resa__avis{margin:0 0 18px}
+/* texte agrandi ou écran très bas : la fenêtre entière défile, les boutons restent en vue */
+.resa__cadre{overflow-y:auto}
+.resa__tete{flex:none}
+.resa__corps{flex:1 1 0;min-height:9em}
+.resa__pied{position:sticky;bottom:0;flex:none;z-index:1}
+/* pied devenu trop haut (texte agrandi) : il suit le défilement au lieu de tout cacher */
+.resa--serre .resa__pied{position:static}
+.fil{flex-wrap:wrap}
+.fil__pas{min-width:auto}
+.fil__pas span,.fil__pas button{white-space:normal;overflow:visible}
+.compteurs>div,.ticket__ligne,.resa__boutons{flex-wrap:wrap}
+.resa__boutons .btn{white-space:normal}
+.jour{width:auto;min-width:68px}
+.choix-service{grid-template-columns:repeat(auto-fit,minmax(min(9em,100%),1fr))}
+.service,.fil__pas,.resa__corps h3{min-width:0;overflow-wrap:anywhere}
+.resa__note .insecable{display:inline-block;white-space:normal}
+/* sur téléphone, la table dessinée prend trop de place : le résumé du bas donne déjà le compte */
+@media (max-width:640px),(max-width:1000px) and (max-height:500px){
+  .tablee{display:none}
+}
+@media (max-height:500px){
+  .resa__tete{padding:10px 18px 8px}
+  .resa__tete h2{margin-top:6px;font-size:22px}
+  .resa__pied{padding-top:8px;padding-bottom:8px}
+  .resa__boutons .btn,.resa__boutons--module .btn{min-height:44px}
+}
+.resa__special a,.ticket__special a{white-space:nowrap;font-size:1em}
+.ticket__special{margin-top:4px;padding-top:8px;border-top:1.5px solid var(--encre)}
+.x__special{margin-top:8px;line-height:1.4}
+.x__special b{display:block}
+.x__special .tel{font-size:1em;white-space:nowrap}
 
 /* les plus petits téléphones : la bulle de réservation se partage en deux moitiés, sans chevauchement */
 @media (max-width:380px){

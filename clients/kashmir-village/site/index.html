@@ -27,7 +27,7 @@
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
-<link rel="stylesheet" href="commun/consentement.css">
+<link rel="stylesheet" href="commun/consentement.css?v=211fea89">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -126,15 +126,15 @@
 }
 </script>
 <script type="application/json" id="config-site">{"nom":"Kashmir Village","telephone":"+33491913417","zenchef":{"rid":"364187","rpid":"rpid_XFCPMPV5","mode":"page","maxEnLigne":20},"mesure":{"gtm":"","ga4":""}}</script>
-<script src="commun/consentement.js" defer></script>
-<script src="commun/reservation.js" defer></script>
+<script src="commun/consentement.js?v=4e832e50" defer></script>
+<script src="commun/reservation.js?v=d6983ebf" defer></script>
 <!-- seo:fin -->
 <link rel="preload" href="fonts/bodoni-moda-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/anek-latin-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="img/tablee.webp" as="image" type="image/webp" media="(min-width:721px)">
 <link rel="preload" href="img/tablee-pano.webp" as="image" type="image/webp" media="(max-width:720px)">
-<link rel="stylesheet" href="css/style.css">
-<script>document.documentElement.classList.add('js');try{if(!sessionStorage.getItem('kv-seuil')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){sessionStorage.setItem('kv-seuil','1');document.documentElement.classList.add('seuil-on')}}catch(e){}</script>
+<link rel="stylesheet" href="css/style.css?v=609302c5">
+<script>document.documentElement.classList.add('js');addEventListener('load',function(){if(!window.KVapp)document.documentElement.classList.remove('js','seuil-on')});try{if(!sessionStorage.getItem('kv-seuil')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){sessionStorage.setItem('kv-seuil','1');document.documentElement.classList.add('seuil-on')}}catch(e){}</script>
 </head>
 <body>
 <!-- L'ouverture, une fois par visite : le nom de la maison, puis les deux portes s'écartent -->
@@ -161,7 +161,7 @@
     <button class="ile__etat" type="button" data-ile-bouton aria-expanded="false" aria-controls="ile-volet">
       <i class="carreau"></i><span class="ile__texte" data-ile-texte>Ouvert tous les jours</span><i class="ile__signe" aria-hidden="true"></i>
     </button>
-    <button class="btn btn--clair ile__reserver" type="button" data-reserver>Réserver</button>
+    <a class="btn btn--clair ile__reserver" data-reserver href="https://bookings.zenchef.com/results?rid=364187&lang=fr">Réserver</a>
   </div>
   <div class="cadran" data-cadran aria-hidden="true"></div>
   <!-- Sur téléphone, les rubriques tiennent sous le nom, une fois l'ouverture passée -->
@@ -198,7 +198,7 @@
           <div><dt>Enfants</dt><dd><b data-prix-enfant>—</b>, offert avant 3 ans</dd></div>
         </dl>
         <div class="ile__actions">
-          <button class="btn btn--clair btn--grand" type="button" data-reserver>Réserver une table</button>
+          <a class="btn btn--clair btn--grand" data-reserver href="https://bookings.zenchef.com/results?rid=364187&lang=fr">Réserver une table</a>
           <a class="btn btn--filet btn--grand" href="tel:+33491913417">Appeler</a>
           <a class="btn btn--filet btn--grand" href="https://maps.app.goo.gl/EXqF7v6ve6XKN3Y3A" target="_blank" rel="noopener">Itinéraire</a>
         </div>
@@ -256,9 +256,9 @@
         <span class="montre" data-montre aria-hidden="true"><i class="aig aig--h"></i><i class="aig aig--m"></i></span>
         <p class="accroche__info">
           <span class="accroche__prix"><b data-prix-maintenant>—</b> <span class="accroche__unite">par adulte, <span data-quand>ce soir</span></span></span>
-          <span class="accroche__etat"><span data-h-titre>Le buffet ouvre dans</span> <b data-h-compte>00:00:00</b></span>
+          <span class="accroche__etat" data-h-etat>Ouvert tous les jours</span>
         </p>
-        <button class="btn accroche__btn" type="button" data-reserver><span data-cta>Réserver une table</span> <span class="fleche" aria-hidden="true">→</span></button>
+        <a class="btn accroche__btn" data-reserver href="https://bookings.zenchef.com/results?rid=364187&lang=fr"><span data-cta>Réserver une table</span> <span class="fleche" aria-hidden="true">→</span></a>
       </div>
     </div>
   </div>
@@ -309,10 +309,10 @@
           <span class="carte__medaille" style="--img:url(../img/table-soir.webp)" aria-hidden="true"></span>
           <p class="carte__sur">Réserver</p>
           <h2 class="carte__titre">Votre table</h2>
-          <p class="carte__chapo">Dites combien, quel jour, quelle heure. Le prix total s’affiche tout de suite.</p>
+          <p class="carte__chapo">Dites combien, quel jour, midi ou soir. Le prix total s’affiche tout de suite.</p>
         </header>
         <div class="x" data-express>
-          <p class="x__secours"><button class="btn btn--clair btn--grand" type="button" data-reserver>Réserver une table</button></p>
+          <p class="x__secours"><a class="btn btn--clair btn--grand" data-reserver href="https://bookings.zenchef.com/results?rid=364187&lang=fr">Réserver une table</a></p>
         </div>
       </div>
 
@@ -366,7 +366,7 @@
     <div class="appel">
       <p><b data-prix-adulte>—</b>par adulte, tout le buffet à volonté. <span data-etat-texte>Ouvert tous les jours</span>.</p>
       <div class="appel__actions">
-        <button class="btn btn--grand" type="button" data-reserver>Réserver une table</button>
+        <a class="btn btn--grand" data-reserver href="https://bookings.zenchef.com/results?rid=364187&lang=fr">Réserver une table</a>
         <a class="tel" href="tel:+33491913417">04&nbsp;91&nbsp;91&nbsp;34&nbsp;17</a>
       </div>
     </div>
@@ -427,7 +427,7 @@
       <span class="plaque">Entre amis</span>
       <span class="enseigne__mot">«&nbsp;Goûte&nbsp;ça.&nbsp;»</span>
       <span class="enseigne__ligne">Chacun revient avec son assiette, et personne ne mange que la sienne. La moitié finit au milieu de la table.</span>
-      <span class="enseigne__actions"><button class="btn btn--clair btn--grand" type="button" data-reserver data-preset='{"adultes":4}'>Venir entre amis <span class="fleche" aria-hidden="true">→</span></button></span>
+      <span class="enseigne__actions"><a class="btn btn--clair btn--grand" data-reserver data-preset='{"adultes":4}' href="https://bookings.zenchef.com/results?rid=364187&lang=fr">Venir entre amis <span class="fleche" aria-hidden="true">→</span></a></span>
     </figcaption>
     <button class="rond enseigne__voir" type="button" data-voir-photo="0" aria-label="Voir la photo en grand"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 10V4h6M20 14v6h-6M4 4l6.5 6.5M20 20l-6.5-6.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <span class="enseigne__fil" aria-hidden="true"></span>
@@ -449,7 +449,7 @@
       <span class="enseigne__mot">«&nbsp;Je peux y&nbsp;retourner&nbsp;?&nbsp;»</span>
       <span class="enseigne__ligne"><b class="enseigne__reponse">Oui, autant de fois qu’ils veulent.</b> <span class="enseigne__suite">Les enfants remplissent eux-mêmes leur assiette, et tout le monde finit à la fontaine de chocolat.</span></span>
       <span class="enseigne__fait">Tarif enfant <b data-prix-enfant>—</b>, offert avant 3&nbsp;ans.</span>
-      <span class="enseigne__actions"><button class="btn btn--clair btn--grand" type="button" data-reserver data-preset='{"adultes":2,"enfants":2}'>Venir en famille <span class="fleche" aria-hidden="true">→</span></button></span>
+      <span class="enseigne__actions"><a class="btn btn--clair btn--grand" data-reserver data-preset='{"adultes":2,"enfants":2}' href="https://bookings.zenchef.com/results?rid=364187&lang=fr">Venir en famille <span class="fleche" aria-hidden="true">→</span></a></span>
     </figcaption>
     <button class="rond enseigne__voir" type="button" data-voir-photo="1" aria-label="Voir la photo en grand"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 10V4h6M20 14v6h-6M4 4l6.5 6.5M20 20l-6.5-6.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <span class="enseigne__fil" aria-hidden="true"></span>
@@ -525,10 +525,10 @@
     <div class="wrap fete__demande">
       <p class="fete__resume" data-fete-resume aria-live="polite"><span class="surtitre">Sur demande</span>Animation figurine, et toute autre prestation disponible&nbsp;: parlez-nous de votre fête.</p>
       <div class="fete__actions">
-        <button class="btn btn--clair btn--grand" type="button" data-reserver data-preset='{"adultes":16,"anniversaire":true}' data-fete-ouvrir><span data-fete-cta>Organiser ma fête</span> <span class="fleche" aria-hidden="true">→</span></button>
+        <a class="btn btn--clair btn--grand" data-reserver data-preset='{"adultes":16,"anniversaire":true}' data-fete-ouvrir href="https://bookings.zenchef.com/results?rid=364187&lang=fr"><span data-fete-cta>Organiser ma fête</span> <span class="fleche" aria-hidden="true">→</span></a>
         <a class="tel" href="tel:+33491913417">04&nbsp;91&nbsp;91&nbsp;34&nbsp;17</a>
       </div>
-      <p class="fete__note" data-fete-note>Au-delà de 20&nbsp;personnes, c’est une demande de groupe&nbsp;: le restaurant vous rappelle pour tout caler.</p>
+      <p class="fete__note" data-fete-note>Au-delà de 20&nbsp;personnes, la réservation de groupe se fait par téléphone, au 04&nbsp;91&nbsp;91&nbsp;34&nbsp;17.</p>
     </div>
   </div>
 </section>
@@ -567,7 +567,7 @@
       </div>
       <p class="sortie__texte">Dans la zone commerciale de la Valentine. Salle climatisée, accessible en fauteuil roulant.</p>
       <div class="sortie__actions">
-        <button class="btn btn--clair btn--grand" type="button" data-reserver>Réserver une table</button>
+        <a class="btn btn--clair btn--grand" data-reserver href="https://bookings.zenchef.com/results?rid=364187&lang=fr">Réserver une table</a>
         <a class="btn btn--filet btn--grand" href="https://maps.app.goo.gl/EXqF7v6ve6XKN3Y3A" target="_blank" rel="noopener">Ouvrir l’itinéraire</a>
       </div>
       <a class="tel tel--grand" href="tel:+33491913417">04&nbsp;91&nbsp;91&nbsp;34&nbsp;17</a>
@@ -579,7 +579,7 @@
         <dd data-h="soir"><span>Soir</span><span>18h30 – 23h</span></dd>
       </dl>
       <div class="faq">
-        <details><summary>Faut-il réserver&nbsp;?</summary><p>Le week-end, la salle se remplit vite&nbsp;: réservez. Au-delà de 20 personnes, faites une demande de groupe en ligne ou par téléphone.</p></details>
+        <details><summary>Faut-il réserver&nbsp;?</summary><p>Le week-end, la salle se remplit vite&nbsp;: réservez. Au-delà de 20&nbsp;personnes, la réservation de groupe se fait par téléphone, au 04&nbsp;91&nbsp;91&nbsp;34&nbsp;17.</p></details>
         <details><summary>Organisez-vous les anniversaires&nbsp;?</summary><p>Oui. Le décor anniversaire est inclus, et au-delà de 20 personnes le gâteau au choix est offert. Réservez au moins 48&nbsp;heures avant. Animation figurine et autres prestations sur demande&nbsp;: <a href="#anniversaires">composez votre fête</a>.</p></details>
         <details><summary>Les boissons sont-elles comprises&nbsp;?</summary><p>Non. Le prix couvre tout le buffet, le grill, les desserts et un naan par personne. Les boissons et les naans supplémentaires sont à la carte.</p></details>
         <details><summary>Peut-on emporter ce qu’on n’a pas fini&nbsp;?</summary><p>Non, le buffet se mange sur place uniquement.</p></details>
@@ -587,7 +587,7 @@
       </div>
     </div>
   </div>
-  <h2 class="verbe" id="v-revenez" data-verbe><button type="button" data-reserver aria-label="Revenez. Réserver une table" title="Réserver une table"><span>Revenez<i class="point" style="--img:url(../img/signee.webp);--pos:46% 60%"></i></span></button></h2>
+  <h2 class="verbe" id="v-revenez" data-verbe><a data-reserver aria-label="Revenez. Réserver une table" title="Réserver une table" href="https://bookings.zenchef.com/results?rid=364187&lang=fr"><span>Revenez<i class="point" style="--img:url(../img/signee.webp);--pos:46% 60%"></i></span></a></h2>
 </section>
 
 </main>
@@ -624,7 +624,7 @@
   <a class="barre__tel" href="tel:+33491913417" aria-label="Appeler le restaurant">
     <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M6.6 10.800c1.400 2.800 3.800 5.100 6.600 6.600l2.200-2.200c.300-.300.700-.400 1-.200 1.100.400 2.300.600 3.600.600.600 0 1 .400 1 1V20c0 .600-.400 1-1 1C10.600 21 3 13.400 3 4c0-.600.400-1 1-1h3.500c.600 0 1 .400 1 1 0 1.300.200 2.500.600 3.600.100.300 0 .700-.200 1z"/></svg>
   </a>
-  <button class="btn btn--clair barre__btn" type="button" data-reserver>Réserver une table <span class="barre__prix" data-prix-maintenant>—</span></button>
+  <a class="btn btn--clair barre__btn" data-reserver href="https://bookings.zenchef.com/results?rid=364187&lang=fr">Réserver une table <span class="barre__prix" data-prix-maintenant>—</span></a>
 </div>
 
 <!-- La réservation -->
@@ -642,16 +642,17 @@
       <div class="resa__boutons">
         <button class="btn btn--sombre-filet" type="button" data-resa-retour hidden>Retour</button>
         <button class="btn btn--sombre btn--grand" type="button" data-resa-suite>Continuer <span aria-hidden="true">→</span></button>
+        <a class="btn btn--sombre-filet" data-resa-onglet href="https://bookings.zenchef.com/results?rid=364187&amp;lang=fr" target="_blank" rel="noopener" hidden>Ouvrir dans un onglet <span aria-hidden="true">↗</span></a>
+        <a class="tel" data-resa-tel href="tel:+33491913417" hidden>04&nbsp;91&nbsp;91&nbsp;34&nbsp;17</a>
       </div>
-      <p class="resa__maquette" data-resa-maquette>Maquette&nbsp;: aucune réservation n’est transmise au restaurant.</p>
     </footer>
   </form>
 </dialog>
 
-<script src="js/data.js"></script>
-<script src="js/tarifs.js"></script>
-<script src="js/app.js"></script>
-<script src="js/reservation.js"></script>
-<script src="js/maison-fete.js"></script>
+<script src="js/data.js?v=e699c8f8"></script>
+<script src="js/tarifs.js?v=bfbddafb"></script>
+<script src="js/app.js?v=001b321a"></script>
+<script src="js/reservation.js?v=356e20b9"></script>
+<script src="js/maison-fete.js?v=2141763c"></script>
 </body>
 </html>

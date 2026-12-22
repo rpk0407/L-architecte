@@ -4,7 +4,10 @@
 (() => {
   "use strict";
   const KV = window.KV;
-  const lire = (k, def) => { try { return JSON.parse(localStorage.getItem(k)) ?? def; } catch { return def; } };
+  // Le site public ne lit rien dans le navigateur : les visiteurs voient toujours les prix de data.js.
+  // Seul l’écran de l’équipe (sans fenêtre de réservation) relit ses réglages.
+  const publique = !!document.querySelector("[data-resa]");
+  const lire = (k, def) => { if (publique) return def; try { return JSON.parse(localStorage.getItem(k)) ?? def; } catch { return def; } };
   const ecrire = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* navigation privée : la maquette reste utilisable */ } };
 
   /* ───────── Dates : une clé « AAAA-MM-JJ » par jour ───────── */

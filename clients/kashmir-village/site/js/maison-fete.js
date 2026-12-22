@@ -3,7 +3,7 @@
    la photo change et se rapproche, le compteur avance, un plat se clique. Mouvement réduit : tout est posé.
    Fêtez : l'occasion change le titre, le nombre de convives fait bouger les trois promesses (au-delà de 20, le gâteau
    est offert), la date au plus tôt est à 48 h, et « Organiser ma fête » ouvre la réservation déjà réglée
-   (convives, anniversaire, jour). Au-delà de 20, la réservation devient une demande de groupe. */
+   (convives, anniversaire, jour). Au-delà de 20, la réservation se fait par téléphone. */
 (() => {
   "use strict";
   const KV = window.KV, A = window.KVapp;
@@ -75,7 +75,7 @@
   let nb = +curseur.value, offert = nb > SEUIL;
 
   // le premier service dont la première table est au moins 48 heures après maintenant, à l'heure de Marseille
-  const plusTot = (() => {
+  const calculer = () => {
     if (!A || !KV) return null;
     const n = A.maintenant(), depart = n.minutes + 48 * 60;
     for (let k = 2; k < 10; k++) for (const s of ["midi", "soir"]) {
@@ -85,9 +85,14 @@
       }
     }
     return null;
-  })();
-  const jourLong = plusTot ? new Intl.DateTimeFormat("fr-FR", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" }).format(plusTot.date) : "";
-  if (plusTot) dateEl.textContent = `Au plus tôt : ${jourLong}, ${plusTot.service === "midi" ? "le midi" : "le soir"}`; else dateEl.hidden = true;
+  };
+  let plusTot, jourLong;
+  function dater() {
+    plusTot = calculer();
+    jourLong = plusTot ? new Intl.DateTimeFormat("fr-FR", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" }).format(plusTot.date) : "";
+    if (plusTot) dateEl.textContent = `Au plus tôt : ${jourLong}, ${plusTot.service === "midi" ? "le midi" : "le soir"}`; else dateEl.hidden = true;
+  }
+  dater();
 
   function pluie() {
     if (calme) return;
@@ -127,9 +132,12 @@
     if (plusTot) { preset.date = plusTot.cle; preset.service = plusTot.service; }
     ouvrir.dataset.preset = JSON.stringify(preset);
     const groupe = nb > MAX;
-    cta.textContent = groupe ? "Demander pour mon groupe" : `Réserver pour ${nb}`;
+    // le lien lui-même : Zenchef déjà réglé, ou le téléphone pour un groupe
+    if (groupe) ouvrir.href = KV.telHref; else if (window.KVresa) ouvrir.href = window.KVresa.url(nb, plusTot?.cle);
+    cta.textContent = groupe ? "Appeler pour mon groupe" : `Réserver pour ${nb}`;
+    ouvrir.toggleAttribute("data-reserver", !groupe); // un groupe : le bouton appelle, il n’ouvre pas la réservation
     note.textContent = groupe
-      ? `Au-delà de ${MAX} personnes, c’est une demande de groupe : le restaurant vous rappelle pour tout caler${x.length ? ", animation comprise" : ""}.`
+      ? `Au-delà de ${MAX} personnes, la réservation de groupe se fait par téléphone, au ${KV.tel.replace(/ /g, "\u00a0")}. Annoncez ${nb}\u00a0personnes${plusTot ? `, à partir du ${jourLong}, le ${plusTot.service}` : ""}${x.length ? ", et parlez de l’animation" : ""}.`
       : `Le gâteau, le décor ou une animation : dites-le à la réservation, ou appelez le ${KV ? KV.tel : "restaurant"}.`;
   }
   const regler = (v) => { const n = Math.min(60, Math.max(2, v)); if (n !== nb) { nb = n; rendre(true); } };
@@ -138,6 +146,9 @@
   curseur.addEventListener("input", () => regler(+curseur.value));
   planif.addEventListener("change", (e) => { if (e.target !== curseur) rendre(false); });
   planif.addEventListener("submit", (e) => e.preventDefault());
+  // après une nuit, « au plus tôt » a changé
+  const reveil = () => { if (!document.hidden) { dater(); rendre(false); } };
+  addEventListener("visibilitychange", reveil); addEventListener("pageshow", reveil);
   // le grand verbe mène au carnet
   $("[data-fete-aller]", fete)?.addEventListener("click", () => scrollTo({ top: $("#fete-atelier").getBoundingClientRect().top + scrollY - 110, behavior: calme ? "auto" : "smooth" }));
   rendre(false);
