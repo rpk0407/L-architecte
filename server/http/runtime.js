@@ -154,7 +154,7 @@ function configError(what) {
 /** What frees time on the agenda; written by a person (the scheduler's own pass offers what it frees itself). */
 const FREES = new Set(['appt.cancelled', 'appt.moved', 'block.removed', 'hold.released', 'timeoff.removed']);
 /** What a phone may want to hear of at once (the reminders come from the tick). */
-const RINGS = new Set(['appt.booked', 'appt.confirmed', 'appt.moved', 'appt.cancelled', 'waitlist.updated']);
+const RINGS = new Set(['appt.booked', 'appt.confirmed', 'appt.moved', 'appt.cancelled', 'appt.status', 'waitlist.updated', 'queue.added', 'timeoff.added', 'timeoff.requested', 'timeoff.refused', 'timeoff.removed', 'staff.updated']);
 /** @param {any[]} list */
 const freesTime = (list) => list.some((e) => FREES.has(e.type) && !(e.actor && e.actor.t === 'system'));
 /** @param {any} s */

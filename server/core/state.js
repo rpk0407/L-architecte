@@ -33,6 +33,8 @@ export function emptyState() {
     holds: new Map(), blocks: new Map(), blocksByDay: new Map(), timeoff: new Map(),
     /** absences a barber asked for, waiting for the owner (or refused): they close no slot (DO-05) */
     timeoffRequests: new Map(),
+    /** absences and special hours taken back, so their barber can be told (domain/push-team.js) */
+    takenBack: new Map(),
     queue: new Map(), waitlist: new Map(),
     sales: new Map(), salesByDay: new Map(), saleSeq: 0, refunds: new Map(), refundSeq: 0,
     payments: new Map(), paymentByRef: new Map(),
@@ -113,6 +115,11 @@ export function evolve(s, e) {
       break;
     case 'staff.updated': {
       const x = s.staff.get(d.id);
+      // special hours taken off (not replaced by others): the usual ones are back
+      const next = d.patch && d.patch.special;
+      if (x && next && !next.some((o) => !(x.special || []).some((y) => y.id === o.id))) {
+        for (const o of x.special || []) if (!next.some((y) => y.id === o.id)) s.takenBack.set(o.id, { id: o.id, what: 'hours', staffId: d.id, from: o.from, to: o.to, at: e.at, by: e.actor.id });
+      }
       if (x) s.staff.set(d.id, { ...x, ...d.patch, ...(p.email !== undefined ? { email: p.email } : {}) });
       break;
     }
@@ -129,7 +136,12 @@ export function evolve(s, e) {
     }
     case 'staff.revoked': { const x = s.staff.get(d.id); if (x) x.revokedAt = e.at; break; }
     case 'timeoff.added': s.timeoff.set(d.id, { ...d, at: e.at, by: e.actor.id }); s.timeoffRequests.delete(d.id); break;
-    case 'timeoff.removed': s.timeoff.delete(d.id); break;
+    case 'timeoff.removed': {
+      const t = s.timeoff.get(d.id);
+      if (t) s.takenBack.set(d.id, { id: d.id, what: 'absence', staffId: t.staffId, from: t.from, to: t.to, ...(t.startMin != null ? { startMin: t.startMin, endMin: t.endMin } : {}), at: e.at, by: e.actor.id });
+      s.timeoff.delete(d.id);
+      break;
+    }
     // a barber's own absence while the salon asks for approval: kept apart, so availability never sees it
     case 'timeoff.requested': s.timeoffRequests.set(d.id, { ...d, at: e.at, by: e.actor.id, status: 'pending' }); break;
     case 'timeoff.refused': { const q = s.timeoffRequests.get(d.id); if (q) Object.assign(q, { status: 'refused', decidedAt: e.at, decidedBy: e.actor.id }); break; }
@@ -260,6 +272,8 @@ export function evolve(s, e) {
       if (!a) break;
       a.status = d.status;
       a.statusAt = { ...a.statusAt, [d.status]: e.at };
+      // who said « il est là »: his barber's phone rings only when it was not him (domain/push-team.js)
+      if (d.status === 'arrived') a.arrivedBy = e.actor.id;
       break;
     }
     case 'appt.confirmed': { const a = s.appts.get(d.id); if (a && a.status === 'pending') a.status = 'booked'; break; }
@@ -274,7 +288,7 @@ export function evolve(s, e) {
     case 'block.added': s.blocks.set(d.id, { ...d, at: e.at, by: e.actor.id }); index(s.blocksByDay, d.day, d.id); break;
     case 'block.removed': { const b = s.blocks.get(d.id); if (b) { unindex(s.blocksByDay, b.day, b.id); s.blocks.delete(d.id); } break; }
 
-    case 'queue.added': s.queue.set(d.id, { ...d, name: p.name || 'Passage', phone: p.phone || '', at: e.at, status: 'waiting' }); break;
+    case 'queue.added': s.queue.set(d.id, { ...d, by: e.actor.id, name: p.name || 'Passage', phone: p.phone || '', at: e.at, status: 'waiting' }); break;
     case 'queue.updated': { const q = s.queue.get(d.id); if (q) Object.assign(q, d.patch, { updatedAt: e.at }); break; }
     case 'waitlist.added': s.waitlist.set(d.id, { ...d, first: p.first || '', phone: p.phone || '', email: p.email || '', at: e.at, status: 'waiting', offer: null, offers: 0, tried: [] }); break;
     case 'waitlist.updated': { const w = s.waitlist.get(d.id); if (w) Object.assign(w, d.patch); break; }

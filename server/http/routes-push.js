@@ -10,6 +10,8 @@ import { subscribePush, removePush } from '../commands/push.js';
 import { pushTo } from './push-dispatch.js';
 import { allowedEndpoint, validKeys } from '../push/webpush.js';
 import { staffSubLive } from '../domain/push-due.js';
+import { teamReady } from '../domain/push-team.js';
+import { appManifest } from '../domain/team-app.js';
 
 const HOUR = 3600000;
 const PUSH = { actor: /** @type {const} */ ({ t: 'system', id: 'push', n: 'Notifications' }), caps: new Set() };
@@ -69,6 +71,14 @@ export function pushRoutes(app) {
     const kept = [...r.s.pushSubs.values()].find((x) => x.kind === 'client' && x.endpoint === sub.endpoint);
     return testSend(r, { ...sub, id: kept ? kept.id : '' }, '/app');
   });
+
+  // a person's own app: his first name under an icon in his colour (nothing here but what the address says)
+  app.get('/api/public/team.webmanifest', (r) => {
+    const q = new URL(r.req.url).searchParams;
+    return new Response(JSON.stringify(appManifest(q.get('n') || '', q.get('c') || '')), { headers: { 'content-type': 'application/manifest+json; charset=utf-8', 'cache-control': 'public, max-age=3600' } });
+  });
+  // the gérant sees who is ready: a linked phone, alerts on
+  app.get('/api/v1/push/team', (r) => ({ items: teamReady(r.s) }), { cap: 'team' });
 
   // the team: the session says who; what rings follows « Ce qui me prévient » (prefs.notify: mine, all, none)
   const mine = (r, endpoint) => [...r.s.pushSubs.values()].find((x) => x.kind === 'staff' && x.staffId === r.me.id && x.endpoint === endpoint && staffSubLive(r.s, x));

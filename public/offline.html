@@ -29,11 +29,15 @@
 <body>
 <div><h1>Pas de réseau.</h1><p>La réservation a besoin d’internet. Le reste est là.</p></div>
 <div class="t" id="next" hidden><span class="k">Ton prochain rendez-vous</span><b id="when"></b><span id="what"></span></div>
-<div><p class="k">Salon L’Architecte</p><p>16, place Pélabon · 13013 Marseille<br>Du mardi au samedi, 9 h – 18 h</p></div>
+<div class="shop"><p class="k">Salon L’Architecte</p><p>16, place Pélabon · 13013 Marseille<br>Du mardi au samedi, 9 h – 18 h</p></div>
 <div class="b"><button type="button" id="again">Réessayer</button><a href="tel:0646778120">Appeler le salon</a></div>
 <script>
   document.getElementById('again').onclick = function () { location.reload(); };
-  try {
+  // the team's app opened without network: its own words, none of the client's
+  if (/^\/comptoir/.test(location.pathname)) {
+    document.querySelector('h1 + p').textContent = 'Le Comptoir a besoin d’internet pour l’agenda et la caisse. En attendant, note les tickets sur papier.';
+    [].forEach.call(document.querySelectorAll('a[href^="tel:"], .shop'), function (el) { el.hidden = true; el.style.display = 'none'; });
+  } else try {
     var today = new Date().toLocaleDateString('sv-SE');
     var b = (JSON.parse(localStorage.getItem('lx-me') || '{}').bookings || []).filter(function (x) { return !x.cancelled && x.day >= today; }).sort(function (x, y) { return x.day < y.day ? -1 : x.day > y.day ? 1 : x.time - y.time; })[0];
     if (b) {

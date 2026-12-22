@@ -3695,8 +3695,10 @@ function fmtPhone(v) {
 }
 function capFirst(t) { t = String(t || '').trim(); return t ? t.charAt(0).toUpperCase() + t.slice(1) : ''; }
 function readMe() { try { return JSON.parse(window.localStorage.getItem(ME_KEY) || 'null'); } catch (e) { return null; } }
-function writeMe(m) { try { window.localStorage.setItem(ME_KEY, JSON.stringify(m)); } catch (e) { /* storage off */ } }
-function clearMe() { try { window.localStorage.removeItem(ME_KEY); } catch (e) { /* storage off */ } }
+function writeMe(m) { try { window.localStorage.setItem(ME_KEY, JSON.stringify(m)); } catch (e) { /* storage off */ } keepMe(); }
+function clearMe() { try { window.localStorage.removeItem(ME_KEY); } catch (e) { /* storage off */ } document.cookie = 'lx-keep=; Path=/app; Max-Age=0'; }
+/* the installed app on an iPhone finds the bookings again (public/push.js) */
+function keepMe() { if (window.LXPush) window.LXPush.keep(); }
 function pause(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 
 const BookingMixin = {

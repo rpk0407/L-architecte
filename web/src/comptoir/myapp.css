@@ -1,0 +1,15 @@
+/* « Ton appli » (myapp.tsx): a card with the person's colour along the top, ruled like a drawing. */
+.myapp { position: relative; margin-bottom: 14px; padding-top: 20px; }
+.myapp::before { content: ''; position: absolute; top: 9px; left: 18px; right: 18px; height: 7px; border-left: 2px solid var(--mine); border-right: 2px solid var(--mine); background: linear-gradient(var(--mine), var(--mine)) center / 100% 2px no-repeat; }
+.myapp-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 6px; }
+.myapp-h h2 { font: italic 400 26px/1.1 'Instrument Serif', Georgia, serif; }
+.myapp-x { display: grid; place-items: center; width: 44px; height: 44px; margin: -8px -10px -8px 0; border: 0; border-radius: 999px; background: none; color: var(--tx3); cursor: pointer; }
+.myapp-steps { list-style: none; margin: 6px 0 0; padding: 0; }
+.myapp-steps > li { display: flex; align-items: center; gap: 12px; padding: 10px 0; }
+.myapp-steps > li + li { border-top: 1px solid var(--line); }
+.myapp-n { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 999px; border: 1.5px solid var(--mine); font: 700 13px/1 var(--sans); }
+.myapp-steps > li[data-done] .myapp-n { background: var(--mine); color: #0F0E0D; }
+.myapp-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.myapp-t small { color: var(--tx2); font-size: 13px; line-height: 1.35; }
+.myapp-steps > li.myapp-how { display: block; border-top: 0; padding-top: 0; }
+.ap-steps { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; line-height: 1.45; }

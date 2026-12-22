@@ -54,9 +54,13 @@ self.addEventListener('fetch', function (e) {
 self.addEventListener('push', function (e) {
   var d = {};
   try { d = e.data.json(); } catch (x) { /* a push without words still shows something: iOS requires it */ }
-  e.waitUntil(self.registration.showNotification(d.title || 'L’Architecte', {
-    body: d.body || '', tag: d.tag, renotify: !!d.tag, lang: 'fr', icon: '/app-icon-192.png', badge: '/app-badge-96.png', data: { url: d.url || '/app' }
-  }));
+  var ours = team(new URL(d.url || '/app', self.location.origin).href);
+  var shown = self.registration.showNotification(d.title || 'L’Architecte', {
+    body: d.body || '', tag: d.tag, renotify: !!d.tag, lang: 'fr', icon: d.icon || (ours ? '/team-icon-192.png' : '/app-icon-192.png'), badge: '/app-badge-96.png', data: { url: d.url || '/app' }
+  });
+  // a dot on the team member's icon until he opens his app (cleared there)
+  var dot = ours && self.navigator && self.navigator.setAppBadge ? self.navigator.setAppBadge().catch(function () {}) : null;
+  e.waitUntil(Promise.all([shown, dot]));
 });
 
 /* the Comptoir has its own side: a client's page never takes it over, nor the reverse */

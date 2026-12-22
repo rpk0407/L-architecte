@@ -1,6 +1,8 @@
 /* Réglages › L'appli. The poster looks on screen as it prints: ink and bone whatever the Comptoir's theme, with the
    dimension lines of a drawing. */
-.ap-steps { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; line-height: 1.45; }
+.ap-team { display: flex; align-items: center; gap: 12px; padding: 9px 0; }
+.ap-team + .ap-team { border-top: 1px solid var(--line); }
+.ap-team b { flex: 1; min-width: 0; }
 .poster { --po-ink: #0F0E0D; --po-bone: #ECE8E0; --po-red: #EB4639; display: flex; flex-direction: column; align-items: center; gap: 4mm; width: 100%; max-width: 360px; margin: 0 auto; padding: 28px 22px 22px; border-radius: 18px; background: var(--po-bone); color: var(--po-ink); text-align: center; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .po-k { font: 700 11px/1.3 var(--sans); letter-spacing: .2em; text-transform: uppercase; }
 .po-h { font: italic 400 44px/1 'Instrument Serif', Georgia, serif; letter-spacing: -.015em; }

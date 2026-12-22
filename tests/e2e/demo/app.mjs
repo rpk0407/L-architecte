@@ -4,7 +4,7 @@
 export const name = 'app: who is free, book, reminder on, back home, team alerts, poster';
 export const viewport = { width: 390, height: 844 };
 
-const PUSH_STAND_IN = () => {
+export const PUSH_STAND_IN = () => {
   const b64 = (u) => btoa(String.fromCharCode(...u)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   // kept in localStorage, as a real subscription outlives the page
   const shape = (x) => ({ endpoint: x.endpoint, options: {}, toJSON: () => ({ endpoint: x.endpoint, keys: x.keys }), unsubscribe: async () => { localStorage.removeItem('e2e-sub'); return true; } });
@@ -67,6 +67,14 @@ export default async ({ h, page }) => {
   must((await hero.textContent()).includes(barber), 'the appointment is not with ' + barber);
   must((await reminders.getAttribute('aria-checked')) === 'true', 'the reminders switch is off after booking');
   await page.locator('.ap-again').waitFor();
+
+  // an iPhone's installed app starts with the cookie and nothing else: the appointment is still there
+  const kept = (await page.context().cookies(h.base + '/app')).find((c) => c.name === 'lx-keep');
+  must(kept && kept.path === '/app', 'the bookings are not kept in the cookie the installed app copies');
+  await page.evaluate(() => { localStorage.removeItem('lx-me'); localStorage.removeItem('lx-app-next'); });
+  await page.reload();
+  await hero.waitFor();
+  must((await hero.textContent()).includes(barber), 'the installed app lost the appointment');
   await hero.locator('.ap-acts a').first().click();
   await page.locator('.c-ticket').waitFor();
   await page.locator('[role="switch"][aria-checked="true"]').waitFor();

@@ -48,6 +48,18 @@
     });
   }
 
+  /* An iPhone's installed app starts with a copy of this site's cookies and nothing else: the links of the bookings to
+     come are kept in one (lx-keep, sent to /app only, 7 days at most on Safari), and the app puts them back on opening. */
+  function keep() {
+    // nothing remembered here: leave the cookie, the installed app may be about to read it (« Oublier » removes it itself)
+    if (get('lx-me') == null) return;
+    var me = json('lx-me', {}), today = new Date().toLocaleDateString('sv-SE');
+    var list = (me.bookings || []).filter(function (b) { return b && b.token && !b.cancelled && String(b.day) >= today; }).slice(-5)
+      .map(function (b) { return [b.token, b.day, b.time, b.dur || 30]; });
+    var v = list.length ? encodeURIComponent(JSON.stringify({ f: me.first || '', b: list })) : '';
+    document.cookie = 'lx-keep=' + v + '; Path=/app; SameSite=Lax; Max-Age=' + (v ? 5184000 : 0) + (location.protocol === 'https:' ? '; Secure' : '');
+  }
+
   /* the bookings and waiting-list entries this phone made (site.html keeps them in lx-me), plus the pages that asked */
   function follows(extra) {
     var me = json('lx-me', {}), today = new Date().toLocaleDateString('sv-SE');
@@ -116,6 +128,8 @@
   window.LXPush = side('client');
   window.LXPush.team = side('team');
   window.LXPush.standalone = standalone;
+  window.LXPush.keep = keep;
+  if (!/^\/comptoir/.test(location.pathname)) keep();
 
   /* the worker also gives the offline page: registered on every page that loads this, then the phone's follows are refreshed */
   if ('serviceWorker' in nav && !INAPP) {

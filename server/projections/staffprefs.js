@@ -20,12 +20,15 @@
 //   (absent: 'salon'), tabs his three phone tabs after « Accueil », views his saved lists { page, name, query }, homeBlocks the page's own
 //   blocks he keeps in sight { prochain, fauteuils, jour } (absent: all three, or what this device chose before).
 /** @typedef {{ page: string, name: string, query: string }} SavedView */
-/** @typedef {{ home: 'auto'|'accueil'|'espace'|'agenda'|'pilotage', notify: 'mine'|'all'|'none', buzz: boolean, cards: string[], hidden: string[], blur: 'auto'|'on'|'off', cal: number, calName: boolean, tour: TourPrefs, homeCards?: string[], homeHidden?: string[], homeDay?: 'salon'|'moi', tabs?: string[], views?: SavedView[], homeBlocks?: { prochain: boolean, fauteuils: boolean, jour: boolean } }} Prefs */
+/** @typedef {{ home: 'auto'|'accueil'|'espace'|'agenda'|'pilotage', notify: 'mine'|'all'|'none', buzz: boolean, cards: string[], hidden: string[], blur: 'auto'|'on'|'off', cal: number, calName: boolean, tour: TourPrefs, homeCards?: string[], homeHidden?: string[], homeDay?: 'salon'|'moi', tabs?: string[], views?: SavedView[], homeBlocks?: { prochain: boolean, fauteuils: boolean, jour: boolean }, pings: Pings }} Prefs */
+/** @typedef {{ arrival: boolean, planning: boolean, brief: boolean }} Pings what rings his phone beside « Me prévenir » */
 
 export const HOMES = /** @type {const} */ (['auto', 'accueil', 'espace', 'agenda', 'pilotage']);
 /** whose day the Accueil shows to someone who has both a chair and the salon's rights */
 export const HOME_DAYS = /** @type {const} */ (['salon', 'moi']);
 export const NOTIFY = /** @type {const} */ (['mine', 'all', 'none']);
+/** on his phone, beside the bookings: « ton client est là », absences and hours, the morning's summary */
+export const PINGS = Object.freeze({ arrival: true, planning: true, brief: true });
 export const BLUR = /** @type {const} */ (['auto', 'on', 'off']);
 /** a phone link lives this long */
 export const LINK_MS = 10 * 60000;
@@ -39,7 +42,7 @@ const LINK_KEEP = 24 * 3600000;
  * @param {string} role @returns {Prefs}
  */
 export function prefsDefaults(role) {
-  return { home: 'auto', notify: role === 'barber' ? 'mine' : 'all', buzz: true, cards: [], hidden: [], blur: 'auto', cal: 0, calName: false, tour: { v: 0, at: '', done: false } };
+  return { home: 'auto', notify: role === 'barber' ? 'mine' : 'all', buzz: true, cards: [], hidden: [], blur: 'auto', cal: 0, calName: false, tour: { v: 0, at: '', done: false }, pings: { ...PINGS } };
 }
 /** What this person chose, over his role's defaults. @returns {Prefs} */
 export function prefsOf(s, st) {

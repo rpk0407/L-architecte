@@ -121,7 +121,7 @@ export const addSpecialHours = {
     const sid = ctx.id('sh');
     // what has passed leaves, and so does what the new period covers entirely
     const kept = (st.special || []).filter((o) => o.to >= ctx.local.day && !(o.from >= x.from && o.to <= x.to));
-    const special = [...kept, { id: sid, from: x.from, to: x.to, startMin: x.startMin, endMin: x.endMin }];
+    const special = [...kept, { id: sid, from: x.from, to: x.to, startMin: x.startMin, endMin: x.endMin, at: ctx.now, by: ctx.staff ? ctx.staff.id : null }];
     const after = { ...s, staff: new Map(s.staff).set(st.id, { ...st, special }) };
     const hoursOnly = { ...after, timeoff: new Map() };
     let worked = 0;
@@ -630,6 +630,7 @@ const prefsSchema = obj({
   cal: opt(either([int({ min: 0 }), oneOf(['next'])])),
   // GUIDE-01a: his guided tour, written whole (the version offered, the step id he stopped on, finished or not)
   tour: opt(obj({ v: int({ min: 0, max: 1000 }), at: str({ max: 80, pattern: /^[A-Za-z0-9_.:-]*$/ }), done: bool() })),
+  pings: opt(obj({ arrival: bool(), planning: bool(), brief: bool() })),
   // WP3 · the Accueil: the order he pinned and the cards he masked (same rules as cards/hidden), whose day it shows,
   // his three phone tabs after « Accueil », his saved lists (8 at most: a page, a name, the query string it reopens)
   homeCards: opt(arr(str({ min: 1, max: 40, pattern: /^[A-Za-z0-9_-]+$/ }), { max: 20 })), homeHidden: opt(arr(str({ min: 1, max: 40, pattern: /^[A-Za-z0-9_-]+$/ }), { max: 20 })),

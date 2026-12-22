@@ -156,6 +156,7 @@
         // the salon forgets this browser's address too (push.js)
         if (window.LXPush) window.LXPush.disable().catch(function () { /* offline: the next send finds it gone */ });
         try { KEYS.forEach(function (k) { localStorage.removeItem(k); }); } catch (e) { /* storage off: nothing kept anyway */ }
+        document.cookie = 'lx-keep=; Path=/app; Max-Age=0';
         if (out) { out.textContent = has() ? 'Ton navigateur bloque l’effacement : efface les données du site dans ses réglages.' : 'C’est fait : ce téléphone ne garde plus rien du salon.'; out.hidden = false; }
       });
     });

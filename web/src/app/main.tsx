@@ -117,6 +117,18 @@ function Hero({ next, salon, today, min }: { next: Next; salon: Salon | null; to
   );
 }
 
+/** An iPhone's installed app has the site's cookies and nothing else: the bookings kept in lx-keep (push.js) come back. */
+function restoreBookings() {
+  try {
+    const me = JSON.parse(localStorage.getItem('lx-me') || '{}');
+    const m = /(?:^|; )lx-keep=([^;]*)/.exec(document.cookie);
+    if (me.bookings?.length || !m || !m[1]) return;
+    const k = JSON.parse(decodeURIComponent(m[1]));
+    localStorage.setItem('lx-me', JSON.stringify({ ...me, first: me.first || k.f, bookings: k.b.map(([token, day, time, dur]: [string, string, number, number]) => ({ token, day, time, dur })) }));
+  } catch { /* storage off, or a cookie cut short: the app starts empty */ }
+}
+restoreBookings();
+
 function App() {
   const tick = useTick();
   const [salon, offSalon] = useCached<Salon>('lx-app-salon', '/api/public/salon', tick);

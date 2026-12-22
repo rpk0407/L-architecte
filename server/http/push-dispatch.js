@@ -5,6 +5,7 @@ import { duePushes } from '../domain/push-due.js';
 import { claimPush, releasePush, removePush } from '../commands/push.js';
 import { sendPush } from '../push/webpush.js';
 import { localParts } from '../../shared/dates.js';
+import { COLORS } from '../commands/common.js';
 
 const SYSTEM = { actor: /** @type {const} */ ({ t: 'system', id: 'push', n: 'Automatique' }), caps: new Set() };
 const PER_PASS = 80;
@@ -14,9 +15,15 @@ export const SITE = 'https://www.barberlarchitecte.com';
 /** What the push services are told about who sends: the salon's site, never a person. */
 export const subjectOf = (rt) => (/^https:\/\//.test(rt.origin || '') ? rt.origin : SITE);
 
+/** A team member's alerts wear his own app's icon (public/team). */
+function iconOf(s, sub) {
+  const color = sub.kind === 'staff' ? String(s.staff.get(sub.staffId)?.color || '').toUpperCase() : '';
+  return COLORS.includes(color) ? { icon: '/team/' + color.slice(1).toLowerCase() + '-192.png' } : {};
+}
+
 /** One notification to one browser. */
 export async function pushTo(rt, sub, n) {
-  return sendPush(sub, { title: n.title, body: n.body, url: n.url, tag: n.tag }, { vapid: await rt.vapid(), subject: subjectOf(rt), ttl: n.ttl, urgency: n.urgency, fetch: rt.pushFetch });
+  return sendPush(sub, { title: n.title, body: n.body, url: n.url, tag: n.tag, ...iconOf(rt.engine.state, sub) }, { vapid: await rt.vapid(), subject: subjectOf(rt), ttl: n.ttl, urgency: n.urgency, fetch: rt.pushFetch });
 }
 
 /**

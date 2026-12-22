@@ -5,7 +5,8 @@
 import { addDays, instantOf, dayShort, dayLong, fmtTime } from '../../shared/dates.js';
 import { afterQuiet, fileOf } from './messages.js';
 import { contactCidOf } from './notify.js';
-import { prefsOf } from '../projections/staffprefs.js';
+import { teamPhones, teamAppts, teamDue } from './push-team.js';
+import { cap, what, staffName, clientName } from './push-words.js';
 
 const HOUR = 3600000;
 const NEWS = 12 * HOUR;
@@ -16,18 +17,8 @@ const SOON = 120;
 const JUST_BOOKED = 45 * 60000;
 const ACTIVE = new Set(['booked', 'arrived']);
 
-const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
-const what = (a) => (a.services || []).map((x) => x.name).join(' + ');
-const staffName = (s, id) => { const st = s.staff.get(id); return st ? st.name : ''; };
 const when = (a) => dayShort(a.day) + ', ' + fmtTime(a.start);
 const startsAt = (a) => instantOf(a.day, a.start);
-
-/** « Julien M. »: enough to know who, nothing more on a locked screen. */
-function clientName(s, a) {
-  const c = a.clientId ? s.clients.get(a.clientId) : null;
-  const [first, ...rest] = String(a.name || (c && !c.erased ? [c.first, c.last].filter(Boolean).join(' ') : '') || 'Client').trim().split(/\s+/);
-  return first + (rest.length ? ' ' + rest[rest.length - 1].charAt(0).toUpperCase() + '.' : '');
-}
 
 /**
  * @typedef {{ key: string, subId: string, title: string, body: string, url: string, tag: string, ttl: number, urgency?: 'high' }} Due
@@ -39,15 +30,7 @@ export function pushIdsOf(s, ids) {
   return [...(s.pushSubs?.values() || [])].filter((x) => set.has(x.cid) || x.apptIds.some((a) => set.has(s.appts.get(a)?.clientId))).map((x) => x.id);
 }
 
-/**
- * A team member's phone rings only while the access it was turned on with still holds: not after he is archived or
- * signed out of everywhere (password, code), nor once that phone or post is unlinked. Turning them on again renews it.
- */
-export function staffSubLive(s, sub) {
-  const st = s.staff.get(sub.staffId);
-  if (!st || !st.active || (st.revokedAt && sub.at <= st.revokedAt)) return false;
-  return !(sub.deviceId && s.devices.get(sub.deviceId)?.revoked);
-}
+export { staffSubLive } from './push-team.js';
 
 /**
  * @param {any} s @param {number} now @param {{ day: string, min: number }} local
@@ -60,13 +43,8 @@ export function duePushes(s, now, local, meta = {}) {
   if (!s.pushSubs || !s.pushSubs.size) return out;
   const M = s.settings.messages;
   const quiet = afterQuiet(M.quiet, now) > now;
-  const clients = [], team = [];
-  for (const sub of s.pushSubs.values()) {
-    if (sub.kind === 'staff') {
-      const notify = staffSubLive(s, sub) ? prefsOf(s, s.staff.get(sub.staffId)).notify : 'none';
-      if (notify !== 'none') team.push({ sub, notify });
-    } else clients.push({ sub, appts: new Set(sub.apptIds), file: sub.cid ? fileOf(s, sub.cid) : null });
-  }
+  const team = teamPhones(s);
+  const clients = [...s.pushSubs.values()].filter((x) => x.kind === 'client').map((sub) => ({ sub, appts: new Set(sub.apptIds), file: sub.cid ? fileOf(s, sub.cid) : null }));
   const keys = new Set();
   const add = (sub, key, n) => {
     const k = sub.id + ':' + key;
@@ -78,8 +56,11 @@ export function duePushes(s, now, local, meta = {}) {
   const fresh = (sub, at, window) => !!at && at >= sub.at && now - at < window;
 
   for (const a of s.appts.values()) {
-    // history, the old site's imports and the demo's made-up bookings never ring anyone
-    if (a.legacy || a.demo || a.day < local.day) continue;
+    // history and the demo's made-up bookings never ring anyone
+    if (a.demo || a.day < local.day) continue;
+    teamAppts(s, a, team, { local, add, fresh });
+    // nor is the old site's import news to anyone; its clients still arrive and fill the day (above, push-team.js)
+    if (a.legacy) continue;
     const start = startsAt(a);
     const cancelled = a.status === 'cancelled';
     const serie = serieOf(a);
@@ -111,6 +92,7 @@ export function duePushes(s, now, local, meta = {}) {
     }
 
     for (const { sub, notify } of team) {
+      if (notify === 'none') continue;
       const own = a.staffId === sub.staffId;
       const left = 12 * 3600;
       const tag = 'eq-' + a.id;
@@ -137,6 +119,8 @@ export function duePushes(s, now, local, meta = {}) {
       }
     }
   }
+
+  teamDue(s, team, { now, local, add, fresh });
 
   // a freed place offered from the waiting list: the mail leaves too, the phone is just faster
   for (const w of s.waitlist.values()) {
