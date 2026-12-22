@@ -8,6 +8,11 @@
 <meta name="description" id="lx-desc" content="Coiffeur et coiffeur et barbier place Pélabon, Marseille 13e. Coupe dès 22 €, barbe dès 17 €, dégradés, décoloration et silver. Du mardi au samedi, 9 h – 18 h 30. Réservation en ligne.">
 <meta name="theme-color" content="#0F0E0D">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="/app.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="L’Architecte">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="geo.region" content="FR-13">
 <meta name="geo.placename" content="Marseille">
@@ -312,6 +317,7 @@
 <script src="/support.js"></script>
 <script src="/guide.js" defer></script>
 <script src="/cookies.js" defer></script>
+<script src="/install.js" defer></script>
 </head>
 <body>
 <x-dc>
@@ -1538,6 +1544,7 @@ html{scroll-behavior:auto}
 <li><a href="{{rdvHref}}" data-guide="site.rdv" data-guide-n="70" data-guide-title="Mon rendez-vous" data-guide-body="Tu as réservé sans compte&nbsp;? Donne ton numéro&nbsp;: on t’envoie le lien pour déplacer ou annuler.">Mon rendez-vous</a></li>
 <sc-if value="{{espaceOn}}" hint-placeholder-val="{{ false }}"><li><a href="/moi" data-guide="site.espace-lien" data-guide-n="30" data-guide-title="Mon espace" data-guide-body="{{espaceGuide}}" data-guide-n-2="50" data-guide-title-2="{{fidTitle}}" data-guide-body-2="{{fidBody}}">Mon espace</a></li></sc-if>
 <sc-if value="{{espaceJoin}}" hint-placeholder-val="{{ false }}"><li><a href="/moi?creer">Créer mon compte</a></li></sc-if>
+<li><a href="/?installer" data-install>Installer l’appli</a></li>
 <li><a href="/resilier">Résilier mon abonnement</a></li>
 <li><a href="/?visite" data-guide-replay>Comment ça marche&nbsp;?</a></li>
 <li><a href="/mentions-legales">Mentions légales</a></li>

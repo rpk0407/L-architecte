@@ -39,8 +39,9 @@ test('every /moi/<tab> is served by the /moi page, /moi itself by its own index'
   // the browser's bar follows the phone, signed out and signed in (the space has a dark theme as well, client.css)
   assert.match(html, /<meta name="theme-color" content="#ECE8E0" media="\(prefers-color-scheme: light\)">/);
   assert.match(html, /<meta name="theme-color" content="#0F0E0D" media="\(prefers-color-scheme: dark\)">/);
-  // AC-03b adds the manifest and the touch icon with its files
-  assert.doesNotMatch(html, /rel="manifest"|apple-touch-icon/);
+  // AC-03b: the installable app, one manifest for the public site and Mon espace (pwa.test.js)
+  assert.match(html, /<link rel="manifest" href="\/app\.webmanifest">/);
+  assert.match(html, /<link rel="apple-touch-icon" href="\/apple-touch-icon\.png">/);
 });
 
 test('/moi is never indexed and carries the strict CSP, like /r/', () => {

@@ -97,6 +97,7 @@
     { "source": "/support.js", "headers": [{ "key": "Cache-Control", "value": "public, max-age=3600" }] },
     { "source": "/guide.js", "headers": [{ "key": "Cache-Control", "value": "public, max-age=3600" }] },
     { "source": "/guide.css", "headers": [{ "key": "Cache-Control", "value": "public, max-age=3600" }] },
-    { "source": "/cookies.js", "headers": [{ "key": "Cache-Control", "value": "public, max-age=3600" }] }
+    { "source": "/cookies.js", "headers": [{ "key": "Cache-Control", "value": "public, max-age=3600" }] },
+    { "source": "/install.js", "headers": [{ "key": "Cache-Control", "value": "public, max-age=3600" }] }
   ]
 }
