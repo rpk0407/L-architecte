@@ -1423,3 +1423,8 @@ html.has-dialog { overflow: hidden; }
 .bp__total small { display: block; font-weight: 400; font-size: .78rem; color: var(--ink-soft); }
 .bp__total > b { flex: none; font: 400 1.7rem/1 var(--font-display); }
 .bp__go { display: flex; width: 100%; justify-content: center; margin-top: 10px; }
+
+/* téléphone à l’horizontale : le bouton du premier écran est plus bas, « Réserver » revient dans la barre du haut */
+@media (orientation: landscape) and (max-height: 500px) and (min-width: 600px) {
+  .hdr .hdr__book { display: inline-flex; }
+}
