@@ -493,6 +493,8 @@ position:relative;font:400 17px/1.5 var(--f-sans);color:var(--os);background:var
    (a phone on a slow network gets it late); once the opening starts, 7 s from its start (night()). */
 .hr-night{position:absolute;inset:0;z-index:4;background:var(--encre);color:var(--os);pointer-events:none;animation:nightOff 0s 12s forwards}
 @keyframes nightOff{to{visibility:hidden}}
+/* nothing sits over the opening: the notice, the tour's bubble and the install card come back once it is over */
+.lx-night .ck,.lx-night .gd-bub,.lx-night .lx-inst{visibility:hidden}
 .hr-night *{animation:none!important}
 .hr-night .hr-sub,.hr-night .hr-rate{color:var(--os)}
 .hr-night .hr-rate .stars{fill:var(--os)}
@@ -2353,13 +2355,14 @@ const HERO_WORD = 'L’Architecte';
 /* The opening plays at every entry, on every phone and computer, wherever the page was left. A page reloaded, come back
    to with Back, or reopened by the phone after it put the tab to sleep would be put back where it was by the browser,
    below the opening: it opens at its top instead, without its #chapter. A link to a chapter (/#carte) opens at the top
-   too: the opening plays, then the page goes to the chapter (nightEnd). Only a booking link (?reserver) skips it. */
+   too: the opening plays, then the page goes to the chapter (nightEnd). A booking link (?reserver) as well: the opening,
+   then the booking sheet (afterOpening), a tap going straight to it. Only the installed app's own « Réserver »
+   (?reserver&app) goes without: the app has just played it (web/src/app/opening.ts). */
 let GO_TO = '';
 (function () {
   try {
     const nav = performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null;
     const type = nav ? nav.type : 'navigate';
-    if (/[?&]reserver(&|=|$)/.test(window.location.search)) return;
     if (type === 'navigate' && window.location.hash) { try { GO_TO = decodeURIComponent(window.location.hash.slice(1)); } catch (e) { GO_TO = ''; } }
     window.history.scrollRestoration = 'manual';
     if (window.location.hash) window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
@@ -2753,6 +2756,10 @@ class Component extends DCLogic {
     // the opening is the salon's signature, short (2.4 s), and a scroll ends it at once
     const night = true;
     this._night = night;
+    // what a link asks for waits here until the opening is over (afterOpening)
+    this._after = [];
+    const q = window.location.search;
+    this._fromApp = /[?&]reserver(&|=|$)/.test(q) && /[?&]app(&|=|$)/.test(q);
     this.state = {
       now: Date.now(), chap: 0, tone: night ? 'dark' : 'light', scrolled: false, ctaHide: false, menu: false,
       cut: 0, zoom: -1,
@@ -2808,15 +2815,16 @@ class Component extends DCLogic {
     // back from another page, the browser shows this one as it left it, without loading it: the opening plays again all the same
     this.onShow = (e) => { if (e && e.persisted) this.nightAgain(); };
     window.addEventListener('pageshow', this.onShow);
-    // the site left open in the phone's browser and come back to later is an entry too: after 30 s away, wherever the
-    // page was left, it opens again at its top with the opening. A glance at a message (under 30 s) changes nothing.
+    // the site left open in the phone's browser and come back to is an entry too, however short the time away: it opens
+    // again at its top with the opening (nightAgain says when not: a booking, the menu, a field being typed in)
     this.onVis = () => {
-      if (document.visibilityState === 'hidden') { this._awayAt = Date.now(); return; }
-      const away = this._awayAt ? Date.now() - this._awayAt : 0;
-      this._awayAt = 0;
-      if (away >= 30000) this.nightAgain();
+      if (document.visibilityState === 'hidden') { this._away = true; return; }
+      if (this._away) { this._away = false; this.nightAgain(); }
     };
     document.addEventListener('visibilitychange', this.onVis);
+    // a link waits behind the opening: a tap goes straight to it, and does nothing else
+    this.onSkip = (e) => { if (!this._night || !this._after.length) return; e.preventDefault(); e.stopPropagation(); this.nightEnd(true); };
+    window.addEventListener('click', this.onSkip, true);
     const go = () => { if (!this._mounted || this._fontsOk) return; this._fontsOk = true; this.boot(); this.measure(true); this.intro(); this.toHash(); };
     try {
       if (document.fonts && document.fonts.load) {
@@ -2891,6 +2899,7 @@ class Component extends DCLogic {
     window.removeEventListener('resize', this.onResize);
     if (this.onShow) window.removeEventListener('pageshow', this.onShow);
     if (this.onVis) document.removeEventListener('visibilitychange', this.onVis);
+    if (this.onSkip) window.removeEventListener('click', this.onSkip, true);
     if (this._cutsOff) this._cutsOff();
     this.bkDestroy();
     try { document.documentElement.style.overflow = ''; } catch (e) { /* ignore */ }
@@ -2905,8 +2914,14 @@ class Component extends DCLogic {
   }
 
   componentDidUpdate() {
-    // opened from the installed app (?reserver&app): closing the booking sheet goes back to the app's home
-    if (this._wasSheet && !this.state.sheet && !this.state.wl && !this.state.ab && /[?&]app(&|=|$)/.test(window.location.search)) { window.location.replace('/app'); return; }
+    // opened from the installed app (?reserver&app): closing the booking sheet goes back to the app's home, as it was
+    if (this._wasSheet && !this.state.sheet && !this.state.wl && !this.state.ab && this._fromApp) {
+      try { sessionStorage.setItem('lx-back', '1'); } catch (e) { /* storage off: the app opens as usual */ }
+      window.location.replace('/app');
+      return;
+    }
+    // booked, or the sheet closed: the booking link has done its job, and a reload is an ordinary visit again
+    if ((this._wasSheet && !this.state.sheet) || (this.state.sheet && this.state.bk && this.state.bk.step === 'done')) this.dropBookingLink();
     this._wasSheet = this.state.sheet;
     const s = this.state;
     this.syncSite();
@@ -2979,10 +2994,8 @@ class Component extends DCLogic {
     this._intro = 1;
     this.drawHero();
     if (!this._night) return;
-    // not over a booking, nor when the page opens lower down
-    let skip = (window.scrollY || 0) > (window.innerHeight || 800) * 0.3 || !!document.querySelector('.bk.open');
-    try { if (/[?&]reserver(&|=|$)/.test(window.location.search)) skip = true; } catch (e) { /* ignore */ }
-    if (skip) { this.nightEnd(true); return; }
+    // not over a booking, nor when the page opens lower down, nor from the installed app
+    if (this._fromApp || (window.scrollY || 0) > (window.innerHeight || 800) * 0.3 || document.querySelector('.bk.open')) { this.nightEnd(true); return; }
     if (!this.htHero) { this._nightWait = true; return; }
     if (!this.night()) this.nightEnd(true);
   }
@@ -3111,6 +3124,7 @@ class Component extends DCLogic {
     const t0 = performance.now();
     let lastX = 0, grownAt = -1;
     this._nightRun = { ghost: gh, tb: tb, bits: bits };
+    document.documentElement.classList.add('lx-night');
     const step = (now) => {
       if (!this._nightRun) return;
       const ht = this.htHero, top = hero.querySelector('.hr-top');
@@ -3157,7 +3171,8 @@ class Component extends DCLogic {
   nightAgain() {
     const hero = this._hero, ov = hero && hero.querySelector('.hr-night');
     if (this._nightRun || !this._fontsOk || !this.htHero || !ov) return;
-    if (this.state.menu || this.state.sheet || document.querySelector('.bk.open')) return;
+    const at = document.activeElement;
+    if (this.state.menu || this.state.sheet || document.querySelector('.bk.open') || (at && /^(INPUT|SELECT|TEXTAREA)$/.test(at.tagName))) return;
     try { window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); } catch (e) { window.scrollTo(0, 0); }
     this._night = true;
     this.frame();
@@ -3181,6 +3196,17 @@ class Component extends DCLogic {
     if (now || !run) tidy();
     else setTimeout(tidy, 90);
     this.goToChapter();
+    document.documentElement.classList.remove('lx-night');
+    this._after.splice(0).forEach((fn) => fn());
+    window.dispatchEvent(new Event('lx-opened'));
+  }
+
+  /* what a link asks for (the booking, an offered place) comes once the opening is over, at once when there is none */
+  afterOpening(fn) {
+    if (!this._night || this._fromApp) { fn(); return; }
+    this._after.push(fn);
+    // whatever became of the opening, the link is never lost
+    setTimeout(() => { if (this._mounted && this._after.indexOf(fn) >= 0) this.nightEnd(true); }, 8000);
   }
 
   /* a link to a chapter (/#carte): the page opened at its top for the opening; once it is over, on to the chapter */
@@ -3763,7 +3789,7 @@ const BookingMixin = {
     const tok = q.get('offre');
     const wtok = q.get('attente');
     if (tok) {
-      LXE.offer(tok).then((o) => {
+      LXE.offer(tok).then((o) => this.afterOpening(() => {
         if (!this._mounted || !o.f) return;
         // kept for him: his hold, until the offer's end; open: the first to confirm has it, so it is kept like any slot he picks
         const open = o.mode === 'open';
@@ -3775,20 +3801,29 @@ const BookingMixin = {
         if (open) this.bkHold(bk);
         this.setState(Object.assign(fill, { sheet: true, menu: false, bk: bk }));
         this.bkTick();
-      }).catch((e) => {
+      })).catch((e) => this.afterOpening(() => {
         if (!this._mounted) return;
         // gone (taken, too late) or ended: said in the list's own panel, with the way off the list while he is on it
         this.setState({ wl: { tok: tok, kind: 'offer', step: 'gone', code: e.code || '', text: e.message, canLeave: e.code === 'expired' } });
-      });
+      }));
       try { history.replaceState(null, '', window.location.pathname + window.location.hash); } catch (e) { /* ignore */ }
     } else if (wtok) {
-      this.wlLoad(wtok);
+      this.afterOpening(() => this.wlLoad(wtok));
       try { history.replaceState(null, '', window.location.pathname + window.location.hash); } catch (e) { /* ignore */ }
     } else if (q.has('reserver')) {
-      this.openWith(this.bkPreset(q));
+      const pre = this.bkPreset(q);
+      this.afterOpening(() => this.openWith(pre));
       // the member's link is not left in the address bar (a shared screenshot, the history)
       if (q.has('mbr')) { q.delete('mbr'); try { history.replaceState(null, '', window.location.pathname + (q.toString() ? '?' + q.toString().replace(/=(&|$)/g, '$1') : '') + window.location.hash); } catch (e) { /* ignore */ } }
-    } else this.abFromUrl(q);
+    } else if (q.get('abonnement') === 'annule') this.afterOpening(() => this.abFromUrl(q));
+  },
+  dropBookingLink() {
+    let q;
+    try { q = new URLSearchParams(window.location.search); } catch (e) { return; }
+    if (!q.has('reserver')) return;
+    ['reserver', 'barbier', 'prestation', 'mbr'].forEach((k) => q.delete(k));
+    const rest = q.toString().replace(/=(&|$)/g, '$1');
+    try { history.replaceState(history.state, '', window.location.pathname + (rest ? '?' + rest : '') + window.location.hash); } catch (e) { /* ignore */ }
   },
   /* ?reserver&barbier=jkut&prestation=coupe-classique: a link from Instagram, the old site or a barber's card lands on the right step */
   bkPreset(q) {
@@ -5197,10 +5232,9 @@ function depositOf(F, d) {
 <!-- Cookies: the site sets only the ones it needs (sign-in, booking, payment), so the law asks for information, not for a
      choice. One discreet notice at the first visit, above the red button; « OK » keeps it away on this browser. -->
 <style>
-.ck{position:fixed;z-index:69;left:12px;right:12px;bottom:calc(88px + env(safe-area-inset-bottom,0px));max-width:460px;margin:0 auto;padding:14px 16px;border-radius:18px;background:#1b1917;color:#ece8e0;box-shadow:0 12px 40px rgba(0,0,0,.35);font:400 14.5px/1.4 system-ui,-apple-system,'Segoe UI',sans-serif}
-.ck p{margin:0}
-.ck-r{display:flex;align-items:center;gap:14px;margin-top:10px}
-.ck-ok{min-height:40px;padding:0 20px;border:0;border-radius:999px;background:#ece8e0;color:#0f0e0d;font:600 14.5px/1 system-ui,-apple-system,'Segoe UI',sans-serif;cursor:pointer}
+.ck{position:fixed;z-index:69;left:12px;right:12px;bottom:calc(88px + env(safe-area-inset-bottom,0px));max-width:460px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:9px 9px 9px 16px;border-radius:18px;background:#1b1917;color:#ece8e0;box-shadow:0 12px 40px rgba(0,0,0,.35);font:400 14.5px/1.4 system-ui,-apple-system,'Segoe UI',sans-serif}
+.ck p{margin:0;flex:1;min-width:0}
+.ck-ok{flex:none;min-height:44px;padding:0 20px;border:0;border-radius:999px;background:#ece8e0;color:#0f0e0d;font:600 14.5px/1 system-ui,-apple-system,'Segoe UI',sans-serif;cursor:pointer}
 .ck a{color:inherit;text-decoration:underline;text-underline-offset:3px}
 @media (min-width:900px){.ck{left:24px;right:auto;margin:0;bottom:24px}}
 </style>

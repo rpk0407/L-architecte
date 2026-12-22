@@ -11,8 +11,9 @@ const WORDS: Record<string, string> = {
   refused: 'Rien n’est activé. Touche à nouveau quand tu veux.'
 };
 
-/** tokens: the signed links this page holds (a /r/ booking), followed along with the phone's own. */
-export default function Remind({ booked, tokens }: { booked: boolean; tokens?: string[] }) {
+/** tokens: the signed links this page holds (a /r/ booking), followed along with the phone's own.
+ *  quiet: say nothing while there is no booking to remind and nothing to turn off. */
+export default function Remind({ booked, tokens, quiet }: { booked: boolean; tokens?: string[]; quiet?: boolean }) {
   const [state, setState] = useState<{ support: string; on: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
@@ -27,7 +28,7 @@ export default function Remind({ booked, tokens }: { booked: boolean; tokens?: s
     window.addEventListener('lx-push', look);
     return () => { window.removeEventListener('load', look); window.removeEventListener('lx-push', look); };
   }, [look]);
-  if (!state || state.support === 'no') return null;
+  if (!state || state.support === 'no' || (quiet && !booked && !state.on)) return null;
   const p = () => (window as any).LXPush;
   const toggle = async () => {
     setBusy(true); setMsg('');

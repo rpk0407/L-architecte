@@ -12,6 +12,7 @@ import Remind from '../client/remind';
 import { barberSlug, board, bookHref, countdown, status, type Availability, type Barber, type Salon, type Service } from './board';
 import '../client/client.css';
 import './app.css';
+import { opening } from './opening';
 
 type Local = { token: string; code?: string; day: string; time: number; dur?: number; f?: string; n?: string; barber?: string; cancelled?: boolean };
 type Saved = { first?: string; bookings?: Local[]; lastF?: string; lastBarber?: string };
@@ -128,6 +129,7 @@ function restoreBookings() {
   } catch { /* storage off, or a cookie cut short: the app starts empty */ }
 }
 restoreBookings();
+opening();
 
 function App() {
   const tick = useTick();
@@ -172,7 +174,7 @@ function App() {
           </a>
         ) : null}
 
-        <Remind booked={!!next} />
+        <Remind booked={!!next} quiet />
 
         {rows.length ? (
           <section className="ap-board" aria-labelledby="ap-b" data-guide="app.tableau">

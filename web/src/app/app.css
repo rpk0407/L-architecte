@@ -66,3 +66,16 @@
   .ap-again { animation-delay: .05s; } .ap .rm { animation-delay: .09s; } .ap-board { animation-delay: .13s; }
 }
 @keyframes ap-in { from { opacity: 0; transform: translateY(10px); } }
+
+/* the opening (opening.ts): over everything, the dark page cut away from the left by the salon's clipper */
+.op { position: fixed; inset: 0; z-index: 100; overflow: hidden; pointer-events: none; -webkit-tap-highlight-color: transparent; }
+.op.on { pointer-events: auto; }
+.op[hidden] { display: none; }
+.op-page { position: absolute; inset: 0; background: #0F0E0D; }
+.op canvas { position: absolute; top: 0; left: 0; }
+.op-bits { pointer-events: none; }
+.op-cut { position: absolute; top: 0; bottom: 0; left: -1px; width: 2px; background: #EB4639; box-shadow: 0 0 22px 6px rgba(235, 70, 57, .55); opacity: 0; will-change: transform; }
+.op-clip { position: absolute; top: 0; left: 0; opacity: 0; filter: drop-shadow(0 12px 16px rgba(0, 0, 0, .45)); will-change: transform; }
+/* never left covering the app: gone by itself if the script stops */
+.op-page:only-child { animation: opOff 0s 6s forwards; }
+@keyframes opOff { to { visibility: hidden; } }

@@ -36,12 +36,12 @@ export default async ({ h, page }) => {
   await row.waitFor();
   must(/Ouvert|Ouvre/.test(await page.locator('.ap-open').textContent()), 'the home does not say whether the salon is open');
   await noSideScroll(page, '/app');
+  await page.locator('#op').waitFor({ state: 'hidden' });
   await h.shot(page, 'app-home');
 
-  // before any booking the switch turns on and says what it will do
+  // nothing booked yet: nothing to remind, so no switch
   const reminders = page.getByRole('switch', { name: 'Rappels sur ce téléphone' });
-  await reminders.click();
-  await h.expectText(page, 'C’est activé : ton prochain rendez-vous sera rappelé.');
+  must(!(await reminders.count()), 'a reminders switch is shown with nothing booked');
 
   const barber = await row.locator('.ap-name b').textContent();
   await row.click();
@@ -56,6 +56,7 @@ export default async ({ h, page }) => {
   await page.getByLabel(/^Nom/).first().fill('Essai');
   await page.getByLabel(/Numéro|Téléphone|mobile/i).first().fill('0612000099');
   await page.locator('.bk button:visible', { hasText: /^Confirmer/ }).click();
+  await page.locator('.bk button', { hasText: 'Me rappeler' }).click();
   await h.expectText(page, 'Rappel activé');
   await h.shot(page, 'app-booked');
 
