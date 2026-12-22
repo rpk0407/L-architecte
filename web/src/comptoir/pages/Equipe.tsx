@@ -8,7 +8,7 @@ import { Icon } from '../../ui/Icon';
 import { Avatar, Button, Chip, Field, Modal, Note, Sheet, Skeleton, Switch, confirm, toast, toastError } from '../../ui/kit';
 import { photoOf, useApp } from '../state';
 import { PageTitle } from '../App';
-import type { Agenda, Staff } from '../types';
+import type { Agenda, SpecialHours, Staff } from '../types';
 import { PhoneList, PhoneQR, usePhones } from './reglages/Phone';
 import { ReportSheet } from './agenda/Report';
 import './equipe.css';
@@ -139,6 +139,7 @@ function Team({ data }: { data: TeamData }) {
   const ag = useQuery<Agenda>('/api/v1/agenda?day=' + today);
   const [adding, setAdding] = useState(false);
   const [off, setOff] = useState(false);
+  const [special, setSpecial] = useState(false);
   const nowMin = dates.localParts(now()).min;
   const active = data.items.filter((x) => x.active);
   const archived = data.items.filter((x) => !x.active);
@@ -169,9 +170,17 @@ function Team({ data }: { data: TeamData }) {
       <PageTitle><h1>Équipe</h1></PageTitle>
       <div className="row wrap eq-bar" data-guide="equipe-bar">
         <p className="muted grow">{plural(active.filter((x) => x.chair).length, 'fauteuil')} · {plural(active.length, 'personne')}</p>
-        <Button variant="ghost" icon="calendar" onClick={() => setOff(true)}>Poser une absence</Button>
-        <Button variant="primary" icon="plus" onClick={() => setAdding(true)}>Ajouter</Button>
+        <Button variant="ghost" icon="plus" onClick={() => setAdding(true)}>Ajouter</Button>
       </div>
+      <section className="card eq-dispo" data-guide="equipe-dispo">
+        <div className="card-h"><h2><Icon name="clock" size={16} />Disponibilités</h2></div>
+        <p className="muted">Quelqu’un n’est pas là, ou fait d’autres horaires quelques jours ? Après la date de fin, ses horaires habituels reviennent tout seuls.</p>
+        <div className="eq-dispo-btns">
+          <Button variant="subtle" icon="calendar" onClick={() => setOff(true)}>Poser une absence</Button>
+          <Button variant="primary" icon="clock" onClick={() => setSpecial(true)}>Horaires spéciaux</Button>
+        </div>
+        <SpecialList staff={active.filter((x) => x.chair)} />
+      </section>
       {requests.length ? <Requests items={requests} staff={data.items} /> : null}
       <div className="eq-grid" data-guide="equipe-list">
         {active.map((s) => {
@@ -218,6 +227,7 @@ function Team({ data }: { data: TeamData }) {
       ) : null}
       <AddMember open={adding} onClose={() => setAdding(false)} />
       <TimeOffSheet open={off} onClose={() => setOff(false)} staff={active.filter((x) => x.chair)} />
+      <SpecialSheet open={special} onClose={() => setSpecial(false)} staff={active.filter((x) => x.chair)} />
     </>
   );
 }
@@ -390,6 +400,98 @@ export function HandoverSheet({ id, onClose }: { id: string | null; onClose: () 
 /** The appointment a refused plan names (a slot taken since the preview, two rows on one chair): its row is marked. */
 const refusedRow = (e: unknown) => (e instanceof ApiError && e.extra && typeof e.extra.apptId === 'string' ? e.extra.apptId : '');
 
+/* ---------------- special hours: another start or end for a few days, then the usual week again ---------------- */
+
+/** The periods that get asked for over the phone: one tap instead of two dates. */
+function quickPeriods(today: string) {
+  const wd = dates.weekday(today);
+  const monday = dates.addDays(today, (8 - wd) % 7 || 7);
+  const tomorrow = dates.addDays(today, 1);
+  return [
+    { k: 'Aujourd’hui', from: today, to: today },
+    { k: 'Demain', from: tomorrow, to: tomorrow },
+    { k: 'Cette semaine', from: today, to: dates.addDays(today, (7 - wd) % 7) },
+    { k: 'Semaine prochaine', from: monday, to: dates.addDays(monday, 6) }
+  ];
+}
+const periodText = (t: { from: string; to: string }) => (t.from === t.to ? cap(dates.dayShort(t.from)) : 'Du ' + dates.dayShort(t.from) + ' au ' + dates.dayShort(t.to));
+
+function SpecialList({ staff, empty }: { staff: Staff[]; empty?: string }) {
+  const { boot, can } = useApp();
+  const items = staff.flatMap((s) => (s.special || []).filter((o) => o.to >= boot.today).map((o) => ({ ...o, s }))).sort((a, b) => a.from.localeCompare(b.from));
+  const remove = async (o: SpecialHours & { s: Staff }) => {
+    if (!await confirm({ title: 'Revenir aux horaires habituels ?', body: o.s.name + ' reprend ses horaires de la semaine pour ces dates.', ok: 'Revenir à la normale' })) return;
+    try {
+      const r = await api.del<{ stranded?: number }>('/api/v1/staff/' + o.s.id + '/special/' + o.id);
+      toast({ title: 'Horaires habituels rétablis', sub: r.stranded ? plural(r.stranded, 'rendez-vous', 'rendez-vous') + ' hors de ces horaires : regarde sa fiche.' : 'Le site propose les nouveaux créneaux tout de suite.', icon: r.stranded ? 'alert' : 'check' });
+      refreshAll();
+    } catch (e) { toastError(e); }
+  };
+  if (!items.length) return empty ? <p className="muted">{empty}</p> : null;
+  return (
+    <ul className="list">
+      {items.map((o) => (
+        <li key={o.id} className="li">
+          <Avatar name={o.s.name} initials={o.s.initials} color={o.s.color} size="sm" />
+          <span className="li-main"><b>{o.s.name} · de {time(o.startMin)} à {time(o.endMin)}</b><small>{periodText(o)}</small></span>
+          {can('team') ? <Button size="sm" variant="ghost" icon="trash" aria-label="Revenir aux horaires habituels" onClick={() => remove(o)} /> : null}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function SpecialSheet({ open, onClose, staff, fixed }: { open: boolean; onClose: () => void; staff: Staff[]; fixed?: string }) {
+  const { boot } = useApp();
+  // the salon's widest day, exceptional openings included: hours outside it would never be offered
+  const spans = [...Object.values((boot.settings.hours || {}) as Record<string, [number, number][]>).flat(), ...((boot.settings.openings || []) as { intervals: [number, number][] }[]).flatMap((o) => o.intervals)];
+  const lo = spans.length ? Math.min(...spans.map((x) => x[0])) : 540;
+  const hi = spans.length ? Math.max(...spans.map((x) => x[1])) : 1140;
+  const [who, setWho] = useState('');
+  const [from, setFrom] = useState(boot.today);
+  const [to, setTo] = useState(boot.today);
+  const [sm, setSm] = useState(lo);
+  const [em, setEm] = useState(hi);
+  const [busy, setBusy] = useState(false);
+  // one request id per period asked for: a tap retried after a lost answer adds it once
+  const rid = useRef({ key: '', id: '' });
+  useEffect(() => { if (open) { setWho(fixed || staff[0]?.id || ''); setFrom(boot.today); setTo(boot.today); setSm(lo); setEm(hi); } }, [open]);
+  const name = staff.find((s) => s.id === who)?.name || '';
+  const ok = !!who && to >= from && em > sm;
+  // the last start of a half-hour cut, on the site's grid: « sa dernière coupe à 17h30 » is an end at 18:00
+  const step = Number(boot.settings.booking?.stepMin) || 30;
+  const last = Math.floor((em - 30) / step) * step;
+  const save = async () => {
+    setBusy(true);
+    try {
+      const body = { from, to, startMin: sm, endMin: em };
+      const key = who + JSON.stringify(body);
+      if (rid.current.key !== key) rid.current = { key, id: uuid() };
+      const r = await api.post<{ stranded?: number }>('/api/v1/staff/' + who + '/special', body, rid.current.id);
+      if (r.stranded) toast({ title: 'Horaires spéciaux enregistrés', sub: plural(r.stranded, 'rendez-vous', 'rendez-vous') + ' déjà ' + (r.stranded > 1 ? 'pris tombent' : 'pris tombe') + ' hors de ces horaires : reporte-les depuis sa fiche.', icon: 'alert', ttl: 10000 });
+      else toast({ title: 'Horaires spéciaux enregistrés', sub: 'Le site propose les nouveaux créneaux tout de suite.', icon: 'check' });
+      refreshAll(); onClose();
+    } catch (e) { toastError(e); } finally { setBusy(false); }
+  };
+  return (
+    <Sheet open={open} onClose={onClose} title="Horaires spéciaux" footer={<><Button variant="ghost" onClick={onClose}>Annuler</Button><span className="grow" /><Button variant="primary" busy={busy} disabled={!ok} onClick={save}>Enregistrer</Button></>}>
+      {!fixed ? <Field label="Qui"><div className="chips">{staff.map((s) => <Chip key={s.id} dot={s.color} on={who === s.id} onClick={() => setWho(s.id)}>{s.name}</Chip>)}</div></Field> : null}
+      <Field label="Quand">
+        <div className="chips">{quickPeriods(boot.today).map((p) => <Chip key={p.k} small on={from === p.from && to === p.to} onClick={() => { setFrom(p.from); setTo(p.to); }}>{p.k}</Chip>)}</div>
+      </Field>
+      <div className="grid2">
+        <Field label="Du" htmlFor="sh-f"><input id="sh-f" className="input" type="date" value={from} min={boot.today} onChange={(e) => { if (!e.target.value) return; setFrom(e.target.value); if (to < e.target.value) setTo(e.target.value); }} /></Field>
+        <Field label="Au (inclus)" htmlFor="sh-t"><input id="sh-t" className="input" type="date" value={to} min={from} onChange={(e) => e.target.value && setTo(e.target.value)} /></Field>
+      </div>
+      <div className="grid2">
+        <Field label="Il commence à" htmlFor="sh-s"><TimeSelect id="sh-s" value={sm} onChange={setSm} min={lo} max={hi} /></Field>
+        <Field label="Il finit à" htmlFor="sh-e"><TimeSelect id="sh-e" value={em} onChange={setEm} min={lo} max={hi} /></Field>
+      </div>
+      {ok ? <Note icon="info">{name} : dernière coupe de 30 min à <b>{time(last)}</b>. {from === to ? 'Le lendemain' : 'Après le ' + dates.dayShort(to)}, ses horaires habituels reviennent tout seuls.{from !== to ? ' Ses jours de repos restent des jours de repos.' : ''}</Note> : <Note tone="warn" icon="alert">La fin doit être après le début.</Note>}
+    </Sheet>
+  );
+}
+
 const REASONS = ['Congés', 'Maladie', 'Formation', 'Rendez-vous perso', 'Récupération'];
 export function TimeOffSheet({ open, onClose, staff, fixed }: { open: boolean; onClose: () => void; staff: Staff[]; fixed?: string }) {
   const { boot, can } = useApp();
@@ -541,6 +643,7 @@ function AddMember({ open, onClose }: { open: boolean; onClose: () => void }) {
 function Member({ st, timeoff }: { st: Staff; timeoff: TimeOff[] }) {
   const { boot } = useApp();
   const [off, setOff] = useState(false);
+  const [special, setSpecial] = useState(false);
   const upcoming = timeoff.filter((t) => t.to >= boot.today).sort((a, b) => a.from.localeCompare(b.from));
   return (
     <>
@@ -555,6 +658,12 @@ function Member({ st, timeoff }: { st: Staff; timeoff: TimeOff[] }) {
         <div className="col" style={{ gap: 16 }}>
           {st.chair ? (
             <section className="card">
+              <div className="card-h"><h2><Icon name="clock" size={16} />Horaires spéciaux</h2><Button size="sm" variant="ghost" icon="plus" onClick={() => setSpecial(true)}>Ajouter</Button></div>
+              <SpecialList staff={[st]} empty="Aucun. Il suit ses horaires de la semaine." />
+            </section>
+          ) : null}
+          {st.chair ? (
+            <section className="card">
               <div className="card-h"><h2><Icon name="calendar" size={16} />Absences</h2><Button size="sm" variant="ghost" icon="plus" onClick={() => setOff(true)}>Poser</Button></div>
               {upcoming.length ? <TimeOffList items={upcoming} staff={[st]} onPlan={openPlan} /> : <p className="muted">Aucune absence prévue.</p>}
             </section>
@@ -564,6 +673,7 @@ function Member({ st, timeoff }: { st: Staff; timeoff: TimeOff[] }) {
         </div>
       </div>
       <TimeOffSheet open={off} onClose={() => setOff(false)} staff={[st]} fixed={st.id} />
+      <SpecialSheet open={special} onClose={() => setSpecial(false)} staff={[st]} fixed={st.id} />
     </>
   );
 }

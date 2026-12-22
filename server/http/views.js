@@ -18,7 +18,7 @@ import { groupBrief } from '../domain/group.js';
 export function staffView(st, full = false) {
   const v = { id: st.id, name: st.name, initials: st.initials, color: st.color, role: st.role, roleLabel: ROLES[st.role], chair: !!st.chair, bookable: !!st.bookable, active: st.active, order: st.order ?? 99, bio: st.bio || '', instagram: st.instagram || '', photo: st.photoV || null, photoSite: !!st.photoV && !!st.photoSite };
   if (!full) return v;
-  return { ...v, email: st.email || '', services: st.services, schedule: st.schedule || {}, commission: st.commission || { service: 0, product: 0 }, hasPwd: !!st.hasPwd, hasPin: !!st.hasPin };
+  return { ...v, email: st.email || '', services: st.services, schedule: st.schedule || {}, special: st.special || [], commission: st.commission || { service: 0, product: 0 }, hasPwd: !!st.hasPwd, hasPin: !!st.hasPin };
 }
 
 export function serviceView(sv) {

@@ -49,6 +49,21 @@ export function shopIntervals(s, day) {
   return ((op && op.intervals) || s.settings.hours[weekday(day)] || []).map((x) => /** @type {Iv} */ ([x[0], x[1]]));
 }
 
+/** The special hours a barber keeps that day (commands/team.js addSpecialHours), or null: the last posted wins. */
+export function specialOn(st, day) {
+  const list = st.special || [];
+  for (let i = list.length - 1; i >= 0; i--) if (day >= list[i].from && day <= list[i].to) return list[i];
+  return null;
+}
+/** His usual day between the special start and end: those two move, the breaks in between stay. */
+function specialDay(tpl, sp) {
+  if (!tpl.length) return [[sp.startMin, sp.endMin]];
+  const iv = tpl.map(([a, b]) => [a, b]).sort((x, y) => x[0] - y[0]);
+  iv[0][0] = Math.min(iv[0][0], sp.startMin);
+  iv[iv.length - 1][1] = Math.max(iv[iv.length - 1][1], sp.endMin);
+  return intersect(iv, [[sp.startMin, sp.endMin]]);
+}
+
 /**
  * When a staff member works that day: their week template ∩ shop hours − time off. On an exceptional opening, a
  * barber it names works the opening's hours (a longer Saturday before Christmas); on a day the salon is usually
@@ -56,6 +71,8 @@ export function shopIntervals(s, day) {
  * inside the opening's: on a usual day, 'all' only changes the salon's hours (an early close on the 24th).
  * An opening worked « like » a weekday (a Monday before Christmas like a Tuesday) gives each barber it covers ('all',
  * or those it names) his own hours of that weekday instead, break and early leave included, inside the opening's.
+ * Special hours then replace his start and end for their dates only: over a period his days off stay days off, one
+ * single day posted is worked even if it is his day off. Always inside the salon's hours.
  */
 export function staffIntervals(s, staffId, day) {
   const st = s.staff.get(staffId);
@@ -66,6 +83,8 @@ export function staffIntervals(s, staffId, day) {
   const named = !!op && Array.isArray(op.staff) && op.staff.includes(staffId);
   if (op && op.like != null && (named || !Array.isArray(op.staff))) tpl = (st.schedule && st.schedule[op.like]) || [];
   else if (op && (named || (!tpl.length && !Array.isArray(op.staff) && !(s.settings.hours[wd] || []).length))) tpl = op.intervals;
+  const sp = specialOn(st, day);
+  if (sp && (tpl.length || sp.from === sp.to)) tpl = specialDay(tpl, sp);
   let iv = intersect(shopIntervals(s, day), tpl);
   for (const t of s.timeoff.values()) {
     if (t.staffId !== staffId || day < t.from || day > t.to || UNDECIDED.has(t.status)) continue;

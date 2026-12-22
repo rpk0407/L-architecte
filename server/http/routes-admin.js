@@ -254,6 +254,8 @@ export function adminRoutes(app) {
     return res;
   }, { cap: 'team' });
   app.patch('/api/v1/staff/:id', (r) => r.run(T.updateStaff, { id: r.params.id, patch: r.body }), { cap: 'agenda.own' });
+  app.post('/api/v1/staff/:id/special', (r) => r.run(T.addSpecialHours, { ...r.body, staffId: r.params.id }), { cap: 'team' });
+  app.del('/api/v1/staff/:id/special/:sid', (r) => r.run(T.removeSpecialHours, { staffId: r.params.id, id: r.params.sid }), { cap: 'team' });
   app.post('/api/v1/staff/:id/archive', (r) => r.run(T.archiveStaff, { id: r.params.id, restore: !!r.body.restore }), { cap: 'team' });
   app.post('/api/v1/staff/:id/pin', async (r) => {
     const pb = pinProblem(r.body.pin);

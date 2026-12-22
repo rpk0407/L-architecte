@@ -1,5 +1,8 @@
 /* L'équipe */
 .eq-bar { gap: 8px; margin-bottom: 14px; }
+.eq-dispo { margin-bottom: 14px; }
+.eq-dispo-btns { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-top: 12px; }
+.eq-dispo .list { margin-top: 10px; }
 .eq-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
 .eq-card { display: flex; flex-direction: column; gap: 12px; color: inherit; text-decoration: none; transition: box-shadow .15s, transform .15s var(--ease); }
 .eq-card:hover { box-shadow: inset 0 0 0 1.5px var(--line3); }

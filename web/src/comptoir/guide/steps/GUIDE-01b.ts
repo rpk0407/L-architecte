@@ -53,7 +53,8 @@ const steps: GuideStep[] = [
   step(RP, 'rapports.exports', 'rapports-exports', SHOP, 120, 'Exports', 'Les fichiers de la période affichée : ventes, TVA et clôtures Z, commissions ; la paie est celle du mois. Donne-les à ton comptable, ils s’ouvrent dans Excel.'),
 
   // ---- Équipe
-  step(EQ, 'equipe.bar', 'equipe-bar', SHOP, 10, 'Poser une absence, Ajouter', 'Pose une absence pour quelqu’un, ou ajoute un membre avec Ajouter. Il reprend les horaires du salon, à ajuster sur sa fiche.'),
+  step(EQ, 'equipe.bar', 'equipe-bar', SHOP, 10, 'Ajouter', 'Ajoute un membre avec Ajouter. Il reprend les horaires du salon, à ajuster sur sa fiche.'),
+  step(EQ, 'equipe.dispo', 'equipe-dispo', SHOP, 15, 'Disponibilités', 'Poser une absence quand quelqu’un n’est pas là, ou Horaires spéciaux pour changer son début ou sa fin quelques jours. Après la date de fin, ses horaires habituels reviennent tout seuls.'),
   step(EQ, 'equipe.requests', 'equipe-requests', SHOP, 20, 'Demandes d’absence', 'Quand un barbier demande une absence, elle apparaît ici. Valide ou refuse : en validant, tu peux replacer ses clients tout de suite.'),
   step(EQ, 'equipe.list', 'equipe-list', SHOP, 30, 'Les cartes de l’équipe', 'Une carte par personne : où elle en est aujourd’hui, ses jours travaillés, ses rendez-vous, son accès. Touche une carte pour ouvrir sa fiche.'),
   step(EQ, 'equipe.absences', 'equipe-absences', SHOP, 40, 'Absences à venir', 'Toutes les absences prévues, avec les rendez-vous à replacer. Touche « à replacer » pour décider qui reprend ses clients.'),
