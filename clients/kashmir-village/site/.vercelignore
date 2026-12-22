@@ -1,3 +1,5 @@
+# Généré par outils-restaurants/configurer.mjs : ce qui ne part pas en ligne
+.gitignore
 equipe.html
 js/equipe.js
 img/kv/*.json

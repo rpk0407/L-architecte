@@ -1,0 +1,52 @@
+@import url('https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Lato:wght@400;700&family=Playfair+Display:ital@1&family=Yellowtail&display=swap');
+body{font-family:'Lato', system-ui, sans-serif}
+h1,h2,.homelink a,.hero-picture__title{font-family:'Abril Fatface', Georgia, serif!important;letter-spacing:0!important}
+.btn,a.btn,button.btn{border-radius:999px!important;font-weight:700!important;transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px)}
+.hero-picture__title{text-transform:none!important;font-size:clamp(44px,11vw,96px)!important;line-height:1!important}
+.hero-picture .btn{background:#c4a565!important;border-color:#c4a565!important;color:#0f2219!important}
+.nav .btn--booking{background:#c4a565!important;border-color:#c4a565!important;color:#0f2219!important}
+
+body{background:#f4eddb!important}
+.s--about,.s--useful-infos_opening-hours,.s--contact,.s--contact_newsletter{border:0!important;background:transparent!important}
+.s--about .second,.s--about .about-wrap{background:#193328!important;border:0!important}
+.s--about{margin:10px!important;padding:0!important}
+.s--about .about-wrap{border-radius:28px!important;padding:40px 22px!important}
+.s--about .second{border-radius:28px!important;background:transparent!important}
+.s--useful-infos_opening-hours{gap:10px;padding:0 10px!important}
+.s--useful-infos_opening-hours>.info{border-radius:28px!important;border:0!important;margin:0!important}
+.useful-infos-wrap{background:#fbf8ef!important}
+.opening-hours-wrap.info{background:#193328!important}
+.s--contact .contact-wrap{border-radius:28px!important}
+.s--contact,.s--contact_newsletter{margin:10px!important}
+.s--contact{background:#193328!important;border-radius:28px!important}
+.s--contact_newsletter .rewards_buttons-wrap{background:#193328!important;border-radius:28px!important;padding:36px 20px!important;margin-bottom:10px}
+.s--about.grid{display:block!important}
+.s--about .second,.s--about .about-wrap{width:100%!important;max-width:none!important;margin:0!important}
+.useful-infos__item h4{color:#765e31!important;text-transform:uppercase;letter-spacing:.12em;font-size:13px!important}
+.useful-infos__item p{color:#13231b!important}
+/* secours : si Zenchef n'affiche pas le bloc HTML, l'offre reste annoncée */
+body.current-page-home:not(:has(.kvf)) .s--about .about-wrap::after{content:'Anniversaires : d\00E9 cor inclus, g\00E2 teau offert au-del\00E0  de 20 personnes. R\00E9 servez 48 h avant : 07 44 22 91 36.';display:block;margin-top:24px;padding:18px;border-radius:18px;background:#c4a565;color:#0f2219;font-weight:700;text-align:center;line-height:1.5}
+
+.kvf,.kvf *{box-sizing:border-box}
+.kvf{max-width:960px;margin:32px auto 0;padding:28px 18px;border-radius:28px;background:#0f2219;color:#fbf8ef;text-align:center;font-family:'Lato', system-ui, sans-serif;line-height:1.5}
+.kvf p,.kvf h3,.kvf ul,.kvf li{margin:0;padding:0;color:inherit;text-align:center;list-style:none}
+.kvf .kvf-neon{font-family:'Yellowtail', cursive;font-size:clamp(34px,10vw,66px);line-height:1.1;color:#f1fff9;text-shadow:0 0 8px rgba(126,238,201,.8), 0 0 24px rgba(126,238,201,.5)}
+.kvf .kvf-titre{margin-top:8px;font-family:'Abril Fatface', Georgia, serif;font-size:clamp(26px,6vw,44px);line-height:1.1;text-transform:none;letter-spacing:0;color:#fbf8ef}
+.kvf .kvf-lead{margin-top:10px;opacity:.85}
+.kvf .kvf-photos{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.kvf .kvf-photos img{flex:1 1 280px;width:100%;min-width:0;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:18px}
+.kvf .kvf-cartes{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.kvf .kvf-cartes li{flex:1 1 200px;padding:20px 14px;border-radius:18px;border:1px solid #c4a565}
+.kvf .kvf-cartes li:first-child{background:#c4a565;color:#0f2219}
+.kvf .kvf-cartes b{display:block;font-family:'Abril Fatface', Georgia, serif;font-size:46px;line-height:1}
+.kvf .kvf-cartes strong{display:block;margin:8px 0 4px;font-family:'Abril Fatface', Georgia, serif;font-size:20px}
+.kvf .kvf-cartes span{display:block;font-size:14px}
+.kvf .kvf-demande{margin-top:16px;font-style:italic}
+.kvf .kvf-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:18px}
+.kvf .kvf-actions a{display:inline-block;padding:15px 26px;border-radius:999px;border:1px solid #c4a565;background:#c4a565;color:#0f2219;font-weight:700;text-decoration:none}
+.kvf .kvf-actions a+a{background:transparent;color:#fbf8ef}
+.kvf .kvf-note{margin-top:10px;font-size:13px;opacity:.75}
+.kvf .kvf-maison{display:flex;flex-wrap:wrap;align-items:center;gap:18px;margin-top:28px;padding-top:24px;border-top:1px solid #c4a565}
+.kvf .kvf-maison img{flex:1 1 220px;min-width:0;width:100%;height:260px;object-fit:cover;border-radius:18px}
+.kvf .kvf-maison div{flex:1 1 240px}
