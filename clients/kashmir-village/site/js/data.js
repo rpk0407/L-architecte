@@ -16,7 +16,7 @@ window.KV = {
   facebook: "https://www.facebook.com/kashmirvillage/", // [OFFICIEL]
 
   // "demo" : rien n'est envoyé au restaurant. "zenchef" : la dernière étape ouvre le module de réservation du restaurant.
-  reservation: { mode: "demo", zenchefRid: 364187, maxEnLigne: 20, parCreneau: 70 }, // 70 couverts par quart d'heure : réglage lu sur le module de réservation actuel // rid et limite de 20 : [OFFICIEL]
+  reservation: { mode: "zenchef", zenchefRid: 364187, maxEnLigne: 20, parCreneau: 70 }, // 70 couverts par quart d'heure : réglage lu sur le module de réservation actuel // rid et limite de 20 : [OFFICIEL]
 
   // Tous les jours, deux services. [OFFICIEL] — heures de première et dernière table : [À CONFIRMER]
   services: {

@@ -18,6 +18,14 @@
   const GROUPE = "Groupe à confirmer";
   let r;
 
+  /* En ligne : la table se prépare ici, l’heure et les coordonnées se donnent sur la page Zenchef du restaurant.
+     Rien n’est annoncé « réservé » depuis ce site. */
+  const zenchef = KV.reservation.mode === "zenchef";
+  function urlZenchef({ adultes = 2, enfants = 0, date } = {}) {
+    const u = `https://bookings.zenchef.com/results?rid=${KV.reservation.zenchefRid}&lang=fr&pax=${adultes + enfants}`;
+    return date ? `${u}&day=${date}` : u;
+  }
+
   /* ───────── Dates ───────── */
   const cle = (d) => d.toISOString().slice(0, 10);
   const jourUTC = (n, plus = 0) => new Date(Date.UTC(n.a, n.m - 1, n.j + plus));
@@ -76,6 +84,7 @@
   document.addEventListener("click", (ev) => {
     const b = ev.target.closest("[data-reserver]"); if (!b) return;
     let preset = {}; try { preset = JSON.parse(b.dataset.preset || "{}"); } catch {}
+    if (zenchef) { window.open(urlZenchef(preset), "_blank", "noopener"); return; }
     ouvrir(preset);
   });
   $("[data-resa-fermer]").addEventListener("click", () => dlg.close());
@@ -331,7 +340,7 @@
   retour.addEventListener("click", () => { r.etape--; peindre(); });
   $("[data-resa-form]").addEventListener("submit", (e) => { e.preventDefault(); suite.click(); });
   if (KV.reservation.mode !== "demo") $("[data-resa-maquette]").hidden = true;
-  const deja = mienne(); if (deja) document.dispatchEvent(new CustomEvent("kv:table", { detail: libelleTable(deja) }));
+  const deja = !zenchef && mienne(); if (deja) document.dispatchEvent(new CustomEvent("kv:table", { detail: libelleTable(deja) }));
 
   /* ───────── Sur la carte : la table se règle sans ouvrir de fenêtre ───────── */
   const zone = $("[data-express]");
@@ -367,9 +376,9 @@
     zone.innerHTML = `
       <div class="x__bloc"><h3>Vous serez</h3><div class="x__comptes">${compte("adultes", "Adultes", `${A.euros(pa)} par personne`, 1)}${compte("enfants", "Enfants", `${A.euros(pe)}, offert avant 3 ans`, 0)}</div></div>
       <div class="x__bloc"><h3>Le jour</h3><div class="x__jours">${jours}</div></div>
-      <div class="x__bloc"><h3 id="x-heure">L’heure d’arrivée</h3>
+      <div class="x__bloc"><h3 id="x-heure">${zenchef ? "Midi ou soir" : "L’heure d’arrivée"}</h3>
         <div class="x__service" role="group" aria-label="Le service">${service("midi")}${service("soir")}</div>
-        <div class="x__heures" role="group" aria-labelledby="x-heure">${libres.map((c) => `<button type="button" class="xh" data-x-heure="${c.h}" aria-pressed="${c.h === x.heure}" ${c.libre ? "" : "disabled"}>${A.heure(c.h)}</button>`).join("")}</div>
+        ${zenchef ? "" : `<div class="x__heures" role="group" aria-labelledby="x-heure">${libres.map((c) => `<button type="button" class="xh" data-x-heure="${c.h}" aria-pressed="${c.h === x.heure}" ${c.libre ? "" : "disabled"}>${A.heure(c.h)}</button>`).join("")}</div>`}
       </div>
       <div class="x__addition" aria-live="polite">
         <p class="add__quand">${quand}</p>
@@ -377,7 +386,7 @@
         ${x.enfants ? `<p class="add"><span>${x.enfants} ${x.enfants > 1 ? "enfants" : "enfant"} × ${A.euros(pe)}</span><b>${A.euros(x.enfants * pe)}</b></p>` : ""}
         <p class="add add--total"><span>À régler sur place<small>1 naan par personne compris, hors boissons</small></span><b>${A.euros(x.adultes * pa + x.enfants * pe)}</b></p>
       </div>
-      <button class="btn btn--clair btn--grand" type="button" data-reserver data-preset='${preset}'>${x.heure ? `Réserver pour ${A.heure(x.heure)}` : "Réserver cette table"} <span aria-hidden="true">→</span></button>
+      <button class="btn btn--clair btn--grand" type="button" data-reserver data-preset='${preset}'>${zenchef ? "Choisir l’heure" : x.heure ? `Réserver pour ${A.heure(x.heure)}` : "Réserver cette table"} <span aria-hidden="true">→</span></button>
       <p class="x__note">${plein ? `En ligne jusqu’à ${MAX} convives. ` : ""}Au-delà de ${MAX} convives, appelez le <a class="tel" href="${KV.telHref}">${KV.tel}</a>.</p>`;
     const rail = $(".x__jours", zone); rail.scrollLeft = defile;
     const total = $(".add--total b", zone), montant = total.textContent; // l'addition roule jusqu'au nouveau montant
