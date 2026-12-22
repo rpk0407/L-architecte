@@ -71,6 +71,8 @@ export function Account() {
             // a linked phone forgotten is removed from Mes téléphones too (the server revokes it): a new QR links it again
             const body = me.device?.personal ? 'Ce téléphone sera retiré de tes téléphones. Pour l’utiliser à nouveau, il faudra le lier avec un nouveau QR code.' : 'Ce poste ne proposera plus la connexion par code. Il faudra l’enregistrer à nouveau depuis Réglages › Appareils.';
             if (!await confirm({ title: me.device?.personal ? 'Oublier ce téléphone ?' : 'Oublier cet appareil ?', body, ok: 'Oublier', danger: true })) return;
+            // its alerts go with it: a forgotten salon post would otherwise keep ringing for whoever used it last
+            await (window as any).LXPush?.team.disable().catch(() => {});
             await api.post('/api/auth/forget-device').catch(() => {});
             location.reload();
           }}>{me.device.personal ? 'Oublier ce téléphone' : 'Oublier cet appareil'}</Button> : null}
