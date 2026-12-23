@@ -100,6 +100,51 @@ export const updateStaff = {
   }
 };
 
+const specialSchema = obj({ staffId: id(), from: day(), to: day(), startMin: int({ min: 0, max: 1440 }), endMin: int({ min: 0, max: 1440 }) });
+/** How long special hours may last: beyond, it is a new week (Horaires de la semaine), not an exception. */
+const SPECIAL_DAYS = 62;
+
+/**
+ * Special hours: « from the 28th to the 31st he leaves at 17:30 ». They hold for their dates only, then his week
+ * comes back by itself; the last posted wins on a day two periods share.
+ */
+export const addSpecialHours = {
+  run(s, input, ctx) {
+    ctx.need('team');
+    const x = parse(specialSchema, input);
+    const st = getStaff(s, x.staffId);
+    if (!st.active || !st.chair) fail(404, 'not_found', 'Barbier introuvable.');
+    if (x.to < x.from) fail(400, 'invalid', 'La date de fin est avant la date de début.');
+    if (x.to < ctx.local.day) fail(400, 'invalid', 'Ces dates sont déjà passées.');
+    if (diffDays(x.from, x.to) >= SPECIAL_DAYS) fail(400, 'invalid', 'Des horaires spéciaux durent deux mois au plus. Au-delà, change ses horaires de la semaine.');
+    checkIntervals([[x.startMin, x.endMin]]);
+    const sid = ctx.id('sh');
+    // what has passed leaves, and so does what the new period covers entirely
+    const kept = (st.special || []).filter((o) => o.to >= ctx.local.day && !(o.from >= x.from && o.to <= x.to));
+    const special = [...kept, { id: sid, from: x.from, to: x.to, startMin: x.startMin, endMin: x.endMin }];
+    const after = { ...s, staff: new Map(s.staff).set(st.id, { ...st, special }) };
+    const hoursOnly = { ...after, timeoff: new Map() };
+    let worked = 0;
+    for (let d = x.from < ctx.local.day ? ctx.local.day : x.from; d <= x.to; d = addDays(d, 1)) if (staffIntervals(hoursOnly, st.id, d).length) worked++;
+    if (!worked) fail(409, 'closed', 'Il ne travaille aucun de ces jours à ces heures (salon fermé, jour de repos ou heures hors ouverture).');
+    ctx.emit('staff.updated', { id: st.id, patch: { special } });
+    return { id: sid, days: worked, stranded: strandedAppts(after, st.id, { now: ctx.now, local: ctx.local }).length };
+  }
+};
+/** Back to his usual week, before the end date. */
+export const removeSpecialHours = {
+  run(s, input, ctx) {
+    ctx.need('team');
+    const st = getStaff(s, input.staffId);
+    const list = st.special || [];
+    if (!list.some((o) => o.id === input.id)) fail(404, 'not_found', 'Ces horaires spéciaux n’existent plus.');
+    const special = list.filter((o) => o.id !== input.id && o.to >= ctx.local.day);
+    ctx.emit('staff.updated', { id: st.id, patch: { special } });
+    const after = { ...s, staff: new Map(s.staff).set(st.id, { ...st, special }) };
+    return { ok: true, stranded: strandedAppts(after, st.id, { now: ctx.now, local: ctx.local }).length };
+  }
+};
+
 /** Is [start, end] inside one of these intervals? */
 const within = (iv, start, end) => iv.some(([a, b]) => a <= start && end <= b);
 /** The label of the absence archiveStaff posts for someone who leaves with clients still booked. */

@@ -1,5 +1,7 @@
 // Shapes returned by the API (see server/http/views.js).
-export type Staff = { id: string; name: string; initials: string; color: string; role: 'owner' | 'manager' | 'desk' | 'barber'; roleLabel: string; chair: boolean; bookable: boolean; active: boolean; order: number; bio: string; instagram: string; photo?: number | null; photoSite?: boolean; email?: string; services?: 'all' | string[]; schedule?: Record<string, [number, number][]>; commission?: { service: number; product: number }; hasPwd?: boolean; hasPin?: boolean };
+// special hours: his start and end for these dates only, then his week again (server/commands/team.js)
+export type SpecialHours = { id: string; from: string; to: string; startMin: number; endMin: number };
+export type Staff = { id: string; name: string; initials: string; color: string; role: 'owner' | 'manager' | 'desk' | 'barber'; roleLabel: string; chair: boolean; bookable: boolean; active: boolean; order: number; bio: string; instagram: string; photo?: number | null; photoSite?: boolean; email?: string; services?: 'all' | string[]; schedule?: Record<string, [number, number][]>; special?: SpecialHours[]; commission?: { service: number; product: number }; hasPwd?: boolean; hasPin?: boolean };
 // TEAM-02: one's own Comptoir (server/projections/staffprefs.js); cards/hidden order Mon espace's cards (TEAM-04); cal: the
 // calendar feed's generation (0: off); device.personal: one's own linked phone; Staff.photo: the photo's version
 // GUIDE-01a: tour, his guided tour (v: the version offered, 0 never; at: the step id he stopped on; done: finished or skipped)
