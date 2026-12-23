@@ -375,8 +375,9 @@ i{font-style:normal}
 .service[aria-pressed="true"] span{color:var(--gris-clair)}
 .service[disabled]{opacity:.35;cursor:not-allowed}
 .suite{display:grid;gap:10px}
+.alerte+.suite{margin-top:14px}
 .suite .btn{min-height:54px;border-color:var(--encre);color:var(--encre)}
-.suite .btn:hover{background:var(--encre);color:var(--marbre)}
+.suite .btn:hover,.suite .btn--plein{background:var(--encre);color:var(--marbre)}
 .resa{margin:10px 10px 10px auto;height:calc(100dvh - 20px);border-radius:var(--r-l);overflow:hidden}
 .resa[open]{animation:glisse .55s var(--souple)}
 .resa__tete,.resa__pied{border-color:rgba(11,14,12,.14)}
@@ -1134,6 +1135,8 @@ html[data-service="midi"] .carte-avis{background:#fff}
 .resa__boutons--module .btn{flex:1 1 0;min-width:min-content;min-height:52px;padding:6px 12px;font-size:15px;line-height:1.2;white-space:normal;text-align:center}
 .resa__boutons--module [data-resa-onglet]{flex:2 1 8em;min-width:8em;border-color:var(--encre)}
 .resa__boutons--module .tel{flex:none;font-size:18px}
+/* sous le module, aucun bouton ne se remplit de noir, même sous la souris : on le prendrait pour celui qui valide */
+.resa__boutons--module .btn:hover{background:rgba(11,14,12,.07);color:var(--encre)}
 @media (max-width:420px){
   .resa__boutons--module{gap:6px}
   .resa__boutons--module .btn{padding-inline:8px;font-size:13.5px}
@@ -1141,9 +1144,10 @@ html[data-service="midi"] .carte-avis{background:#fff}
   .resa__boutons--module .tel{font-size:15px}
 }
 @media (max-width:359px){
-  .resa__boutons--module{flex-direction:column;align-items:stretch;text-align:center}
-  .resa__boutons--module .btn,.resa__boutons--module [data-resa-onglet]{flex:none;min-height:42px}
-  .resa__boutons--module .tel{align-self:center}
+  .resa__boutons--module{justify-content:center}
+  .resa__boutons--module .btn{min-height:42px}
+  .resa__boutons--module .tel{flex:0 0 auto;margin-inline:auto}
+  .fil__pas{font-size:12px}
 }
 /* « Autre date » : une pastille avec son champ */
 .autre-date{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;margin-top:4px;padding:7px 8px 7px 18px;border:1.5px solid rgba(11,14,12,.22);border-radius:999px;font-weight:600;color-scheme:light}

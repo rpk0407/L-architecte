@@ -162,6 +162,7 @@
 
   /* ───────── Étape 2 : quel jour, midi ou soir ? L’heure se choisit ensuite, sur le module. ───────── */
   function etapeJour() {
+    if (!libre(r.service, r.date)) corriger(); // l’heure a pu tourner pendant l’étape suivante
     const n = A.maintenant(), jours = [];
     for (let i = 0; i < 21; i++) {
       const d = jourUTC(n, i), k = cle(d);
@@ -256,7 +257,7 @@
   const ETAPES = [
     { nom: "Convives", titre: "Combien serez-vous\u00a0?", suite: "Choisir la date", rendu: etapeConvives },
     { nom: "Jour et service", titre: "Quel jour\u00a0?", suite: "Continuer", rendu: etapeJour },
-    { nom: "Heure et coordonnées", titre: "Dernière étape", rendu: etapeModule },
+    { nom: "Heure et coor\u00addonnées", titre: "Dernière étape", rendu: etapeModule },
   ];
   function peindreFil() {
     fil.innerHTML = ETAPES.map((e, i) => {
@@ -296,7 +297,7 @@
       r.etape++; peindre();
     });
     retour.addEventListener("click", (ev) => { marquer(ev); r.etape--; peindre(); });
-    onglet.addEventListener("click", (ev) => { if (!libre(r.service, r.date)) { ev.preventDefault(); verifier(true); } });
+    onglet.addEventListener("click", (ev) => { if (r.date < aujourdhui()) { ev.preventDefault(); verifier(true); } });
     $("[data-resa-form]").addEventListener("submit", (e) => { e.preventDefault(); suite.click(); });
   }
 
@@ -312,6 +313,8 @@
     const v = ouverts(), change = v !== vus; vus = v;
     if (change) peindreX();
     if (!dlg?.open || !(change || force === true)) return;
+    // le visiteur remplit peut-être déjà le module : pour aujourd’hui, c’est Zenchef qui dit si l’heure passe encore
+    if (r.etape === 2 && r.date >= aujourdhui()) return;
     const bon = libre(r.service, r.date);
     if (!bon) {
       corriger();

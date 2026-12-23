@@ -442,7 +442,7 @@
       }
     });
     $('[data-book-edit]', sheet).addEventListener('click', () => { etape(1); peindrePrep('.bp__go'); });
-    newtab.addEventListener('click', (e) => { if (!peutPartir()) { e.preventDefault(); perime(); } });
+    newtab.addEventListener('click', (e) => { if (table.k < 0) { e.preventDefault(); perime(); } });
   }
   // the chosen service is over: back to the table, set on the next one
   function perime() {
@@ -886,7 +886,8 @@
     if (m === dernierMoment) return;
     dernierMoment = m;
     const ouverte = sheet && sheet.open;
-    const perdu = ouverte && !(sheet.dataset.step === '1' && !table.touchee) && !peutPartir();
+    // on the Zenchef step the visitor may be typing: for today, Zenchef decides; only a day that is over sends them back
+    const perdu = ouverte && (sheet.dataset.step === '2' ? table.k < 0 : table.touchee && !peutPartir());
     document.dispatchEvent(new CustomEvent('sv:temps'));
     if (perdu && HOURS[day(parisNow(), table.k).dow].length) perime();
     else if (ouverte && sheet.dataset.step === '1') peindrePrep();
