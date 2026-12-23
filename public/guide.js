@@ -276,9 +276,6 @@
   }
   function invite() {
     if (bub || st || stored(SEEN)) return;
-    // the opening first, whole
-    var night = [].filter.call(document.querySelectorAll('.hr-night'), function (el) { return !el.closest('x-dc'); })[0];
-    if (night && night.style.display !== 'none' && window.getComputedStyle(night).visibility !== 'hidden') { setTimeout(invite, 600); return; }
     if (/[?&](reserver|visite)(&|=|$)/.test(window.location.search) || document.querySelector('.bk.open')) return; // came to book
     if (!keep(SEEN, '1')) return; // cannot remember it was shown: stay quiet rather than ask at every visit
     withCss(function () { if (!bub && !st) drawBubble(); });

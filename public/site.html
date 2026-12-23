@@ -483,34 +483,17 @@ position:relative;font:400 17px/1.5 var(--f-sans);color:var(--os);background:var
 .hr-ph-in{position:absolute;inset:0;transform-origin:47% 36%;will-change:transform}
 .hr-ph img{width:100%;height:100%;object-fit:cover;object-position:50% 50%;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 7%),linear-gradient(90deg,transparent 0,#000 24%),linear-gradient(0deg,transparent 0,#000 12%);mask-image:linear-gradient(180deg,transparent 0,#000 7%),linear-gradient(90deg,transparent 0,#000 24%),linear-gradient(0deg,transparent 0,#000 12%);-webkit-mask-composite:source-in;mask-composite:intersect}
 /* the salon's logo, a soft watermark behind the man: the header's own file used as a mask, so one request, in the page's ink */
-.hero::before,.hr-night::before{content:"";position:absolute;z-index:-1;pointer-events:none;left:-22vw;width:62vw;aspect-ratio:858/912;bottom:calc(230px + env(safe-area-inset-bottom,0px));background:var(--encre);opacity:.12;-webkit-mask:url(/img/logo-clair.png) center/contain no-repeat;mask:url(/img/logo-clair.png) center/contain no-repeat}
-@media (max-width:699px) and (max-height:700px){.hero::before,.hr-night::before{display:none}.hr-ph{left:calc(58vw - var(--hw) * .2615)}}
+.hero::before{content:"";position:absolute;z-index:-1;pointer-events:none;left:-22vw;width:62vw;aspect-ratio:858/912;bottom:calc(230px + env(safe-area-inset-bottom,0px));background:var(--encre);opacity:.12;-webkit-mask:url(/img/logo-clair.png) center/contain no-repeat;mask:url(/img/logo-clair.png) center/contain no-repeat}
+@media (max-width:699px) and (max-height:700px){.hero::before{display:none}.hr-ph{left:calc(58vw - var(--hw) * .2615)}}
 .hr-top{position:absolute;z-index:2;top:calc(78px + env(safe-area-inset-top,0px));left:var(--pad);right:var(--pad);display:flex;flex-direction:column;align-items:flex-start;gap:14px}
 .hr-word{width:100%;max-width:640px;min-width:0;overflow:hidden}
-/* the first view: the page opens grown out (dark, the name in bone with its hair grown), then a clipper crosses the whole
-   screen behind a line of red light and leaves the fresh page in its wake. .hr-night is that dark page, clipped away from
-   the left by the script; it holds a copy of the hero's words in bone. Gone by itself after 12 s if the script never comes
-   (a phone on a slow network gets it late); once the opening starts, 7 s from its start (night()). */
-.hr-night{position:absolute;inset:0;z-index:4;background:var(--encre);color:var(--os);pointer-events:none;animation:nightOff 0s 12s forwards}
-@keyframes nightOff{to{visibility:hidden}}
-/* nothing sits over the opening: the notice, the tour's bubble and the install card come back once it is over */
-.lx-night .ck,.lx-night .gd-bub,.lx-night .lx-inst{visibility:hidden}
-.hr-night *{animation:none!important}
-.hr-night .hr-sub,.hr-night .hr-rate{color:var(--os)}
-.hr-night .hr-rate .stars{fill:var(--os)}
-.hr-night .ann{background:rgba(236,232,224,.1)}
-.hr-night .hr-word{position:relative;overflow:visible}
+/* the first view: only the big name is grown out, and the clipper shaves it behind a short line of red light (night()).
+   The rest of the page is there at once. .nt-word holds the grown name over the drawn one. */
+.hr-word.cutting{position:relative;overflow:visible}
 .nt-word{position:absolute}
-.hr-night>*{opacity:0}
-/* the night page keeps the man, unlit, and the booking card as a pale glass: the line turns the lights on over them */
-.hr-night .hr-ph img{filter:grayscale(1) brightness(.4) contrast(1.12)}
-.hr-night .hr-ph{-webkit-mask-image:linear-gradient(180deg,transparent 2%,#000 40%),linear-gradient(90deg,transparent 4%,#000 50%);mask-image:linear-gradient(180deg,transparent 2%,#000 40%),linear-gradient(90deg,transparent 4%,#000 50%);-webkit-mask-composite:source-in;mask-composite:intersect}
-.hr-night .hx{background:rgba(236,232,224,.07);box-shadow:inset 0 0 0 1px rgba(236,232,224,.13)}
-.hr-cut{position:absolute;z-index:5;top:0;bottom:0;left:0;width:2px;margin-left:-1px;background:var(--rouge);box-shadow:0 0 22px 3px var(--rouge),0 0 80px 14px color-mix(in srgb,var(--rouge) 42%,transparent);opacity:0;pointer-events:none;will-change:transform}
+.hr-cut{position:absolute;z-index:5;top:0;left:0;width:2px;margin-left:-1px;background:var(--rouge);box-shadow:0 0 22px 3px var(--rouge),0 0 80px 14px color-mix(in srgb,var(--rouge) 42%,transparent);opacity:0;pointer-events:none;will-change:transform}
 .tdz{position:absolute;z-index:5;left:0;top:0;display:block;opacity:0;pointer-events:none;will-change:transform;filter:drop-shadow(0 14px 18px rgba(15,14,13,.3))}
 .hr-bits{position:absolute;z-index:5;inset:0;width:100%;height:100%;pointer-events:none}
-/* not fixed itself: a fixed box would be a stacking context and hold its bar under the page */
-.tb-ghost{position:absolute;top:0;left:0;width:0;height:0;pointer-events:none}
 .hr-sub{font:400 21px/1.15 var(--f-serif);color:var(--encre);opacity:.86;animation:rise .9s .5s var(--ease) both}
 .hr-rate{display:inline-flex;align-items:center;gap:10px;min-height:36px;font:500 14px/1 var(--f-sans);color:var(--encre);animation:rise .9s .65s var(--ease) both}
 .hr-rate .stars{position:relative;display:block;width:74px;height:14px;fill:var(--encre)}
@@ -1147,7 +1130,7 @@ button.cr-go::after{content:"";position:absolute;inset:0}
 @media (min-width:700px){
 .hr-ph{left:28vw;right:-12vw;top:22svh;bottom:-2svh;width:auto;height:auto}
 .hr-ph img{object-position:50% 18%;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 20%),linear-gradient(90deg,transparent 0,#000 24%);mask-image:linear-gradient(180deg,transparent 0,#000 20%),linear-gradient(90deg,transparent 0,#000 24%);-webkit-mask-composite:source-in;mask-composite:intersect}
-.hero::before,.hr-night::before{left:3vw;width:46vw;top:33svh;bottom:auto}
+.hero::before{left:3vw;width:46vw;top:33svh;bottom:auto}
 .now::before{right:3vw;width:clamp(300px,36vw,500px);top:clamp(40px,5vw,80px)}
 .hr-top{max-width:62vw}
 .ct{flex-basis:min(46vw,440px)}
@@ -1159,7 +1142,6 @@ button.cr-go::after{content:"";position:absolute;inset:0}
 .bb-n{font-size:clamp(48px,6vw,84px)}
 .bb-n.lg{font-size:clamp(40px,4.8vw,66px)}
 }
-.hr-night::before{background:var(--os);opacity:.09}
 /* a wide screen held wide: the man full height on the right, the type bottom left. Held upright (an iPad is 1024 wide that way) it keeps the 700px layout above, which shows him whole instead of zooming into his face with the headline across his chin */
 @media (min-width:1000px) and (min-aspect-ratio:1/1){
 .hero{max-height:none}
@@ -1169,7 +1151,7 @@ button.cr-go::after{content:"";position:absolute;inset:0}
 .hr-word{max-width:none}
 .hr-sub{font-size:26px}
 .hx{bottom:7svh;width:480px}
-.hero::before,.hr-night::before{left:var(--wm-l,22vw);width:var(--wm-w,min(34vw,600px));top:var(--wm-t,7svh);-webkit-mask:url(/img/logo-clair.png) center/contain no-repeat,linear-gradient(180deg,#000 45%,transparent 45%,transparent 59%,#000 59%);-webkit-mask-composite:source-in;mask:url(/img/logo-clair.png) center/contain no-repeat,linear-gradient(180deg,#000 45%,transparent 45%,transparent 59%,#000 59%);mask-composite:intersect}
+.hero::before{left:var(--wm-l,22vw);width:var(--wm-w,min(34vw,600px));top:var(--wm-t,7svh);-webkit-mask:url(/img/logo-clair.png) center/contain no-repeat,linear-gradient(180deg,#000 45%,transparent 45%,transparent 59%,#000 59%);-webkit-mask-composite:source-in;mask:url(/img/logo-clair.png) center/contain no-repeat,linear-gradient(180deg,#000 45%,transparent 45%,transparent 59%,#000 59%);mask-composite:intersect}
 }
 @media (min-width:1000px){
 .tb{height:76px}
@@ -1337,7 +1319,6 @@ html{scroll-behavior:auto}
 <sc-for list="{{hxChips}}" as="c" hint-placeholder-count="4"><button type="button" class="hx-c" aria-label="{{c.label}}" onClick="{{c.go}}"><b>{{c.t}}</b><small>{{c.s}}</small></button></sc-for>
 </div></sc-if>
 </div>
-<div class="hr-night" aria-hidden="true"></div>
 <div class="hr-veil" aria-hidden="true"></div>
 </section>
 <section class="team" id="barbiers" data-ch="1" data-tone="dark" aria-labelledby="t-team">
@@ -2761,7 +2742,7 @@ class Component extends DCLogic {
     const q = window.location.search;
     this._fromApp = /[?&]reserver(&|=|$)/.test(q) && /[?&]app(&|=|$)/.test(q);
     this.state = {
-      now: Date.now(), chap: 0, tone: night ? 'dark' : 'light', scrolled: false, ctaHide: false, menu: false,
+      now: Date.now(), chap: 0, tone: 'light', scrolled: false, ctaHide: false, menu: false,
       cut: 0, zoom: -1,
       // tab: the carte's category; hf: the formule touched under « Pour quelle formule ? » (none: the first of the catalogue)
       tab: 0, hf: null,
@@ -3012,165 +2993,74 @@ class Component extends DCLogic {
     hero.style.setProperty('--wm-w', w.toFixed(1) + 'px');
   }
 
-  /* A picture: a closed shadow tree under `host`, with the page's own styles. What the night draws there (the copy of the
-     hero, the second top bar) is seen and nothing else: no script, no test, no screen reader finds a second « Sommaire ». */
-  picture(host) {
-    if (host.__pic) return host.__pic;
-    let root;
-    try { root = host.attachShadow({ mode: 'closed' }); } catch (e) { return null; }
-    if (!this._picCss) this._picCss = Array.prototype.map.call(document.querySelectorAll('style'), (x) => x.textContent).join('\n') + '\n.hr-night{animation:none!important;background:none}.hr-night::before{display:none}';
-    try {
-      if (!this._picSheet) { this._picSheet = new CSSStyleSheet(); this._picSheet.replaceSync(this._picCss); }
-      root.adoptedStyleSheets = [this._picSheet];
-    } catch (e) { const st = document.createElement('style'); st.textContent = this._picCss; root.appendChild(st); }
-    const lp = document.createElement('div');
-    lp.className = 'lp';
-    lp.style.display = 'contents';
-    root.appendChild(lp);
-    host.__pic = lp;
-    return lp;
-  }
-
-  /* the copy of the hero's words on the night page, in bone, the name with its hair grown; made again when the words move */
-  nightSync() {
-    const hero = this._hero, ht = this.htHero;
-    const ov = hero && hero.querySelector('.hr-night'), top = hero && hero.querySelector('.hr-top');
-    if (!ov || !top || !ht || !ht.ok) return false;
-    const twin = (el) => {
-      const c = el.cloneNode(true);
-      Array.prototype.forEach.call(c.querySelectorAll('*'), (x) => {
-        Array.prototype.slice.call(x.attributes).forEach((a) => { if (a.name === 'id' || a.name === 'ref' || a.name === 'role' || a.name === 'fetchpriority' || a.name.indexOf('data-guide') === 0) x.removeAttribute(a.name); });
-      });
-      // « ann-h » marks the hero's own notices (the tests and the guide count them): the copy is only their picture
-      Array.prototype.forEach.call(c.querySelectorAll('.ann-h'), (x) => x.classList.remove('ann-h'));
-      return c;
-    };
-    const copy = twin(top);
-    const ph = hero.querySelector('.hr-ph'), hx = hero.querySelector('.hx');
-    const phCopy = ph ? twin(ph) : null, hxCopy = hx ? twin(hx) : null;
-    if (phCopy) { const inn = phCopy.querySelector('.hr-ph-in'); if (inn) inn.style.transform = 'none'; }
-    const word = copy.querySelector('.hr-word'), old = word && word.querySelector('canvas');
-    if (!word || !old) return false;
-    old.style.visibility = 'hidden';
-    const M = Math.ceil(ht.cell * 3), PY = ht.padT + M;
+  /* The first view: the name is grown out (its hair, in ink), a clipper comes in from the left behind a short line of red
+     light and crosses it, leaving it sharp, the clippings falling. Nothing else is covered. At every entry (nightAgain). */
+  night() {
+    const hero = this._hero, cv = this._heroCv, word = cv && cv.parentElement, top = hero && hero.querySelector('.hr-top'), ht = this.htHero;
+    if (!word || !top || !ht || !ht.ok) return false;
+    word.classList.add('cutting');
+    const M = Math.ceil(ht.cell * 3);
     const box = document.createElement('div');
     box.className = 'nt-word';
+    box.setAttribute('aria-hidden', 'true');
     box.style.left = -M + 'px'; box.style.top = -M + 'px'; box.style.width = (ht.W + 2 * M) + 'px';
-    const cv = document.createElement('canvas');
-    cv.className = 'ht';
-    box.appendChild(cv); word.appendChild(box);
-    try { ov.inert = true; } catch (e) { /* ignore */ }
-    const pic = this.picture(ov);
-    if (!pic) return false;
-    const page = document.createElement('div');
-    page.className = 'hr-night';
-    if (phCopy) page.appendChild(phCopy);
-    page.appendChild(copy);
-    if (hxCopy) page.appendChild(hxCopy);
-    pic.textContent = '';
-    pic.appendChild(page);
-    this._nightEls = Array.prototype.slice.call(page.children);
-    this.htNight = new Halftone(cv, { lines: [HERO_WORD], size: ht.size, padX: M, padY: PY, cellK: 30, seed: 7 });
-    this.htNight.layout();
-    this.htNight.fuzz();
-    this._nightKey = this.nightKey();
-    return true;
-  }
-
-  /* what the night copy was made from: when it changes (a notice arrives, the next slot is known, the screen turns) it is made again */
-  nightKey() {
-    const hero = this._hero, ht = this.htHero, top = hero && hero.querySelector('.hr-top'), hx = hero && hero.querySelector('.hx');
-    if (!ht || !top) return '';
-    return ht.size.toFixed(2) + '/' + ht.W + '/' + top.offsetHeight + '/' + top.offsetTop + '/' + (hx ? hx.textContent : '');
-  }
-
-  /* The first view. The page is grown out: dark, the name in bone, its hair growing. A clipper comes in from the left behind
-     a line of red light and crosses the whole screen: in its wake the fresh page (stone, the name sharp, the man), the
-     clippings falling. The top bar changes with it, at the line. At every entry (nightAgain), on every phone. */
-  night() {
-    const hero = this._hero, tb = document.querySelector('.lp .tb');
-    const ov = hero && hero.querySelector('.hr-night');
-    if (!hero || !ov || !tb || !this.nightSync()) return false;
-    // the safeguard starts now: on a slow phone the script comes late, and the dark page must still be there for the cut
-    ov.style.animation = 'none';
-    void ov.offsetWidth;
-    ov.style.animation = 'nightOff 0s 7s forwards';
-    ov.style.display = '';
+    const grown = document.createElement('canvas');
+    grown.className = 'ht';
+    box.appendChild(grown); word.appendChild(box);
+    const twin = new Halftone(grown, { lines: [HERO_WORD], size: ht.size, padX: M, padY: ht.padT + M, cellK: 30, seed: 7 });
+    twin.layout();
+    twin.fuzz();
     hero.insertAdjacentHTML('beforeend', '<i class="hr-cut" aria-hidden="true"></i>' + CLIPPER_SVG + '<canvas class="hr-bits" aria-hidden="true"></canvas>');
     const line = hero.querySelector('.hr-cut'), tdz = hero.querySelector('.tdz'), bcv = hero.querySelector('.hr-bits');
     if (!line || !tdz || !bcv) return false;
     const bits = new Bits(bcv);
     bits.done = () => { if (bits.over && bcv.parentNode) bcv.parentNode.removeChild(bcv); };
-    // the fresh top bar, shown up to the line; the real one (in bone while the night lasts) is shown after it
-    const gh = document.createElement('div');
-    gh.className = 'tb-ghost';
-    gh.setAttribute('aria-hidden', 'true');
-    try { gh.inert = true; } catch (e) { /* ignore */ }
-    tb.parentNode.insertBefore(gh, tb.nextSibling);
-    const gpic = this.picture(gh);
-    if (!gpic) { gh.remove(); return false; }
-    const ghost = tb.cloneNode(true);
-    ghost.className = 'tb light';
-    Array.prototype.forEach.call(ghost.querySelectorAll('*'), (el) => {
-      Array.prototype.slice.call(el.attributes).forEach((a) => { if (a.name === 'id' || a.name === 'ref' || a.name === 'aria-controls' || a.name.indexOf('data-guide') === 0) el.removeAttribute(a.name); });
-      if (el.tabIndex >= 0) el.tabIndex = -1;
-    });
-    gpic.appendChild(ghost);
     const clip = (el, v) => { el.style.webkitClipPath = v; el.style.clipPath = v; };
-    clip(ghost, 'inset(0 100% -40px 0)');
     const T_GROW = 620, T_CUT = 1750;
     const inOut = (k) => (k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2);
-    const BONE = '#ECE8E0';
-    const t0 = performance.now();
-    let lastX = 0, grownAt = -1;
-    this._nightRun = { ghost: gh, tb: tb, bits: bits };
-    document.documentElement.classList.add('lx-night');
+    let t0 = 0, lastX = 0, grownAt = -1;
+    this._nightRun = { box: box, word: word, cv: cv, bits: bits };
     const step = (now) => {
       if (!this._nightRun) return;
-      const ht = this.htHero, top = hero.querySelector('.hr-top');
-      if (!ht || !ht.ok || !top) { this.nightEnd(); return; }
-      if (this._nightKey !== this.nightKey()) { this.nightSync(); grownAt = -1; }
-      const T = now - t0, W = hero.clientWidth;
-      const L = ht.lines[0], word = this._heroCv.parentElement;
+      // the screen turned or the name was laid out again: finish on the fresh page
+      if (this.htHero !== ht || ht.W + 2 * M !== box.offsetWidth) { this.nightEnd(); return; }
+      if (!t0) t0 = now;
+      const T = now - t0, L = ht.lines[0];
       const wx = top.offsetLeft + word.offsetLeft, wy = top.offsetTop + word.offsetTop;
-      // the hair grows while the page waits
       const g = 0.5 + 0.5 * easeOut(Math.min(1, T / T_GROW));
-      if (g !== grownAt) { grownAt = g; this.htNight.drawGrown(0.42, g, BONE); }
-      const op = Math.min(1, T / 260).toFixed(3);
-      this._nightEls.forEach((el) => { el.style.opacity = op; });
-      // the cut
-      const k = Math.max(0, Math.min(1, (T - T_GROW) / T_CUT));
-      const x = k <= 0 ? -4 : -4 + inOut(k) * (W + 8);
-      const on = k > 0 && k < 1;
-      clip(ov, 'inset(0 0 0 ' + Math.max(0, x).toFixed(1) + 'px)');
-      clip(tb, 'inset(0 0 -40px ' + Math.max(0, x).toFixed(1) + 'px)');
-      clip(ghost, 'inset(0 ' + Math.max(0, W - x).toFixed(1) + 'px -40px 0)');
-      line.style.opacity = on ? '1' : '0';
-      line.style.transform = 'translate3d(' + x.toFixed(1) + 'px,0,0)';
+      if (g !== grownAt) { grownAt = g; twin.drawGrown(0.42, g, INK); }
       const th = Math.max(84, ht.capH * 1.5), tw = th * 360 / 132;
-      tdz.style.width = tw.toFixed(1) + 'px'; tdz.style.height = th.toFixed(1) + 'px';
-      // its work is the name: once past it the clipper lifts off, and the line of light finishes the page alone
+      const k = Math.max(0, Math.min(1, (T - T_GROW) / T_CUT));
+      const from = -4, to = wx + L.x + L.w + tw * 0.55;
+      const x = from + inOut(k) * (to - from);
+      const on = k > 0 && k < 1;
+      clip(cv, 'inset(-40px ' + Math.max(0, wx + ht.W - x).toFixed(1) + 'px -40px -40px)');
+      clip(box, 'inset(-40px -40px -40px ' + Math.max(0, x - (wx - M)).toFixed(1) + 'px)');
       const lift = Math.max(0, Math.min(1, (x - (wx + L.x + L.w + tw * 0.1)) / (tw * 0.42)));
+      const mid = wy + L.base - ht.capH * 0.5;
+      line.style.height = (ht.capH * 1.9).toFixed(1) + 'px';
+      line.style.opacity = on ? (1 - lift * lift).toFixed(3) : '0';
+      line.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + (mid - ht.capH * 0.95).toFixed(1) + 'px,0)';
+      tdz.style.width = tw.toFixed(1) + 'px'; tdz.style.height = th.toFixed(1) + 'px';
       tdz.style.opacity = on ? (1 - lift * lift).toFixed(3) : '0';
-      tdz.style.transform = 'translate3d(' + (x - tw * 354 / 360).toFixed(1) + 'px,' + (wy + L.base - ht.capH * 0.5 - th / 2 + (on ? Math.sin(T * 0.12) * 0.6 : 0) - lift * 16).toFixed(1) + 'px,0) rotate(' + (-lift * 3).toFixed(2) + 'deg)';
-      if (on) {
-        const dx = Math.max(0, x - lastX), inWord = x > wx + L.x - 6 && x < wx + L.x + L.w + 10;
-        const n = dx * (inWord ? 0.5 : 0.07);
+      tdz.style.transform = 'translate3d(' + (x - tw * 354 / 360).toFixed(1) + 'px,' + (mid - th / 2 + (on ? Math.sin(T * 0.12) * 0.6 : 0) - lift * 16).toFixed(1) + 'px,0) rotate(' + (-lift * 3).toFixed(2) + 'deg)';
+      if (on && x > wx + L.x - 6 && x < wx + L.x + L.w + 10) {
+        const n = Math.max(0, x - lastX) * 0.5;
         bits.spawn(x, wy + L.base - ht.capH * 1.02, wy + L.base + ht.capH * 0.06, Math.floor(n) + (Math.random() < n % 1 ? 1 : 0));
       }
       lastX = x;
       if (k < 1) requestAnimationFrame(step);
       else this.nightEnd();
     };
-    requestAnimationFrame(step);
+    // the first frame at once, so the sharp name never shows before the grown one
+    step(performance.now());
     return true;
   }
 
   /* the opening once more, on a page that is already there (shown again by the browser's Back, or the phone coming back to
      the site): from the top, like an entry. Not over an open booking or the open menu. */
   nightAgain() {
-    const hero = this._hero, ov = hero && hero.querySelector('.hr-night');
-    if (this._nightRun || !this._fontsOk || !this.htHero || !ov) return;
+    if (this._nightRun || !this._fontsOk || !this.htHero || !this._hero) return;
     const at = document.activeElement;
     if (this.state.menu || this.state.sheet || document.querySelector('.bk.open') || (at && /^(INPUT|SELECT|TEXTAREA)$/.test(at.tagName))) return;
     try { window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); } catch (e) { window.scrollTo(0, 0); }
@@ -3179,26 +3069,20 @@ class Component extends DCLogic {
     if (!this.night()) this.nightEnd(true);
   }
 
-  /* the night is over (or never was: now): the fresh page alone, its own top bar back */
-  nightEnd(now) {
+  /* the opening is over (or never was): the sharp name alone */
+  nightEnd() {
     const run = this._nightRun, hero = this._hero;
-    this._nightRun = null; this._night = false; this._nightWait = false; this.htNight = null; this._nightEls = null;
-    const ov = hero && hero.querySelector('.hr-night');
-    if (ov) { ov.style.display = 'none'; if (ov.__pic) ov.__pic.textContent = ''; }
+    this._nightRun = null; this._night = false; this._nightWait = false;
+    if (run) {
+      run.box.remove();
+      run.word.classList.remove('cutting');
+      run.cv.style.webkitClipPath = ''; run.cv.style.clipPath = '';
+      run.bits.over = true; if (!run.bits.raf) run.bits.done();
+    }
     if (hero) Array.prototype.forEach.call(hero.querySelectorAll('.hr-cut,.tdz'), (el) => el.remove());
-    if (run) { run.bits.over = true; if (!run.bits.raf) run.bits.done(); }
     this.frame();
-    const tidy = () => {
-      if (run && run.ghost.parentNode) run.ghost.parentNode.removeChild(run.ghost);
-      const tb = run ? run.tb : document.querySelector('.lp .tb');
-      if (tb) { tb.style.webkitClipPath = ''; tb.style.clipPath = ''; }
-    };
-    if (now || !run) tidy();
-    else setTimeout(tidy, 90);
     this.goToChapter();
-    document.documentElement.classList.remove('lx-night');
     this._after.splice(0).forEach((fn) => fn());
-    window.dispatchEvent(new Event('lx-opened'));
   }
 
   /* what a link asks for (the booking, an offered place) comes once the opening is over, at once when there is none */
@@ -3292,7 +3176,6 @@ class Component extends DCLogic {
     const hb = this.hitAt(6, 34);
     const tt = hb ? hb.closest('[data-tone]') : null;
     if (tt) tone = tt.getAttribute('data-tone');
-    if (this._night && tt && tt.id === 'frais') tone = 'dark';
     const hc = this.hitAt(6, Math.round(vh * 0.48));
     if (hc) { const ch = hc.closest('[data-ch]'); chap = ch ? (parseInt(ch.getAttribute('data-ch'), 10) || 0) : 0; }
     let hide = false;

@@ -1,7 +1,6 @@
-// The app opens like the site (public/site.html night()): the name in bone on ink with its hair grown, then the salon's
-// clipper crosses behind a line of red light and leaves the app in its wake. Every time the app is opened or come back
-// to, on every phone; a tap ends it. Only the way back from a booking (the site sets « lx-back ») goes without.
-const BONE = '#ECE8E0';
+// The app opens like the site (public/site.html night()): only the name at the top has its hair grown, and the salon's
+// clipper crosses it behind a short line of red light. Nothing else is covered. Every time the app is opened or come back
+// to; only the way back from a booking (the site sets « lx-back ») goes without.
 const GROW = 620, CUT = 1750;
 /* public/site.html CLIPPER_SVG: its teeth (tips at x 354 of 360) lead */
 const CLIPPER = '<svg class="op-clip" viewBox="0 0 360 132" aria-hidden="true" focusable="false">' +
@@ -20,121 +19,113 @@ const CLIPPER = '<svg class="op-clip" viewBox="0 0 360 132" aria-hidden="true" f
   '<g fill="#0F0E0D"><rect x="322" y="17.5" width="32" height="3" rx="1.5"/><rect x="322" y="22.9" width="32" height="3" rx="1.5"/><rect x="322" y="28.3" width="32" height="3" rx="1.5"/><rect x="322" y="33.7" width="32" height="3" rx="1.5"/><rect x="322" y="39.1" width="32" height="3" rx="1.5"/><rect x="322" y="44.5" width="32" height="3" rx="1.5"/><rect x="322" y="49.9" width="32" height="3" rx="1.5"/><rect x="322" y="55.3" width="32" height="3" rx="1.5"/><rect x="322" y="60.7" width="32" height="3" rx="1.5"/><rect x="322" y="66.1" width="32" height="3" rx="1.5"/><rect x="322" y="71.5" width="32" height="3" rx="1.5"/><rect x="322" y="76.9" width="32" height="3" rx="1.5"/><rect x="322" y="82.3" width="32" height="3" rx="1.5"/><rect x="322" y="87.7" width="32" height="3" rx="1.5"/><rect x="322" y="93.1" width="32" height="3" rx="1.5"/><rect x="322" y="98.5" width="32" height="3" rx="1.5"/><rect x="322" y="103.9" width="32" height="3" rx="1.5"/><rect x="322" y="109.3" width="32" height="3" rx="1.5"/><rect x="322" y="114.7" width="32" height="3" rx="1.5"/></g></svg>';
 
 type Dot = { x: number; y: number; dx: number; dy: number; r: number };
-type Bit = { x: number; y: number; vx: number; vy: number; a: number; va: number; l: number };
 
 const ease = (k: number) => (k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2);
 let stop: (() => void) | null = null;
 
 /** The points where the name's hair grows: along the edge of every letter, pointing outwards. */
-function hair(text: string, font: string, w: number, h: number, x: number, y: number): Dot[] {
-  const c = document.createElement('canvas');
-  c.width = w; c.height = h;
-  const g = c.getContext('2d', { willReadFrequently: true })!;
-  g.font = font; g.textBaseline = 'alphabetic'; g.fillText(text, x, y);
+function hair(g: CanvasRenderingContext2D, w: number, h: number): Dot[] {
   const a = g.getImageData(0, 0, w, h).data;
   const on = (i: number, j: number) => i >= 0 && j >= 0 && i < w && j < h && a[(j * w + i) * 4 + 3] > 127;
   const out: Dot[] = [];
   for (let j = 0; j < h; j += 2) {
     for (let i = 0; i < w; i += 2) {
       if (!on(i, j)) continue;
-      const nx = (on(i - 3, j) ? 1 : 0) - (on(i + 3, j) ? 1 : 0), ny = (on(i, j - 3) ? 1 : 0) - (on(i, j + 3) ? 1 : 0);
+      const nx = (on(i - 2, j) ? 1 : 0) - (on(i + 2, j) ? 1 : 0), ny = (on(i, j - 2) ? 1 : 0) - (on(i, j + 2) ? 1 : 0);
       if (!nx && !ny) continue;
-      const len = 1 + Math.random() * 6;
-      out.push({ x: i, y: j, dx: nx * len + Math.random() * 2 - 1, dy: ny * len + Math.random() * 2 - 1, r: 0.4 + Math.random() * 0.8 });
+      const len = 0.5 + Math.random() * 3;
+      out.push({ x: i, y: j, dx: nx * len + Math.random() - 0.5, dy: ny * len + Math.random() - 0.5, r: 0.3 + Math.random() * 0.45 });
     }
   }
   return out;
 }
 
 function play() {
-  const el = document.getElementById('op');
-  if (!el || stop) return;
-  const W = window.innerWidth, H = window.innerHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
-  el.hidden = false;
-  el.classList.add('on');
-  el.innerHTML = '<div class="op-page"><canvas class="op-name"></canvas></div><canvas class="op-bits"></canvas><i class="op-cut"></i>' + CLIPPER;
-  const page = el.firstElementChild as HTMLElement, name = page.firstElementChild as HTMLCanvasElement;
-  const bitsCv = el.children[1] as HTMLCanvasElement, line = el.children[2] as HTMLElement, clip = el.children[3] as SVGElement;
-  for (const c of [name, bitsCv]) { c.width = W * dpr; c.height = H * dpr; c.style.width = W + 'px'; c.style.height = H + 'px'; c.getContext('2d')!.scale(dpr, dpr); }
-  const g = name.getContext('2d')!, b = bitsCv.getContext('2d')!;
-
-  // the name across the screen, as large as it goes (the site's own word, upright): measured once its letters are in,
-  // or the hair would grow around another face
-  const word = 'L’Architecte';
-  let font = '', tw = 0, x0 = 0, th = 0, tdW = 0, dots: Dot[] = [];
-  const base = H * 0.44;
-  let capH = 0;
-  const setUp = () => {
-    g.font = '400 100px "Instrument Serif", "Times New Roman", serif';
-    const size = Math.min(128, (100 * W * 0.86) / g.measureText(word).width);
-    font = '400 ' + size.toFixed(1) + 'px "Instrument Serif", "Times New Roman", serif';
-    g.font = font;
-    tw = g.measureText(word).width; x0 = (W - tw) / 2; capH = size * 0.72;
-    dots = hair(word, font, Math.ceil(W), Math.ceil(H), x0, base);
-    th = Math.max(84, capH * 1.5); tdW = (th * 360) / 132;
-    clip.style.width = tdW.toFixed(1) + 'px'; clip.style.height = th.toFixed(1) + 'px';
-  };
-
-  const fallen = window.matchMedia?.('(prefers-color-scheme: dark)').matches ? BONE : '#0F0E0D';
-  let bits: Bit[] = [], last = 0, raf = 0, t0 = 0;
+  if (stop) return;
+  let raf = 0, over = false;
+  const made: Element[] = [];
+  let brand: HTMLElement | null = null;
   const end = () => {
+    over = true;
     cancelAnimationFrame(raf);
-    el.hidden = true; el.innerHTML = ''; el.classList.remove('on');
-    el.removeEventListener('click', end);
+    made.forEach((el) => el.remove());
+    if (brand) brand.style.clipPath = '';
     stop = null;
   };
   stop = end;
-  el.addEventListener('click', end);
 
-  const step = (now: number) => {
-    const T = now - (t0 || (t0 = now));
-    const grow = 0.45 + 0.55 * Math.min(1, T / GROW), k = Math.max(0, Math.min(1, (T - GROW) / CUT));
-    g.clearRect(0, 0, W, H);
-    g.globalAlpha = Math.min(1, T / 260);
-    g.fillStyle = BONE; g.font = font; g.fillText(word, x0, base);
-    g.beginPath();
-    for (const d of dots) { const px = d.x + d.dx * grow, py = d.y + d.dy * grow; g.moveTo(px + d.r, py); g.arc(px, py, d.r, 0, 7); }
-    g.fill();
-
-    const x = k <= 0 ? -4 : -4 + ease(k) * (W + 8), on = k > 0 && k < 1;
-    page.style.clipPath = 'inset(0 0 0 ' + Math.max(0, x).toFixed(1) + 'px)';
-    line.style.opacity = on ? '1' : '0';
-    line.style.transform = 'translate3d(' + x.toFixed(1) + 'px,0,0)';
-    // its work is the name: once past it the clipper lifts off, and the line of light finishes the page alone
-    const lift = Math.max(0, Math.min(1, (x - (x0 + tw + tdW * 0.1)) / (tdW * 0.42)));
-    clip.style.opacity = on ? (1 - lift * lift).toFixed(3) : '0';
-    clip.style.transform = 'translate3d(' + (x - (tdW * 354) / 360).toFixed(1) + 'px,' + (base - capH * 0.5 - th / 2 + (on ? Math.sin(T * 0.12) * 0.6 : 0) - lift * 16).toFixed(1) + 'px,0) rotate(' + (-lift * 3).toFixed(2) + 'deg)';
-
-    if (on) {
-      const inWord = x > x0 - 6 && x < x0 + tw + 10;
-      for (let n = Math.floor((x - last) * (inWord ? 0.5 : 0.07) + Math.random()); n > 0; n--) {
-        bits.push({ x, y: base - capH + Math.random() * capH * 1.1, vx: Math.random() * 90 - 20, vy: Math.random() * 40, a: Math.random() * 3, va: Math.random() * 8 - 4, l: 2 + Math.random() * 5 });
-      }
-    }
-    last = x;
-    // the clippings fall, in the ink of the page they fall on
-    b.clearRect(0, 0, W, H);
-    b.strokeStyle = fallen; b.lineWidth = 1.2; b.lineCap = 'round';
-    b.beginPath();
-    for (const p of bits) {
-      p.vy += 900 / 60; p.x += p.vx / 60; p.y += p.vy / 60; p.a += p.va / 60;
-      b.moveTo(p.x, p.y); b.lineTo(p.x + Math.cos(p.a) * p.l, p.y + Math.sin(p.a) * p.l);
-    }
-    b.stroke();
-    bits = bits.filter((p) => p.y < H);
-    if (k < 1 || bits.length) raf = requestAnimationFrame(step); else end();
+  const run = (el: HTMLElement) => {
+    brand = el;
+    window.scrollTo(0, 0);
+    const style = getComputedStyle(el), r = el.getBoundingClientRect();
+    const M = 8, W = Math.ceil(r.width) + 2 * M, H = Math.ceil(r.height) + 2 * M, dpr = Math.min(2, window.devicePixelRatio || 1);
+    const left = r.left + window.scrollX - M, topY = r.top + window.scrollY - M;
+    const font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+    const word = el.textContent || '';
+    const cv = document.createElement('canvas');
+    cv.className = 'op-grown';
+    cv.width = W * dpr; cv.height = H * dpr;
+    Object.assign(cv.style, { left: left + 'px', top: topY + 'px', width: W + 'px', height: H + 'px' });
+    const g = cv.getContext('2d', { willReadFrequently: true })!;
+    const write = () => {
+      g.font = font; g.textBaseline = 'middle'; g.fillStyle = style.color;
+      if ('letterSpacing' in g) (g as any).letterSpacing = style.letterSpacing === 'normal' ? '0px' : style.letterSpacing;
+      g.fillText(word, M, H / 2 + 1);
+    };
+    write();
+    const dots = hair(g, W, H);
+    g.scale(dpr, dpr);
+    const line = document.createElement('i');
+    line.className = 'op-cut';
+    const holder = document.createElement('div');
+    holder.innerHTML = CLIPPER;
+    const clip = holder.firstElementChild as SVGElement;
+    const size = parseFloat(style.fontSize) || 26, th = size * 1.5, tw = (th * 360) / 132;
+    clip.style.width = tw + 'px'; clip.style.height = th + 'px';
+    document.body.append(cv, line, clip);
+    made.push(cv, line, clip);
+    const mid = topY + H / 2;
+    let t0 = 0;
+    const step = (now: number) => {
+      const T = now - (t0 || (t0 = now));
+      const grow = 0.45 + 0.55 * Math.min(1, T / GROW), k = Math.max(0, Math.min(1, (T - GROW) / CUT));
+      g.clearRect(0, 0, W, H);
+      write();
+      g.beginPath();
+      for (const d of dots) { const px = d.x + d.dx * grow, py = d.y + d.dy * grow; g.moveTo(px + d.r, py); g.arc(px, py, d.r, 0, 7); }
+      g.fill();
+      const x = -4 + ease(k) * (left + W + tw * 0.55 + 4), on = k > 0 && k < 1;
+      el.style.clipPath = `inset(-10px ${Math.max(0, left + M + r.width - x).toFixed(1)}px -10px -10px)`;
+      cv.style.clipPath = `inset(0 0 0 ${Math.max(0, x - left).toFixed(1)}px)`;
+      const lift = Math.max(0, Math.min(1, (x - (left + W)) / (tw * 0.45)));
+      line.style.height = H * 1.2 + 'px';
+      line.style.opacity = on ? String(1 - lift * lift) : '0';
+      line.style.transform = `translate3d(${x.toFixed(1)}px,${(mid - H * 0.6).toFixed(1)}px,0)`;
+      clip.style.opacity = on ? String(1 - lift * lift) : '0';
+      clip.style.transform = `translate3d(${(x - (tw * 354) / 360).toFixed(1)}px,${(mid - th / 2 - lift * 8).toFixed(1)}px,0)`;
+      if (k < 1) raf = requestAnimationFrame(step); else end();
+    };
+    step(performance.now());
   };
-  // the name in its own letters when they come in time
-  const fonts = document.fonts?.load ? document.fonts.load('400 100px "Instrument Serif"') : Promise.resolve();
-  Promise.race([fonts, new Promise((r) => setTimeout(r, 900))]).then(() => { if (stop === end) { setUp(); raf = requestAnimationFrame(step); } }, () => end());
+
+  // the header comes with the app's first render, its letters with the font
+  const wait = () => {
+    if (over) return;
+    const el = document.querySelector<HTMLElement>('.ap-brand');
+    if (!el) { raf = requestAnimationFrame(wait); return; }
+    el.style.clipPath = 'inset(0 100% 0 0)';
+    brand = el;
+    const fonts = document.fonts?.load ? document.fonts.load('italic 400 26px "Instrument Serif"') : Promise.resolve();
+    Promise.race([fonts, new Promise((res) => setTimeout(res, 700))]).then(() => { if (!over) run(el); }, () => end());
+  };
+  wait();
 }
 
 /** Plays now, and again each time the app is come back to. */
 export function opening() {
   let back = false;
   try { back = sessionStorage.getItem('lx-back') === '1'; sessionStorage.removeItem('lx-back'); } catch { /* storage off */ }
-  const el = document.getElementById('op');
-  if (back) { if (el) el.hidden = true; } else play();
+  if (!back) play();
   let away = false;
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') { away = true; return; }

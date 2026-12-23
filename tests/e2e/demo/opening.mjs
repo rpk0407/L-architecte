@@ -16,7 +16,7 @@ export default async ({ h, page }) => {
   await page.context().addInitScript(() => { localStorage.setItem('lx-install', String(Date.now())); localStorage.setItem('lx-guide', '1'); });
   const runs = () => page.evaluate(() => window.__runs);
   const played = async (n, what) => { await page.waitForFunction((k) => window.__runs >= k, n, { timeout: 8000 }).catch(() => { throw new Error('no opening: ' + what); }); };
-  const over = () => page.waitForFunction(() => !document.querySelector('.hr-cut, .op.on'), null, { timeout: 8000 });
+  const over = () => page.waitForFunction(() => !document.querySelector('.hr-cut, .op-cut'), null, { timeout: 8000 });
   // away for a moment, then back: a phone switched to a message and back
   const awayAndBack = () => page.evaluate(() => {
     for (const v of ['hidden', 'visible']) { Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => v }); document.dispatchEvent(new Event('visibilitychange')); }
@@ -24,14 +24,13 @@ export default async ({ h, page }) => {
 
   await page.goto(h.base + '/');
   await played(1, 'the first visit');
-  must(!(await page.locator('.ck').count()), 'the cookie notice covers the opening');
+  // only the name is worked on: the rest of the page is there at once, nothing dark over it
+  must(!(await page.locator('.hr-night').count()), 'a dark page still covers the site');
+  await page.locator('.hx-next').waitFor();
   await over();
-  await page.locator('.ck').waitFor();
   await awayAndBack();
   await played(2, 'back after a moment');
-  must(!(await page.locator('.ck').isVisible()), 'the cookie notice sits over the opening played again');
   await over();
-  await page.locator('.ck').waitFor();
   await page.reload();
   await played(1, 'a reload');
 
@@ -54,11 +53,11 @@ export default async ({ h, page }) => {
   await page.locator('.bk.open').waitFor({ timeout: 1500 });
   must(Date.now() - t0 < 1500, 'a tap did not go straight to the booking');
 
-  // the app: on opening, on return; a tap ends it
+  // the app: on opening, on return
   await page.goto(h.base + '/app');
   await played(1, 'the app opened');
-  await page.locator('#op').click();
-  must(await page.evaluate(() => document.getElementById('op').hidden), 'a tap did not end the app’s opening');
+  await page.locator('.ap-book').waitFor();
+  await over();
   await awayAndBack();
   await played(2, 'the app come back to');
   await over();

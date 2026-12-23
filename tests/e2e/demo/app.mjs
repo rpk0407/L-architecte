@@ -36,7 +36,7 @@ export default async ({ h, page }) => {
   await row.waitFor();
   must(/Ouvert|Ouvre/.test(await page.locator('.ap-open').textContent()), 'the home does not say whether the salon is open');
   await noSideScroll(page, '/app');
-  await page.locator('#op').waitFor({ state: 'hidden' });
+  await page.waitForFunction(() => !document.querySelector('.op-cut'));
   await h.shot(page, 'app-home');
 
   // nothing booked yet: nothing to remind, so no switch
