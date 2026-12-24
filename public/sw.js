@@ -58,8 +58,8 @@ self.addEventListener('push', function (e) {
   var shown = self.registration.showNotification(d.title || 'L’Architecte', {
     body: d.body || '', tag: d.tag, renotify: !!d.tag, lang: 'fr', icon: d.icon || (ours ? '/team-icon-192.png' : '/app-icon-192.png'), badge: '/app-badge-96.png', data: { url: d.url || '/app' }
   });
-  // a dot on the team member's icon until he opens his app (cleared there)
-  var dot = ours && self.navigator && self.navigator.setAppBadge ? self.navigator.setAppBadge().catch(function () {}) : null;
+  // a dot on the app's icon until it is opened (cleared there)
+  var dot = self.navigator && self.navigator.setAppBadge ? self.navigator.setAppBadge().catch(function () {}) : null;
   e.waitUntil(Promise.all([shown, dot]));
 });
 

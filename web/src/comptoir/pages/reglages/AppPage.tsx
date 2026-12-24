@@ -1,6 +1,6 @@
 // Réglages › L'appli, for everyone in the team: this phone's alerts and what rings it, the Comptoir on the home screen,
 // who in the team is ready (for who runs it), and the poster clients scan at the salon.
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { api } from '../../../lib/api';
 import { useQuery } from '../../../lib/query';
 import { QR } from '../../../lib/qr';
@@ -64,10 +64,16 @@ function Rings() {
 
 function Install() {
   const { boot } = useApp();
+  const [, redraw] = useState(0);
+  // Android offers its own install window once (main.tsx keeps it)
+  useEffect(() => { const f = () => redraw((n) => n + 1); addEventListener('lx-install', f); return () => removeEventListener('lx-install', f); }, []);
   if (installed()) return null;
+  const offer = (window as any).__lxPrompt;
+  const install = async () => { (window as any).__lxPrompt = null; try { await offer.prompt(); } catch { /* the steps below stay */ } redraw((n) => n + 1); };
   return (
     <section className="card col" style={{ gap: 10 }} data-guide="appli-installer">
       <div className="card-h"><h2><Icon name="device" size={16} />Ton appli sur ton écran d’accueil</h2></div>
+      {offer ? <div className="row" style={{ justifyContent: 'flex-start' }}><Button variant="primary" icon="device" onClick={install}>Installer l’appli</Button></div> : null}
       <InstallSteps name={boot.me.name} />
     </section>
   );
@@ -77,20 +83,47 @@ type Ready = { id: string; name: string; initials: string; color: string; phones
 function Team() {
   const { can } = useApp();
   const q = useQuery<{ items: Ready[] }>(can('team') ? '/api/v1/push/team' : null);
+  const [link, setLink] = useState<{ id: string; text: string } | null>(null);
+  const [busy, setBusy] = useState('');
+  const send = async (m: Ready) => {
+    setBusy(m.id); setLink(null);
+    try {
+      const r = await api.post<{ url: string }>('/api/v1/staff/' + encodeURIComponent(m.id) + '/phone-link', { send: true });
+      setLink({ id: m.id, text: m.name + ', voici ton appli du Comptoir (L’Architecte). Ouvre ce lien sur TON téléphone (Safari sur iPhone, Chrome sur Android), touche « Lier mon téléphone », tape ton code, puis ajoute-la à ton écran d’accueil. Valable 24 h, une seule fois : ' + r.url });
+    } catch (e) { toastError(e); } finally { setBusy(''); }
+  };
+  const copy = async (t: string) => {
+    try { await navigator.clipboard.writeText(t); toast({ title: 'Message copié', icon: 'check' }); }
+    catch { toastError({ message: 'Copie impossible ici : utilise WhatsApp ou SMS.' }); }
+  };
   if (!q.data) return null;
   return (
     <section className="card col" style={{ gap: 4 }} aria-labelledby="ap-te" data-guide="appli-equipe">
       <div className="card-h"><h2 id="ap-te"><Icon name="equipe" size={16} />L’équipe est prête ?</h2></div>
       <div>
         {q.data.items.map((m) => (
-          <div key={m.id} className="ap-team">
+          <div key={m.id}>
+          <div className="ap-team">
             <Avatar name={m.name} initials={m.initials} color={m.color} size="sm" />
             <b className="ellipsis">{m.name}</b>
             {m.alerts ? <span className="badge badge-ok">alertes actives</span> : <span className="badge">{m.phones ? 'téléphone lié' : 'pas encore'}</span>}
+            <Button size="sm" variant="ghost" icon="sms" busy={busy === m.id} onClick={() => send(m)} aria-label={'Envoyer le lien à ' + m.name}>Lien</Button>
+          </div>
+          {link?.id === m.id ? (
+            <div className="col ap-send">
+              <p>Lien de {m.name} : valable 24 heures, une seule fois, puis son code.</p>
+              <div className="row wrap" style={{ gap: 8, justifyContent: 'flex-start' }}>
+                {navigator.share ? <Button size="sm" variant="primary" onClick={() => { void navigator.share({ text: link.text }).catch(() => {}); }}>Partager</Button> : null}
+                <a className="btn btn-sm btn-ghost" href={'https://wa.me/?text=' + encodeURIComponent(link.text)} target="_blank" rel="noopener">WhatsApp</a>
+                <a className="btn btn-sm btn-ghost" href={'sms:?&body=' + encodeURIComponent(link.text)}>SMS</a>
+                <Button size="sm" variant="ghost" onClick={() => copy(link.text)}>Copier</Button>
+              </div>
+            </div>
+          ) : null}
           </div>
         ))}
       </div>
-      <p className="muted" style={{ fontSize: 13.5 }}>Lie le téléphone de chacun depuis <b>Équipe</b>, sa fiche, « Lier son téléphone » : il ajoute ensuite l’appli et active ses alertes.</p>
+      <p className="muted" style={{ fontSize: 13.5 }}>Envoie à chacun son lien (le tien aussi, pour ton téléphone) : il lie son téléphone, ajoute l’appli et active ses alertes. Au salon, le QR reste dans <b>Équipe</b>, sa fiche.</p>
     </section>
   );
 }

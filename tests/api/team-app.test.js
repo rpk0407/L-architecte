@@ -186,3 +186,16 @@ test('a change of prefs keeps what it does not name; anything else is refused', 
   assert.deepEqual((await t.barber.get('/api/v1/bootstrap')).json.me.prefs.pings, { arrival: false, planning: true, brief: false });
   assert.equal((await t.barber.patch('/api/v1/prefs', { pings: { arrival: 'yes', planning: true, brief: true } })).status, 400);
 });
+
+test('a link sent by message lasts 24 hours and still works once; the QR keeps its 10 minutes', async () => {
+  const { rt, owner, jkut, clock } = await setup();
+  const make = async (body) => (await owner.post('/api/v1/staff/' + jkut.id + '/phone-link', body)).json;
+  const qr = await make({}), sent = await make({ send: true });
+  assert.equal(qr.exp - clock.now, 10 * 60000);
+  assert.equal(sent.exp - clock.now, 24 * 3600000);
+  clock.now += 3 * 3600000;
+  const use = (l) => browser(rt).post('/api/auth/link', { token: l.url.split('/').pop(), name: 'iPhone' });
+  assert.equal((await use(qr)).status, 410);
+  assert.equal((await use(sent)).status, 200);
+  assert.equal((await use(sent)).status, 409);
+});

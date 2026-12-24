@@ -9,7 +9,7 @@ import { isFree, eligibleStaff, staffIntervals, bookedMinutes, occupies } from '
 import { queueMessage, apptVars } from '../domain/messages.js';
 import { clientMayChange } from '../domain/policy.js';
 import { moveAppointment, cancelAppointment } from './agenda.js';
-import { HOMES, HOME_DAYS, NOTIFY, BLUR, LINK_MS, PHONE_MISSES, calTopOf, linkUsed, prefsOf } from '../projections/staffprefs.js';
+import { HOMES, HOME_DAYS, NOTIFY, BLUR, LINK_MS, LINK_SENT_MS, PHONE_MISSES, calTopOf, linkUsed, prefsOf } from '../projections/staffprefs.js';
 import { capsOf } from '../domain/permissions.js';
 
 const roles = /** @type {const} */ (['owner', 'manager', 'desk', 'barber']);
@@ -612,7 +612,7 @@ export const issuePhoneLink = {
     if (!st.active) fail(404, 'not_found', 'Membre introuvable.');
     if (!st.hasPin) fail(409, 'no_pin', st.id === ctx.staff?.id ? 'Choisis d’abord ton code (Mon compte › Code PIN).' : st.name + ' n’a pas encore de code : définis-le d’abord.');
     const nonce = ctx.id('pl');
-    const exp = ctx.now + LINK_MS;
+    const exp = ctx.now + (input.send === true ? LINK_SENT_MS : LINK_MS);
     ctx.emit('phone.linkIssued', { id: nonce, staffId: st.id, exp });
     return { id: nonce, staffId: st.id, exp };
   },

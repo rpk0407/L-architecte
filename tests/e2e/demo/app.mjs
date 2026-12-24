@@ -32,7 +32,8 @@ export default async ({ h, page }) => {
   await page.context().addInitScript(() => { localStorage.setItem('lx-install', String(Date.now())); localStorage.setItem('lx-cookies', '1'); });
 
   await page.goto(h.base + '/app');
-  const row = page.locator('.ap-board li a').first();
+  // the soonest barber is open on his free times
+  const row = page.locator('.ap-board li.open');
   await row.waitFor();
   must(/Ouvert|Ouvre/.test(await page.locator('.ap-open').textContent()), 'the home does not say whether the salon is open');
   await noSideScroll(page, '/app');
@@ -44,14 +45,11 @@ export default async ({ h, page }) => {
   must(!(await reminders.count()), 'a reminders switch is shown with nothing booked');
 
   const barber = await row.locator('.ap-name b').textContent();
-  await row.click();
-  await page.waitForURL(/\?reserver&app&barbier=/);
-  await page.locator('.bk button', { hasText: /^Choisir|LE PLUS T/i }).first().click();
+  // one touch on a time: the sheet opens on the details, that time kept
+  await row.locator('.ap-times a').nth(1).click();
+  await page.waitForURL(/\?reserver&app&barbier=.+&jour=\d{4}-\d{2}-\d{2}&heure=\d+/);
   const first = page.getByLabel('Prénom');
-  for (let i = 0; i < 4 && !(await first.isVisible().catch(() => false)); i++) {
-    await page.locator('.bk button:visible', { hasText: /^Continuer$/ }).first().click({ timeout: 3000 }).catch(() => {});
-    await page.waitForTimeout(500);
-  }
+  await first.waitFor();
   await first.fill('Yanis');
   await page.getByLabel(/^Nom/).first().fill('Essai');
   await page.getByLabel(/Numéro|Téléphone|mobile/i).first().fill('0612000099');

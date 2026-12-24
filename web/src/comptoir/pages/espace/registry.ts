@@ -7,7 +7,7 @@ import type { EspaceCardMeta, EspaceCardProps, Prefs } from '../../types';
 const found = import.meta.glob<{ meta?: EspaceCardMeta; default?: ComponentType<EspaceCardProps> }>('./cards/*.tsx', { eager: true });
 
 /** the default order; a card not named here comes after them, by id */
-export const DEFAULT_ORDER = ['prochain', 'journee', 'trous', 'chiffres', 'habitues', 'anniversaires', 'avis', 'absences', 'salon'];
+export const DEFAULT_ORDER = ['prochain', 'journee', 'cadran', 'trous', 'chiffres', 'habitues', 'anniversaires', 'avis', 'absences', 'salon'];
 
 export type EspaceCard = { meta: EspaceCardMeta; C: ComponentType<EspaceCardProps> };
 const ALL: EspaceCard[] = Object.values(found)

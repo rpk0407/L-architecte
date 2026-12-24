@@ -32,6 +32,8 @@ export const PINGS = Object.freeze({ arrival: true, planning: true, brief: true 
 export const BLUR = /** @type {const} */ (['auto', 'on', 'off']);
 /** a phone link lives this long */
 export const LINK_MS = 10 * 60000;
+/** A link sent by message (L'appli › « Envoyer le lien ») is opened when the person gets to it: still once, still his code after. */
+export const LINK_SENT_MS = 24 * 3600000;
 /** wrong codes in a row on a linked phone before it is removed: 10 tries at a 4-digit code is a 1-in-1000 guess */
 export const PHONE_MISSES = 10;
 /** expired links are forgotten after a day: the token carries its own expiry, so a forgotten one still reads as expired */

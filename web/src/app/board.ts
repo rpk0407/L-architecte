@@ -61,12 +61,30 @@ export function board(barbers: Barber[], av: Availability | null, serviceId: str
   return rows.sort((a, b) => (rank(a) < rank(b) ? -1 : rank(a) > rank(b) ? 1 : 0));
 }
 
+/** A barber's free times for this service, day by day: the first days that have any. */
+export function freeTimes(av: Availability | null, staffId: string, serviceId: string, now: { day: string; min: number }, days = 2): { day: string; times: number[] }[] {
+  const set = av && (av.sets.find((x) => x.services.includes(serviceId)) || av.sets[0]);
+  const bit = av ? av.staff.indexOf(staffId) : -1;
+  if (!set || bit < 0) return [];
+  const out: { day: string; times: number[] }[] = [];
+  for (const d of set.days) {
+    if (out.length >= days) break;
+    if (d.day < now.day) continue;
+    const times = d.slots.filter(([m, , mask]) => mask & (1 << bit) && (d.day > now.day || m > now.min)).map(([m]) => m);
+    if (times.length) out.push({ day: d.day, times });
+  }
+  return out;
+}
+
 /** The name a booking link calls a barber by, as the site reads it (public/site.html slugName). */
 export const barberSlug = (n: string) => String(n || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/^(le|la|les|l'|l’)\s*/, '').replace(/[^a-z0-9]/g, '') || 'barbier';
 
-/** /?reserver with the barber and service chosen; « app » brings the person back to the app when the sheet closes. */
-export function bookHref(o: { barber?: Barber | null; service?: Service | null } = {}): string {
-  return '/?reserver&app' + (o.barber ? '&barbier=' + encodeURIComponent(barberSlug(o.barber.name)) : '') + (o.service ? '&prestation=' + encodeURIComponent(o.service.slug || o.service.id) : '');
+/**
+ * /?reserver with the barber, the service and the time chosen: with all three the sheet opens on the details, the slot
+ * kept. « app » brings the person back to the app when the sheet closes.
+ */
+export function bookHref(o: { barber?: Barber | null; service?: Service | null; slot?: Slot | null } = {}): string {
+  return '/?reserver&app' + (o.barber ? '&barbier=' + encodeURIComponent(barberSlug(o.barber.name)) : '') + (o.service ? '&prestation=' + encodeURIComponent(o.service.slug || o.service.id) : '') + (o.slot && o.barber && o.service ? '&jour=' + o.slot.day + '&heure=' + o.slot.m : '');
 }
 
 /** « dans 2 h », « dans 3 jours », « maintenant ». */
