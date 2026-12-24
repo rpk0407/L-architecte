@@ -275,7 +275,7 @@
     setTimeout(function () { if (b.parentNode) b.parentNode.removeChild(b); }, 320);
   }
   function invite() {
-    if (bub || st || stored(SEEN)) return;
+    if (bub || st || stored(SEEN) || document.documentElement.hasAttribute('data-lx-link')) return;
     if (/[?&](reserver|visite)(&|=|$)/.test(window.location.search) || document.querySelector('.bk.open')) return; // came to book
     if (!keep(SEEN, '1')) return; // cannot remember it was shown: stay quiet rather than ask at every visit
     withCss(function () { if (!bub && !st) drawBubble(); });

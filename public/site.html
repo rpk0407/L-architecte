@@ -2740,6 +2740,8 @@ class Component extends DCLogic {
     // what a link asks for waits here until the opening is over (afterOpening)
     this._after = [];
     const q = window.location.search;
+    // came by a link that asks for something: the tour's bubble stays out of its way (guide.js)
+    if (/[?&](reserver|offre|attente|abonnement)(&|=|$)/.test(q)) document.documentElement.setAttribute('data-lx-link', '');
     this._fromApp = /[?&]reserver(&|=|$)/.test(q) && /[?&]app(&|=|$)/.test(q);
     this.state = {
       now: Date.now(), chap: 0, tone: 'light', scrolled: false, ctaHide: false, menu: false,
