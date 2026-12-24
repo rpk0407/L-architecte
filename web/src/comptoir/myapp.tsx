@@ -90,7 +90,7 @@ export function SetupCard({ me }: { me: Me }) {
   const offer = (window as any).__lxPrompt;
   const install = async () => {
     (window as any).__lxPrompt = null;
-    try { await offer.prompt(); await offer.userChoice; } catch { setHow(true); }
+    try { await offer.prompt(); if ((await offer.userChoice)?.outcome !== 'accepted') setHow(true); } catch { setHow(true); }
     redraw((n) => n + 1);
   };
   const later = () => { try { localStorage.setItem(LATER, String(Date.now() + 3 * 864e5)); } catch { /* private mode */ } setGone(true); };
