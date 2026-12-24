@@ -16,6 +16,9 @@ import { opening } from './opening';
 
 type Local = { token: string; code?: string; day: string; time: number; dur?: number; f?: string; n?: string; barber?: string; cancelled?: boolean };
 type Saved = { first?: string; bookings?: Local[]; lastF?: string; lastBarber?: string };
+/** A formule or a carnet still running: what is left of it, and the next date already booked. */
+type Card = { id: string; name: string; left: number; total: number; forFirst: string; next: { day: string; start: number } | null; until: string };
+type FormuleAnswer = { items: { id: string; name: string; credits: number; left: number; forFirst: string; status: string; end: string; weeks: { state: string; appt: { day: string; start: number } | null }[] }[] };
 type Next = { token: string; code: string; day: string; start: number; dur: number; what: string; staff: Barber | null; canChange: boolean };
 
 const read = <T,>(k: string): T | null => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch { return null; } };
@@ -33,8 +36,8 @@ function useCached<T>(key: string, url: string, tick: number): [T | null, boolea
 const toCome = (f: Next | null) => (f && dates.instantOf(f.day, f.start) + f.dur * 60000 > Date.now() ? f : null);
 
 /** The soonest appointment this phone or this account holds. */
-function useNext(tick: number): { next: Next | null; usual: { serviceId: string; staffId: string | null } | null; first: string; ready: boolean } {
-  const [st, set] = useState<{ next: Next | null; usual: { serviceId: string; staffId: string | null } | null; first: string; ready: boolean }>(() => ({ next: toCome(read<Next>('lx-app-next')), usual: null, first: read<Saved>('lx-me')?.first || '', ready: false }));
+function useNext(tick: number): { next: Next | null; usual: { serviceId: string; staffId: string | null } | null; first: string; cards: Card[]; ready: boolean } {
+  const [st, set] = useState<{ next: Next | null; usual: { serviceId: string; staffId: string | null } | null; first: string; cards: Card[]; ready: boolean }>(() => ({ next: toCome(read<Next>('lx-app-next')), usual: null, cards: [], first: read<Saved>('lx-me')?.first || '', ready: false }));
   useEffect(() => {
     let live = true;
     (async () => {
@@ -42,6 +45,7 @@ function useNext(tick: number): { next: Next | null; usual: { serviceId: string;
       const today = dates.localParts(Date.now()).day;
       const found: Next[] = [];
       let usual: { serviceId: string; staffId: string | null } | null = null, first = saved.first || '', offline = false;
+      let cards: Card[] = [];
       try {
         const acc = await api.get<AccountState>('/api/public/account');
         if (acc.signedIn) {
@@ -49,6 +53,11 @@ function useNext(tick: number): { next: Next | null; usual: { serviceId: string;
           first = me.first || first;
           if (me.usual?.serviceIds[0]) usual = { serviceId: me.usual.serviceIds[0], staffId: me.usual.staffId };
           for (const a of me.upcoming) found.push({ token: a.token, code: a.code, day: a.day, start: a.start, dur: a.dur, what: a.services.map((x) => x.name).join(' + '), staff: a.staff, canChange: a.canChange });
+          cards = me.wallet.carnets.map((k) => ({ id: k.id, name: k.name, left: k.left, total: k.total, forFirst: '', next: null, until: k.expires }));
+          try {
+            const fo = await api.get<FormuleAnswer>('/api/me/formule');
+            cards = [...fo.items.filter((f) => f.status === 'open').map((f) => ({ id: f.id, name: f.name, left: f.left, total: f.credits, forFirst: f.forFirst, next: f.weeks.find((w) => w.state === 'booked')?.appt || null, until: f.end })), ...cards];
+          } catch { /* no formule at this salon, or the network went: the rest of the home stands */ }
         }
       } catch { offline = true; }
       const mine = (saved.bookings || []).filter((b) => !b.cancelled && b.day >= today).sort((a, b) => (a.day === b.day ? a.time - b.time : a.day < b.day ? -1 : 1));
@@ -64,7 +73,7 @@ function useNext(tick: number): { next: Next | null; usual: { serviceId: string;
       const next = found.filter(toCome).sort((a, b) => (a.day === b.day ? a.start - b.start : a.day < b.day ? -1 : 1))[0] || null;
       if (!live) return;
       if (!offline) keep('lx-app-next', next);
-      set({ next: next || (offline ? toCome(read<Next>('lx-app-next')) : null), usual, first, ready: true });
+      set({ next: next || (offline ? toCome(read<Next>('lx-app-next')) : null), usual, first, cards, ready: true });
     })();
     return () => { live = false; };
   }, [tick]);
@@ -118,6 +127,24 @@ function Hero({ next, salon, today, min }: { next: Next; salon: Salon | null; to
   );
 }
 
+/** The formule as a widget: one arc per cut, the ones left lit. */
+function Pass({ c, today }: { c: Card; today: string }) {
+  const R = 34, C = 2 * Math.PI * R, gap = c.total > 1 ? 8 : 0, seg = C / c.total - gap;
+  return (
+    <a className="ap-pass" href="/moi">
+      <svg viewBox="0 0 84 84" width="84" height="84" aria-hidden="true">
+        {Array.from({ length: c.total }, (_, i) => <circle key={i} className={i < c.left ? 'on' : ''} style={{ ['--i' as any]: i }} cx="42" cy="42" r={R} strokeDasharray={seg + ' ' + (C - seg)} strokeDashoffset={-i * (seg + gap)} transform="rotate(-90 42 42)" />)}
+        <text x="42" y="43">{c.left}</text>
+      </svg>
+      <span>
+        <small>{c.forFirst ? 'Formule de ' + c.forFirst : 'Ta formule'}</small>
+        <b>{c.left} coupe{c.left > 1 ? 's' : ''} restante{c.left > 1 ? 's' : ''} sur {c.total}</b>
+        <em>{c.next ? 'Prochaine : ' + dayWord(c.next.day, today) + ', ' + time(c.next.start) : 'Jusqu’au ' + dates.dayShort(c.until)}</em>
+      </span>
+    </a>
+  );
+}
+
 /** An iPhone's installed app has the site's cookies and nothing else: the bookings kept in lx-keep (push.js) come back. */
 function restoreBookings() {
   try {
@@ -133,9 +160,11 @@ opening();
 
 function App() {
   const tick = useTick();
+  // opened: the dot a notification left on the icon has done its job
+  useEffect(() => { (navigator as any).clearAppBadge?.()?.catch(() => {}); }, [tick]);
   const [salon, offSalon] = useCached<Salon>('lx-app-salon', '/api/public/salon', tick);
   const [av, offAv] = useCached<Availability>('lx-app-av', '/api/public/availability?all=1&days=10', tick);
-  const { next, usual, first, ready } = useNext(tick);
+  const { next, usual, first, cards, ready } = useNext(tick);
   const L = dates.localParts(Date.now());
   const saved = read<Saved>('lx-me') || {};
 
@@ -171,6 +200,8 @@ function App() {
             <a className="ap-go" href={bookHref({ barber: soonest.barber, service: cut })}>Réserver</a>
           </section>
         ) : <section className="ap-ticket ap-wait" aria-busy={!salon}><span className="c-spin" /></section>}
+
+        {cards.map((c) => <Pass key={c.id} c={c} today={L.day} />)}
 
         {svc ? (
           <a className="ap-again" href={bookHref({ barber, service: svc })} data-guide="app.encore">
