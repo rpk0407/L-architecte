@@ -9,16 +9,18 @@ import { Icon } from '../ui/Icon';
 import type { AccountState, Me } from '../moi/types';
 import { icsUrl, type Booking } from '../client/booking';
 import Remind from '../client/remind';
-import { barberSlug, board, bookHref, countdown, status, type Availability, type Barber, type Salon, type Service } from './board';
+import { Dial } from '../ui/Dial';
+import { barberSlug, board, bookHref, countdown, freeTimes, status, type Availability, type Barber, type Salon, type Service } from './board';
 import '../client/client.css';
 import './app.css';
 import { opening } from './opening';
 
 type Local = { token: string; code?: string; day: string; time: number; dur?: number; f?: string; n?: string; barber?: string; cancelled?: boolean };
 type Saved = { first?: string; bookings?: Local[]; lastF?: string; lastBarber?: string };
-/** A formule or a carnet still running: what is left of it, and the next date already booked. */
-type Card = { id: string; name: string; left: number; total: number; forFirst: string; next: { day: string; start: number } | null; until: string };
-type FormuleAnswer = { items: { id: string; name: string; credits: number; left: number; forFirst: string; status: string; end: string; weeks: { state: string; appt: { day: string; start: number } | null }[] }[] };
+/** A formule or a carnet still running: what is left of it, and each of its visits. */
+type Visit = { state: 'done' | 'booked' | 'open' | 'lost'; from?: string; appt?: { day: string; start: number; token: string | null } | null };
+type Card = { id: string; left: number; total: number; forFirst: string; visits: Visit[]; dated: boolean };
+type FormuleAnswer = { items: { id: string; credits: number; left: number; forFirst: string; status: string; weeks: Visit[] }[] };
 type Next = { token: string; code: string; day: string; start: number; dur: number; what: string; staff: Barber | null; canChange: boolean };
 
 const read = <T,>(k: string): T | null => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch { return null; } };
@@ -53,10 +55,10 @@ function useNext(tick: number): { next: Next | null; usual: { serviceId: string;
           first = me.first || first;
           if (me.usual?.serviceIds[0]) usual = { serviceId: me.usual.serviceIds[0], staffId: me.usual.staffId };
           for (const a of me.upcoming) found.push({ token: a.token, code: a.code, day: a.day, start: a.start, dur: a.dur, what: a.services.map((x) => x.name).join(' + '), staff: a.staff, canChange: a.canChange });
-          cards = me.wallet.carnets.map((k) => ({ id: k.id, name: k.name, left: k.left, total: k.total, forFirst: '', next: null, until: k.expires }));
+          cards = me.wallet.carnets.map((k) => ({ id: k.id, left: k.left, total: k.total, forFirst: '', dated: false, visits: Array.from({ length: k.total }, (_, i): Visit => ({ state: i < k.total - k.left ? 'done' : 'open' })) }));
           try {
             const fo = await api.get<FormuleAnswer>('/api/me/formule');
-            cards = [...fo.items.filter((f) => f.status === 'open').map((f) => ({ id: f.id, name: f.name, left: f.left, total: f.credits, forFirst: f.forFirst, next: f.weeks.find((w) => w.state === 'booked')?.appt || null, until: f.end })), ...cards];
+            cards = [...fo.items.filter((f) => f.status === 'open').map((f) => ({ id: f.id, left: f.left, total: f.credits, forFirst: f.forFirst, dated: true, visits: f.weeks })), ...cards];
           } catch { /* no formule at this salon, or the network went: the rest of the home stands */ }
         }
       } catch { offline = true; }
@@ -127,21 +129,76 @@ function Hero({ next, salon, today, min }: { next: Next; salon: Salon | null; to
   );
 }
 
-/** The formule as a widget: one arc per cut, the ones left lit. */
+/** The formule as a widget: one arc per visit, each one read by touching the ring. */
+const ARC = { done: 'var(--tk-ln)', booked: 'var(--red)', open: 'color-mix(in srgb, var(--red) 42%, var(--tk-ln))', lost: 'color-mix(in srgb, var(--tk-ln) 45%, transparent)' };
+function visitWords(v: Visit, today: string) {
+  if (v.state === 'done') return v.appt ? 'Faite le ' + dates.dayShort(v.appt.day) : 'Faite';
+  if (v.state === 'booked' && v.appt) return dayWord(v.appt.day, today) + ', ' + time(v.appt.start);
+  if (v.state === 'lost') return 'Semaine passée';
+  return v.from && v.from > today ? 'À réserver dès le ' + dates.dayShort(v.from) : 'À réserver';
+}
 function Pass({ c, today }: { c: Card; today: string }) {
-  const R = 34, C = 2 * Math.PI * R, gap = c.total > 1 ? 8 : 0, seg = C / c.total - gap;
+  const [picked, setPicked] = useState<number | null>(null);
+  const n = c.visits.length;
+  // the next date first, else the next one to book
+  const own = [c.visits.findIndex((v) => v.state === 'booked'), c.visits.findIndex((v) => v.state === 'open'), n - 1].find((i) => i >= 0)!;
+  const at = picked != null && picked < n ? picked : own, v = c.visits[at];
+  if (!v) return null;
+  const go = v.state === 'booked' && v.appt?.token ? { href: '/r/' + v.appt.token, label: 'Modifier' } : v.state === 'open' ? { href: c.dated ? '/moi' : bookHref(), label: 'Réserver' } : { href: '/moi', label: 'Voir' };
   return (
-    <a className="ap-pass" href="/moi">
-      <svg viewBox="0 0 84 84" width="84" height="84" aria-hidden="true">
-        {Array.from({ length: c.total }, (_, i) => <circle key={i} className={i < c.left ? 'on' : ''} style={{ ['--i' as any]: i }} cx="42" cy="42" r={R} strokeDasharray={seg + ' ' + (C - seg)} strokeDashoffset={-i * (seg + gap)} transform="rotate(-90 42 42)" />)}
-        <text x="42" y="43">{c.left}</text>
-      </svg>
-      <span>
-        <small>{c.forFirst ? 'Formule de ' + c.forFirst : 'Ta formule'}</small>
-        <b>{c.left} coupe{c.left > 1 ? 's' : ''} restante{c.left > 1 ? 's' : ''} sur {c.total}</b>
-        <em>{c.next ? 'Prochaine : ' + dayWord(c.next.day, today) + ', ' + time(c.next.start) : 'Jusqu’au ' + dates.dayShort(c.until)}</em>
-      </span>
-    </a>
+    <section className="ap-pass" aria-label={c.forFirst ? 'Formule de ' + c.forFirst : 'Ta formule'}>
+      <Dial name="Tes visites" round size={112} arcs={c.visits.map((x, i) => ({ from: i / n, to: (i + 1) / n, color: ARC[x.state], label: 'Visite ' + (i + 1) + ' : ' + visitWords(x, today) }))} value={at} onChange={setPicked}>
+        <b>{c.left}</b>
+        <small>sur {c.total}</small>
+      </Dial>
+      <div className="ap-pass-x">
+        <p className="ap-pass-k">{c.forFirst ? 'Formule de ' + c.forFirst : 'Ta formule'} · {c.left} coupe{c.left > 1 ? 's' : ''} restante{c.left > 1 ? 's' : ''}</p>
+        <p aria-live="polite"><small>Visite {at + 1}</small><b>{visitWords(v, today)}</b></p>
+        <a href={go.href}>{go.label}</a>
+      </div>
+    </section>
+  );
+}
+
+/** « Qui est libre ? »: a barber unfolds on his free times; one touch opens the booking with that time kept. */
+function Board({ rows, av, cut, now }: { rows: ReturnType<typeof board>; av: Availability; cut: Service; now: { day: string; min: number } }) {
+  const [picked, setPicked] = useState<string | null | undefined>(undefined);
+  // the soonest one is open to begin with, so the times are seen
+  const openId = picked === undefined ? rows.find((r) => r.next)?.barber.id : picked;
+  return (
+    <section className="ap-board" aria-labelledby="ap-b" data-guide="app.tableau">
+      <h2 id="ap-b">Qui est libre ?<small>{cut.name}</small></h2>
+      <ul>
+        {rows.map(({ barber: b, next: n }, i) => {
+          const open = !!n && openId === b.id;
+          const row = (
+            <>
+              <Face b={b} />
+              <span className="ap-name"><b>{b.name}</b><small>{b.away ? b.away.note || 'Absent' : n ? cap(dates.diffDays(now.day, n.day) < 2 ? dayWord(n.day, now.day) : dates.dayShort(n.day)) : 'Pas de créneau en ligne sous 10 jours'}</small></span>
+              {n ? <span className="ap-slot">{time(n.m)}</span> : <span className="ap-slot none">—</span>}
+            </>
+          );
+          return (
+            <li key={b.id} className={open ? 'open' : ''} style={{ ['--i' as any]: i }}>
+              {n ? <button type="button" aria-expanded={open} onClick={() => { navigator.vibrate?.(4); setPicked(open ? null : b.id); }}>{row}<i className="ap-chev" aria-hidden="true" /></button> : <div>{row}<i className="ap-chev none" /></div>}
+              {open ? (
+                <div className="ap-times">
+                  {freeTimes(av, b.id, cut.id, now).map((d) => (
+                    <div key={d.day}>
+                      <p>{cap(dayWord(d.day, now.day))}</p>
+                      <ul aria-label={'Heures libres avec ' + b.name}>
+                        {d.times.map((m) => <li key={m}><a href={bookHref({ barber: b, service: cut, slot: { day: d.day, m } })}>{time(m)}</a></li>)}
+                      </ul>
+                    </div>
+                  ))}
+                  <a className="ap-other" href={bookHref({ barber: b, service: cut })}>Un autre jour</a>
+                </div>
+              ) : null}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }
 
@@ -197,7 +254,7 @@ function App() {
             <p className="ap-k"><span>Prochaine place libre</span></p>
             <h1><span className="ap-day">{dayWord(soonest.next.day, L.day)}</span><span className="ap-time">{time(soonest.next.m)}</span></h1>
             <p className="ap-what"><Face b={soonest.barber} size={36} /><span>avec {soonest.barber.name}<small>{cut?.name}</small></span></p>
-            <a className="ap-go" href={bookHref({ barber: soonest.barber, service: cut })}>Réserver</a>
+            <a className="ap-go" href={bookHref({ barber: soonest.barber, service: cut, slot: soonest.next })}>Réserver</a>
           </section>
         ) : <section className="ap-ticket ap-wait" aria-busy={!salon}><span className="c-spin" /></section>}
 
@@ -211,23 +268,7 @@ function App() {
 
         <Remind booked={!!next} quiet />
 
-        {rows.length ? (
-          <section className="ap-board" aria-labelledby="ap-b" data-guide="app.tableau">
-            <h2 id="ap-b">Qui est libre ?<small>{cut?.name}</small></h2>
-            <ul>
-              {rows.map(({ barber: b, next: n }, i) => {
-                const row = (
-                  <>
-                    <Face b={b} />
-                    <span className="ap-name"><b>{b.name}</b><small>{b.away ? b.away.note || 'Absent' : n ? cap(dates.diffDays(L.day, n.day) < 2 ? dayWord(n.day, L.day) : dates.dayShort(n.day)) : 'Pas de créneau en ligne sous 10 jours'}</small></span>
-                    {n ? <span className="ap-slot">{time(n.m)}</span> : <span className="ap-slot none">—</span>}
-                  </>
-                );
-                return <li key={b.id} style={{ ['--i' as any]: i }}>{n ? <a href={bookHref({ barber: b, service: cut })}>{row}</a> : <div>{row}</div>}</li>;
-              })}
-            </ul>
-          </section>
-        ) : null}
+        {rows.length && av && cut ? <Board rows={rows} av={av} cut={cut} now={L} /> : null}
 
         {salon ? (
           <section className="ap-salon" aria-labelledby="ap-s">

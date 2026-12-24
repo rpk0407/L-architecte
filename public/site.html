@@ -3706,7 +3706,7 @@ const BookingMixin = {
     let q;
     try { q = new URLSearchParams(window.location.search); } catch (e) { return; }
     if (!q.has('reserver')) return;
-    ['reserver', 'barbier', 'prestation', 'mbr'].forEach((k) => q.delete(k));
+    ['reserver', 'barbier', 'prestation', 'jour', 'heure', 'mbr'].forEach((k) => q.delete(k));
     const rest = q.toString().replace(/=(&|$)/g, '$1');
     try { history.replaceState(history.state, '', window.location.pathname + (rest ? '?' + rest : '') + window.location.hash); } catch (e) { /* ignore */ }
   },
@@ -3717,6 +3717,9 @@ const BookingMixin = {
     if (f) pre.formula = f;
     const b = LXE.barberOf(q.get('barbier'));
     if (b) pre.barber = b;
+    // a time touched in the app: kept at once if it is still free, else the day's times are shown
+    const jour = String(q.get('jour') || ''), heure = Number(q.get('heure') || NaN);
+    if (f && b && /^\d{4}-\d{2}-\d{2}$/.test(jour) && Number.isInteger(heure)) { pre.day = jour; pre.time = heure; }
     // « Réserver ma coupe » from the member page (PAY-04): its signed link rides with the booking, the server checks it
     const mbr = String(q.get('mbr') || '');
     if (/^[A-Za-z0-9_.~-]{8,200}$/.test(mbr)) pre.mbr = mbr;

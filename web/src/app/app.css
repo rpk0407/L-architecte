@@ -51,10 +51,22 @@
 .ap h2[id] { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font: 400 27px/1.1 var(--serif); margin: 0 0 6px; }
 .ap h2[id] small { font: 500 13px/1.3 var(--sans); color: var(--ink3); text-align: right; }
 .ap-board ul { list-style: none; margin: 0; padding: 0; }
-.ap-board li { border-top: 1px solid var(--line2); }
-.ap-board li:last-child { border-bottom: 1px solid var(--line2); }
-.ap-board li > * { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 13px; padding: 12px 0; min-height: 70px; text-decoration: none; }
-.ap-board li a:active { background: var(--tint); }
+.ap-board > ul > li { border-top: 1px solid var(--line2); }
+.ap-board > ul > li:last-child { border-bottom: 1px solid var(--line2); }
+.ap-board > ul > li > button, .ap-board > ul > li > div:not(.ap-times) { display: grid; grid-template-columns: auto 1fr auto 10px; align-items: center; gap: 13px; width: 100%; padding: 12px 0; min-height: 70px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.ap-board > ul > li > div:not(.ap-times) { cursor: default; }
+.ap-chev { width: 8px; height: 8px; border: solid var(--ink3); border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); }
+.ap-chev.none { visibility: hidden; }
+li.open .ap-chev { transform: translateY(2px) rotate(225deg); }
+/* his free times: a strip the thumb slides */
+.ap-times { padding: 0 0 14px; }
+.ap-times p { margin: 4px 0 8px; font: 600 11px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--ink2); }
+.ap-times ul { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; margin: 0 -18px 12px; padding: 0 18px; scroll-padding: 18px; }
+.ap-times ul::-webkit-scrollbar { display: none; }
+.ap-times li { flex: none; scroll-snap-align: start; }
+.ap-times li a { display: grid; place-items: center; min-width: 76px; min-height: 48px; padding: 0 10px; border-radius: 14px; box-shadow: inset 0 0 0 1px var(--line2); font: 400 22px/1 var(--serif); font-variant-numeric: tabular-nums lining-nums; text-decoration: none; color: inherit; }
+.ap-times li a:active { background: var(--red); color: var(--on-red); box-shadow: none; }
+.ap-other { display: inline-flex; align-items: center; min-height: 44px; font: 600 13.5px/1 var(--sans); text-decoration: underline; text-underline-offset: 3px; color: inherit; }
 .ap-name { display: flex; flex-direction: column; min-width: 0; }
 .ap-name b { font-size: 16px; }
 .ap-name small { font-size: 13px; color: var(--ink2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -81,7 +93,7 @@
   .ap-shot { animation: ap-look 1.8s cubic-bezier(.2, .7, .2, 1) both; }
   @supports (animation-timeline: scroll()) { .ap-shot { animation: ap-look 1.8s cubic-bezier(.2, .7, .2, 1) both, ap-drift linear both; animation-timeline: auto, scroll(); animation-range: normal, 0 500px; } }
   .ap-time { animation: ap-rise .7s .1s cubic-bezier(.2, .8, .2, 1) both; }
-  .ap-board li { animation: ap-in .42s calc(.16s + var(--i) * 70ms) cubic-bezier(.2, .7, .2, 1) both; }
+  .ap-board > ul > li { animation: ap-in .42s calc(.16s + var(--i) * 70ms) cubic-bezier(.2, .7, .2, 1) both; }
   .ap-dim::after { animation: ap-draw .9s .25s cubic-bezier(.2, .7, .2, 1) both; }
   @supports (animation-timeline: view()) { .ap-ph img { animation: ap-look linear both; animation-timeline: view(); } }
 }
@@ -96,21 +108,20 @@
 .op-cut { position: absolute; z-index: 31; top: 0; left: -1px; width: 2px; background: #EB4639; box-shadow: 0 0 14px 4px rgba(235, 70, 57, .55); pointer-events: none; opacity: 0; }
 .op-clip { position: absolute; z-index: 31; top: 0; left: 0; pointer-events: none; opacity: 0; filter: drop-shadow(0 8px 10px rgba(0, 0, 0, .4)); }
 
-/* the formule, as a widget on ink */
-.ap-pass { display: flex; align-items: center; gap: 16px; padding: 18px 20px; border-radius: 26px; background: var(--tk-bg); color: var(--tk); box-shadow: var(--tk-lift); text-decoration: none; }
-.ap-pass svg { flex: none; }
-.ap-pass circle { fill: none; stroke: var(--tk-ln); stroke-width: 8; }
-.ap-pass circle.on { stroke: var(--red); }
-.ap-pass text { fill: currentColor; font: 400 34px var(--serif); text-anchor: middle; dominant-baseline: middle; }
-.ap-pass span { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.ap-pass small { font: 600 11px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--tk-2); }
-.ap-pass b { font: 400 22px/1.15 var(--serif); }
-.ap-pass em { font: 400 13px/1.3 var(--sans); color: var(--tk-2); }
+/* the formule, as a widget on ink: the ring is read with a finger */
+.ap-pass { display: flex; align-items: center; gap: 18px; padding: 18px 18px; border-radius: 26px; background: var(--tk-bg); color: var(--tk); box-shadow: var(--tk-lift); }
+.ap-pass .dial-in b { font: 400 34px/1 var(--serif); }
+.ap-pass .dial-in small { margin-top: 2px; font: 600 10.5px/1 var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--tk-2); }
+.ap-pass-x { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.ap-pass-k { font: 600 11px/1.45 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--tk-2); }
+.ap-pass-x p + p { display: flex; flex-direction: column; gap: 4px; min-height: 50px; }
+.ap-pass-x p small { font: 400 13px/1 var(--sans); color: var(--tk-2); }
+.ap-pass-x p b { font: 400 20px/1.15 var(--serif); }
+.ap-pass-x a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 112px; padding: 0 18px; border-radius: 99px; box-shadow: inset 0 0 0 1px var(--tk-ln); color: inherit; font: 600 14px/1 var(--sans); text-decoration: none; }
 /* everything that can be touched gives under the finger */
 .ap a, .ap button { -webkit-tap-highlight-color: transparent; }
 @media (prefers-reduced-motion: no-preference) {
-  .ap-pass, .ap-again, .ap-go, .ap-acts a, .ap-acts button, .ap-board li > a, .ap-tabs a { transition: transform .18s cubic-bezier(.2, .7, .2, 1); }
-  .ap-pass:active, .ap-again:active, .ap-go:active, .ap-acts a:active, .ap-acts button:active, .ap-board li > a:active, .ap-tabs a:active { transform: scale(.97); }
-  .ap-pass circle.on { animation: ap-arc .5s calc(.3s + var(--i) * 110ms) ease both; }
+  .ap-pass-x a, .ap-again, .ap-go, .ap-acts a, .ap-acts button, .ap-board li > button, .ap-times a, .ap-tabs a { transition: transform .18s cubic-bezier(.2, .7, .2, 1); }
+  .ap-pass-x a:active, .ap-again:active, .ap-go:active, .ap-acts a:active, .ap-acts button:active, .ap-board li > button:active, .ap-times a:active, .ap-tabs a:active { transform: scale(.97); }
+  .ap-times { animation: ap-in .3s cubic-bezier(.2, .7, .2, 1) both; }
 }
-@keyframes ap-arc { from { stroke: var(--tk-ln); } }
