@@ -1,9 +1,7 @@
 .dial { position: relative; flex: none; touch-action: pan-y; cursor: pointer; border-radius: 50%; -webkit-tap-highlight-color: transparent; user-select: none; }
 .dial svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.dial path { fill: none; stroke-width: 15; }
-.dial.round path { stroke-linecap: round; stroke-width: 17; }
+.dial path { fill: none; stroke-linecap: round; stroke-width: 17; }
 .dial path.sel { stroke-width: 28; }
-.dial circle { fill: currentColor; }
 .dial-in { position: absolute; inset: 22%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; pointer-events: none; line-height: 1; }
 @media (prefers-reduced-motion: no-preference) {
   .dial path { transition: stroke-width .2s cubic-bezier(.2, .8, .2, 1); animation: dial-in .45s calc(.15s + var(--i) * 55ms) ease both; }

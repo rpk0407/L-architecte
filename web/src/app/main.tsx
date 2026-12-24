@@ -147,7 +147,7 @@ function Pass({ c, today }: { c: Card; today: string }) {
   const go = v.state === 'booked' && v.appt?.token ? { href: '/r/' + v.appt.token, label: 'Modifier' } : v.state === 'open' ? { href: c.dated ? '/moi' : bookHref(), label: 'Réserver' } : { href: '/moi', label: 'Voir' };
   return (
     <section className="ap-pass" aria-label={c.forFirst ? 'Formule de ' + c.forFirst : 'Ta formule'}>
-      <Dial name="Tes visites" round size={112} arcs={c.visits.map((x, i) => ({ from: i / n, to: (i + 1) / n, color: ARC[x.state], label: 'Visite ' + (i + 1) + ' : ' + visitWords(x, today) }))} value={at} onChange={setPicked}>
+      <Dial name="Tes visites" size={112} arcs={c.visits.map((x, i) => ({ from: i / n, to: (i + 1) / n, color: ARC[x.state], label: 'Visite ' + (i + 1) + ' : ' + visitWords(x, today) }))} value={at} onChange={setPicked}>
         <b>{c.left}</b>
         <small>sur {c.total}</small>
       </Dial>
