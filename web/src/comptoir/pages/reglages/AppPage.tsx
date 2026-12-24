@@ -107,7 +107,7 @@ function Team() {
             <Avatar name={m.name} initials={m.initials} color={m.color} size="sm" />
             <b className="ellipsis">{m.name}</b>
             {m.alerts ? <span className="badge badge-ok">alertes actives</span> : <span className="badge">{m.phones ? 'téléphone lié' : 'pas encore'}</span>}
-            <Button size="sm" variant="ghost" icon="sms" busy={busy === m.id} onClick={() => send(m)} aria-label={'Envoyer le lien à ' + m.name}>Envoyer le lien</Button>
+            <Button size="sm" variant="ghost" icon="sms" busy={busy === m.id} onClick={() => send(m)} aria-label={'Envoyer le lien à ' + m.name}>Lien</Button>
           </div>
           {link?.id === m.id ? (
             <div className="col ap-send">
