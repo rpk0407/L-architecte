@@ -50,6 +50,10 @@ export default async ({ h, page }) => {
   const lastLine = await next.locator('.es-last').first().innerText();
   must(/La dernière fois/.test(lastLine) && !/rien de noté/.test(lastLine), 'the next client has no note in the demo: ' + lastLine);
 
+  // « Ma journée »: at least four of his rows above the fold
+  const rows = await page.locator('.es-row').evaluateAll((els, limit) => els.filter((e) => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= limit; }).length, tabs.y);
+  must(rows >= 4, 'only ' + rows + ' rows of « Ma journée » above the fold');
+
   // the dial: the whole day, one arc per appointment and per gap; the keys move along it and the words follow
   const dial = page.getByRole('slider', { name: 'Ma journée au cadran' });
   must(Number(await dial.getAttribute('aria-valuemax')) >= 4, 'the dial has fewer than four arcs');
