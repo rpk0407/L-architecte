@@ -150,11 +150,14 @@ function App() {
 
   return (
     <div className="c-page ap">
+      {/* the site's first screen, on a phone's scale: the sign, the measure, the cut */}
       <header className="ap-top">
+        <img className="ap-shot" src="/img/fade.jpg" width="1220" height="1194" alt="Client de profil : cheveux décolorés, dégradé à blanc net sur les côtés" />
         <p className="ap-brand">L’Architecte</p>
+        <p className="ap-dim" aria-hidden="true"><span>Barbier · Marseille</span></p>
+        <p className="ap-sub">Coiffeur et barbier,<br />place Pélabon.</p>
         {open ? <p className={'ap-open' + (open.open ? ' on' : '')}><i />{open.text}</p> : null}
       </header>
-      <p className="ap-dim" aria-hidden="true"><span>Barbier · Marseille</span></p>
 
       <main className="c-main" id="main">
         {offSalon || offAv ? <p className="c-note warn" role="status">Pas de réseau : voici les dernières informations connues.</p> : null}
