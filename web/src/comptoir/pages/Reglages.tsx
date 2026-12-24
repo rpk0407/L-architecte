@@ -17,6 +17,7 @@ const Wordpress = lazy(() => import('./reglages/Wordpress'));
 const MiseEnRoute = lazy(() => import('./reglages/sections/MiseEnRoute'));
 const Ionos = lazy(() => import('./reglages/sections/Ionos'));
 const Prestataire = lazy(() => import('./reglages/sections/Prestataire'));
+const AppPage = lazy(() => import('./reglages/AppPage'));
 
 // The salon sections are one file each but load together, on the first visit to any of them, so moving between them
 // never waits again (as when they were all in Shop).
@@ -47,6 +48,7 @@ const SECTIONS: Section[] = [
   { id: 'wordpress', label: 'Reprendre WordPress', hint: 'Clients, rendez-vous, cartes cadeaux', icon: 'download', group: 'Démarrage', component: () => <Wordpress /> },
   { id: 'ionos', label: 'Connexion IONOS', hint: 'E-mail du salon, nom de domaine', icon: 'globe', group: 'Démarrage', component: () => <Ionos /> },
   { id: 'compte', label: 'Mon compte', hint: 'Code, mot de passe, profil', icon: 'user', group: 'Moi', component: () => <Account /> },
+  { id: 'appli', label: 'L’appli', hint: 'Alertes, installation, affiche à scanner', icon: 'bell', group: 'Moi', component: () => <AppPage /> },
   { id: 'salon', label: 'Le salon', hint: 'Coordonnées, mentions du ticket', icon: 'map', group: 'Salon', component: salon(() => import('./reglages/sections/Salon')) },
   { id: 'horaires', label: 'Horaires et fermetures', hint: 'Semaine type, jours fériés, congés', icon: 'clock', group: 'Salon', component: salon(() => import('./reglages/sections/Horaires')) },
   { id: 'reservation', label: 'Réservation en ligne', hint: 'Délais, annulation, acomptes', icon: 'globe', group: 'Salon', component: salon(() => import('./reglages/sections/Reservation')) },

@@ -33,6 +33,8 @@ export function emptyState() {
     holds: new Map(), blocks: new Map(), blocksByDay: new Map(), timeoff: new Map(),
     /** absences a barber asked for, waiting for the owner (or refused): they close no slot (DO-05) */
     timeoffRequests: new Map(),
+    /** absences and special hours taken back, so their barber can be told (domain/push-team.js) */
+    takenBack: new Map(),
     queue: new Map(), waitlist: new Map(),
     sales: new Map(), salesByDay: new Map(), saleSeq: 0, refunds: new Map(), refundSeq: 0,
     payments: new Map(), paymentByRef: new Map(),
@@ -74,10 +76,11 @@ const DONE = new Set(['sent', 'simulated', 'expired', 'skipped']);
  * - review.clicked: s.reviewClicks (projections/reviews.js). reviewStats again.
  * - prefs.set, phone.linkIssued, phone.pinMissed, phone.pinCleared, phone.locked: s.prefs, s.calTop, s.phoneLinks,
  *   s.phoneMisses (projections/staffprefs.js); phone.locked also adds a line to the live feed. No memoised read.
+ * - push.*: s.pushSubs and s.pushSent (projections/push.js), read by the notifications alone. No memoised read.
  * tests/unit/memo-invalidation.test.js replays the demo and compares every memoised read with a recomputation after each.
  */
 export const NO_FIGURES = new Set(['appt.held', 'hold.released', 'message.queued', 'message.updated', 'prefs.set', 'review.clicked',
-  'phone.linkIssued', 'phone.pinMissed', 'phone.pinCleared', 'phone.locked']);
+  'phone.linkIssued', 'phone.pinMissed', 'phone.pinCleared', 'phone.locked', 'push.subscribed', 'push.removed', 'push.sent', 'push.unsent']);
 
 /** Events that change what the Comptoir loads once at start (settings, team, catalogue). */
 const CFG = /^(shop|settings|staff|timeoff|device|service|product|stock)\./;
@@ -112,6 +115,11 @@ export function evolve(s, e) {
       break;
     case 'staff.updated': {
       const x = s.staff.get(d.id);
+      // special hours taken off (not replaced by others): the usual ones are back
+      const next = d.patch && d.patch.special;
+      if (x && next && !next.some((o) => !(x.special || []).some((y) => y.id === o.id))) {
+        for (const o of x.special || []) if (!next.some((y) => y.id === o.id)) s.takenBack.set(o.id, { id: o.id, what: 'hours', staffId: d.id, from: o.from, to: o.to, at: e.at, by: e.actor.id });
+      }
       if (x) s.staff.set(d.id, { ...x, ...d.patch, ...(p.email !== undefined ? { email: p.email } : {}) });
       break;
     }
@@ -128,7 +136,12 @@ export function evolve(s, e) {
     }
     case 'staff.revoked': { const x = s.staff.get(d.id); if (x) x.revokedAt = e.at; break; }
     case 'timeoff.added': s.timeoff.set(d.id, { ...d, at: e.at, by: e.actor.id }); s.timeoffRequests.delete(d.id); break;
-    case 'timeoff.removed': s.timeoff.delete(d.id); break;
+    case 'timeoff.removed': {
+      const t = s.timeoff.get(d.id);
+      if (t) s.takenBack.set(d.id, { id: d.id, what: 'absence', staffId: t.staffId, from: t.from, to: t.to, ...(t.startMin != null ? { startMin: t.startMin, endMin: t.endMin } : {}), at: e.at, by: e.actor.id });
+      s.timeoff.delete(d.id);
+      break;
+    }
     // a barber's own absence while the salon asks for approval: kept apart, so availability never sees it
     case 'timeoff.requested': s.timeoffRequests.set(d.id, { ...d, at: e.at, by: e.actor.id, status: 'pending' }); break;
     case 'timeoff.refused': { const q = s.timeoffRequests.get(d.id); if (q) Object.assign(q, { status: 'refused', decidedAt: e.at, decidedBy: e.actor.id }); break; }
@@ -238,6 +251,8 @@ export function evolve(s, e) {
       const a = s.appts.get(d.id);
       if (!a) break;
       if (d.day !== a.day) { unindex(s.apptsByDay, a.day, a.id); index(s.apptsByDay, d.day, a.id); }
+      // who moved it and from when: what a notification says (domain/push-due.js)
+      a.movedAt = e.at; a.movedBy = d.by || e.actor.t; a.movedById = e.actor.id; a.movedFrom = { day: a.day, start: a.start, staffId: a.staffId };
       Object.assign(a, { day: d.day, start: d.start, staffId: d.staffId ?? a.staffId, dur: d.dur ?? a.dur, moves: a.moves + 1 });
       if (d.anyStaff !== undefined) a.anyStaff = d.anyStaff;
       if (d.holdId) s.holds.delete(d.holdId);
@@ -257,6 +272,8 @@ export function evolve(s, e) {
       if (!a) break;
       a.status = d.status;
       a.statusAt = { ...a.statusAt, [d.status]: e.at };
+      // who said « il est là »: his barber's phone rings only when it was not him (domain/push-team.js)
+      if (d.status === 'arrived') a.arrivedBy = e.actor.id;
       break;
     }
     case 'appt.confirmed': { const a = s.appts.get(d.id); if (a && a.status === 'pending') a.status = 'booked'; break; }
@@ -271,7 +288,7 @@ export function evolve(s, e) {
     case 'block.added': s.blocks.set(d.id, { ...d, at: e.at, by: e.actor.id }); index(s.blocksByDay, d.day, d.id); break;
     case 'block.removed': { const b = s.blocks.get(d.id); if (b) { unindex(s.blocksByDay, b.day, b.id); s.blocks.delete(d.id); } break; }
 
-    case 'queue.added': s.queue.set(d.id, { ...d, name: p.name || 'Passage', phone: p.phone || '', at: e.at, status: 'waiting' }); break;
+    case 'queue.added': s.queue.set(d.id, { ...d, by: e.actor.id, name: p.name || 'Passage', phone: p.phone || '', at: e.at, status: 'waiting' }); break;
     case 'queue.updated': { const q = s.queue.get(d.id); if (q) Object.assign(q, d.patch, { updatedAt: e.at }); break; }
     case 'waitlist.added': s.waitlist.set(d.id, { ...d, first: p.first || '', phone: p.phone || '', email: p.email || '', at: e.at, status: 'waiting', offer: null, offers: 0, tried: [] }); break;
     case 'waitlist.updated': { const w = s.waitlist.get(d.id); if (w) Object.assign(w, d.patch); break; }

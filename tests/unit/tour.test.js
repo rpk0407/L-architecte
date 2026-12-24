@@ -106,7 +106,7 @@ test('the role filter: a barber never gets a step on a page he cannot open, nor 
   assert.ok(mine.length > 0, 'a barber has a tour');
   for (const s of mine) {
     assert.ok(!s.roles || s.roles.includes('barber'), s.id + ' is not for a barber');
-    assert.doesNotMatch(s.place, /^\/comptoir\/(reglages\/(?!compte)|equipe|catalogue|relances|caisse\/cloture)/, s.id + ' on ' + s.place);
+    assert.doesNotMatch(s.place, /^\/comptoir\/(reglages\/(?!compte|appli)|equipe|catalogue|relances|caisse\/cloture)/, s.id + ' on ' + s.place);
   }
   for (const id of ['mer.head', 'cloture.z', 'cloture.months', 'clients.abonnes-kpis', 'caisse.online']) assert.ok(!mine.some((s) => s.id === id), id + ' reaches a barber');
   // with the till opened to barbers, the Caisse joins his tour (Encaisser and the ticket), never the closing

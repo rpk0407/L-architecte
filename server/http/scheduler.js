@@ -3,6 +3,7 @@
 // the shop is open) and by /api/cron/tick when a platform cron is available. At most once a minute.
 // It also writes the nightly encrypted backup (core/backup.js), after 03:00 Paris, and delivers SMS, WhatsApp and e-mail.
 import { tick } from '../commands/system.js';
+import { dispatchPush } from './push-dispatch.js';
 import { offerWaitlist } from '../commands/waitlist.js';
 import { claimMessage, messageResult } from '../commands/messages.js';
 import { demoTick } from '../domain/seed.js';
@@ -30,9 +31,12 @@ export function maybeTick(rt, meta, { force = false } = {}) {
     const e = rt.engine;
     if (!e.state.version) return;
     try {
-      await e.run(tick, {}, { ...SYSTEM, meta: await tickMeta(rt, meta) });
+      const full = await tickMeta(rt, meta);
+      await e.run(tick, {}, { ...SYSTEM, meta: full });
       if (e.state.mode === 'demo') await demoTick(e, meta);
       await dispatch(rt);
+      // reminders on the phones, and whatever a request could not push itself
+      await dispatchPush(rt, full);
     } finally {
       // last, so a slow Blob never holds back reminders; but a failing step before it never skips the backup
       await nightlyBackup(rt);

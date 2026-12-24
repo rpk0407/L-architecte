@@ -77,6 +77,11 @@ export function staffRedact(staffId, types, before = Infinity) {
   return (x) => kinds.has(x.type) && !!x.data && x.data.id === staffId && x.v < before;
 }
 
+/** The push addresses written before version `before` for the subscriptions `whose` picks. */
+function addressRedact(whose, before) {
+  return (/** @type {JEvent} */ x) => x.type === 'push.subscribed' && !!x.data && x.v < before && whose(x.data);
+}
+
 /**
  * What an appended event makes erasable elsewhere in the journal, or null: a client's erasure, a staff photo's change.
  * Called once the event is folded: a person's first photo has nothing earlier to redact, so the store is not asked.
@@ -85,6 +90,9 @@ export function staffRedact(staffId, types, before = Infinity) {
 function redactionOf(e, s) {
   if (e.type === 'client.erased') return erasedMatch(e);
   if (e.type === 'staff.photo' && e.data && e.data.id && (s.photoEvents?.get(e.data.id) || 0) > 1) return staffRedact(e.data.id, ['staff.photo'], e.v);
+  // notifications turned off, or the client space closed: the addresses that browser gave leave the store too
+  if (e.type === 'push.removed' && e.data && e.data.id) return addressRedact((d) => d.id === e.data.id, e.v);
+  if ((e.type === 'account.revoked' || e.type === 'account.closed') && e.data && e.data.cid) return addressRedact((d) => d.cid === e.data.cid, e.v);
   return null;
 }
 

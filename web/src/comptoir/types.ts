@@ -11,8 +11,8 @@ export type TourPrefs = { v: number; at: string; done: boolean };
 // after « Accueil », views the saved lists (8 at most)
 export type SavedView = { page: string; name: string; query: string };
 // homeBlocks: the Accueil's own blocks he keeps in sight (absent: all, or this device's earlier choice)
-export type Prefs = { homeBlocks?: { prochain: boolean; fauteuils: boolean; jour: boolean }; home: 'auto' | 'accueil' | 'espace' | 'agenda' | 'pilotage'; notify: 'mine' | 'all' | 'none'; buzz: boolean; cards: string[]; hidden: string[]; blur: 'auto' | 'on' | 'off'; cal: number; calName: boolean; tour?: TourPrefs; homeCards?: string[]; homeHidden?: string[]; homeDay?: 'salon' | 'moi'; tabs?: string[]; views?: SavedView[] };
-export type Me = Staff & { caps: string[]; device: { id: string; name: string; personal?: boolean } | null; session: 'pwd' | 'pin'; prefs: Prefs };
+export type Prefs = { homeBlocks?: { prochain: boolean; fauteuils: boolean; jour: boolean }; home: 'auto' | 'accueil' | 'espace' | 'agenda' | 'pilotage'; notify: 'mine' | 'all' | 'none'; buzz: boolean; cards: string[]; hidden: string[]; blur: 'auto' | 'on' | 'off'; cal: number; calName: boolean; tour?: TourPrefs; homeCards?: string[]; homeHidden?: string[]; homeDay?: 'salon' | 'moi'; tabs?: string[]; views?: SavedView[]; pings?: { arrival: boolean; planning: boolean; brief: boolean } };
+export type Me = Staff & { caps: string[]; device: { id: string; name: string; personal?: boolean } | null; session: 'pwd' | 'pin' | 'support'; prefs: Prefs };
 export type Service = { id: string; slug: string | null; name: string; short: string; category: string; price: number; from: boolean; dur: number; buffer: number; online: boolean; deposit: number | null; vat: number; order: number; description: string; includes: string[]; pack: { credits: number; days: number; serviceIds?: string[]; withIds?: string[]; weekly?: boolean; missed?: 'lost' | 'once' } | null; tag?: string; active: boolean };
 export type Product = { id: string; name: string; price: number; cost: number; stock: number; low: number; vat: number; sku: string; category: string; active: boolean };
 export type Settings = any;

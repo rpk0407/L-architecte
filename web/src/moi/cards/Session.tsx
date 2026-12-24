@@ -19,7 +19,11 @@ export default function Session({ me }: CardProps) {
   // the cookie is gone: start again from the sign-in
   const leave = async (path: string) => {
     setBusy(true); setErr('');
-    try { await api.post(path); location.assign('/moi'); } catch (e: any) { setErr(e.message || 'Une erreur est survenue.'); setBusy(false); }
+    try {
+      // leaving this phone stops its notifications
+      await (window as any).LXPush?.disable().catch(() => {});
+      await api.post(path); location.assign('/moi');
+    } catch (e: any) { setErr(e.message || 'Une erreur est survenue.'); setBusy(false); }
   };
   // « Annuler » removes the group the focus was in: it goes back to the link that opened it
   const cancel = () => {

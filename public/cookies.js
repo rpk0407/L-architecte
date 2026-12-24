@@ -5,8 +5,8 @@
   if (seen) return;
   var d = document.createElement('div');
   d.className = 'ck'; d.setAttribute('role', 'region'); d.setAttribute('aria-label', 'Cookies');
-  d.innerHTML = '<p><b>Cookies.</b> Ce site utilise seulement ceux qui sont nécessaires : ta connexion, ta réservation, le paiement. Aucun suivi, aucune publicité.</p><div class="ck-r"><button type="button" class="ck-ok">OK</button><a href="/confidentialite#t-cookies">En savoir plus</a></div>';
+  d.innerHTML = '<p><b>Cookies</b> : le nécessaire seulement, aucun suivi. <a href="/confidentialite#t-cookies">En savoir plus</a></p><button type="button" class="ck-ok">OK</button>';
   d.querySelector('.ck-ok').addEventListener('click', function () { try { localStorage.setItem('lx-ck', '1'); } catch (e) {} d.remove(); });
-  var add = function () { document.body.appendChild(d); };
+  var add = function () { if (!d.parentNode && document.body) document.body.appendChild(d); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', add); else add();
 })();

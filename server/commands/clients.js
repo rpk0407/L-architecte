@@ -11,6 +11,7 @@ import { queueMessage, apptVars } from '../domain/messages.js';
 import { mailCancellation } from '../domain/mails.js';
 import { TRUSTED } from '../domain/policy.js';
 import { getClient } from './common.js';
+import { pushIdsOf } from '../domain/push-due.js';
 import { isLive, graceOf, statusOf, periodAt } from '../domain/membership.js';
 import { referralEventIds } from '../domain/loyalty.js';
 import { loyaltyAfterMerge } from './loyalty.js';
@@ -375,7 +376,7 @@ export const eraseClient = {
     for (const q of s.queue.values()) if (theirs(q.phone, q.clientId)) loose.push(q.id);
     for (const m of s.messages.values()) if (theirs(m.to, m.cid)) loose.push(m.id);
     // a referral names the other person too (FID-02): its events are dropped by id, whichever side is erased
-    const linked = [...referralEventIds(s, ids), ...loose];
+    const linked = [...referralEventIds(s, ids), ...loose, ...pushIdsOf(s, ids)];
     ctx.emit('client.erased', { id: c.id, cid: c.id, ids, tombs: tombsOfFiles(s, ids, ctx.meta.tombKey), ...(linked.length ? { drop: linked } : {}) });
     return { ...done, erased: true, texts };
   }
@@ -452,7 +453,7 @@ export const purgeRetention = {
     const drop = others.slice(0, PURGE_OTHER);
     if (!ids.length && !drop.length) return { erased: 0, other: 0, left: 0, more: false };
     // files: how many were anonymised, for the activity log and a retried request (ids also holds the merged-away ones)
-    ctx.emit('client.erased', { ids, tombs: tombsOfFiles(s, ids, ctx.meta.tombKey), drop: [...drop, ...referralEventIds(s, ids)], retention: true, files: batch.length, before: retentionCutoff(ctx.local.day) });
+    ctx.emit('client.erased', { ids, tombs: tombsOfFiles(s, ids, ctx.meta.tombKey), drop: [...drop, ...referralEventIds(s, ids), ...pushIdsOf(s, ids)], retention: true, files: batch.length, before: retentionCutoff(ctx.local.day) });
     const left = files.length - batch.length;
     return { erased: batch.length, other: drop.length, left, more: left > 0 || others.length > drop.length };
   }

@@ -49,7 +49,7 @@ export const COMPTOIR_PLACES: readonly Place[] = [
   { path: '/comptoir/catalogue/cartes', label: 'Catalogue · Cartes cadeaux' },
   { path: '/comptoir/reglages', label: 'Réglages' },
   ...([
-    ['compte', 'Mon compte'], ['salon', 'Le salon'], ['horaires', 'Horaires et fermetures'], ['reservation', 'Réservation en ligne'],
+    ['compte', 'Mon compte'], ['appli', 'L’appli'], ['salon', 'Le salon'], ['horaires', 'Horaires et fermetures'], ['reservation', 'Réservation en ligne'],
     ['paiements', 'Paiements'], ['abonnements', 'Abonnements'], ['messages', 'Messages'], ['equipe', 'Équipe et accès'], ['objectifs', 'Objectifs'],
     ['fidelite', 'Fidélité'], ['appareils', 'Appareils'], ['donnees', 'Données et intégrité'], ['wordpress', 'Reprendre WordPress'], ['ionos', 'Connexion IONOS'], ['prestataire', 'Accès prestataire'], ['journal', 'Journal d’activité']
   ] as const).map(([id, label]) => ({ path: '/comptoir/reglages/' + id, label: 'Réglages · ' + label }))

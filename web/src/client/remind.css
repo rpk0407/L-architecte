@@ -1,0 +1,12 @@
+/* The reminders switch: the same card on /app, /r/ and Mon espace (each page's own tokens). */
+.rm { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 4px 14px; padding: 16px 18px; border-radius: 20px; background: var(--card); box-shadow: var(--lift); text-align: left; }
+.rm-t { display: flex; flex-direction: column; }
+.rm-t b { font-size: 15px; }
+.rm-t small { font-size: 13px; line-height: 1.35; color: var(--ink2); }
+.rm-switch { width: 52px; height: 32px; padding: 0; border: 0; border-radius: 99px; background: var(--edge); position: relative; cursor: pointer; transition: background .18s; }
+.rm-switch i { position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .3); transition: transform .18s cubic-bezier(.2, .7, .2, 1); }
+.rm-switch[aria-checked='true'] { background: var(--red, #EB4639); }
+.rm-switch[aria-checked='true'] i { transform: translateX(20px); }
+.rm-switch:disabled { opacity: .6; }
+.rm-m { grid-column: 1 / -1; margin: 8px 0 0; padding-top: 8px; border-top: 1px solid var(--line); font-size: 13px; line-height: 1.4; color: var(--ink2); }
+.rm-try { grid-column: 2 / -1; justify-self: start; padding: 8px 0 2px; border: 0; background: none; cursor: pointer; font: 600 13px/1 var(--sans); color: var(--ink2); text-decoration: underline; text-underline-offset: 3px; }

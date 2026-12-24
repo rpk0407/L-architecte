@@ -1,4 +1,5 @@
 // L'équipe: who works when, who does what, how they are paid, and how they get in.
+import { COLORS } from '../colors';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { api, ApiError, uuid } from '../../lib/api';
 import { refreshAll, useQuery } from '../../lib/query';
@@ -16,7 +17,7 @@ import './equipe.css';
 // conflicts: appointments still on it; status: a request (pending, refused); publicNote: what the site may say meanwhile
 type TimeOff = { id: string; staffId: string; from: string; to: string; startMin?: number; endMin?: number; reason: string; publicNote?: string; conflicts?: number; status?: 'pending' | 'refused' };
 type TeamData = { items: Staff[]; timeoff: TimeOff[]; requests?: TimeOff[] };
-export const COLORS = ['#EB4639', '#F5B544', '#4ADE80', '#60A5FA', '#C084FC', '#F472B6', '#2DD4BF', '#FB923C', '#A3E635', '#E5E7EB'];
+export { COLORS };
 const ROLE_HINT: Record<string, string> = {
   owner: 'Tout, y compris les réglages, les appareils et les données.',
   manager: 'Tout sauf les réglages du salon, les appareils et l’effacement RGPD.',

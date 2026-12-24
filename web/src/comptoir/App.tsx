@@ -9,6 +9,7 @@ import { Icon } from '../ui/Icon';
 import { Avatar, Button, ConfirmHost, Empty, Menu, Sheet, Toasts, dismiss, toast, Skeleton } from '../ui/kit';
 import { AppProvider, photoOf, useApp } from './state';
 import { forgetHome, homeOf } from './home';
+import { SetupCard, installed, useMyIdentity } from './myapp';
 import { Login, linkToken, resetToken, type AuthState } from './Login';
 import { Palette } from './Palette';
 import { FeedSheet } from './Feed';
@@ -191,6 +192,31 @@ function Shell() {
     return () => { clearTimeout(t); evs.forEach((e) => removeEventListener(e, reset)); };
   }, [boot.me.session, personal]);
 
+  // his app: the icon in his name and colour, and the dot on it cleared once he looks (public/sw.js sets it)
+  useMyIdentity(boot.me);
+  useEffect(() => {
+    const clear = () => { if (document.visibilityState === 'visible') (navigator as any).clearAppBadge?.()?.catch(() => {}); };
+    clear();
+    document.addEventListener('visibilitychange', clear);
+    return () => document.removeEventListener('visibilitychange', clear);
+  }, []);
+  // alerts on this phone: told again who is signed in, so they follow this access (push.js sends nothing if off)
+  useEffect(() => { if (boot.me.session !== 'support') (window as any).LXPush?.team.sync(); }, [boot.me.id]);
+  // an alert tapped while the Comptoir is open (public/sw.js): go there without reloading, and say it was taken
+  useEffect(() => {
+    const sw = navigator.serviceWorker;
+    if (!sw) return;
+    const on = (e: MessageEvent) => {
+      const url: unknown = e.data?.type === 'lx-open' ? e.data.url : null;
+      if (typeof url !== 'string' || !url.startsWith('/comptoir/')) return;
+      e.ports[0]?.postMessage('ok');
+      navigate(url.slice('/comptoir'.length));
+    };
+    sw.addEventListener('message', on);
+    sw.startMessages();
+    return () => sw.removeEventListener('message', on);
+  }, []);
+
   useAbsenceToasts();
 
   useHotkeys({
@@ -202,7 +228,7 @@ function Shell() {
 
   // /comptoir alone opens this person's home; with a query it is an older deep link into the agenda (?day=&rdv=)
   const pages = useOpenPages();
-  const home = route.bare ? (location.search ? 'agenda' : homeOf(boot.me, pages)) : null;
+  const home = route.bare ? (location.search ? 'agenda' : homeOf(boot.me, pages, installed())) : null;
   useEffect(() => { if (home) navigate('/' + home + location.search, { replace: true }); }, [route.key]);
   const page = home || route.page;
   // own keys only: /comptoir/constructor must not pick up Object.prototype
@@ -211,7 +237,7 @@ function Shell() {
   const Page = r.C;
   const allowed = !need || app.can(need);
   // his opening page, then his three chosen tabs (prefs.tabs) or his role's; the rest is behind « Plus », with its badges added up
-  const tabNames = phoneTabs(homeOf(boot.me, nav.map((x) => x.page)), boot.me.prefs?.tabs, { chair: !!boot.me.chair, shop: app.can('report.shop') }, (p) => nav.some((x) => x.page === p));
+  const tabNames = phoneTabs(homeOf(boot.me, nav.map((x) => x.page), installed()), boot.me.prefs?.tabs, { chair: !!boot.me.chair, shop: app.can('report.shop') }, (p) => nav.some((x) => x.page === p));
   const tabs = tabNames.map((p) => nav.find((x) => x.page === p)).filter((x): x is NavItem => !!x);
   const rest = nav.filter((x) => !tabs.includes(x));
   const restBadge = rest.reduce((n, x) => n + (x.badge || 0), 0);
@@ -262,6 +288,7 @@ function Shell() {
         </header>
         <main className="page" key={page} id="main">
           {phone ? null : <Suspense fallback={null}><TourWelcome canOpen={canOpen} /></Suspense>}
+          {phone && (page === 'accueil' || page === 'espace') ? <SetupCard me={boot.me} /> : null}
           {allowed ? <Suspense fallback={<PageSkeleton />}><Page /></Suspense> : <Reserved title={r.title} back={page === 'reglages' ? 'compte' : 'agenda'} />}
           {/* on a phone the welcome goes under the content, on every page */}
           {phone ? <Suspense fallback={null}><TourWelcome canOpen={canOpen} /></Suspense> : null}
@@ -296,7 +323,7 @@ function Shell() {
         <button type="button" onClick={() => startTour('tour', 'start')}><Icon name="sparkle" />Revoir la visite</button>
         <div className="sep" />
         {boot.me.device ? <button type="button" onClick={() => app.lock()}><Icon name="lock" />{personal ? 'Verrouiller' : 'Verrouiller · changer de personne'}</button> : null}
-        <button type="button" onClick={() => app.signOut()}><Icon name="logout" />Se déconnecter</button>
+        <button type="button" onClick={async () => { await (window as any).LXPush?.team.disable().catch(() => {}); await app.signOut(); }}><Icon name="logout" />Se déconnecter</button>
       </Menu>
 
       {palette ? <Palette onClose={() => setPalette(false)} toggleMask={toggleMask} toggleTheme={toggleTheme} /> : null}

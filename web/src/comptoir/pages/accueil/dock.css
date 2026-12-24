@@ -21,3 +21,10 @@
   .dock-b svg { width: 16px; height: 16px; }
   .dock-b:not(.dock-main) svg { display: none; }
 }
+/* the narrowest phones: four gestures keep their own width (and take a second row rather than run into each other) */
+@media (max-width: 350px) {
+  .dock-4 { flex-wrap: wrap; border-radius: 26px; }
+  .dock-4 .dock-b { flex: 1 1 auto; gap: 4px; padding: 0 2px; font-size: 12px; }
+  .dock-4 .dock-b svg { display: none; }
+  .dock-4 .dock-n { min-width: 17px; height: 17px; padding: 0 4px; font-size: 11px; }
+}

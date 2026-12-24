@@ -23,7 +23,7 @@ const ROUTES = Object.fromEntries([...app.matchAll(/^\s{2}(\w+): \{ C: \w+, titl
 const SECTIONS = [...read('web/src/comptoir/pages/Reglages.tsx').matchAll(/\{ id: '([\w-]+)', label:/g)].map((m) => m[1]);
 const caps = read('web/src/comptoir/pages/reglages/caps.ts');
 const SECTION_CAP = Object.fromEntries([...caps.slice(caps.indexOf('SECTION_CAP'), caps.indexOf('};')).matchAll(/^\s+'?([\w-]+)'?: '(\w+)'/gm)].map((m) => [m[1], m[2]]));
-const OPEN_SECTIONS = ['compte'];
+const OPEN_SECTIONS = ['compte', 'appli'];
 
 // owned by GUIDE-01a (the tour's own package: it writes the steps of the daily pages); exempt only while its file is not
 // merged, so the rule bites by itself once it is
@@ -129,7 +129,7 @@ test('a step is never on a page that one of its roles cannot open; a barber\'s t
   }
   const barber = mine.filter((s) => (s.roles || []).includes('barber'));
   assert.ok(barber.length >= 15, 'the barber has a tour');
-  for (const s of barber) assert.ok(!/^\/comptoir\/reglages\/(?!compte$)/.test(s.page), s.id + ': a barber has no Réglages section but Mon compte');
+  for (const s of barber) assert.ok(!/^\/comptoir\/reglages\/(?!(compte|appli)$)/.test(s.page), s.id + ': a barber has no Réglages section but the open ones (Mon compte, L’appli)');
   // the desk's tour: Relances (its four tabs), Mon compte; no figures page (it has no chair)
   assert.ok(mine.some((s) => parts(s.page)[0] === 'relances' && (s.roles || []).includes('desk')));
   assert.ok(!mine.some((s) => parts(s.page)[0] === 'rapports' && (s.roles || []).includes('desk')));

@@ -273,4 +273,9 @@ test('home: /comptoir opens the Accueil for every role; a chosen page wins; a bu
   assert.equal(homeOf(me('barber', true), old), 'espace');
   assert.equal(homeOf(me('desk', false), old), 'agenda');
   assert.equal(homeOf(me('barber', true), ['agenda']), 'agenda');
+  // from the home-screen icon, a barber's own app opens on his space; a page he chose still wins, others are unchanged
+  assert.equal(homeOf(me('barber', true), all, true), 'espace');
+  assert.equal(homeOf(me('barber', true, 'agenda'), all, true), 'agenda');
+  assert.equal(homeOf(me('owner', true), all, true), 'accueil');
+  assert.equal(homeOf(me('barber', true), ['accueil'], true), 'accueil');
 });

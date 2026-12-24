@@ -4,6 +4,8 @@
 import { router, json, errorResponse, readJson, parseCookies, clientIp, sameOrigin, HttpError, cookie } from './kit.js';
 import { runtime } from './runtime.js';
 import { wakeWaitlist } from './scheduler.js';
+import { dispatchPush } from './push-dispatch.js';
+import { pushRoutes } from './routes-push.js';
 import { waitUntil } from '@vercel/functions';
 import { readSession, liveSession, signLink, signSession, pinIdle, touchSession, SESSION_COOKIE, DEVICE_COOKIE, HOUR } from '../auth/session.js';
 import { STORE_DOWN, STORE_LOST, STALE_MAX } from '../core/engine.js';
@@ -74,6 +76,7 @@ presetRoutes(app);
 formuleRoutes(app);
 selfPayRoutes(app);
 supportRoutes(app);
+pushRoutes(app);
 
 const MUTATING = new Set(['POST', 'PATCH', 'PUT', 'DELETE']);
 // What a prestataire's access (commands/support.js) never opens: sign-in, passwords, codes, phones, devices; and the
@@ -243,6 +246,8 @@ export async function handle(req, opt = {}) {
     const out = await route.fn(r);
     // this request freed a place someone on the waiting list wants: offer it now (http/scheduler.js wakeWaitlist)
     if (rt.wake && rt.wake.due) { rt.wake.due = false; waitUntil(wakeWaitlist(rt, meta)); }
+    // a booking, a move, a cancellation: the phones that follow it hear now (after the waiting list's own offer)
+    if (rt.pushWake && rt.pushWake.due) { rt.pushWake.due = false; waitUntil(dispatchPush(rt, meta)); }
     return finish(out instanceof Response ? out : json(out ?? { ok: true }));
   } catch (e) {
     const forStaff = pathname.startsWith('/api/v1/') || pathname.startsWith('/api/auth/');

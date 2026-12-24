@@ -21,7 +21,7 @@ export default defineConfig({
     rollupOptions: {
       // React and its scheduler in their own chunk: it changes with a dependency bump, not with a deploy, so it stays cached
       output: { manualChunks: (id) => (/[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/.test(id) ? 'vendor' : undefined) },
-      input: { comptoir: here('comptoir/index.html'), client: here('client/index.html'), moi: here('moi/index.html') }
+      input: { comptoir: here('comptoir/index.html'), client: here('client/index.html'), moi: here('moi/index.html'), app: here('app/index.html') }
     }
   },
   server: { port: 5173, proxy: { '/api': 'http://localhost:3000' } }

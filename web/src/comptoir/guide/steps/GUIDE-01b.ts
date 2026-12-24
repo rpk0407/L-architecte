@@ -79,7 +79,7 @@ const steps: GuideStep[] = [
 
   // ---- Réglages (the owner's sections; Mon compte is everyone's)
   step(RG, 'reglages.nav', 'reglages-nav', SHOP, 10, 'Les sections', 'Les réglages sont rangés par groupe : Démarrage, Moi, Salon, Sécurité. Chacun ne voit que les sections que ses droits ouvrent.'),
-  step(RG, 'reglages.nav-own', 'reglages-nav', ['desk', 'barber'], 10, 'Mon compte', 'Tu n’as ici que Mon compte : ton profil, ton téléphone, ton code et tes sessions. Le reste des réglages est au propriétaire du salon.'),
+  step(RG, 'reglages.nav-own', 'reglages-nav', ['desk', 'barber'], 10, 'Mon compte et L’appli', 'Tu as ici Mon compte (profil, téléphone, code, sessions) et L’appli (alertes, affiche). Le reste des réglages est au propriétaire du salon.'),
   step(RG + '/compte', 'reglages.compte-profil', 'compte-profil', ALL, 10, 'Ton profil', 'Ta photo, et pour un fauteuil ta couleur dans l’agenda, ta présentation et ton Instagram. La présentation s’affiche sur le site.'),
   step(RG + '/compte', 'reglages.compte-telephone', 'compte-telephone', ALL, 20, 'Mon téléphone', 'Lie ton téléphone avec un QR code : il s’ouvre ensuite avec ton code une fois par jour. Tes téléphones liés sont listés ici, retires-en un s’il est perdu.'),
   step(RG + '/compte', 'reglages.compte-comptoir', 'compte-comptoir', ALL, 30, 'Mon Comptoir', 'Choisis ta page d’accueil et les alertes que tu reçois : tes clients, tout le salon ou rien. Vibrer fait vibrer ton téléphone avec chaque alerte.'),
@@ -88,6 +88,11 @@ const steps: GuideStep[] = [
   step(RG + '/compte', 'reglages.compte-mdp', 'compte-mdp', ALL, 60, 'Mot de passe', 'Il te connecte de n’importe où, chez toi ou en déplacement. Le changer ferme tes autres sessions.'),
   step(RG + '/compte', 'reglages.compte-sessions', 'compte-sessions', ALL, 70, 'Sessions', 'Un téléphone perdu ? Me déconnecter partout ferme toutes tes sessions d’un coup, il faudra te reconnecter.'),
   step(RG + '/compte', 'reglages.compte-absences', 'equipe-mes-absences', SHOP_BARBER, 65, 'Mes absences', 'Touche Poser pour déclarer une absence. Si le gérant doit la valider, tes créneaux restent ouverts jusqu’à sa réponse.'),
+  step(RG + '/appli', 'reglages.appli-alertes', 'appli-alertes', ALL, 10, 'Alertes sur ce téléphone', 'Active-les et ce téléphone sonne même Comptoir fermé. « Envoyer un essai » te le montre tout de suite.'),
+  step(RG + '/appli', 'reglages.appli-sonne', 'appli-sonne', ALL, 15, 'Ce qui te prévient', 'Choisis ce qui fait sonner ton téléphone : réservations, client arrivé, absences, journée du matin. Chacun règle le sien.'),
+  step(RG + '/appli', 'reglages.appli-installer', 'appli-installer', ALL, 20, 'Le Comptoir en appli', 'Les étapes pour mettre son icône sur ton écran d’accueil. Sur iPhone, c’est nécessaire pour recevoir les alertes.'),
+  step(RG + '/appli', 'reglages.appli-equipe', 'appli-equipe', SHOP, 25, 'Qui est prêt', 'D’un coup d’œil, qui a lié son téléphone et activé ses alertes.'),
+  step(RG + '/appli', 'reglages.appli-affiche', 'appli-affiche', ALL, 30, 'L’affiche à scanner', 'Imprime-la et pose-la au salon : le client scanne, garde l’appli sur son téléphone et reçoit ses rappels.'),
   step(RG + '/salon', 'reglages.salon-coordonnees', 'salon-coordonnees', OWNER, 10, 'Coordonnées', 'Le nom, le téléphone, l’adresse et l’e-mail du salon. Ils servent au site, aux messages et aux tickets.'),
   step(RG + '/salon', 'reglages.salon-ticket', 'salon-ticket', OWNER, 20, 'Mentions légales du ticket', 'Raison sociale, SIRET et TVA, imprimés sur chaque ticket. Le SIRET est obligatoire sur ce que tu remets au client.'),
   step(RG + '/salon', 'reglages.salon-legal', 'salon-legal', OWNER, 30, 'Site et mentions légales', 'Les pages Mentions légales, Confidentialité et CGV du site se remplissent avec ces informations. Les avertissements te disent ce qui manque.'),

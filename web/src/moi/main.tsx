@@ -22,17 +22,21 @@ const TAB_WORDS: Record<Tab, { label: string; icon: string; title: string }> = {
   profile: { label: 'Profil', icon: 'user', title: 'Profil' }
 };
 
+/** Opened from the home screen: an « Accueil » tab leads back to the app's home. */
+const installed = !!window.matchMedia?.('(display-mode: standalone)').matches || (navigator as any).standalone === true;
+
 function Shell({ children, tab, onTab }: { children: ReactNode; tab?: Tab; onTab?: (t: Tab) => void }) {
   return (
     <div className={'c-page m-page' + (tab ? ' m-tabbed' : '')}>
       <header className="c-top m-top">
-        <a href="/" className="c-brand"><b>L’Architecte</b><small>Coiffeur et barbier · Marseille</small></a>
-        {tab ? <a className="m-book" href="/?reserver">Réserver</a> : null}
+        <a href={installed ? '/app' : '/'} className="c-brand"><b>L’Architecte</b><small>Coiffeur et barbier · Marseille</small></a>
+        {tab ? <a className="m-book" href={installed ? '/?reserver&app' : '/?reserver'}>Réserver</a> : null}
       </header>
       <main className="c-main" id="main">{children}</main>
       <footer className="c-foot"><a href="/">barberlarchitecte.com</a> · <a href="/confidentialite">Confidentialité</a></footer>
       {tab && onTab ? (
-        <nav className="m-tabs" aria-label="Mon espace" data-guide="moi.tabs">
+        <nav className={'m-tabs' + (installed ? ' app' : '')} aria-label="Mon espace" data-guide="moi.tabs">
+          {installed ? <a href="/app"><Icon name="house" size={22} /><span>Accueil</span></a> : null}
           {(Object.keys(PATHS) as Tab[]).map((t) => (
             <a key={t} href={PATHS[t]} aria-current={t === tab ? 'page' : undefined} onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); onTab(t); }}>
               <Icon name={TAB_WORDS[t].icon} size={22} /><span>{TAB_WORDS[t].label}</span>
