@@ -34,7 +34,6 @@ export function Dial({ arcs, value, onChange, name, size = 150, children }: {
     e.preventDefault();
     choose(to);
   };
-  const dot = mark != null && mark >= 0 && mark <= 1 ? at(mark, R - 24) : null;
   return (
     <div ref={box} className="dial" style={{ width: size, height: size }} role="slider" tabIndex={0} aria-label={name}
       aria-valuemin={1} aria-valuemax={arcs.length} aria-valuenow={value + 1} aria-valuetext={arcs[value]?.label} onKeyDown={keys}
