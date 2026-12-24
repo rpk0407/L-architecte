@@ -27,3 +27,5 @@
   body .poster ol { max-width: 110mm; }
   body .poster .po-f { font-size: 11pt; }
 }
+
+.ap-send { gap: 8px; padding: 4px 0 10px; font-size: 13.5px; }

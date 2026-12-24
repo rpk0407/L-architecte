@@ -83,7 +83,7 @@ export function teamMeRoutes(app) {
   /** A QR for the person's own phone: valid 10 minutes, once. */
   app.post('/api/v1/staff/:id/phone-link', async (r) => {
     guard('phone-link|' + r.me.id, 20, 15 * 60000);
-    const res = await r.run(issuePhoneLink, { staffId: r.params.id });
+    const res = await r.run(issuePhoneLink, { staffId: r.params.id, send: r.body?.send === true });
     const token = signLink(r.rt.secret, 'phone', res.staffId + '~' + res.exp.toString(36) + '~' + res.id);
     return { url: r.origin + '/comptoir/lier/' + token, exp: res.exp };
   });
