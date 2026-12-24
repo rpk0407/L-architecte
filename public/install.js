@@ -53,9 +53,18 @@
     if (go) go.addEventListener('click', function () {
       var p = prompt;
       prompt = null;
-      close(true);
-      p.prompt();
-      if (p.userChoice) p.userChoice.then(function (r) { if (r && r.outcome === 'accepted') never(); });
+      store(Date.now());
+      go.remove();
+      // the card says what is happening: the phone takes a moment, and sometimes drops the icon in the apps list
+      var said = card.querySelector('p'), no = card.querySelector('.lx-inst-no');
+      var say = function (h) { if (said) said.innerHTML = h; if (no) no.textContent = 'Fermer'; };
+      var byHand = function () { say('Pas installée. Touche le menu <b>⋮</b> de Chrome, puis <b>Installer l’application</b> ou <b>Ajouter à l’écran d’accueil</b>.'); };
+      try {
+        p.prompt();
+        if (p.userChoice) p.userChoice.then(function (r) {
+          if (r && r.outcome === 'accepted') { never(); say('C’est lancé. Dans une minute, cherche l’icône <b>L’Architecte</b> sur ton écran d’accueil, ou dans la liste de tes applications.'); } else byHand();
+        }, byHand);
+      } catch (e) { byHand(); }
     });
     card.querySelector('.lx-inst-no').addEventListener('click', function () { close(true); });
     document.body.appendChild(card);
@@ -66,7 +75,7 @@
     prompt = e;
     if (card) open();
   });
-  window.addEventListener('appinstalled', function () { never(); close(false); });
+  window.addEventListener('appinstalled', function () { never(); });
   if (installed) {
     // already the app: the « Installer » links have nothing to offer
     var hide = document.createElement('style');

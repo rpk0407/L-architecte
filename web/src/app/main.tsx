@@ -154,6 +154,7 @@ function App() {
         <p className="ap-brand">L’Architecte</p>
         {open ? <p className={'ap-open' + (open.open ? ' on' : '')}><i />{open.text}</p> : null}
       </header>
+      <p className="ap-dim" aria-hidden="true"><span>Barbier · Marseille</span></p>
 
       <main className="c-main" id="main">
         {offSalon || offAv ? <p className="c-note warn" role="status">Pas de réseau : voici les dernières informations connues.</p> : null}
@@ -180,7 +181,7 @@ function App() {
           <section className="ap-board" aria-labelledby="ap-b" data-guide="app.tableau">
             <h2 id="ap-b">Qui est libre ?<small>{cut?.name}</small></h2>
             <ul>
-              {rows.map(({ barber: b, next: n }) => {
+              {rows.map(({ barber: b, next: n }, i) => {
                 const row = (
                   <>
                     <Face b={b} />
@@ -188,7 +189,7 @@ function App() {
                     {n ? <span className="ap-slot">{time(n.m)}</span> : <span className="ap-slot none">—</span>}
                   </>
                 );
-                return <li key={b.id}>{n ? <a href={bookHref({ barber: b, service: cut })}>{row}</a> : <div>{row}</div>}</li>;
+                return <li key={b.id} style={{ ['--i' as any]: i }}>{n ? <a href={bookHref({ barber: b, service: cut })}>{row}</a> : <div>{row}</div>}</li>;
               })}
             </ul>
           </section>
@@ -197,6 +198,7 @@ function App() {
         {salon ? (
           <section className="ap-salon" aria-labelledby="ap-s">
             <h2 id="ap-s">Le salon</h2>
+            <figure className="ap-ph"><img src="/img/salon.jpg" width="1220" height="901" alt="Le salon : long miroir bordé de LED rouge, canapés et fauteuils" loading="lazy" /></figure>
             <p>{salon.shop.address}<br />{salon.shop.zip} {salon.shop.city}<br /><span>{salon.hoursText}</span></p>
             <div className="ap-acts">
               {salon.shop.phone ? <a href={'tel:' + salon.shop.phone.replace(/\s/g, '')}>Appeler</a> : null}

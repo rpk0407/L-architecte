@@ -121,8 +121,46 @@ function play() {
   wait();
 }
 
+/** A booking is tapped: the clipper crosses what was touched, then the page goes. The site's gesture, in a third of a second. */
+function cuts() {
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+  let gone = false, raf = 0;
+  const made: Element[] = [];
+  const clear = () => { gone = false; cancelAnimationFrame(raf); made.splice(0).forEach((el) => el.remove()); };
+  window.addEventListener('pageshow', clear);
+  document.addEventListener('click', (e) => {
+    const a = (e.target as Element | null)?.closest?.('.ap a[href*="reserver"]') as HTMLAnchorElement | null;
+    if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    if (gone) return;
+    gone = true;
+    navigator.vibrate?.(12);
+    const r = a.getBoundingClientRect(), th = Math.max(44, Math.min(70, r.height)), tw = (th * 360) / 132;
+    const box = document.createElement('div');
+    box.innerHTML = CLIPPER;
+    const clip = box.firstElementChild as SVGElement;
+    const line = document.createElement('i');
+    line.className = 'op-cut';
+    Object.assign(clip.style, { position: 'fixed', width: tw + 'px', height: th + 'px', opacity: '1' });
+    Object.assign(line.style, { position: 'fixed', height: r.height + 'px', opacity: '1' });
+    document.body.append(line, clip);
+    made.push(line, clip);
+    let t0 = 0;
+    const step = (now: number) => {
+      const k = Math.min(1, (now - (t0 || (t0 = now))) / 360), x = r.left + ease(k) * r.width;
+      line.style.transform = `translate3d(${x}px,${r.top}px,0)`;
+      clip.style.transform = `translate3d(${x - (tw * 354) / 360}px,${r.top + (r.height - th) / 2}px,0)`;
+      if (k < 1) raf = requestAnimationFrame(step); else location.assign(a.href);
+    };
+    step(performance.now());
+  });
+}
+
 /** Plays now, and again each time the app is come back to. */
 export function opening() {
+  cuts();
+  // the name at the top is the salon's sign: touched, it is shaved again
+  document.addEventListener('click', (e) => { if ((e.target as Element | null)?.closest?.('.ap-brand')) play(); });
   let back = false;
   try { back = sessionStorage.getItem('lx-back') === '1'; sessionStorage.removeItem('lx-back'); } catch { /* storage off */ }
   if (!back) play();
