@@ -139,7 +139,7 @@
           if (l[0] === here) a.setAttribute('aria-current', 'page');
           return h('li', {}, [a]);
         }))]),
-        h('p', { class: 'ft-c' }, ['© ' + new Date().getFullYear() + ' ', h('span', { 'data-f': 'editor' }, ['Salon L’Architecte']), ' ·' + NB + 'Pas de pistage, pas de mesure d’audience.'])
+        h('p', { class: 'ft-c' }, ['© ' + new Date().getFullYear() + ' ', h('span', { 'data-f': 'shop.name' }, ['Salon L’Architecte']), ' ·' + NB + 'Pas de pistage, pas de mesure d’audience.'])
       ]));
     });
   }
