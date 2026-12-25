@@ -1,6 +1,6 @@
 /* L'Architecte's service worker: shows the salon's notifications, and keeps the app's home and an offline page for when
    the network is gone. Everything else goes to the network untouched: no booking, price or slot is ever served old. */
-var V = 'lx-app-1';
+var V = 'lx-app-2';
 var OFFLINE = '/offline.html';
 /* what the offline page shows itself with */
 var SHELL = [OFFLINE, '/app-icon-192.png', '/fonts/instrument-serif-latin-400-italic.woff2', '/fonts/instrument-serif-latin-400-normal.woff2',
