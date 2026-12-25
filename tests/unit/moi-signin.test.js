@@ -191,11 +191,11 @@ test('the whole client space follows the phone’s dark mode with the values of 
 test('the footer says what the static pages say, and strands no separator at the end of a line', () => {
   const f = read('web/src/moi/SitePage.tsx');
   const p = read('public/pages.js');
-  // « © 2026 L’Architecte SAS · Pas de pistage, pas de mesure d’audience. »: the editor’s (legal) name, as pages.js writes it
-  assert.ok(p.includes("'© ' + new Date().getFullYear() + ' ', h('span', { 'data-f': 'editor' }") && p.includes("var editor = sh.legalName || sh.name || '';"));
+  // « © 2026 Salon L’Architecte · Pas de pistage, pas de mesure d’audience. »: the salon’s name, never the owner’s legal one
+  assert.ok(p.includes("'© ' + new Date().getFullYear() + ' ', h('span', { 'data-f': 'shop.name' }"));
   assert.ok(p.includes(" ·' + NB + 'Pas de pistage, pas de mesure d’audience."), 'the dot stays with the words after it');
-  assert.match(f, /© \{new Date\(\)\.getFullYear\(\)\} \{salon\.editor\} \{'·' \+ NB\}Pas de pistage, pas de mesure d’audience\./);
-  assert.match(read('web/src/moi/salon.ts'), /editor: String\(sh\.legalName \|\| sh\.name \|\| DEFAULTS\.editor\)/);
+  assert.match(f, /© \{new Date\(\)\.getFullYear\(\)\} \{salon\.name\} \{'·' \+ NB\}Pas de pistage, pas de mesure d’audience\./);
+  assert.match(read('web/src/moi/salon.ts'), /name: String\(sh\.name \|\| sh\.legalName \|\| DEFAULTS\.name\)/);
   // the phone and the e-mail wrap as two items of a row; there is no « · » between them to be left at a line end
   assert.match(f, /<span className="ms-ft-ways">/);
   assert.doesNotMatch(f, /<\/a> · <\/>/);

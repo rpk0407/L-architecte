@@ -39,7 +39,7 @@ export function SitePage({ children, solo, space = true }: { children: ReactNode
             </ul>
           </nav>
           {/* public/pages.js's wording; the dot stays with the words after it, so no line ends on it */}
-          <p className="ms-ft-c">© {new Date().getFullYear()} {salon.editor} {'·' + NB}Pas de pistage, pas de mesure d’audience.</p>
+          <p className="ms-ft-c">© {new Date().getFullYear()} {salon.name} {'·' + NB}Pas de pistage, pas de mesure d’audience.</p>
         </div>
       </footer>
     </div>
