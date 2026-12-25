@@ -124,11 +124,12 @@
     gEtat.textContent = offert ? "Offert pour votre tablée" : `Encore ${manque} ${manque > 1 ? "personnes" : "personne"} et il est offert`;
     gJauge.style.setProperty("--p", Math.min(1, nb / (SEUIL + 1)).toFixed(3));
     if (offert && !etait) pluie();
-    const parts = [`<b>${o.dit}</b> pour <b>${nb}&nbsp;personnes</b>`, offert ? "gâteau au choix offert" : null, "décor anniversaire inclus"];
+    const anniv = planif.elements.occasion.value === "anniv";
+    const parts = [`<b>${o.dit}</b> pour <b>${nb}&nbsp;personnes</b>`, offert ? "gâteau au choix offert" : null, anniv ? "décor anniversaire inclus" : null];
     if (x.length) parts.push(x.map((v) => v.toLowerCase()).join(" et "));
     resume.innerHTML = `<span class="surtitre">Votre demande</span>${parts.filter(Boolean).join(", ")}${plusTot ? `, dès le ${jourLong.replace(/^\S+ /, "")}` : ""}.`;
     // la réservation s'ouvre réglée : convives, anniversaire, premier jour possible
-    const preset = { adultes: nb, anniversaire: true };
+    const preset = { adultes: nb, anniversaire: anniv };
     if (plusTot) { preset.date = plusTot.cle; preset.service = plusTot.service; }
     ouvrir.dataset.preset = JSON.stringify(preset);
     const groupe = nb > MAX;

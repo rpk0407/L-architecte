@@ -29,7 +29,7 @@ const resa = await get('/reserver');
 const loc = resa.headers.get('location') || '';
 ok([301, 302, 307, 308].includes(resa.status) && /bookings\.zenchef\.com\/results\?rid=\d+/.test(loc), 'Lien court /reserver → Zenchef', loc || `HTTP ${resa.status}`);
 const rid = (loc.match(/rid=(\d+)/) || [])[1];
-ok(!!rid && html.includes(rid) || /zenchef/.test(html), 'Le même identifiant Zenchef dans la page', rid || '');
+ok(!!rid && html.includes(rid), 'Le même identifiant Zenchef dans la page', rid || '');
 for (const [chemin, quoi] of [['/robots.txt', 'robots.txt'], ['/sitemap.xml', 'sitemap.xml'], ['/site.webmanifest', 'Manifeste'], ['/mentions-legales/', 'Mentions légales'], ['/politique-de-confidentialite/', 'Protection des données'], ['/politique-cookies/', 'Cookies']]) {
   const r = await get(chemin); ok(r.status === 200, quoi, `HTTP ${r.status}`);
   if (chemin === '/mentions-legales/') { const t = await r.text(); ok(!t.includes('À compléter'), 'Mentions légales complètes', t.includes('À compléter') ? 'des champs restent à compléter' : ''); }

@@ -183,9 +183,11 @@
     }
   }
   document.addEventListener("click", (ev) => {
-    const a = ev.target.closest('a[href^="#"]'); if (!a) return;
+    const a = ev.target.closest('a[href^="#"]'); if (!a || ev.ctrlKey || ev.metaKey || ev.shiftKey) return;
     const but = document.getElementById(a.hash.slice(1)); if (!but) return;
     ev.preventDefault(); allerA(but, but.id === "entrez" ? 0 : marge());
+    // activé au clavier : la tabulation suivante repart de la rubrique, pas du haut de la page
+    if (!ev.detail) { if (!but.hasAttribute("tabindex")) but.tabIndex = -1; but.focus({ preventScroll: true }); }
   });
 
   /* ───────── L'ouverture : six volets. Ils se relaient seuls ; dès qu'on y touche, c'est la main qui décide. ───────── */
@@ -194,12 +196,27 @@
   // une colonne de pastilles rondes, une par image, pour passer de l'une à l'autre
   const rail = el("div", "affiche__rail"); affiche.append(rail);
   const pastilles = volets.map((v, i) => {
-    const b = el("button", "", `<img src="${$("img", v).getAttribute("src")}" alt="">`);
+    const b = el("button", "", `<img alt="">`);
     b.type = "button"; b.setAttribute("aria-label", $(".plaque", v).textContent);
     b.addEventListener("click", () => montrerVolet(i, true)); rail.append(b); return b;
   });
+  // Les images 2 à 6 et les pastilles attendent que la page soit chargée : la première image passe devant.
+  // Sur téléphone la colonne de pastilles est cachée : ses images ne sont demandées que si l'écran s'élargit.
+  const telephone = matchMedia("(max-width:720px)");
+  let attendu = false;
+  const vignettes = () => {
+    if (!attendu || telephone.matches) return;
+    pastilles.forEach((b, i) => { const img = $("img", volets[i]), p = $("img", b); if (!p.getAttribute("src")) p.src = img.getAttribute("src") || img.dataset.src; });
+  };
+  const charger = () => {
+    attendu = true; vignettes();
+    volets.forEach((v) => { const i = $("img[data-src]", v); if (i) { i.src = i.dataset.src; delete i.dataset.src; } });
+  };
+  if (document.readyState === "complete") charger(); else addEventListener("load", charger);
+  telephone.addEventListener?.("change", vignettes);
   let sortie;
   function montrerVolet(i, parLaMain) {
+    if (parLaMain) charger(); // feuilletée avant la fin du chargement : jamais de diapositive vide
     const avant = volet; volet = (i + volets.length) % volets.length;
     if (avant !== volet) { // l'image qu'on quitte reste dessous, le temps que la nouvelle la recouvre
       volets.forEach((v) => v.classList.remove("sort")); volets[avant].classList.add("sort");
@@ -257,7 +274,7 @@
   const N = KV.stands.length, PAS = 360 / N;
   let angle = 0, vitesse = 0, cible = 0, tire = false, enMarche = false, devant = -1, aBouge = false;
   const assiettes = KV.stands.map((st, i) => {
-    const b = el("button", "assiette", `<img src="${st.photo}" alt="" draggable="false">`);
+    const b = el("button", "assiette", `<img loading="lazy" src="${st.photo}" alt="" draggable="false">`);
     b.type = "button"; b.tabIndex = -1; b.setAttribute("aria-hidden", "true");
     b.addEventListener("click", () => { if (!aBouge) aller(i); }); zone.append(b);
     const t = el("button"); t.type = "button"; t.id = `onglet-${st.id}`; t.textContent = st.enseigne;
@@ -531,13 +548,22 @@
     return { nom: "ferme", service: "midi" };
   }
   const MOTS = {
-    avant:   (s) => ({ mot: "On dresse le buffet.", phrase: `Ouverture à ${heure(s.ouvre)}.`, cta: s.nom === "Midi" ? "ce midi" : "ce soir" }),
-    bientot: (s) => ({ mot: "C’est presque l’heure.", phrase: `On ouvre à ${heure(s.ouvre)}.`, cta: s.nom === "Midi" ? "ce midi" : "ce soir" }),
-    ouvert:  (s) => ({ mot: "C’est servi.", phrase: `Jusqu’à ${heure(s.ferme)}.`, cta: s.nom === "Midi" ? "ce midi" : "ce soir" }),
-    // dans la dernière heure d'un service, on ne réserve plus pour lui : le bouton passe au suivant
-    dernier: (s) => ({ mot: "Le service se termine bientôt.", phrase: `On ferme à ${heure(s.ferme)}.`, cta: s.nom === "Midi" ? "ce soir" : "demain midi" }),
-    ferme:   (s) => ({ mot: "À demain midi.", phrase: `On rouvre demain à ${heure(s.ouvre)}.`, cta: "demain midi" }),
+    avant:   (s) => ({ mot: "On dresse le buffet.", phrase: `Ouverture à ${heure(s.ouvre)}.` }),
+    bientot: (s) => ({ mot: "C’est presque l’heure.", phrase: `On ouvre à ${heure(s.ouvre)}.` }),
+    ouvert:  (s) => ({ mot: "C’est servi.", phrase: `Jusqu’à ${heure(s.ferme)}.` }),
+    dernier: (s) => ({ mot: "Le service se termine bientôt.", phrase: `On ferme à ${heure(s.ferme)}.` }),
+    ferme:   (s) => ({ mot: "À demain midi.", phrase: `On rouvre demain à ${heure(s.ouvre)}.` }),
   };
+  // Le bouton annonce le prochain service encore réservable en ligne, avec la même limite que la réservation :
+  // jusqu’à 20 minutes avant la dernière table.
+  function aReserver() {
+    const n = maintenant(), jusque = (s) => n.minutes <= enMinutes(KV.services[s].derniereTable) - 20;
+    return jusque("midi") ? "ce midi" : jusque("soir") ? "ce soir" : "demain midi";
+  }
+  function peindreAppel() {
+    const texte = `Réserver pour ${aReserver()}`;
+    $$("[data-cta]").forEach((x) => { if (x.textContent !== texte) x.textContent = texte; });
+  }
   function peindreMontre(p) {
     const n = maintenant();
     $(".aig--h", montre).style.setProperty("--a", `${((n.sec / 3600) % 12) * 30}deg`);
@@ -547,6 +573,7 @@
   }
   let phaseVue = "";
   function battre() {
+    peindreAppel();
     const p = phase();
     if (p.nom === phaseVue) return;
     const premiere = !phaseVue; phaseVue = p.nom;
@@ -554,7 +581,6 @@
     document.documentElement.dataset.phase = p.nom;
     $$("[data-h-mot]").forEach((x) => (x.textContent = t.mot));
     $$("[data-h-phrase]").forEach((x) => (x.textContent = t.phrase));
-    $$("[data-cta]").forEach((x) => (x.textContent = `Réserver pour ${t.cta}`));
     peindreMontre(p);
     if (!premiere) { // le service vient d'ouvrir ou de finir sous les yeux du visiteur : les prix et l'île suivent, la montre le marque
       service = etat().service; peindre();
@@ -573,6 +599,9 @@
   window.KVapp = { maintenant, enMinutes, heure, euros, prix, typeJour, tarifs: T, service: () => service, calme, rouler };
 
   /* ───────── Mise en route ───────── */
+  // les petites photos des titres et du ruban ne se demandent qu'une fois la page chargée (voir style.css)
+  const charge = () => document.documentElement.classList.add("charge");
+  if (document.readyState === "complete") charge(); else addEventListener("load", charge);
   peindre(); setInterval(peindre, 60_000);
   battre(); setInterval(battre, 1000);
   // au réveil du téléphone ou au retour sur l'onglet, l'heure est refaite aussitôt

@@ -1,6 +1,6 @@
 # Remplacer les sites Zenchef par les nouveaux sites
 
-Aujourd’hui, **www.spicevillage.fr** et **www.kashmirvillagemarseille.fr** sont des sites fabriqués et hébergés par Zenchef (« Zensite », hébergement Amazon Web Services, webmaster Zenchef). Zenchef ne documente aucun moyen d’y déposer un site sur mesure : on héberge donc les nouveaux sites ailleurs (Vercel, gratuit pour ce trafic), on garde **Zenchef pour toutes les réservations**, et on fait pointer les deux domaines vers les nouveaux sites.
+Aujourd’hui, **www.spicevillage.fr** et **www.kashmirvillagemarseille.fr** sont des sites fabriqués et hébergés par Zenchef (« Zensite », hébergement Amazon Web Services, webmaster Zenchef). Zenchef ne documente aucun moyen d’y déposer un site sur mesure : on héberge donc les nouveaux sites ailleurs (Vercel, offre payante Pro : la gratuite est réservée à un usage non commercial), on garde **Zenchef pour toutes les réservations**, et on fait pointer les deux domaines vers les nouveaux sites.
 
 Les réservations restent branchées automatiquement : les deux sites envoient déjà vers les modules Zenchef des restaurants (Spice : rid 381308, `rpid_XV240Y3H` ; Kashmir : rid 364187, `rpid_XFCPMPV5`), déjà remplis (personnes, jour).
 
@@ -27,8 +27,8 @@ Les réservations restent branchées automatiquement : les deux sites envoient d
 **1. Écrire à Zenchef** (5 min, message prêt plus bas). On a besoin d’une seule réponse : **qui gère le domaine** (Zenchef, ou le registrar du restaurant), et les enregistrements DNS actuels. Ne rien résilier pour l’instant.
 
 **2. Mettre les sites en ligne sur Vercel** (10 min par site, sans toucher aux domaines)
-- vercel.com › Add New › Project › importer le dépôt GitHub `rpk0407/L-architecte`.
-- **Root Directory** : `spice-village` pour Spice, `clients/kashmir-village/site` pour Kashmir. Framework : *Other*. Pas de commande de build.
+- vercel.com › Add New › Project › importer le dépôt GitHub `rpk0407/village-restaurants`.
+- **Root Directory** : `spice-village` pour Spice, `kashmir-village` pour Kashmir. Framework : *Other*. Pas de commande de build.
 - Vercel donne une adresse d’aperçu (`…vercel.app`). Elle est volontairement invisible pour Google.
 - Contrôle : `node outils-restaurants/verifier.mjs https://<adresse-apercu>.vercel.app` (à ce stade, « indexable » et « canonique » sont normalement en ✖ : c’est l’aperçu).
 

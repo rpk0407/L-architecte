@@ -1197,3 +1197,19 @@ html[data-service="midi"] .carte-avis{background:#fff}
   .accroche__prix b{font-size:23px}
   .accroche__etat{font-size:11px}
 }
+
+/* petits téléphones : midi et soir restent dans la carte, le prix reste entier dans la barre du bas */
+@media (max-width:389px){
+  .xs{flex-direction:column;align-items:center;gap:3px;padding:9px 6px;border-radius:20px}
+}
+@media (max-width:374px){
+  .barre__tel{width:48px;height:48px}
+  .barre__btn{gap:6px;padding:0 5px 0 14px;font-size:15px}
+  .barre__prix{padding:0 10px;font-size:15px}
+}
+/* arrivée au clavier sur une rubrique : pas de cadre autour de toute la section */
+:is(section,div)[id][tabindex="-1"]:focus{outline:none}
+/* sans JavaScript : pas de tirets à la place des prix et des avis */
+html:not(.js) :is(#avis,.reperes a[href="#avis"],.accroche__prix,.barre__prix,.appel p,.enseigne__fait,.carte__table .carte__chapo){display:none}
+/* avant la fin du chargement : les petites photos des titres et du ruban attendent leur tour */
+html.js:not(.charge) .ruban .point,html.js:not(.charge) .verbe:not(#v-entrez) .point{background-image:none}

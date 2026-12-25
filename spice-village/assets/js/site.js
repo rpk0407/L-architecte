@@ -93,6 +93,8 @@
   const DATES_SPECIALES = [];
   const speciale = (dd, dinner) => DATES_SPECIALES.find((x) => x.date === dd.iso && x.soir === dinner);
   const texteSpecial = (sp) => `${sp.texte} <a href="tel:${PHONE}">07 44 22 91 36</a>`;
+  // the number as a link wherever a sentence gives it (format-detection is off: plain text cannot be tapped)
+  const lienTel = `<a href="tel:${PHONE}">07\u00a044\u00a022\u00a091\u00a036</a>`;
 
   // The next services that can still be booked (a service stays bookable until an hour before it closes).
   function upcoming(n) {
@@ -135,6 +137,13 @@
     return k >= 0 && !!h && (k > 0 || now.min <= h[1] - 60);
   }
   const svcPour = (k) => (libre(k, table.dinner) ? table.dinner : libre(k, !table.dinner) ? !table.dinner : null);
+  // today's services are still running, or about to, but it is too late to book them online
+  function tropTard() {
+    const now = parisNow(), h = HOURS[now.dow];
+    return !!h.length && !libre(0, false) && !libre(0, true) && now.min < h[h.length - 1][1];
+  }
+  // today was asked for, and nothing is left to book online for it
+  const jourFini = () => !hors && table.k === 0 && HOURS[parisNow().dow].length > 0 && !libre(0, false) && !libre(0, true);
   // the chosen service can still be booked online
   const peutPartir = () => table.k <= MAX_JOURS && libre(table.k, table.dinner);
   // Until the visitor chooses, the table follows the next service. A day that is over, or whose services are,
@@ -381,7 +390,8 @@
         <h3>Combien serez-vous&nbsp;?</h3>
         <div class="bp__comptes">${LIGNES.map(compte).join('')}</div>
         <h3>Quel jour&nbsp;?</h3>
-        <div class="bp__jours">${jours}</div>`;
+        <div class="bp__jours">${jours}</div>
+        ${tropTard() ? `<p class="bp__groupe">Pour aujourd’hui, il est trop tard pour réserver en ligne&nbsp;: appelez le ${lienTel}.</p>` : ''}`;
     peindreAutre($('[data-bp-autre]', prep), table.k < debut || table.k >= debut + 14);
     $('[data-bp-bas]', prep).innerHTML = `
         <h3>Midi ou soir&nbsp;?</h3>
@@ -420,7 +430,7 @@
     squelette();
     $('[data-bp-autre] input', prep).addEventListener('input', (e) => {
       if (!lireAutre(e.target)) return;
-      avis = '';
+      avis = jourFini() ? 'Il est trop tard pour réserver en ligne aujourd’hui. Voici le prochain service.' : '';
       document.dispatchEvent(new CustomEvent('sv:table'));
       peindrePrep();
     });
@@ -454,7 +464,15 @@
     peindrePrep('.bp__go');
   }
   // direct: the table was already set on the menu card, so the sheet opens on step 2
+  let preconnecte = false;
   function openBooking({ direct } = {}) {
+    if (!preconnecte) { // the connection to Zenchef starts while the table is being chosen
+      preconnecte = true;
+      const lien = document.createElement('link');
+      lien.rel = 'preconnect';
+      lien.href = BOOK_ORIGINE;
+      document.head.appendChild(lien);
+    }
     avis = '';
     hors = false;
     normaliser();
@@ -501,7 +519,7 @@
       b.type = 'button';
       const plaque = $('.plaque', v);
       b.setAttribute('aria-label', plaque ? `${plaque.textContent} : ${img.alt}` : img.alt);
-      b.innerHTML = `<img src="${img.getAttribute('src').replace('.webp', '-sm.webp')}" alt="" loading="lazy" decoding="async">`;
+      b.innerHTML = `<img src="${(img.getAttribute('src') || img.dataset.src).replace('.webp', '-sm.webp')}" alt="" loading="lazy" decoding="async">`;
       b.addEventListener('click', () => show(i, true));
       rail.appendChild(b);
       return b;
@@ -527,6 +545,7 @@
       if (byHand) { auto = false; paintPause(); }
       const before = cur;
       cur = (i + volets.length) % volets.length;
+      poser(volets[cur]); // reached before the page finished loading: its photo comes now
       if (before !== cur) { // the photo we leave stays underneath while the new one wipes over it
         volets.forEach((v) => v.classList.remove('sort'));
         volets[before].classList.add('sort');
@@ -576,6 +595,17 @@
       }, { threshold: [0, 0.35, 0.6] }).observe(hero);
     }
     document.addEventListener('visibilitychange', () => { if (hero.classList.contains('is-in')) show(cur); });
+
+    // Photos 2 to 6 wait for the rest of the page (data-src): the first one, the styles and the script come first
+    function poser(v) {
+      const i = $('img[data-src]', v);
+      if (!i) return;
+      i.srcset = i.dataset.srcset;
+      i.src = i.dataset.src;
+      delete i.dataset.src;
+    }
+    const charger = () => volets.forEach(poser);
+    if (document.readyState === 'complete') charger(); else addEventListener('load', charger);
 
     // Entrance: after the neon intro on a first visit, straight away otherwise
     const enter = () => {
@@ -1533,7 +1563,7 @@
       note.classList.toggle('est-groupe', groupe);
       note.innerHTML = groupe && !bloc
         ? `Plus de ${MAX_ONLINE} personnes&nbsp;: appelez le <a href="tel:${PHONE}">07 44 22 91 36</a> et indiquez ${tablePax()} personnes, ${quand.textContent}.`
-        : noteSimple;
+        : noteSimple + (tropTard() ? ' Pour aujourd’hui, il est trop tard pour réserver en ligne&nbsp;: appelez-nous.' : '');
       majLiens();
       const choix = code(dd, table.dinner);
       lignesCarte.forEach((l) => l.classList.toggle('est-choisie', !special && !bloc && l.dataset.ligne === choix));
@@ -1605,7 +1635,11 @@
       fermerIle();
       openBooking({ direct: true });
     });
-    $('input', autre).addEventListener('input', (e) => { if (lireAutre(e.target)) peindre(); });
+    $('input', autre).addEventListener('input', (e) => {
+      if (!lireAutre(e.target)) return;
+      if (jourFini()) annoncer('Trop tard pour aujourd’hui'); // the table moves on to the next service
+      peindre();
+    });
     document.addEventListener('sv:table', peindre); // the booking sheet changed the table
     document.addEventListener('sv:temps', () => { peindre(); ici(); });
 
@@ -1652,7 +1686,10 @@
     const form = $('[data-contact-form]', contact);
     const done = $('[data-contact-done]', form), offline = $('[data-contact-offline]', form);
     const endpoint = (form.dataset.endpoint || '').trim();
-    $$('[data-open-contact]').forEach((b) => b.addEventListener('click', () => {
+    // the button is a mail link: the window opens when <dialog> is there, the mail app otherwise
+    $$('[data-open-contact]').forEach((b) => b.addEventListener('click', (e) => {
+      if (!canDialog || !simple(e)) return;
+      e.preventDefault();
       form.classList.remove('is-sent');
       done.hidden = true;
       form.classList.toggle('is-offline', !endpoint);
@@ -1800,6 +1837,7 @@
     function rendre(sauter) {
       dater();
       const o = occasion(), x = extras();
+      const anniv = o === OCC.anniv; // the decor is a birthday one: only promised for a birthday
       nbOut.textContent = nb;
       if (sauter && !reduce) { nbOut.classList.remove('saute'); void nbOut.offsetWidth; nbOut.classList.add('saute'); }
       curseur.value = nb;
@@ -1818,7 +1856,7 @@
       gJauge.style.setProperty('--p', Math.min(1, nb / (SEUIL + 1)).toFixed(3));
       if (offert && !etait) pluie();
       // the request, in one sentence
-      const parts = [`<b>${o.dit}</b> pour <b>${nb} personnes</b>`, offert ? 'gâteau au choix offert' : null, 'décor anniversaire inclus'];
+      const parts = [`<b>${o.dit}</b> pour <b>${nb} personnes</b>`, offert ? 'gâteau au choix offert' : null, anniv ? 'décor anniversaire inclus' : null];
       if (x.length) parts.push(x.map((v) => v.toLowerCase()).join(' et '));
       resume.innerHTML = `<span class="t-eyebrow">Votre demande</span>${parts.filter(Boolean).join(', ')}${plusTot ? `, dès le ${leJour.replace(/^\S+ /, '')}` : ''}.`;
       // the actions: online up to 10 people, by phone beyond
@@ -1826,11 +1864,11 @@
       resa.hidden = !enLigne;
       resa.textContent = `Réserver pour ${nb} en ligne`;
       resa.href = bookUrl(nb, plusTot ? plusTot.dd.iso : '');
-      note.textContent = enLigne ? 'Pour le gâteau, le décor ou une animation, appelez-nous : 07 44 22 91 36.'
-        : `Au-delà de 10 personnes, la réservation se fait par téléphone : 07 44 22 91 36. Indiquez ${nb} personnes, le jour et le service souhaités${plusTot ? ` (au plus tôt ${leJour}, ${plusTot.dinner ? 'le soir' : 'le midi'})` : ''}.`;
+      note.innerHTML = enLigne ? `Pour le gâteau, le décor ou une animation, appelez-nous : ${lienTel}.`
+        : `Au-delà de 10 personnes, la réservation se fait par téléphone : ${lienTel}. Indiquez ${nb} personnes, le jour et le service souhaités${plusTot ? ` (au plus tôt ${leJour}, ${plusTot.dinner ? 'le soir' : 'le midi'})` : ''}.`;
       if (coarse) {
         sms.hidden = false;
-        const corps = `Bonjour Spice Village, je souhaite organiser ${o.dit.toLowerCase()} pour ${nb} personnes${offert ? ' (gâteau au choix offert)' : ''}, avec le décor anniversaire${x.length ? `. Sur demande : ${x.join(', ').toLowerCase()}` : ''}. Date souhaitée : `;
+        const corps = `Bonjour Spice Village, je souhaite organiser ${o.dit.toLowerCase()} pour ${nb} personnes${offert ? ' (gâteau au choix offert)' : ''}${anniv ? ', avec le décor anniversaire' : ''}${x.length ? `. Sur demande : ${x.join(', ').toLowerCase()}` : ''}. Date souhaitée : `;
         sms.href = `sms:${PHONE}?&body=${encodeURIComponent(corps)}`;
       }
     }

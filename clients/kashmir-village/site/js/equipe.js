@@ -75,7 +75,7 @@
     // Les tables
     $("[data-compte-liste]").textContent = liste.length ? `${liste.length} ${liste.length > 1 ? "lignes" : "ligne"}, par heure d’arrivée` : "";
     const ol = $("[data-liste]");
-    if (!liste.length) { ol.innerHTML = `<li class="eq-vide">Aucune table notée pour ce service. Les réservations faites sur le site arrivent ici.</li>`; return; }
+    if (!liste.length) { ol.innerHTML = `<li class="eq-vide">Aucune table notée pour ce service. Les réservations du site arrivent dans Zenchef, pas dans cet aperçu.</li>`; return; }
     ol.replaceChildren(...liste.map((r) => {
       const li = el("li", `eq-table est-${r.statut}`);
       const detail = [`${r.adultes} ad.`, r.enfants && `${r.enfants} enf.`, r.petits && `${r.petits} bébé${r.petits > 1 ? "s" : ""}`].filter(Boolean).join(" · ");
@@ -149,7 +149,7 @@
     ev.preventDefault(); const e = ft.elements, n = (k) => Math.max(0, +e[k].value || 0);
     T.garderReglages({ semaine: { midi: n("semaine.midi"), soir: n("semaine.soir") }, weekend: { midi: n("weekend.midi"), soir: n("weekend.soir") }, enfant: n("enfant"),
       naanSup: e.naanSup.value === "" ? null : n("naanSup"), fortSoir: e.vendrediSoir.checked ? [5, 6, 0] : [6, 0], feries: e.feries.checked, veilles: e.veilles.checked, vacances });
-    $("[data-tarifs-etat]").textContent = "Enregistré. Le site affiche déjà ces prix.";
+    $("[data-tarifs-etat]").textContent = "Enregistré dans ce navigateur. Les prix du site public ne changent pas.";
     peindreQuinzaine(); peindreService();
   });
   $("[data-origine]").addEventListener("click", () => { T.oublierReglages(); chargerTarifs(); peindreService(); $("[data-tarifs-etat]").textContent = "Tarifs d’origine rétablis."; });
@@ -167,7 +167,7 @@
       || { nom: "Sofia M.", date: AUJ.cle, heure: "20:00", adultes: 4, enfants: 0, petits: 0 };
     const prenom = suivante.nom.trim().split(/\s+/)[0], quand = `${fmt(suivante.date, { weekday: "long", day: "numeric", month: "long" })} à ${heure(suivante.heure)}`, n = T.compte(suivante);
     const M = [
-      ["Tout de suite", "La confirmation", `Kashmir Village : c’est noté, ${prenom}. ${quand}, ${n} personnes. 252 route des Trois-Lucs, Marseille 11e. Un empêchement ? Répondez ANNULER.`, "Le client a une trace, l’équipe n’a rien à saisir."],
+      ["Tout de suite", "La confirmation", `Kashmir Village : c’est noté, ${prenom}. ${quand}, ${n} ${n > 1 ? "personnes" : "personne"}. 252 route des Trois-Lucs, Marseille 11e. Un empêchement ? Répondez ANNULER.`, "Le client a une trace, l’équipe n’a rien à saisir."],
       ["La veille, à 18 h", "Le rappel", `Kashmir Village : on vous attend demain à ${heure(suivante.heure)}, table pour ${n}. Répondez OUI pour confirmer, NON pour libérer la table.`, "Moins de tables vides : une table libérée la veille se redonne."],
       ["Si la table est libérée", "La liste d’attente", `Kashmir Village : une table pour ${n} vient de se libérer ${quand}. Elle est à vous pendant 15 minutes : répondez OUI.`, "Les soirs complets, personne ne décroche pour rappeler les clients."],
       ["Le lendemain", "Le mot de remerciement", `Merci d’être venus, ${prenom}. Si le Village vous a plu, deux lignes sur Google nous aident beaucoup : [lien vers la fiche Google].`, "La note Google monte avec les clients contents, pas seulement avec les mécontents."],

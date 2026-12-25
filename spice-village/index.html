@@ -164,16 +164,21 @@
 <link rel="preload" href="assets/fonts/lato-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" as="image" href="assets/img/groupe-table.webp" imagesrcset="assets/img/groupe-table-sm.webp 800w, assets/img/groupe-table.webp 1600w" imagesizes="100vw" fetchpriority="high">
 <link rel="stylesheet" href="assets/css/tokens.css?v=e951e6dc">
-<link rel="stylesheet" href="assets/css/site.css?v=1a16423b">
+<link rel="stylesheet" href="assets/css/site.css?v=04a91826">
 <script>
   (function (d) {
     d.documentElement.classList.replace('no-js', 'js');
+    // if the site script cannot be loaded, show the page as it is without JavaScript: nothing stays hidden
+    window.addEventListener('error', function (e) {
+      if (e.target.tagName === 'SCRIPT' && e.target.src.indexOf('assets/js/site.js') > -1) d.documentElement.classList.replace('js', 'no-js');
+    }, true);
     try {
       var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (!reduce && !sessionStorage.getItem('sv-intro')) d.documentElement.classList.add('intro-on');
     } catch (e) {}
   })(document);
 </script>
+<script src="assets/js/site.js?v=6b98dd41" defer fetchpriority="high"></script>
 </head>
 <body>
 
@@ -308,23 +313,23 @@
       
     </figure>
     <figure class="volet" data-volet data-vers="#moments" style="--pos:46% 50%;--pos-m:40% 50%">
-      <img src="assets/img/amies-partage.webp" srcset="assets/img/amies-partage-sm.webp 800w, assets/img/amies-partage.webp 1420w" sizes="100vw" width="1420" height="1056" alt="Deux amies sur une banquette verte : l’une fait goûter une bouchée à l’autre, sous des fleurs suspendues." fetchpriority="low">
+      <img data-src="assets/img/amies-partage.webp" data-srcset="assets/img/amies-partage-sm.webp 800w, assets/img/amies-partage.webp 1420w" sizes="100vw" width="1420" height="1056" alt="Deux amies sur une banquette verte : l’une fait goûter une bouchée à l’autre, sous des fleurs suspendues." fetchpriority="low">
       <figcaption><span class="plaque">Entre amies</span><span class="volet__mot">Ici, tout se partage.</span></figcaption>
     </figure>
     <figure class="volet" data-volet data-vers="#galerie" style="--pos:50% 50%">
-      <img src="assets/img/salle-cerisiers.webp" srcset="assets/img/salle-cerisiers-sm.webp 800w, assets/img/salle-cerisiers.webp 1030w" sizes="100vw" width="1030" height="811" alt="La salle : des cerisiers en fleurs au-dessus des tables de marbre, des feuillages suspendus au plafond." fetchpriority="low">
+      <img data-src="assets/img/salle-cerisiers.webp" data-srcset="assets/img/salle-cerisiers-sm.webp 800w, assets/img/salle-cerisiers.webp 1030w" sizes="100vw" width="1030" height="811" alt="La salle : des cerisiers en fleurs au-dessus des tables de marbre, des feuillages suspendus au plafond." fetchpriority="low">
       <figcaption><span class="plaque">La salle</span><span class="volet__mot">Sous les cerisiers.</span></figcaption>
     </figure>
     <figure class="volet" data-volet data-vers="#buffet" style="--pos:50% 38%;--pos-m:56% 50%">
-      <img src="assets/img/brochette-erable.webp" srcset="assets/img/brochette-erable-sm.webp 800w, assets/img/brochette-erable.webp 1220w" sizes="100vw" width="1220" height="1602" alt="Une main tient une brochette de poulet tikka sous des feuilles d’érable rouges." fetchpriority="low">
+      <img data-src="assets/img/brochette-erable.webp" data-srcset="assets/img/brochette-erable-sm.webp 800w, assets/img/brochette-erable.webp 1220w" sizes="100vw" width="1220" height="1602" alt="Une main tient une brochette de poulet tikka sous des feuilles d’érable rouges." fetchpriority="low">
       <figcaption><span class="plaque">Le grill</span><span class="volet__mot">Des brochettes tout juste grillées.</span></figcaption>
     </figure>
     <figure class="volet" data-volet data-vers="#galerie" style="--pos:50% 34%">
-      <img src="assets/img/cocktails-trinque.webp" srcset="assets/img/cocktails-trinque-sm.webp 800w, assets/img/cocktails-trinque.webp 1220w" sizes="100vw" width="1220" height="1623" alt="Deux mains trinquent avec un mojito à la fraise et un cocktail à la mangue." fetchpriority="low">
+      <img data-src="assets/img/cocktails-trinque.webp" data-srcset="assets/img/cocktails-trinque-sm.webp 800w, assets/img/cocktails-trinque.webp 1220w" sizes="100vw" width="1220" height="1623" alt="Deux mains trinquent avec un mojito à la fraise et un cocktail à la mangue." fetchpriority="low">
       <figcaption><span class="plaque">Le bar</span><span class="volet__mot">On trinque au Village.</span></figcaption>
     </figure>
     <figure class="volet" data-volet data-vers="#galerie" style="--pos:50% 46%;--pos-m:42% 50%">
-      <img src="assets/img/elephant-neon.webp" srcset="assets/img/elephant-neon-sm.webp 800w, assets/img/elephant-neon.webp 1220w" sizes="100vw" width="1220" height="664" alt="Dans la pénombre, l’éléphant sculpté de l’entrée tient l’enseigne lumineuse Spice Village." fetchpriority="low">
+      <img data-src="assets/img/elephant-neon.webp" data-srcset="assets/img/elephant-neon-sm.webp 800w, assets/img/elephant-neon.webp 1220w" sizes="100vw" width="1220" height="664" alt="Dans la pénombre, l’éléphant sculpté de l’entrée tient l’enseigne lumineuse Spice Village." fetchpriority="low">
       <figcaption><span class="plaque">Le soir</span><span class="volet__mot">Le Village s’illumine.</span></figcaption>
     </figure>
   </div>
@@ -756,7 +761,7 @@
         <a class="btn btn--light" href="sms:+33744229136" data-fete-sms hidden><svg aria-hidden="true"><use href="#i-mail"/></svg>Préparer mon SMS</a>
         <a class="btn btn--light" href="https://bookings.zenchef.com/results?rid=381308&amp;lang=fr" target="_blank" rel="noopener" data-fete-resa>Réserver une table</a>
       </div>
-      <p class="fete__note" data-fete-note>Au-delà de 10&nbsp;personnes, la réservation se fait par téléphone&nbsp;: 07&nbsp;44&nbsp;22&nbsp;91&nbsp;36.</p>
+      <p class="fete__note" data-fete-note>Au-delà de 10&nbsp;personnes, la réservation se fait par téléphone&nbsp;: <a href="tel:+33744229136">07&nbsp;44&nbsp;22&nbsp;91&nbsp;36</a>.</p>
     </div>
   </div>
 </section>
@@ -901,7 +906,7 @@
         <p>Une question, un anniversaire, une privatisation&nbsp;? Écrivez-nous. Pour réserver une table, passez directement par le bouton Réserver.</p>
         <div class="duo__ctas">
           <a class="btn btn--gold" href="https://bookings.zenchef.com/results?rid=381308&amp;lang=fr" target="_blank" rel="noopener" data-book>Réserver</a>
-          <button class="btn btn--light" type="button" data-open-contact><svg aria-hidden="true"><use href="#i-mail"/></svg>Écrire un message</button>
+          <a class="btn btn--light" href="mailto:spicevillage13@outlook.fr" data-open-contact><svg aria-hidden="true"><use href="#i-mail"/></svg>Écrire un message</a>
         </div>
       </div>
       <div class="duo__a" data-reveal>
@@ -980,8 +985,8 @@
       <p>Nous avons bien reçu votre message. Nous revenons vers vous au plus vite.</p>
     </div>
     <div class="modal__done" data-contact-offline hidden role="status">
-      <p class="t-h3">Le formulaire arrive bientôt</p>
-      <p>En attendant, appelez-nous au <a href="tel:+33744229136">07 44 22 91 36</a> ou écrivez-nous sur <a href="https://www.instagram.com/spicevillage13480/" target="_blank" rel="noopener">Instagram</a>.</p>
+      <p class="t-h3">Joignez-nous directement</p>
+      <p>Appelez-nous au <a href="tel:+33744229136">07 44 22 91 36</a>, ou écrivez-nous à <a href="mailto:spicevillage13@outlook.fr">spicevillage13@outlook.fr</a> ou sur <a href="https://www.instagram.com/spicevillage13480/" target="_blank" rel="noopener">Instagram</a>.</p>
     </div>
   </form>
 </dialog>
@@ -1025,6 +1030,5 @@
   <a class="barre__btn" href="https://bookings.zenchef.com/results?rid=381308&amp;lang=fr" target="_blank" rel="noopener" data-book>Réserver une table <span class="barre__prix"><b data-prix-now>18,90&nbsp;€</b><span class="sr-only"> par adulte</span></span></a>
 </div>
 
-<script src="assets/js/site.js?v=c771b987" defer></script>
 </body>
 </html>

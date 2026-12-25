@@ -105,6 +105,8 @@
     "endpoint": ""
   },
   "redirections": {
+    "/favicon.ico": "/assets/img/favicon-64.png",
+    "/apple-touch-icon.png": "/assets/img/apple-touch-icon.png",
     "/reserver": "zenchef",
     "/reservation": "zenchef",
     "/reserver-une-table": "zenchef",
@@ -175,6 +177,8 @@
     "email": "spicevillage13@outlook.fr",
     "hebergeur": "Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis · vercel.com"
   },
+  "services": {"sms": true, "lettre": true, "plan": true},
+  "cacheVersionne": ["/assets/(css|js|commun)/(.*)"],
   "cache": [
     "/assets/(.*)"
   ]

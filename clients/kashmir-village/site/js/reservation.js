@@ -67,6 +67,11 @@
   /* ───────── Ouvrir, fermer ───────── */
   const aNous = () => !!history.state?.kvResa;
   if (aNous()) history.replaceState(null, ""); // page rechargée fenêtre ouverte
+  let preparee = false; // la connexion vers Zenchef se prépare à la première ouverture, avant la dernière étape
+  const preparer = () => {
+    if (preparee) return; preparee = true;
+    document.head.append(Object.assign(document.createElement("link"), { rel: "preconnect", href: ZENCHEF }));
+  };
   function ouvrir(preset) {
     const auj = aujourdhui();
     let k = preset.date && preset.date >= auj ? preset.date : auj, service = preset.service || A.service();
@@ -75,7 +80,7 @@
     // venu de la carte : tout est réglé, on va droit au module. Si l’heure a tourné entre-temps, on repasse par le jour.
     const etape = preset.etape !== 2 ? 0 : k === preset.date && service === preset.service ? 2 : 1;
     r = { etape, adultes: preset.adultes ?? 2, enfants: preset.enfants ?? 0, petits: preset.petits ?? 0, date: k, service, anniversaire: !!preset.anniversaire, avis: "" };
-    dlg.showModal(); peindre();
+    dlg.showModal(); preparer(); peindre();
     if (!aNous()) history.pushState({ kvResa: true }, "");
   }
   document.addEventListener("click", (ev) => {
@@ -115,7 +120,7 @@
   addEventListener("resize", () => { if (dlg?.open) serrer(); });
 
   function peindreTicket() {
-    if (r.etape === 2 || (r.etape === 1 && refus(r.date))) { ticket.innerHTML = ""; return; }
+    if (r.etape === 2 || (r.etape === 1 && (r.horsBornes || refus(r.date)))) { ticket.innerHTML = ""; return; }
     const sp = special(r.date, r.service), pa = prixAdulte(), lignes = [];
     const quand = `${fmt(dateDe(r.date), { weekday: "short", day: "numeric", month: "short" })} · ${KV.services[r.service].nom.toLowerCase()}`;
     lignes.push(`<p class="ticket__resume">${personnes()} · ${quand}</p>`);
@@ -230,7 +235,7 @@
     corps.innerHTML = `
       <p class="resa__note">${personnes()}, ${longue(r.date)}. Choisissez une heure du ${r.service} <span class="insecable">(${A.heure(s.premiereTable)} – ${A.heure(s.derniereTable)})</span>, puis laissez vos coordonnées.${r.anniversaire ? " Indiquez «&nbsp;anniversaire&nbsp;» dans la note." : ""}</p>${notice}
       <div class="resa__module">
-        <iframe class="resa__zenchef" src="${href}" title="Réservation Kashmir Village, avec Zenchef" allow="payment"></iframe>
+        <iframe class="resa__zenchef"${navigator.onLine ? ` src="${href}"` : ""} title="Réservation Kashmir Village, avec Zenchef" allow="payment"></iframe>
         <p class="resa__attente" role="status">${ATTENTE}</p>
       </div>`;
     attendre($(".resa__zenchef", corps));
@@ -332,7 +337,8 @@
     if (!zone) return;
     const n = A.maintenant(), auj = aujourdhui(), debut = prochain(auj);
     if (!x) {
-      x = { adultes: 2, enfants: 0, petits: 0, date: debut, service: A.service(), parDate: false, horsBornes: false };
+      // plus rien aujourd’hui : comme la fenêtre, la carte propose alors le midi
+      x = { adultes: 2, enfants: 0, petits: 0, date: debut, service: debut > auj ? "midi" : A.service(), parDate: false, horsBornes: false };
       // les cases restent en place : le champ « Autre date » n’est jamais repeint sous les doigts
       zone.innerHTML = `
         <div class="x__bloc"><h3>Vous serez</h3><div class="x__comptes"></div></div>

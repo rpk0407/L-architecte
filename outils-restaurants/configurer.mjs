@@ -199,6 +199,8 @@ function configurer(nomSite) {
       ] },
       ...(conf.jamaisIndexer || []).map((source) => ({ source, headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] })),
       ...(conf.cache || ['/assets/(.*)']).map((source) => ({ source, headers: [{ key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=86400' }] })),
+      // code appelé avec son empreinte ?v= : il change d'adresse quand il change, on peut le garder un an
+      ...(conf.cacheVersionne || []).map((source) => ({ source, has: [{ type: 'query', key: 'v' }], headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] })),
       // jamais indexé ailleurs que sur le domaine de production (aperçus Vercel, ancien domaine…)
       url
         ? { source: '/(.*)', missing: [{ type: 'host', value: hote }], headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] }
@@ -315,10 +317,8 @@ function pagesLegales(conf, { url, zenchefUrl }) {
       <h2>Ce que nous traitons</h2>
       <ul>
         <li><b>Réservations</b> : nom, téléphone, e-mail, nombre de personnes, date, demandes particulières. Collectées par Zenchef pour le compte du restaurant, afin de gérer votre réservation (exécution d’une mesure précontractuelle). Conservées le temps nécessaire à la relation, puis supprimées ou anonymisées selon les règles de Zenchef.</li>
-        <li><b>Demandes de groupe et d’anniversaire</b> : par téléphone ou SMS, uniquement pour organiser votre venue. Elles ne sont pas conservées au-delà.</li>
-        <li><b>Formulaire de contact</b> : nom, e-mail, téléphone, message, pour vous répondre (intérêt légitime). Conservés 12 mois au plus.</li>
-        <li><b>Lettre d’information</b> : votre e-mail, uniquement avec votre accord, jusqu’à votre désinscription (un lien figure dans chaque envoi).</li>
-        <li><b>Mesure d’audience</b> : ${mesure ? 'statistiques de visite (Google Analytics), uniquement avec votre accord, adresses IP anonymisées, conservées 14 mois au plus.' : 'aucune à ce jour.'}</li>
+        <li><b>Demandes de groupe et d’anniversaire</b> : par téléphone${conf.services?.sms ? ' ou SMS' : ''}, uniquement pour organiser votre venue. Elles ne sont pas conservées au-delà.</li>
+${conf.contact?.endpoint ? '        <li><b>Formulaire de contact</b> : nom, e-mail, téléphone, message, pour vous répondre (intérêt légitime). Conservés 12 mois au plus.</li>\n' : l.email ? '        <li><b>Messages par e-mail</b> : si vous nous écrivez, votre adresse et votre message, pour vous répondre (intérêt légitime).</li>\n' : ''}${conf.services?.lettre ? '        <li><b>Lettre d’information</b> : votre e-mail, uniquement avec votre accord, jusqu’à votre désinscription (un lien figure dans chaque envoi).</li>\n' : ''}        <li><b>Mesure d’audience</b> : ${mesure ? 'statistiques de visite (Google Analytics), uniquement avec votre accord, adresses IP anonymisées, conservées 14 mois au plus.' : 'aucune à ce jour.'}</li>
       </ul>
       <h2>Destinataires</h2>
       <p>Le restaurant et ses prestataires techniques, chacun pour sa mission : Zenchef (réservation), ${esc((l.hebergeur || '').split(',')[0] || 'l’hébergeur')} (hébergement)${mesure ? ', Google (mesure d’audience, avec votre accord)' : ''}. Aucune donnée n’est vendue.</p>
@@ -330,16 +330,15 @@ function pagesLegales(conf, { url, zenchefUrl }) {
       <ul>
         <li><b>Vos choix sur les cookies</b>, gardés 6 mois sur votre appareil (stockage local).</li>
         <li><b>La réservation</b> : lorsque vous ouvrez la réservation, la page Zenchef peut déposer les traceurs nécessaires à son fonctionnement. Ils sont exemptés de consentement, car ils servent le service que vous demandez.</li>
-        <li><b>Le confort de visite</b> : l’intro déjà vue, la journée choisie (stockage de session, effacé à la fermeture de l’onglet).</li>
+        <li><b>Le confort de visite</b> : l’intro déjà vue (stockage de session, effacé à la fermeture de l’onglet).</li>
       </ul>
       <h2>Avec votre accord</h2>
       <ul>
         ${mesure ? '<li><b>Mesure d’audience</b> (Google Analytics) : statistiques de visite anonymisées, 13 mois au plus. Rien n’est chargé avant votre accord.</li>' : '<li><b>Mesure d’audience</b> : aucune à ce jour. Si elle est mise en place, elle ne fonctionnera qu’avec votre accord.</li>'}
-        <li><b>Le plan d’accès</b> (OpenStreetMap) : il ne s’affiche que si vous le demandez ; OpenStreetMap reçoit alors votre adresse IP.</li>
-      </ul>
+${conf.services?.plan ? '        <li><b>Le plan d’accès</b> (OpenStreetMap) : il ne s’affiche que si vous le demandez ; OpenStreetMap reçoit alors votre adresse IP.</li>\n' : ''}      </ul>
       <p>${mesure ? 'Pour changer d’avis à tout moment : <a href="#" data-consentement-ouvrir>Gérer mes cookies</a>.' : 'Aucun bandeau ne vous est présenté : le site ne dépose aucun traceur soumis à votre accord.'}</p>`],
     ['accessibilite', 'Accessibilité', `
-      <p>${esc(conf.nom)} veut que son site soit utilisable par tout le monde : navigation au clavier, contrastes vérifiés (WCAG 2, niveau AA), textes alternatifs sur les photos, animations coupées si votre appareil le demande, contenu complet sans JavaScript.</p>
+      <p>${esc(conf.nom)} veut que son site soit utilisable par tout le monde : navigation au clavier, contrastes vérifiés (WCAG 2, niveau AA), textes alternatifs sur les photos, animations coupées si votre appareil le demande.</p>
       <p>Le site n’a pas fait l’objet d’un audit de conformité au RGAA. Si un contenu vous est inaccessible, appelez-nous au <a href="tel:${conf.telephone}">${esc(conf.telephoneAffiche)}</a> : nous vous répondrons et réserverons pour vous${conf.zenchef.rid ? `, ou passez par <a href="${zenchefUrl('fr')}">la page de réservation</a>` : ''}.</p>`],
   ];
 }

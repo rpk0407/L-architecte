@@ -59,6 +59,11 @@
         "addressRegion": "Provence-Alpes-Côte d’Azur",
         "addressCountry": "FR"
       },
+      "geo": {
+        "@type": "GeoCoordinates",
+        "latitude": 43.2986447,
+        "longitude": 5.4793376
+      },
       "hasMap": "https://www.google.com/maps/search/?api=1&query=Kashmir%20Village%20252%20route%20des%20Trois%20Lucs%20%C3%A0%20la%20Valentine%2013011%20Marseille",
       "openingHoursSpecification": [
         {
@@ -131,9 +136,14 @@
 <!-- seo:fin -->
 <link rel="preload" href="fonts/bodoni-moda-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/anek-latin-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="img/tablee.webp" as="image" type="image/webp" media="(min-width:721px)">
-<link rel="preload" href="img/tablee-pano.webp" as="image" type="image/webp" media="(max-width:720px)">
-<link rel="stylesheet" href="css/style.css?v=13a7ce81">
+<link rel="preload" href="img/tablee.webp" as="image" fetchpriority="high" type="image/webp" media="(min-width:721px)">
+<link rel="preload" href="img/tablee-pano.webp" as="image" fetchpriority="high" type="image/webp" media="(max-width:720px)">
+<link rel="stylesheet" href="css/style.css?v=45d05948">
+<script src="js/data.js?v=e699c8f8" defer></script>
+<script src="js/tarifs.js?v=bfbddafb" defer></script>
+<script src="js/app.js?v=b8b7f048" defer></script>
+<script src="js/reservation.js?v=149eed2d" defer></script>
+<script src="js/maison-fete.js?v=e1ca4e85" defer></script>
 <script>document.documentElement.classList.add('js');addEventListener('load',function(){if(!window.KVapp)document.documentElement.classList.remove('js','seuil-on')});try{if(!sessionStorage.getItem('kv-seuil')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){sessionStorage.setItem('kv-seuil','1');document.documentElement.classList.add('seuil-on')}}catch(e){}</script>
 </head>
 <body>
@@ -179,7 +189,7 @@
       <nav class="plan" aria-label="Aller à" data-nav>
         <a href="#tarifs"><b>Tarifs</b><span>Midi, soir, week-end, enfants</span></a>
         <a href="#reserver"><b>Réserver</b><span>Votre table en une minute</span></a>
-        <a href="#buffet"><b>Le buffet</b><span>Sept comptoirs, à volonté</span></a>
+        <a href="#buffet"><b>Le buffet</b><span>Sept comptoirs, dont le bar</span></a>
         <a href="#fait-maison"><b>Fait maison</b><span>Le naan, le grill, les sauces</span></a>
         <a href="#photos"><b>Photos</b><span>La salle, les tablées</span></a>
         <a href="#anniversaires"><b>Fêtes</b><span>Anniversaires, groupes, gâteau offert</span></a>
@@ -223,34 +233,34 @@
         <span class="volet__mot">À volonté, à plusieurs.</span>
       </button>
       <button class="volet" type="button" data-volet data-vers="#photos" style="--pos:44% 50%;--pos-m:57% 50%">
-        <img src="img/amis.webp" width="1448" height="1034" alt="Deux amies rient à table ; l’une fait goûter une bouchée à l’autre">
+        <img data-src="img/amis.webp" width="1448" height="1034" alt="Deux amies rient à table ; l’une fait goûter une bouchée à l’autre">
         <span class="plaque">Entre amis</span>
         <span class="volet__mot">«&nbsp;Goûte ça.&nbsp;»</span>
       </button>
       <button class="volet" type="button" data-volet data-vers="#buffet" style="--pos:60% 62%">
-        <img src="img/table-midi.webp" width="1043" height="1392" alt="Un pain sorti du four, des brochettes rouges et jaunes sur l’assiette au nom de la maison">
+        <img data-src="img/table-midi.webp" width="1043" height="1392" alt="Un pain sorti du four, des brochettes rouges et jaunes sur l’assiette au nom de la maison">
         <span class="plaque">Les plats</span>
         <span class="volet__mot">Grillé à la braise, cuit au four.</span>
       </button>
       <button class="volet" type="button" data-volet data-vers="#buffet" style="--pos:40% 40%">
-        <img src="img/fontaine.webp" width="1190" height="1587" alt="La fontaine de chocolat ; une main approche une crêpe du chocolat qui coule">
+        <img data-src="img/fontaine.webp" width="1190" height="1587" alt="La fontaine de chocolat ; une main approche une crêpe du chocolat qui coule">
         <span class="plaque">Le dessert</span>
         <span class="volet__mot">Une fontaine de chocolat.</span>
       </button>
       <button class="volet" type="button" data-volet data-vers="#photos" style="--pos:50% 62%">
-        <img src="img/treille.webp" width="1219" height="1609" alt="La salle : un plafond de lattes d’où pendent lierre et feuilles, des tables de marbre, des fauteuils de velours vert">
+        <img data-src="img/treille.webp" width="1219" height="1609" alt="La salle : un plafond de lattes d’où pendent lierre et feuilles, des tables de marbre, des fauteuils de velours vert">
         <span class="plaque">La salle</span>
         <span class="volet__mot">On mange sous les feuilles.</span>
       </button>
       <button class="volet" type="button" data-volet data-vers="#buffet" style="--pos:50% 30%">
-        <img src="img/cocktails.webp" width="1220" height="1489" alt="Deux cocktails de fruits devant le nom Kashmir Village peint en doré">
+        <img data-src="img/cocktails.webp" width="1220" height="1489" alt="Deux cocktails de fruits devant le nom Kashmir Village peint en doré">
         <span class="plaque">Le bar</span>
         <span class="volet__mot">Des cocktails de fruits frais.</span>
       </button>
     </div>
     <div class="affiche__fil" data-fil aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <div class="affiche__bas">
-      <h1 class="verbe" id="v-entrez" data-verbe><button type="button" data-ordre="entrez" aria-label="Entrez." title="Voir la carte"><span>Entrez<i class="point" style="--img:url(../img/signee.webp);--pos:46% 60%"></i></span></button></h1>
+      <h1 class="verbe" id="v-entrez" data-verbe><button type="button" data-ordre="entrez" aria-label="Entrez." title="Voir la carte"><span>Entrez<i class="point" style="--img:url(../img/signee.webp);--pos:46% 60%"></i></span></button><b class="sr">Kashmir Village, buffet à volonté à Marseille</b></h1>
       <div class="accroche" data-accroche>
         <!-- La montre du service : douze points, ceux du service en laiton, les aiguilles à l'heure de Marseille -->
         <span class="montre" data-montre aria-hidden="true"><i class="aig aig--h"></i><i class="aig aig--m"></i></span>
@@ -286,10 +296,11 @@
           <p class="carte__chapo">Un seul prix par personne. Tous les comptoirs, autant de fois que vous voulez.</p>
         </header>
         <div class="rubriques" data-carte-tarifs></div>
+        <noscript><p class="carte__note">Pour connaître les tarifs, appelez le <a class="tel" href="tel:+33491913417">04&nbsp;91&nbsp;91&nbsp;34&nbsp;17</a>.</p></noscript>
         <section class="rubrique">
           <h3><span>Compris dans le prix</span></h3>
           <ul class="inclus">
-            <li>Tous les comptoirs, à volonté</li>
+            <li>Tous les comptoirs du buffet, à volonté</li>
             <li>Le grill à la braise, à la demande</li>
             <li><b>1 naan par personne</b>, sorti du four</li>
             <li>Les desserts et la fontaine de chocolat</li>
@@ -327,7 +338,7 @@
 <section class="section section--buffet" id="buffet" aria-labelledby="t-buffet">
   <div class="scene etals nuit">
     <!-- le comptoir lui-même, en fond : la photo change quand la table tourne -->
-    <div class="etals__fond" data-fond aria-hidden="true"><img alt=""><img alt=""></div>
+    <div class="etals__fond" data-fond aria-hidden="true"><img loading="lazy" alt=""><img loading="lazy" alt=""></div>
     <div class="etals__tete wrap">
       <p class="surtitre">Servez-vous.</p>
       <h2 class="titre" id="t-buffet">Le buffet&nbsp;: <span data-n-comptoirs>7</span> comptoirs, un seul prix.</h2>
@@ -436,7 +447,7 @@
   <div class="wrap">
     <ul class="reperes" aria-label="Kashmir Village en quatre repères">
       <li><span class="reperes__titre">Ouvert</span><b>7&nbsp;jours sur&nbsp;7</b><span class="reperes__note">Midi et soir</span></li>
-      <li><span class="reperes__titre">Le buffet</span><b><span data-n-comptoirs data-compter>7</span>&nbsp;comptoirs</b><span class="reperes__note">Du grill aux desserts, tout à volonté</span></li>
+      <li><span class="reperes__titre">Le buffet</span><b><span data-n-comptoirs data-compter>7</span>&nbsp;comptoirs</b><span class="reperes__note">Du grill aux desserts à volonté, et le bar</span></li>
       <li><span class="reperes__titre">La grande table</span><b>Jusqu’à <span data-max-table data-compter>20</span></b><span class="reperes__note">convives, sur réservation</span></li>
       <li><a href="#avis"><span class="reperes__titre">Sur Google</span><b><span data-cinq data-compter>—</span>&nbsp;avis</b><span class="reperes__note">à cinq étoiles · les lire <span class="fleche" aria-hidden="true">→</span></span></a></li>
     </ul>
@@ -603,7 +614,7 @@
     <li><a href="/politique-cookies/">Cookies</a></li>
     <li><a href="/politique-cookies/" data-consentement-ouvrir hidden>Gérer mes cookies</a></li>
       <li><a href="/accessibilite/">Accessibilité</a></li>
-      <li><a href="#venir">Allergènes et origine des viandes</a></li>
+      <li><a href="tel:+33491913417">Allergènes et origine des viandes&nbsp;: nous appeler</a></li>
     </ul>
   </div>
 </footer>
@@ -630,7 +641,7 @@
 <!-- La réservation -->
 <dialog class="resa" data-resa aria-labelledby="resa-titre">
   <form class="resa__cadre" method="dialog" novalidate data-resa-form>
-    <div class="resa__photo"><img src="img/table-soir.webp" width="1043" height="1391" alt="La grande table dressée sous la lampe de rotin, contre le mur orangé"></div>
+    <div class="resa__photo"><img loading="lazy" src="img/table-soir.webp" width="1043" height="1391" alt="La grande table dressée sous la lampe de rotin, contre le mur orangé"></div>
     <header class="resa__tete">
       <ol class="fil" data-resa-etape aria-label="Étapes de la réservation"></ol>
       <h2 id="resa-titre" data-resa-titre>Combien serez-vous&nbsp;?</h2>
@@ -649,10 +660,5 @@
   </form>
 </dialog>
 
-<script src="js/data.js?v=e699c8f8"></script>
-<script src="js/tarifs.js?v=bfbddafb"></script>
-<script src="js/app.js?v=001b321a"></script>
-<script src="js/reservation.js?v=cb904411"></script>
-<script src="js/maison-fete.js?v=2141763c"></script>
 </body>
 </html>

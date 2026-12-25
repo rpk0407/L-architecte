@@ -33,7 +33,7 @@ python3 -m http.server 4321
 
 ## À brancher avant la mise en ligne
 
-1. **Formulaire de contact** : il lui faut une adresse d’envoi, à renseigner dans l’attribut `data-endpoint` du formulaire (`index.html`). Le service doit accepter un `POST` en JSON avec les champs `firstname`, `lastname`, `email`, `phone` et `message` (Formspree, une fonction serverless, etc.). Tant que l’attribut est vide, la fenêtre affiche le téléphone et le compte Instagram, sans faire semblant d’envoyer.
+1. **Formulaire de contact** : il lui faut une adresse d’envoi, à renseigner dans l’attribut `data-endpoint` du formulaire (`index.html`). Le service doit accepter un `POST` en JSON avec les champs `firstname`, `lastname`, `email`, `phone` et `message` (Formspree, une fonction serverless, etc.). Tant que l’attribut est vide, la fenêtre affiche le téléphone, l’adresse e-mail des mentions légales et le compte Instagram, sans faire semblant d’envoyer.
 2. **Domaine** : les adresses dans `<head>` (canonique, Open Graph) visent `https://www.spicevillage.fr/`.
 3. **Langues** : le sélecteur renvoie vers les versions traduites du site actuel.
 4. **Horaires et prix** : ils sont saisis à deux endroits, à mettre à jour ensemble. Dans le HTML pour l’affichage, et dans `site.js` (`HOURS`, `adultPrice`) pour le statut, le prix de l’ouverture et le calculateur.
