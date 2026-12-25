@@ -1,0 +1,168 @@
+{
+  "dossier": "clients/kashmir-village/site",
+  "dossierCommun": "commun",
+  "nom": "Kashmir Village",
+  "url": "https://www.kashmirvillagemarseille.fr/",
+  "titre": "Kashmir Village · Buffet à volonté et grill à Marseille, la Valentine",
+  "description": "Kashmir Village, buffet-grill à Marseille, la Valentine. Buffet à volonté, grill à la braise, naan sorti du four, fontaine de chocolat, fait maison chaque jour. Anniversaires et groupes. Ouvert tous les jours, midi et soir. Réservation en ligne.",
+  "accroche": "Entrez. Un seul prix, tout le buffet à volonté, midi et soir, tous les jours.",
+  "image": "img/og-kashmir-village.jpg",
+  "imageAlt": "Une tablée d’amis autour du buffet de Kashmir Village : naan, grillades et plats en sauce.",
+  "logo": "img/icon-512.png",
+  "couleurTheme": "#0B0E0C",
+  "couleurFond": "#F4F0E8",
+  "icones": {
+    "favicon": "img/favicon.svg",
+    "appleTouch": "img/apple-touch-icon.png",
+    "192": "img/icon-192.png",
+    "512": "img/icon-512.png"
+  },
+  "telephone": "+33491913417",
+  "telephoneAffiche": "04 91 91 34 17",
+  "adresse": {
+    "rue": "252 route des Trois Lucs à la Valentine",
+    "codePostal": "13011",
+    "ville": "Marseille",
+    "region": "Provence-Alpes-Côte d’Azur",
+    "pays": "FR"
+  },
+  "geo": { "latitude": 43.2986447, "longitude": 5.4793376 },
+  "cuisines": [
+    "Buffet à volonté",
+    "Grillades",
+    "Indienne",
+    "Pakistanaise",
+    "Cuisines du monde"
+  ],
+  "fourchettePrix": "€€",
+  "menuPdf": "",
+  "reseaux": [
+    "https://www.instagram.com/kashmir.village/",
+    "https://www.facebook.com/kashmirvillage/"
+  ],
+  "horaires": [
+    {
+      "jours": [
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday",
+        "Sunday"
+      ],
+      "ouvre": "11:45",
+      "ferme": "15:00"
+    },
+    {
+      "jours": [
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday",
+        "Sunday"
+      ],
+      "ouvre": "18:30",
+      "ferme": "23:00"
+    }
+  ],
+  "zenchef": {
+    "rid": "364187",
+    "rpid": "rpid_XFCPMPV5",
+    "mode": "page",
+    "maxEnLigne": 20
+  },
+  "mesure": {
+    "gtm": "",
+    "ga4": ""
+  },
+  "contact": {
+    "endpoint": ""
+  },
+  "prixConfirmes": true,
+  "redirections": {
+    "/favicon.ico": "/img/favicon.svg",
+    "/apple-touch-icon.png": "/img/apple-touch-icon.png",
+    "/reserver": "zenchef",
+    "/reservation": "zenchef",
+    "/reserver-une-table": "/#reserver",
+    "/anniversaire": "/#anniversaires",
+    "/groupes": "/#anniversaires",
+    "/evenements": "/#anniversaires",
+    "/photos": "/#photos",
+    "/informations-contact": "/#venir",
+    "/fait-maison": "/#fait-maison",
+    "/en": "zenchef:en",
+    "/en/(.*)": "zenchef:en",
+    "/es": "zenchef:es",
+    "/es/(.*)": "zenchef:es",
+    "/it": "zenchef:it",
+    "/it/(.*)": "zenchef:it",
+    "/de": "zenchef:de",
+    "/de/(.*)": "zenchef:de",
+    "/pt": "zenchef:pt",
+    "/pt/(.*)": "zenchef:pt",
+    "/nl": "zenchef:nl",
+    "/nl/(.*)": "zenchef:nl",
+    "/ru": "zenchef:ru",
+    "/ru/(.*)": "zenchef:ru",
+    "/cs": "zenchef:cs",
+    "/cs/(.*)": "zenchef:cs",
+    "/ja": "zenchef:ja",
+    "/ja/(.*)": "zenchef:ja",
+    "/zh": "zenchef:zh",
+    "/zh/(.*)": "zenchef:zh",
+    "/el": "zenchef:el",
+    "/el/(.*)": "zenchef:el"
+  },
+  "jamaisIndexer": [
+    "/equipe.html",
+    "/equipe"
+  ],
+  "services": {},
+  "cacheVersionne": ["/(css|js|commun)/(.*)"],
+  "cache": [
+    "/img/(.*)",
+    "/fonts/(.*)",
+    "/css/(.*)",
+    "/js/(.*)",
+    "/commun/(.*)"
+  ],
+  "exclusDuDeploiement": [
+    ".gitignore",
+    "equipe.html",
+    "js/equipe.js",
+    "img/kv/*.json"
+  ],
+  "theme": {
+    "fond": "#0B0E0C",
+    "texte": "#D2D8D2",
+    "titre": "#F4F0E8",
+    "accent": "#BF9A5B",
+    "surAccent": "#0B0E0C",
+    "trait": "rgba(244,240,232,.2)",
+    "policeTexte": "\"Anek Latin\", system-ui, sans-serif",
+    "policeTitre": "\"Bodoni Moda\", Georgia, serif",
+    "polices": [
+      "fonts/anek-latin-latin-wdth-normal.woff2",
+      "fonts/bodoni-moda-latin-opsz-normal.woff2"
+    ],
+    "page": "#F4F0E8",
+    "encre": "#0B0E0C",
+    "lien": "#75551A"
+  },
+  "legal": {
+    "raisonSociale": "IHSAN (enseigne Kashmir Village)",
+    "formeJuridique": "SAS",
+    "capital": "100 €",
+    "siege": "252 route des Trois Lucs à la Valentine, 13011 Marseille",
+    "rcs": "Marseille 930 334 263",
+    "siret": "930 334 263 00025",
+    "tva": "FR73930334263",
+    "directeurPublication": "Mohammad Ali Naeem, président",
+    "email": "",
+    "hebergeur": "Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis · vercel.com"
+  }
+}

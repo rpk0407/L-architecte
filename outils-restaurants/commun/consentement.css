@@ -1,0 +1,35 @@
+/* Bandeau de consentement et contenus de tiers — commun aux sites du groupe.
+   Les couleurs et polices viennent des variables --cs-* (écrites par configurer.mjs depuis la config du site). */
+.cs { position: fixed; z-index: 2147483000; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); width: min(680px, calc(100% - 24px)); transform: translate(-50%, 16px); opacity: 0;
+  transition: transform .45s cubic-bezier(.16, 1, .3, 1), opacity .45s ease; color: var(--cs-texte); font: 400 .9375rem/1.55 var(--cs-police-texte); }
+.cs.est-ouvert { transform: translate(-50%, 0); opacity: 1; }
+.cs[hidden] { display: none; }
+.cs__in { padding: 22px 24px; border-radius: 22px; background: var(--cs-fond); box-shadow: inset 0 0 0 1px var(--cs-trait), 0 30px 80px -30px rgba(0, 0, 0, .7); }
+.cs__titre { margin: 0 0 6px; font: 400 1.375rem/1.2 var(--cs-police-titre); color: var(--cs-titre); }
+.cs__texte { margin: 0; }
+.cs__texte a { color: var(--cs-accent); text-underline-offset: 3px; }
+.cs__details { display: grid; gap: 4px; margin-top: 14px; }
+.cs__details[hidden] { display: none; }
+.cs__ligne { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 0; border-top: 1px solid var(--cs-trait); cursor: pointer; }
+.cs__ligne b { display: block; color: var(--cs-titre); font-weight: 700; }
+.cs__ligne small { display: block; font-size: .8125rem; opacity: .85; }
+.cs__ligne input { flex: none; width: 22px; height: 22px; accent-color: var(--cs-accent); }
+.cs__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.cs__btn { flex: 1 1 auto; min-height: 46px; padding: 0 18px; border: 0; border-radius: 999px; cursor: pointer; font: 700 .875rem/1 var(--cs-police-texte); letter-spacing: .02em;
+  background: var(--cs-accent); color: var(--cs-sur-accent); }
+.cs__btn--lien { background: transparent; color: var(--cs-titre); box-shadow: inset 0 0 0 1px var(--cs-trait); }
+.cs__btn--valider { background: transparent; color: var(--cs-accent); box-shadow: inset 0 0 0 1px var(--cs-accent); }
+.cs__btn[hidden] { display: none; }
+.cs__btn:focus-visible, .cs__ligne input:focus-visible { outline: 2px solid var(--cs-accent); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .cs { transition: none; } }
+
+/* Contenus de tiers (le plan) : rien ne se charge avant un clic ou un accord */
+[data-contenu-tiers] { position: relative; }
+[data-contenu-tiers] iframe:not([src]) { visibility: hidden; }
+.tiers { position: absolute; inset: 0; z-index: 1; display: grid; place-content: center; justify-items: center; gap: 12px; padding: 24px; text-align: center;
+  background: var(--cs-fond); color: var(--cs-texte); font: 400 .9375rem/1.5 var(--cs-police-texte); }
+.tiers b { font: 400 1.25rem/1.2 var(--cs-police-titre); color: var(--cs-titre); }
+.tiers small { max-width: 34ch; opacity: .85; }
+.tiers button { min-height: 44px; padding: 0 20px; border: 0; border-radius: 999px; background: var(--cs-accent); color: var(--cs-sur-accent); font: 700 .875rem/1 var(--cs-police-texte); cursor: pointer; }
+.tiers button:focus-visible { outline: 2px solid var(--cs-accent); outline-offset: 3px; }
+.est-charge > .tiers { display: none; }
