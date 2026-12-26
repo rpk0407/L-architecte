@@ -3,7 +3,7 @@
 var V = 'lx-app-2';
 var OFFLINE = '/offline.html';
 /* what the offline page shows itself with */
-var SHELL = [OFFLINE, '/app-icon-192.png', '/fonts/instrument-serif-latin-400-italic.woff2', '/fonts/instrument-serif-latin-400-normal.woff2',
+var SHELL = [OFFLINE, '/app-icon-192.png?v=2', '/fonts/instrument-serif-latin-400-italic.woff2', '/fonts/instrument-serif-latin-400-normal.woff2',
   '/fonts/instrument-sans-latin-400-normal.woff2', '/fonts/instrument-sans-latin-600-normal.woff2'];
 
 /* the server answers /offline.html with a redirect to /offline: a redirected answer cannot serve a page, so only its
@@ -56,7 +56,7 @@ self.addEventListener('push', function (e) {
   try { d = e.data.json(); } catch (x) { /* a push without words still shows something: iOS requires it */ }
   var ours = team(new URL(d.url || '/app', self.location.origin).href);
   var shown = self.registration.showNotification(d.title || 'L’Architecte', {
-    body: d.body || '', tag: d.tag, renotify: !!d.tag, lang: 'fr', icon: d.icon || (ours ? '/team-icon-192.png' : '/app-icon-192.png'), badge: '/app-badge-96.png', data: { url: d.url || '/app' }
+    body: d.body || '', tag: d.tag, renotify: !!d.tag, lang: 'fr', icon: d.icon || (ours ? '/team-icon-192.png?v=2' : '/app-icon-192.png?v=2'), badge: '/app-badge-96.png', data: { url: d.url || '/app' }
   });
   // a dot on the app's icon until it is opened (cleared there)
   var dot = self.navigator && self.navigator.setAppBadge ? self.navigator.setAppBadge().catch(function () {}) : null;

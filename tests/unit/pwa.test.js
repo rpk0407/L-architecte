@@ -10,7 +10,7 @@ const read = (f) => readFileSync(join(ROOT, f), 'utf8');
 const app = JSON.parse(read('public/app.webmanifest'));
 const team = JSON.parse(read('public/comptoir.webmanifest'));
 // a PNG's width and height sit at bytes 16 and 20
-const sizeOf = (f) => { const png = readFileSync(join(ROOT, 'public', f)); return [png.readUInt32BE(16), png.readUInt32BE(20)]; };
+const sizeOf = (f) => { const png = readFileSync(join(ROOT, 'public', f.split('?')[0])); return [png.readUInt32BE(16), png.readUInt32BE(20)]; };
 
 test('the manifest is installable: names, a standalone window, 192 and 512 icons at their real size', () => {
   assert.equal(app.short_name, 'L’Architecte');
