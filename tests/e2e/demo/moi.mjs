@@ -360,7 +360,7 @@ export default async ({ h, page }) => {
   const text = async (pg, sel) => (await pg.locator(sel).first().textContent()).replace(/\s+/g, ' ').trim();
   await narrow.goto(h.base + '/moi');
   await narrow.getByLabel('Ton numéro de mobile').waitFor();
-  await narrow.waitForFunction(() => /SAS/.test((document.querySelector('.ms-ft-c') || {}).textContent || ''));
+  await narrow.waitForFunction(() => /© \d{4} Salon L.Architecte ·/.test((document.querySelector('.ms-ft-c') || {}).textContent || ''));
   await noSideScroll(narrow, '/moi sign-in at 320 px');
   await bigEnough(narrow, '.ms-ft a', '/moi footer at 320 px');
   // the main button keeps its words on one line, and the quiet sentence has no tall gap where its link wraps (the link's 44 px is padding)
@@ -402,7 +402,7 @@ export default async ({ h, page }) => {
   if ((await text(narrow, '.ms-ft address')).includes('·')) throw new Error('a separator in the footer’s address line');
   const ways = await narrow.locator('.ms-ft-ways a').evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return { right: r.right, t: e.textContent }; }));
   if (ways.length !== 2 || ways.some((w) => w.right > 320)) throw new Error('the footer’s phone and e-mail do not fit at 320 px: ' + JSON.stringify(ways));
-  // the © line says what the static pages say (the legal name), word for word
+  // the © line says what the static pages say (the salon’s name), word for word
   const ftMine = await text(narrow, '.ms-ft-c');
   await narrow.goto(h.base + '/confidentialite');
   await ready(narrow);
