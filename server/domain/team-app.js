@@ -17,8 +17,8 @@ export function appManifest(name, color) {
     description: 'Ta journée, ton agenda et tes alertes au salon.', start_url: '/comptoir', scope: '/comptoir', display: 'standalone',
     background_color: '#0E0D0C', theme_color: '#0E0D0C', lang: 'fr',
     icons: own
-      ? [icon(192, own + '-192.png', 'any'), icon(512, own + '-512.png', 'any'), icon(512, own + '-512.png', 'maskable')]
-      : [icon(192, '/team-icon-192.png', 'any'), icon(512, '/team-icon-512.png', 'any'), icon(512, '/team-icon-mask-512.png', 'maskable')],
-    shortcuts: [['Ma journée', '/comptoir/espace'], ['Agenda', '/comptoir/agenda'], ['Caisse', '/comptoir/caisse']].map(([t, url]) => ({ name: t, url, icons: [icon(192, own ? own + '-192.png' : '/team-icon-192.png')] }))
+      ? [icon(192, own + '-192.png?v=2', 'any'), icon(512, own + '-512.png?v=2', 'any'), icon(512, own + '-512.png?v=2', 'maskable')]
+      : [icon(192, '/team-icon-192.png?v=2', 'any'), icon(512, '/team-icon-512.png?v=2', 'any'), icon(512, '/team-icon-mask-512.png?v=2', 'maskable')],
+    shortcuts: [['Ma journée', '/comptoir/espace'], ['Agenda', '/comptoir/agenda'], ['Caisse', '/comptoir/caisse']].map(([t, url]) => ({ name: t, url, icons: [icon(192, own ? own + '-192.png?v=2' : '/team-icon-192.png?v=2')] }))
   };
 }

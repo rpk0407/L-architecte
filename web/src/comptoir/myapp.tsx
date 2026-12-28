@@ -25,7 +25,7 @@ export function useMyIdentity(me: Me) {
       ['link[rel="manifest"]', 'href', '/api/public/team.webmanifest?n=' + encodeURIComponent(me.name) + '&c=' + (hex || '')],
       ['meta[name="apple-mobile-web-app-title"]', 'content', me.name]
     ];
-    if (hex) tags.push(['link[rel="apple-touch-icon"]', 'href', '/team/' + hex + '-180.png']);
+    if (hex) tags.push(['link[rel="apple-touch-icon"]', 'href', '/team/' + hex + '-180.png?v=2']);
     const was = tags.map(([q, a, v]) => { const el = document.querySelector(q); const old = el?.getAttribute(a) ?? null; el?.setAttribute(a, v); return [el, a, old] as const; });
     // signed out: the next person at this browser does not install his
     return () => { for (const [el, a, old] of was) if (el && old != null) el.setAttribute(a, old); };

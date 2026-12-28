@@ -18,7 +18,7 @@ export const subjectOf = (rt) => (/^https:\/\//.test(rt.origin || '') ? rt.origi
 /** A team member's alerts wear his own app's icon (public/team). */
 function iconOf(s, sub) {
   const color = sub.kind === 'staff' ? String(s.staff.get(sub.staffId)?.color || '').toUpperCase() : '';
-  return COLORS.includes(color) ? { icon: '/team/' + color.slice(1).toLowerCase() + '-192.png' } : {};
+  return COLORS.includes(color) ? { icon: '/team/' + color.slice(1).toLowerCase() + '-192.png?v=2' } : {};
 }
 
 /** One notification to one browser. */
