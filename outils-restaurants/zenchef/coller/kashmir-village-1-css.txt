@@ -1,0 +1,41 @@
+@import url('https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400;600;700&family=Bodoni+Moda:wght@700;900&display=swap');
+body{font-family:'Anek Latin', system-ui, sans-serif}
+h1,h2,.homelink a,.hero-picture__title{font-family:'Bodoni Moda', Georgia, serif!important;letter-spacing:0!important}
+.btn,a.btn,button.btn{border-radius:999px!important;font-weight:700!important;transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px)}
+.hero-picture__title{text-transform:none!important;font-size:clamp(44px,11vw,96px)!important;line-height:1!important}
+.hero-picture .btn{background:#BF9A5B!important;border-color:#BF9A5B!important;color:#0B0E0C!important}
+.nav .btn--booking{background:#BF9A5B!important;border-color:#BF9A5B!important;color:#0B0E0C!important}
+
+body{background:#F4F0E8!important}
+.nav,.nav.nav--scrolled{background:#0B0E0C!important}
+.s--about .parallax,.s--opening-hours .parallax{background:#F4F0E8!important}
+.s--about h2,.s--opening-hours h2{color:#0B0E0C!important;font-weight:900!important;font-size:clamp(36px,9vw,60px)!important}
+.divider i{color:#BF9A5B!important;background:#F4F0E8!important}
+.day-wrap{border-radius:24px!important;background:#0B0E0C!important;border:0!important}
+.day-wrap h4,.day-wrap p,.day-wrap span{color:#F4F0E8!important}
+footer.footer{background:#0B0E0C!important}
+footer .btn{border-color:#BF9A5B!important}
+
+.kvf,.kvf *{box-sizing:border-box}
+.kvf{max-width:960px;margin:32px auto 0;padding:28px 18px;border-radius:28px;background:#0B0E0C;color:#F4F0E8;text-align:center;font-family:'Anek Latin', system-ui, sans-serif;line-height:1.5}
+.kvf p,.kvf h3,.kvf ul,.kvf li{margin:0;padding:0;color:inherit;text-align:center;list-style:none}
+.kvf .kvf-neon{font-family:'Bodoni Moda', Georgia, serif;font-size:clamp(34px,10vw,66px);line-height:1.1;color:#F4F0E8;text-shadow:none}
+.kvf .kvf-titre{margin-top:8px;font-family:'Bodoni Moda', Georgia, serif;font-size:clamp(26px,6vw,44px);line-height:1.1;text-transform:none;letter-spacing:0;color:#F4F0E8}
+.kvf .kvf-lead{margin-top:10px;opacity:.85}
+.kvf .kvf-photos{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.kvf .kvf-photos img{flex:1 1 280px;width:100%;min-width:0;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:18px}
+.kvf .kvf-cartes{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.kvf .kvf-cartes li{flex:1 1 200px;padding:20px 14px;border-radius:18px;border:1px solid #BF9A5B}
+.kvf .kvf-cartes li:first-child{background:#BF9A5B;color:#0B0E0C}
+.kvf .kvf-cartes b{display:block;font-family:'Bodoni Moda', Georgia, serif;font-size:46px;line-height:1}
+.kvf .kvf-cartes strong{display:block;margin:8px 0 4px;font-family:'Bodoni Moda', Georgia, serif;font-size:20px}
+.kvf .kvf-cartes span{display:block;font-size:14px}
+.kvf .kvf-demande{margin-top:16px;font-style:italic}
+.kvf .kvf-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:18px}
+.kvf .kvf-actions a{display:inline-block;padding:15px 26px;border-radius:999px;border:1px solid #BF9A5B;background:#BF9A5B;color:#0B0E0C;font-weight:700;text-decoration:none}
+.kvf .kvf-actions a+a{background:transparent;color:#F4F0E8}
+.kvf .kvf-note{margin-top:10px;font-size:13px;opacity:.75}
+.kvf .kvf-maison{display:flex;flex-wrap:wrap;align-items:center;gap:18px;margin-top:28px;padding-top:24px;border-top:1px solid #BF9A5B}
+.kvf .kvf-maison img{flex:1 1 220px;min-width:0;width:100%;height:260px;object-fit:cover;border-radius:18px}
+.kvf .kvf-maison div{flex:1 1 240px}

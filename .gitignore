@@ -6,3 +6,4 @@ dist/
 
 # dossiers de travail locaux des agents
 .claude/worktrees/
+outils-restaurants/dist/

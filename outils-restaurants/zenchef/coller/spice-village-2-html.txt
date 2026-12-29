@@ -1,0 +1,21 @@
+<div class="kvf">
+<p class="kvf-neon">Joyeux anniversaire</p>
+<h3 class="kvf-titre">Vos fêtes, au Village</h3>
+<p class="kvf-lead">Anniversaires, repas de famille, sorties entre collègues : réunissez tout le monde autour du buffet.</p>
+<div class="kvf-photos">
+<img src="https://raw.githubusercontent.com/rpk0407/L-architecte/a4d88f8fec579c9b967dfd96b4186038e1bf67ab/spice-village/assets/img/fete-tablee-sm.webp" alt="Une grande tablée partage le buffet" loading="lazy">
+<img src="https://raw.githubusercontent.com/rpk0407/L-architecte/a4d88f8fec579c9b967dfd96b4186038e1bf67ab/spice-village/assets/img/fete-amies-sm.webp" alt="Deux amies rient à table" loading="lazy">
+</div>
+<ul class="kvf-cartes">
+<li><b>20+</b><strong>Le gâteau offert</strong><span>Un gâteau au choix au-delà de 20 personnes.</span></li>
+<li><b>✦</b><strong>Le décor inclus</strong><span>Décoration spéciale anniversaire, sans supplément.</span></li>
+<li><b>48 h</b><strong>Réservez à l’avance</strong><span>Pour que tout soit prêt à votre arrivée.</span></li>
+</ul>
+<p class="kvf-demande">Animation figurine et autres prestations sur demande.</p>
+<p class="kvf-actions"><a href="tel:+33744229136">Organiser ma fête</a><a href="https://bookings.zenchef.com/results?rid=381308&amp;lang=fr" target="_blank" rel="noopener">Réserver une table</a></p>
+<p class="kvf-note">Groupes : appelez le 07 44 22 91 36.</p>
+<div class="kvf-maison">
+<img src="https://raw.githubusercontent.com/rpk0407/L-architecte/a4d88f8fec579c9b967dfd96b4186038e1bf67ab/spice-village/assets/img/naan-assiette-sm.webp" alt="Un naan doré déchiré à la main" loading="lazy">
+<div><h3 class="kvf-titre">Fait maison</h3><p class="kvf-lead">De nombreux mets sont préparés sur place, au jour le jour, pour garantir une saveur authentique.</p></div>
+</div>
+</div>
