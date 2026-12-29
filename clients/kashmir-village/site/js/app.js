@@ -185,6 +185,7 @@
   document.addEventListener("click", (ev) => {
     const a = ev.target.closest('a[href^="#"]'); if (!a || ev.ctrlKey || ev.metaKey || ev.shiftKey) return;
     const but = document.getElementById(a.hash.slice(1)); if (!but) return;
+    if (but.matches('details')) but.open = true; // « Modifier ou annuler » : on arrive sur la réponse, déjà ouverte
     ev.preventDefault(); allerA(but, but.id === "entrez" ? 0 : marge());
     // activé au clavier : la tabulation suivante repart de la rubrique, pas du haut de la page
     if (!ev.detail) { if (!but.hasAttribute("tabindex")) but.tabIndex = -1; but.focus({ preventScroll: true }); }

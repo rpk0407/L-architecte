@@ -164,7 +164,7 @@
 <link rel="preload" href="assets/fonts/lato-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" as="image" href="assets/img/groupe-table.webp" imagesrcset="assets/img/groupe-table-sm.webp 800w, assets/img/groupe-table.webp 1600w" imagesizes="100vw" fetchpriority="high">
 <link rel="stylesheet" href="assets/css/tokens.css?v=e951e6dc">
-<link rel="stylesheet" href="assets/css/site.css?v=04a91826">
+<link rel="stylesheet" href="assets/css/site.css?v=90f77ff3">
 <script>
   (function (d) {
     d.documentElement.classList.replace('no-js', 'js');
@@ -178,7 +178,7 @@
     } catch (e) {}
   })(document);
 </script>
-<script src="assets/js/site.js?v=6b98dd41" defer fetchpriority="high"></script>
+<script src="assets/js/site.js?v=5edbe68e" defer fetchpriority="high"></script>
 </head>
 <body>
 
@@ -445,6 +445,14 @@
           <p class="table__note" data-table-note>En ligne jusqu’à 10 convives. Au-delà, appelez le <a href="tel:+33744229136">07 44 22 91 36</a>.</p>
         </div>
         <p class="table__secours"><a class="btn btn--gold" href="https://bookings.zenchef.com/results?rid=381308&amp;lang=fr" target="_blank" rel="noopener" data-book>Réserver une table</a></p>
+        <details class="annuler" id="annuler">
+          <summary>Modifier ou annuler</summary>
+          <div class="annuler__in">
+            <p>Ouvrez votre e-mail de confirmation et cliquez sur le lien pour gérer votre réservation.</p>
+            <p>Vous ne le trouvez pas&nbsp;? Regardez dans les spams ou appelez-nous.</p>
+            <a class="btn btn--light" href="tel:+33744229136"><svg aria-hidden="true"><use href="#i-phone"/></svg>07 44 22 91 36</a>
+          </div>
+        </details>
       </div>
 
     </div>
@@ -954,6 +962,7 @@
   <div class="container ftr__legal">
     <p>© 2026 Spice Village · Réservation en ligne avec Zenchef</p>
     <ul role="list">
+      <li><a href="#annuler">Modifier ou annuler une réservation</a></li>
       <li><a href="/mentions-legales/">Mentions légales</a></li>
       <li><a href="https://bookings.zenchef.com/gtc?rid=381308&amp;host=www.spicevillage.fr" target="_blank" rel="noopener">CGU</a></li>
       <li><a href="/politique-de-confidentialite/">Protection des données</a></li>

@@ -716,6 +716,14 @@ button.ligne:hover { background: rgba(196, 165, 101, .13); }
 .table__note.est-groupe { color: var(--cream-50); }
 .table__secours { margin-top: 30px; text-align: center; }
 .table:not([hidden]) ~ .table__secours { display: none; }
+/* a guest who already has a table: how to change or cancel it */
+.annuler { margin-top: 10px; text-align: center; scroll-margin-top: 40vh; }
+.annuler summary { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; font-size: .9375rem; font-weight: 700; color: var(--gold-300); text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1px; cursor: pointer; list-style: none; }
+.annuler summary::-webkit-details-marker { display: none; }
+.annuler summary:hover { color: var(--cream-50); }
+.annuler__in { display: grid; justify-items: center; gap: 10px; margin-top: 4px; padding: 18px 16px; border: 1px solid rgba(236, 217, 174, .22); border-radius: 18px; font-size: .9375rem; line-height: 1.5; color: var(--cream-100); text-wrap: balance; }
+.annuler__in p { margin: 0; }
+.annuler__in .btn { margin-top: 4px; }
 
 @media (max-width: 999px) {
   .carte { grid-template-columns: minmax(0, 1fr); max-width: 680px; margin-inline: auto; }

@@ -823,6 +823,8 @@
 
   // Where you are in the page: the lowest section whose top has passed under the island lights up
   const navLiens = $$('[data-nav]');
+  // the footer link lands on the note, already open
+  $$('a[href="#annuler"]').forEach((a) => a.addEventListener('click', () => { const d = $('#annuler'); if (d) d.open = true; }));
   const rubriques = [...new Set(navLiens.map((x) => x.hash))].map((h) => $(h)).filter(Boolean);
   const finOuverture = $('[data-enseigne]') || hero;
   let actives = null, enAttente = false;

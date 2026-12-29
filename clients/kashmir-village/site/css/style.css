@@ -539,6 +539,12 @@ button.ligne:hover{background:var(--carte)}
 /* Votre table : combien, quel jour, quelle heure. L'addition suit. */
 .x{flex:1;display:flex;flex-direction:column}
 .x__secours{margin-top:26px;text-align:center}
+/* Déjà une table : comment la modifier ou l'annuler */
+.annuler{margin-top:10px;text-align:center;scroll-margin-top:40vh}
+.annuler summary{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;font-size:16px;font-weight:600;color:var(--texte);text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:6px;cursor:pointer;list-style:none}
+.annuler summary::-webkit-details-marker{display:none}
+.annuler summary:hover{color:var(--accent)}
+.annuler__in{display:grid;justify-items:center;gap:10px;margin-top:4px;padding:18px 16px;border:1px solid var(--filet);border-radius:var(--r);font-size:16px;line-height:1.4;text-wrap:balance}
 .x__bloc{margin-top:auto;padding-top:clamp(16px,2.4vh,24px)} /* la place libre se partage entre les blocs */
 .x__service{margin-bottom:clamp(18px,2.6vh,28px)}
 .x h3{display:flex;align-items:center;gap:12px;margin-bottom:10px;font-family:var(--sans);font-weight:700;font-size:12.5px;font-stretch:112%;letter-spacing:.14em;text-transform:uppercase;line-height:1.2;color:var(--laiton)}
